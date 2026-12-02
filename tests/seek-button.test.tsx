@@ -78,9 +78,11 @@ describe("SeekButton", () => {
   });
 
   it("lets a consumer replace the generated accessible name", () => {
-    const { button } = renderButton({ "aria-label": "快進 10 秒" });
+    const { button } = renderButton({
+      "aria-label": "Fast-forward 10 seconds",
+    });
 
-    expect(button.getAttribute("aria-label")).toBe("快進 10 秒");
+    expect(button.getAttribute("aria-label")).toBe("Fast-forward 10 seconds");
   });
 
   it("reports the seek as a signed offset in seconds", () => {

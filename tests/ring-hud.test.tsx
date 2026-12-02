@@ -77,16 +77,16 @@ describe("RingHud", () => {
 
   it("formats the caption and announces it once the ring settles", () => {
     const { container } = render(
-      <RingHud value={53.6} label={(value) => `已充電 ${value}%`} />,
+      <RingHud value={53.6} label={(value) => `${value}% charged`} />,
     );
     const status = screen.getByRole("status");
     expect(status.textContent).toBe("");
     expect(
       container.querySelector('[data-slot="ring-hud-label"]')?.textContent,
-    ).toBe("已充電 54%");
+    ).toBe("54% charged");
 
     endAnimation(root(container), "ring-hud-enter");
-    expect(status.textContent).toBe("已充電 54%");
+    expect(status.textContent).toBe("54% charged");
   });
 
   it("omits the caption for a null label but still announces the level", () => {

@@ -13,8 +13,16 @@ export default function Preview() {
         <div className="absolute top-[70%] left-[48%] size-48 -translate-x-1/2 rounded-full bg-chart-4/35 blur-3xl" />
       </div>
       <div className="relative flex items-center gap-12">
-        <SeekButton direction="backward" size={72} aria-label="倒退 10 秒" />
-        <SeekButton direction="forward" size={72} aria-label="快進 10 秒" />
+        <SeekButton
+          direction="backward"
+          size={72}
+          aria-label="Rewind 10 seconds"
+        />
+        <SeekButton
+          direction="forward"
+          size={72}
+          aria-label="Fast-forward 10 seconds"
+        />
       </div>
     </div>
   );
