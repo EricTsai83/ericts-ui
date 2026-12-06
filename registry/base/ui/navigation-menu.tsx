@@ -108,7 +108,11 @@ function NavigationMenuContent({
     <NavigationMenuPrimitive.Content
       data-slot="navigation-menu-content"
       className={cn(
-        "h-full w-auto p-1 transition-[opacity,transform] duration-200 ease-out data-ending-style:translate-y-1 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:animate-none motion-reduce:transition-none motion-reduce:data-ending-style:translate-y-0 motion-reduce:data-ending-style:scale-100 motion-reduce:data-ending-style:opacity-100 motion-reduce:data-starting-style:translate-y-0 motion-reduce:data-starting-style:scale-100 motion-reduce:data-starting-style:opacity-100",
+        // The content enters on its own only when switching between items: on
+        // open the popup already fades in, and a second fade inside it would
+        // multiply the two into a late, abrupt reveal. It always fades out,
+        // because the menu keeps the content mounted until its exit finishes.
+        "h-full w-auto p-1 transition-[opacity,translate,scale] duration-200 ease-out motion-safe:data-ending-style:opacity-0 motion-safe:data-activation-direction:data-ending-style:translate-y-1 motion-safe:data-activation-direction:data-ending-style:scale-[0.98] motion-safe:data-activation-direction:data-starting-style:translate-y-1 motion-safe:data-activation-direction:data-starting-style:scale-[0.98] motion-safe:data-activation-direction:data-starting-style:opacity-0 motion-reduce:transition-none",
         className,
       )}
       {...props}
@@ -161,7 +165,7 @@ function NavigationMenuPopup({
     <NavigationMenuPrimitive.Popup
       data-slot="navigation-menu-popup"
       className={cn(
-        "relative h-(--popup-height) w-(--popup-width) max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-sm transition-[opacity,transform,width,height] duration-200 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 data-[side=bottom]:origin-top data-[side=left]:origin-right data-[side=right]:origin-left data-[side=top]:origin-bottom motion-reduce:animate-none motion-reduce:transition-none motion-reduce:data-ending-style:scale-100 motion-reduce:data-ending-style:opacity-100 motion-reduce:data-starting-style:scale-100 motion-reduce:data-starting-style:opacity-100",
+        "relative h-(--popup-height) w-(--popup-width) max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-sm transition-[opacity,scale,width,height] duration-200 ease-out outline-none data-[side=bottom]:origin-top data-[side=left]:origin-right data-[side=right]:origin-left data-[side=top]:origin-bottom motion-safe:data-ending-style:scale-[0.98] motion-safe:data-ending-style:opacity-0 motion-safe:data-starting-style:scale-[0.98] motion-safe:data-starting-style:opacity-0 motion-reduce:transition-none",
         className,
       )}
       {...props}
