@@ -49,6 +49,19 @@ const previews: Record<string, PreviewComponent> = {
   ),
   "status-badge": dynamic(() => import("@/components/previews/status-badge")),
   "status-button": dynamic(() => import("@/components/previews/status-button")),
+  "facet-button": dynamic(() => import("@/components/previews/facet-button")),
+  "facet-badge": dynamic(() => import("@/components/previews/facet-badge")),
+  "facet-input": dynamic(() => import("@/components/previews/facet-input")),
+  "facet-textarea": dynamic(
+    () => import("@/components/previews/facet-textarea"),
+  ),
+  "facet-tabs": dynamic(() => import("@/components/previews/facet-tabs")),
+  "facet-toggle": dynamic(() => import("@/components/previews/facet-toggle")),
+  "facet-toggle-group": dynamic(
+    () => import("@/components/previews/facet-toggle-group"),
+  ),
+  "facet-kbd": dynamic(() => import("@/components/previews/facet-kbd")),
+  "facet-card": dynamic(() => import("@/components/previews/facet-card")),
   "expandable-toggle-button": dynamic(
     () => import("@/components/previews/expandable-toggle-button"),
   ),

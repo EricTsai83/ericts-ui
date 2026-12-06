@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  bevelUtilities,
   bevelUtilitiesCss,
   facetRamp,
   facetTheme,
@@ -11,6 +12,8 @@ import {
   isFacetColorToken,
   type FacetThemeMode,
 } from "@/lib/facet-theme";
+import { getRegistryItem, registryItems } from "@/lib/registry";
+import { getRegistryCssVariablesSource } from "@/lib/registry-css-vars";
 
 type Oklch = [number, number, number];
 
@@ -100,6 +103,34 @@ describe("Facet theme", () => {
 
     expect(squash(globals)).toContain(squash(bevelUtilitiesCss));
     expect(getFacetThemeCss()).toContain(bevelUtilitiesCss);
+  });
+
+  it("publishes exactly these tokens and utilities as the facet-theme item", () => {
+    const item = getRegistryItem("facet-theme");
+
+    expect(item?.type).toBe("registry:theme");
+    expect(item?.cssVars).toEqual({
+      light: facetTheme.light,
+      dark: facetTheme.dark,
+    });
+    expect(item?.css).toEqual(bevelUtilities);
+  });
+
+  it("installs the theme with every Facet component", () => {
+    const components = registryItems.filter(
+      (entry) => entry.style === "facet" && entry.type === "registry:ui",
+    );
+
+    expect(components.length).toBeGreaterThan(0);
+    for (const component of components) {
+      expect(component.registryDependencies, component.name).toContain(
+        "https://ui.ericts.com/r/facet-theme.json",
+      );
+      expect(
+        getRegistryCssVariablesSource(component),
+        component.name,
+      ).toContain(bevelUtilitiesCss);
+    }
   });
 
   it("raises with the lit facets and sinks with the shaded ones", () => {

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "facet-input",
+  "title": "Facet Input",
+  "description": "The default Input sunk into the page as a well, its own border carrying the inverted Facet bevels.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://ui.ericts.com/r/facet-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/facet/ui/facet-input.tsx",
+      "content": "/**\n * The default Input sunk into the page: its own border carries the Facet\n * bevels, inverted, so the field reads as a well. Focus and invalid states\n * still repaint the border exactly as the default Input does.\n */\nimport * as React from \"react\";\nimport { Input as InputPrimitive } from \"@base-ui/react/input\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction FacetInput({\n  className,\n  type,\n  ...props\n}: React.ComponentProps<\"input\">) {\n  return (\n    <InputPrimitive\n      type={type}\n      data-slot=\"input\"\n      className={cn(\n        \"h-8 w-full min-w-0 rounded-lg bevel-field bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { FacetInput };\n",
+      "type": "registry:ui",
+      "target": "@ui/facet-input.tsx"
+    }
+  ],
+  "meta": {
+    "tags": [
+      "facet",
+      "input",
+      "field",
+      "bevel"
+    ]
+  },
+  "categories": [
+    "form"
+  ],
+  "type": "registry:ui"
+}

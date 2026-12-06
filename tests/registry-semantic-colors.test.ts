@@ -6,7 +6,8 @@ type Registry = {
   items: Array<{
     name: string;
     type: string;
-    files: Array<{ path: string }>;
+    /** A theme item ships tokens and CSS, no files. */
+    files?: Array<{ path: string }>;
   }>;
 };
 
@@ -189,7 +190,7 @@ describe("registry colour rule", () => {
     const violations: string[] = [];
 
     for (const item of registry.items) {
-      for (const file of item.files) {
+      for (const file of item.files ?? []) {
         const source = readFileSync(path.join(root, file.path), "utf8");
 
         source.split("\n").forEach((line, index) => {

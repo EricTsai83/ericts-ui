@@ -1,3 +1,4 @@
+import { serializeCssRules, type CssRules } from "@/lib/css-rules";
 import {
   getLocalRegistryDependencyName,
   getRegistryItem,
@@ -24,13 +25,17 @@ const cssVarSelectors = [
  * their files join the code panel — Like Button's source is Like's, so its
  * manual install needs Like's `--ericts-like`. The item's own value wins if
  * a dependency declares the same variable.
+ *
+ * Their `css` rules follow, for the same reason: a Facet component's classes
+ * name the bevel utilities its theme declares, so a manual install needs them.
  */
 export function getRegistryCssVariablesSource(
   item: RegistryItem,
 ): string | undefined {
   const collected = new Map<RegistryCssVarScope, Map<string, string>>();
+  const rules: CssRules = {};
 
-  collectCssVars(item, new Set([item.name]), collected);
+  collectCssVars(item, new Set([item.name]), collected, rules);
 
   const blocks = cssVarSelectors.flatMap(([scope, selector]) => {
     const variables = collected.get(scope);
@@ -46,6 +51,10 @@ export function getRegistryCssVariablesSource(
     return [`${selector} {\n${declarations}\n}`];
   });
 
+  if (Object.keys(rules).length > 0) {
+    blocks.push(serializeCssRules(rules));
+  }
+
   return blocks.length > 0 ? `${blocks.join("\n\n")}\n` : undefined;
 }
 
@@ -53,7 +62,14 @@ function collectCssVars(
   item: RegistryItem,
   visited: Set<string>,
   collected: Map<RegistryCssVarScope, Map<string, string>>,
+  rules: CssRules,
 ) {
+  for (const [selector, rule] of Object.entries(item.css ?? {})) {
+    if (!(selector in rules)) {
+      rules[selector] = rule;
+    }
+  }
+
   for (const [scope] of cssVarSelectors) {
     for (const [name, value] of Object.entries(item.cssVars?.[scope] ?? {})) {
       const variables = collected.get(scope) ?? new Map<string, string>();
@@ -75,7 +91,7 @@ function collectCssVars(
     const dependencyItem = getRegistryItem(dependencyName);
 
     if (dependencyItem) {
-      collectCssVars(dependencyItem, visited, collected);
+      collectCssVars(dependencyItem, visited, collected, rules);
     }
   }
 }

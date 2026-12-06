@@ -31,7 +31,7 @@ export default function FacetLayout({ children }: { children: ReactNode }) {
           </span>
           <nav className="ms-auto flex items-center gap-4 text-sm whitespace-nowrap text-muted-foreground sm:gap-5">
             <Link
-              href="/components"
+              href="/facet/components"
               className="outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               Components

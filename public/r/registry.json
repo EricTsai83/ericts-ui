@@ -1738,7 +1738,7 @@
       "name": "use-scroll-anchor",
       "type": "registry:hook",
       "title": "useScrollAnchor",
-      "description": "A client-safe React hook that parks a selected item at a fixed anchor point in a scroll container, with a configurable easing and duration \u2014 the click-to-scroll behavior for navigation panels, command palettes, and step lists.",
+      "description": "A client-safe React hook that parks a selected item at a fixed anchor point in a scroll container, with a configurable easing and duration — the click-to-scroll behavior for navigation panels, command palettes, and step lists.",
       "categories": ["motion"],
       "meta": {
         "tags": [
@@ -1893,6 +1893,297 @@
           "path": "registry/base/ui/playful-bounce.css",
           "type": "registry:file",
           "target": "@ui/playful-bounce.css"
+        }
+      ]
+    },
+    {
+      "name": "facet-theme",
+      "type": "registry:theme",
+      "title": "Facet Theme",
+      "description": "The Facet theme: graphite surfaces, one crimson action, a cream focus ring and square corners, with bevel tokens and utilities that ring every raised surface with four facets. Every Facet component installs it.",
+      "meta": {
+        "tags": ["facet", "theme", "bevel", "tokens"]
+      },
+      "cssVars": {
+        "light": {
+          "radius": "0rem",
+          "background": "oklch(0.94 0.006 90)",
+          "foreground": "oklch(0.2 0.012 268)",
+          "card": "oklch(0.975 0.004 90)",
+          "card-foreground": "oklch(0.2 0.012 268)",
+          "popover": "oklch(0.99 0.002 90)",
+          "popover-foreground": "oklch(0.2 0.012 268)",
+          "primary": "oklch(0.55 0.22 17.6)",
+          "primary-foreground": "oklch(1 0 0)",
+          "secondary": "oklch(0.905 0.008 90)",
+          "secondary-foreground": "oklch(0.2 0.012 268)",
+          "muted": "oklch(0.915 0.007 90)",
+          "muted-foreground": "oklch(0.46 0.012 268)",
+          "accent": "oklch(0.875 0.009 90)",
+          "accent-foreground": "oklch(0.2 0.012 268)",
+          "destructive": "oklch(0.53 0.17 40)",
+          "border": "oklch(0.86 0.01 90)",
+          "input": "oklch(0.8 0.012 90)",
+          "ring": "oklch(0.36 0.03 268)",
+          "chart-1": "oklch(0.55 0.22 17.6)",
+          "chart-2": "oklch(0.36 0.03 268)",
+          "chart-3": "oklch(0.55 0.08 250)",
+          "chart-4": "oklch(0.53 0.17 40)",
+          "chart-5": "oklch(0.7 0.012 268)",
+          "sidebar": "oklch(0.975 0.004 90)",
+          "sidebar-foreground": "oklch(0.2 0.012 268)",
+          "sidebar-primary": "oklch(0.55 0.22 17.6)",
+          "sidebar-primary-foreground": "oklch(1 0 0)",
+          "sidebar-accent": "oklch(0.875 0.009 90)",
+          "sidebar-accent-foreground": "oklch(0.2 0.012 268)",
+          "sidebar-border": "oklch(0.86 0.01 90)",
+          "sidebar-ring": "oklch(0.36 0.03 268)",
+          "bevel": "3px",
+          "bevel-top": "oklch(1 0 0 / 0.75)",
+          "bevel-left": "oklch(1 0 0 / 0.4)",
+          "bevel-right": "oklch(0.2 0.02 268 / 0.08)",
+          "bevel-bottom": "oklch(0.2 0.02 268 / 0.16)"
+        },
+        "dark": {
+          "radius": "0rem",
+          "background": "oklch(0.155 0.006 265)",
+          "foreground": "oklch(0.97 0.004 95)",
+          "card": "oklch(0.205 0.008 268)",
+          "card-foreground": "oklch(0.97 0.004 95)",
+          "popover": "oklch(0.225 0.009 268)",
+          "popover-foreground": "oklch(0.97 0.004 95)",
+          "primary": "oklch(0.586 0.222 17.6)",
+          "primary-foreground": "oklch(1 0 0)",
+          "secondary": "oklch(0.29 0.011 268)",
+          "secondary-foreground": "oklch(0.97 0.004 95)",
+          "muted": "oklch(0.13 0.006 265)",
+          "muted-foreground": "oklch(0.72 0.008 95)",
+          "accent": "oklch(0.33 0.012 268)",
+          "accent-foreground": "oklch(0.97 0.004 95)",
+          "destructive": "oklch(0.72 0.16 45)",
+          "border": "oklch(0.3 0.012 268)",
+          "input": "oklch(0.36 0.014 268)",
+          "ring": "oklch(0.95 0.037 90.1)",
+          "chart-1": "oklch(0.586 0.222 17.6)",
+          "chart-2": "oklch(0.95 0.037 90.1)",
+          "chart-3": "oklch(0.62 0.07 250)",
+          "chart-4": "oklch(0.72 0.16 45)",
+          "chart-5": "oklch(0.5 0.012 268)",
+          "sidebar": "oklch(0.205 0.008 268)",
+          "sidebar-foreground": "oklch(0.97 0.004 95)",
+          "sidebar-primary": "oklch(0.586 0.222 17.6)",
+          "sidebar-primary-foreground": "oklch(1 0 0)",
+          "sidebar-accent": "oklch(0.33 0.012 268)",
+          "sidebar-accent-foreground": "oklch(0.97 0.004 95)",
+          "sidebar-border": "oklch(0.3 0.012 268)",
+          "sidebar-ring": "oklch(0.95 0.037 90.1)",
+          "bevel": "3px",
+          "bevel-top": "oklch(1 0 0 / 0.2)",
+          "bevel-left": "oklch(1 0 0 / 0.09)",
+          "bevel-right": "oklch(0 0 0 / 0.22)",
+          "bevel-bottom": "oklch(0 0 0 / 0.42)"
+        }
+      },
+      "css": {
+        "@utility bevel": {
+          "&::before": {
+            "content": "\"\"",
+            "position": "absolute",
+            "inset": "0",
+            "border-radius": "inherit",
+            "border-style": "solid",
+            "border-width": "var(--bevel, 0px)",
+            "border-color": "var(--bevel-top, transparent) var(--bevel-right, transparent) var(--bevel-bottom, transparent) var(--bevel-left, transparent)",
+            "pointer-events": "none"
+          }
+        },
+        "@utility bevel-inset": {
+          "&::before": {
+            "content": "\"\"",
+            "position": "absolute",
+            "inset": "0",
+            "border-radius": "inherit",
+            "border-style": "solid",
+            "border-width": "var(--bevel, 0px)",
+            "border-color": "var(--bevel-bottom, transparent) var(--bevel-left, transparent) var(--bevel-top, transparent) var(--bevel-right, transparent)",
+            "pointer-events": "none"
+          }
+        },
+        "@utility bevel-field": {
+          "border-style": "solid",
+          "border-width": "var(--bevel, 1px)",
+          "border-color": "var(--bevel-bottom, var(--input)) var(--bevel-left, var(--input)) var(--bevel-top, var(--input)) var(--bevel-right, var(--input))"
+        }
+      }
+    },
+    {
+      "name": "facet-button",
+      "type": "registry:ui",
+      "title": "Facet Button",
+      "description": "The default Button as a Facet tile: same variants, sizes and props. Solid variants stand on four bevelled facets and sink while pressed.",
+      "categories": ["action"],
+      "meta": {
+        "tags": ["facet", "button", "bevel", "tile"]
+      },
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
+      "files": [
+        {
+          "path": "registry/facet/ui/facet-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/facet-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "facet-badge",
+      "type": "registry:ui",
+      "title": "Facet Badge",
+      "description": "The default Badge as a small Facet tile, squared to the theme's corners.",
+      "categories": ["display"],
+      "meta": {
+        "tags": ["facet", "badge", "status", "bevel"]
+      },
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
+      "files": [
+        {
+          "path": "registry/facet/ui/facet-badge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/facet-badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "facet-input",
+      "type": "registry:ui",
+      "title": "Facet Input",
+      "description": "The default Input sunk into the page as a well, its own border carrying the inverted Facet bevels.",
+      "categories": ["form"],
+      "meta": {
+        "tags": ["facet", "input", "field", "bevel"]
+      },
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
+      "files": [
+        {
+          "path": "registry/facet/ui/facet-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/facet-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "facet-textarea",
+      "type": "registry:ui",
+      "title": "Facet Textarea",
+      "description": "The default Textarea sunk into the page as a well, like Facet Input.",
+      "categories": ["form"],
+      "meta": {
+        "tags": ["facet", "textarea", "field", "bevel"]
+      },
+      "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
+      "files": [
+        {
+          "path": "registry/facet/ui/facet-textarea.tsx",
+          "type": "registry:ui",
+          "target": "@ui/facet-textarea.tsx"
+        }
+      ]
+    },
+    {
+      "name": "facet-tabs",
+      "type": "registry:ui",
+      "title": "Facet Tabs",
+      "description": "The default Tabs on Facet: the track is a well sunk into the page and the active tab is a tile raised out of it.",
+      "categories": ["navigation"],
+      "meta": {
+        "tags": ["facet", "tabs", "segmented", "bevel"]
+      },
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
+      "files": [
+        {
+          "path": "registry/facet/ui/facet-tabs.tsx",
+          "type": "registry:ui",
+          "target": "@ui/facet-tabs.tsx"
+        }
+      ]
+    },
+    {
+      "name": "facet-toggle",
+      "type": "registry:ui",
+      "title": "Facet Toggle",
+      "description": "The default Toggle on Facet: pressing it sinks it into the page.",
+      "categories": ["form"],
+      "meta": {
+        "tags": ["facet", "toggle", "pressed", "bevel"]
+      },
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
+      "files": [
+        {
+          "path": "registry/facet/ui/facet-toggle.tsx",
+          "type": "registry:ui",
+          "target": "@ui/facet-toggle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "facet-toggle-group",
+      "type": "registry:ui",
+      "title": "Facet Toggle Group",
+      "description": "The default Toggle Group built from Facet Toggles, each a tile that sinks when pressed.",
+      "categories": ["form"],
+      "meta": {
+        "tags": ["facet", "toggle-group", "toolbar", "bevel"]
+      },
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": [
+        "https://ui.ericts.com/r/facet-theme.json",
+        "https://ui.ericts.com/r/facet-toggle.json"
+      ],
+      "files": [
+        {
+          "path": "registry/facet/ui/facet-toggle-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/facet-toggle-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "facet-kbd",
+      "type": "registry:ui",
+      "title": "Facet Kbd",
+      "description": "The default Kbd as a Facet keycap.",
+      "categories": ["display"],
+      "meta": {
+        "tags": ["facet", "kbd", "shortcut", "keycap", "bevel"]
+      },
+      "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
+      "files": [
+        {
+          "path": "registry/facet/ui/facet-kbd.tsx",
+          "type": "registry:ui",
+          "target": "@ui/facet-kbd.tsx"
+        }
+      ]
+    },
+    {
+      "name": "facet-card",
+      "type": "registry:ui",
+      "title": "Facet Card",
+      "description": "A card as a Facet tile: one flat face for its content, ringed by four bevelled facets. The parts follow the shadcn Card.",
+      "categories": ["layout"],
+      "meta": {
+        "tags": ["facet", "card", "surface", "bevel"]
+      },
+      "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
+      "files": [
+        {
+          "path": "registry/facet/ui/facet-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/facet-card.tsx"
         }
       ]
     }

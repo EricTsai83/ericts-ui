@@ -1,5 +1,7 @@
+import { serializeCssRules, type CssRules } from "@/lib/css-rules";
+
 /**
- * Facet is a theme, not a component set: the shadcn tokens, set to graphite,
+ * The Facet theme: the shadcn tokens, set to graphite,
  * one crimson action, a cream focus ring and square corners, plus the bevel
  * tokens that ring every raised surface with four facets. Light falls from
  * the upper left, and that is decided here, once: a component only says
@@ -9,8 +11,8 @@
  *
  * This file is the only copy of the values. The /facet section applies them,
  * the install snippet is printed from them, and the contrast test reads them,
- * so the three can never disagree. The bevel utilities themselves live in
- * app/globals.css, which a test keeps identical to `bevelUtilitiesCss`.
+ * so the three can never disagree. The same goes for the bevel utilities,
+ * which the facet-theme registry item and app/globals.css also carry.
  */
 export type FacetThemeTokens = Record<string, string>;
 
@@ -116,46 +118,47 @@ export const facetRamp = [
   { token: "accent", role: "Hover" },
 ] as const;
 
+function facetOverlay(
+  top: string,
+  right: string,
+  bottom: string,
+  left: string,
+) {
+  const edge = (side: string) => `var(--bevel-${side}, transparent)`;
+
+  return {
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      inset: "0",
+      "border-radius": "inherit",
+      "border-style": "solid",
+      "border-width": "var(--bevel, 0px)",
+      "border-color": [top, right, bottom, left].map(edge).join(" "),
+      "pointer-events": "none",
+    },
+  };
+}
+
 /**
- * The bevel utilities, exactly as app/globals.css declares them. A shadcn
- * project does not have them, so the install snippet carries them.
+ * The bevel utilities, in the shape of a registry item's `css` field. The
+ * facet-theme registry item, the manual install snippet, and app/globals.css
+ * all carry these, and tests keep the three identical.
  */
-export const bevelUtilitiesCss = `@utility bevel {
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border-style: solid;
-    border-width: var(--bevel, 0px);
-    border-color: var(--bevel-top, transparent) var(--bevel-right, transparent)
-      var(--bevel-bottom, transparent) var(--bevel-left, transparent);
-    pointer-events: none;
-  }
-}
+export const bevelUtilities = {
+  "@utility bevel": facetOverlay("top", "right", "bottom", "left"),
+  "@utility bevel-inset": facetOverlay("bottom", "left", "top", "right"),
+  "@utility bevel-field": {
+    "border-style": "solid",
+    "border-width": "var(--bevel, 1px)",
+    "border-color": ["bottom", "left", "top", "right"]
+      .map((side) => `var(--bevel-${side}, var(--input))`)
+      .join(" "),
+  },
+} satisfies CssRules;
 
-@utility bevel-inset {
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border-style: solid;
-    border-width: var(--bevel, 0px);
-    border-color: var(--bevel-bottom, transparent)
-      var(--bevel-left, transparent) var(--bevel-top, transparent)
-      var(--bevel-right, transparent);
-    pointer-events: none;
-  }
-}
-
-@utility bevel-field {
-  border-style: solid;
-  border-width: var(--bevel, 1px);
-  border-color: var(--bevel-bottom, var(--input))
-    var(--bevel-left, var(--input)) var(--bevel-top, var(--input))
-    var(--bevel-right, var(--input));
-}`;
+/** The bevel utilities as CSS text. */
+export const bevelUtilitiesCss = serializeCssRules(bevelUtilities);
 
 function declarations(tokens: FacetThemeTokens, indent: string) {
   return Object.entries(tokens)
