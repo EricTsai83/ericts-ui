@@ -1,0 +1,87 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "facet-button",
+  "title": "Facet Button",
+  "description": "A button drawn as a low-poly solid, with a darker wedge closing its far end that widens on hover. Primary for the one action on a surface, neutral for the rest, in three sizes.",
+  "registryDependencies": [
+    "https://ui.ericts.com/r/facet-plate.json"
+  ],
+  "files": [
+    {
+      "path": "registry/facet/ui/facet-button.tsx",
+      "content": "import type { ComponentProps } from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nimport { FacetSolid, type FacetTone } from \"./facet-plate\";\n\nexport type FacetButtonSize = \"sm\" | \"md\" | \"lg\";\n\nexport interface FacetButtonProps extends ComponentProps<\"button\"> {\n  /** `primary` is the one action on a surface; `neutral` is everything else. */\n  tone?: FacetTone;\n  size?: FacetButtonSize;\n}\n\n/**\n * Each size: the button's box (its end padding keeps the label clear of the\n * wedge), the solid's cut and rim, and the wedge's width at rest and on hover.\n */\nconst sizeClassNames: Record<\n  FacetButtonSize,\n  { root: string; solid: string; wedge: string }\n> = {\n  sm: {\n    root: \"h-9 gap-1.5 ps-3.5 pe-[calc(0.875rem+12px)] text-sm\",\n    solid: \"[--facet-cut:7px] [--facet-edge:1px]\",\n    wedge:\n      \"[--facet-wedge:12px] group-enabled/facet-button:group-hover/facet-button:[--facet-wedge:17px]\",\n  },\n  md: {\n    root: \"h-11 gap-2 ps-5 pe-[calc(1.25rem+14px)] text-[15px]\",\n    solid: \"[--facet-cut:11px] [--facet-edge:2px]\",\n    wedge:\n      \"[--facet-wedge:22px] group-enabled/facet-button:group-hover/facet-button:[--facet-wedge:28px]\",\n  },\n  lg: {\n    root: \"h-[54px] gap-2.5 ps-7 pe-[calc(1.75rem+18px)] text-base\",\n    solid: \"[--facet-cut:13px] [--facet-edge:2px]\",\n    wedge:\n      \"[--facet-wedge:30px] group-enabled/facet-button:group-hover/facet-button:[--facet-wedge:38px]\",\n  },\n};\n\n/**\n * A button drawn as a Facet solid, with a darker wedge closing its far end\n * that widens on hover. The wedge moves by `translate` alone, so hovering\n * never repaints the face, and the face keeps its colour so the label keeps\n * its contrast.\n */\nexport function FacetButton({\n  tone = \"primary\",\n  size = \"md\",\n  type = \"button\",\n  className,\n  children,\n  ...props\n}: FacetButtonProps) {\n  const sizes = sizeClassNames[size];\n\n  return (\n    <button\n      type={type}\n      data-slot=\"facet-button\"\n      data-tone={tone}\n      className={cn(\n        \"group/facet-button relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold tracking-[-0.005em] whitespace-nowrap transition-[translate] duration-150 select-none\",\n        \"outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-facet-accent\",\n        \"enabled:active:translate-y-px motion-reduce:enabled:active:translate-y-0\",\n        \"disabled:cursor-not-allowed disabled:opacity-50\",\n        \"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n        tone === \"primary\"\n          ? \"text-facet-primary-foreground\"\n          : \"text-facet-foreground\",\n        sizes.root,\n        className,\n      )}\n      {...props}\n    >\n      <FacetSolid tone={tone} face=\"flat\" className={sizes.solid}>\n        <span\n          aria-hidden=\"true\"\n          data-slot=\"facet-button-wedge\"\n          className={cn(\n            \"absolute inset-y-0 right-0 w-16 translate-x-[calc(4rem-var(--facet-wedge))] skew-x-[-14deg] transition-[translate] duration-[220ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none\",\n            tone === \"primary\"\n              ? \"bg-facet-primary-shade\"\n              : \"bg-facet-solid-face\",\n            sizes.wedge,\n          )}\n        />\n      </FacetSolid>\n      {children}\n    </button>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/facet-button.tsx"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-facet-background": "var(--facet-background)",
+      "color-facet-foreground": "var(--facet-foreground)",
+      "color-facet-muted-foreground": "var(--facet-muted-foreground)",
+      "color-facet-accent": "var(--facet-accent)",
+      "color-facet-primary": "var(--facet-primary)",
+      "color-facet-primary-foreground": "var(--facet-primary-foreground)",
+      "color-facet-primary-shade": "var(--facet-primary-shade)",
+      "color-facet-solid-face-lit": "var(--facet-solid-face-lit)",
+      "color-facet-solid-face": "var(--facet-solid-face)"
+    },
+    "light": {
+      "facet-background": "oklch(0.155 0.006 265)",
+      "facet-foreground": "oklch(0.97 0.001 106.4)",
+      "facet-muted-foreground": "oklch(0.715 0.004 106.5)",
+      "facet-accent": "oklch(0.95 0.037 90.1)",
+      "facet-primary": "oklch(0.586 0.222 17.6)",
+      "facet-primary-foreground": "oklch(1 0 0)",
+      "facet-primary-shade": "oklch(0.5 0.193 17.3)",
+      "facet-primary-top": "oklch(0.72 0.17 18)",
+      "facet-primary-left": "oklch(0.665 0.19 18)",
+      "facet-primary-right": "oklch(0.48 0.18 17)",
+      "facet-primary-bottom": "oklch(0.4 0.155 17)",
+      "facet-solid-top": "oklch(0.38 0.025 269.7)",
+      "facet-solid-left": "oklch(0.342 0.022 270.7)",
+      "facet-solid-right": "oklch(0.277 0.014 267.1)",
+      "facet-solid-bottom": "oklch(0.222 0.01 268.2)",
+      "facet-solid-face-lit": "oklch(0.281 0.011 271)",
+      "facet-solid-face": "oklch(0.253 0.01 276.7)"
+    },
+    "dark": {
+      "facet-background": "oklch(0.155 0.006 265)",
+      "facet-foreground": "oklch(0.97 0.001 106.4)",
+      "facet-muted-foreground": "oklch(0.715 0.004 106.5)",
+      "facet-accent": "oklch(0.95 0.037 90.1)",
+      "facet-primary": "oklch(0.586 0.222 17.6)",
+      "facet-primary-foreground": "oklch(1 0 0)",
+      "facet-primary-shade": "oklch(0.5 0.193 17.3)",
+      "facet-primary-top": "oklch(0.72 0.17 18)",
+      "facet-primary-left": "oklch(0.665 0.19 18)",
+      "facet-primary-right": "oklch(0.48 0.18 17)",
+      "facet-primary-bottom": "oklch(0.4 0.155 17)",
+      "facet-solid-top": "oklch(0.38 0.025 269.7)",
+      "facet-solid-left": "oklch(0.342 0.022 270.7)",
+      "facet-solid-right": "oklch(0.277 0.014 267.1)",
+      "facet-solid-bottom": "oklch(0.222 0.01 268.2)",
+      "facet-solid-face-lit": "oklch(0.281 0.011 271)",
+      "facet-solid-face": "oklch(0.253 0.01 276.7)"
+    }
+  },
+  "meta": {
+    "tags": [
+      "facet",
+      "low-poly",
+      "button",
+      "chamfer",
+      "bevel",
+      "cta"
+    ],
+    "effects": [
+      "hover-wedge",
+      "press",
+      "reduced-motion"
+    ]
+  },
+  "categories": [
+    "action"
+  ],
+  "type": "registry:ui"
+}
