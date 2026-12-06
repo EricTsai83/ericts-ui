@@ -7,6 +7,7 @@ import { getFacetComponentEntries } from "@/lib/facet-site-nav.server";
 import { facetRamp, getFacetThemeCss } from "@/lib/facet-theme";
 import { cn } from "@/lib/utils";
 import { FacetExportDemo } from "@/components/facet-export-demo";
+import { FacetLinkButton } from "@/components/facet-link-button";
 import {
   Cell,
   CellCaption,
@@ -56,10 +57,10 @@ export default function FacetPage() {
               falls.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link href="/facet/components" className={buttonVariants()}>
+              <FacetLinkButton href="/facet/components">
                 Browse components
                 <ArrowRight data-icon="inline-end" aria-hidden="true" />
-              </Link>
+              </FacetLinkButton>
               <Link
                 href="#install"
                 className={buttonVariants({ variant: "outline" })}
