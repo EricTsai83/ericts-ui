@@ -9,6 +9,19 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * the theme decides how each facet catches the light. The facets sit at the
  * surface's edge; the face the text sits on stays one flat colour.
  *
+ * `--bevel` is the facet width for controls and panels; `--bevel-sm` is the
+ * width small parts (badges, keycaps, the xs and sm buttons) switch to with
+ * `[--bevel:var(--bevel-sm)]`, so a 20px chip is not a third frame. Fields
+ * sink with a 1px `--input` edge, which holds 3:1 against every surface, the
+ * shaded facets as an inner shadow, and a lit lower lip, so a well still
+ * reads as sunk on the darkest surfaces.
+ *
+ * Interaction steps are tokens too, so no component mixes its own: a tile's
+ * hover (`--card-hover`, `--secondary-hover`) sits half way from its face to
+ * `--accent`, which is kept for open and highlighted states; the action has
+ * `--primary-hover` and `--primary-active`, and stands on its own
+ * `--bevel-ledge-primary`.
+ *
  * This file is the only copy of the values. The /facet section applies them,
  * the install snippet is printed from them, and the contrast test reads them,
  * so the three can never disagree. The same goes for the bevel utilities,
@@ -32,9 +45,13 @@ const dark = {
   "muted-foreground": "oklch(0.72 0.008 95)",
   accent: "oklch(0.33 0.012 268)",
   "accent-foreground": "oklch(0.97 0.004 95)",
-  destructive: "oklch(0.72 0.16 45)",
+  "card-hover": "oklch(0.268 0.01 268)",
+  "secondary-hover": "oklch(0.31 0.012 268)",
+  "primary-hover": "oklch(0.539 0.204 17.6)",
+  "primary-active": "oklch(0.504 0.191 17.6)",
+  destructive: "oklch(0.76 0.15 45)",
   border: "oklch(0.3 0.012 268)",
-  input: "oklch(0.36 0.014 268)",
+  input: "oklch(0.54 0.014 268)",
   ring: "oklch(0.95 0.037 90.1)",
   "chart-1": "oklch(0.586 0.222 17.6)",
   "chart-2": "oklch(0.95 0.037 90.1)",
@@ -49,11 +66,15 @@ const dark = {
   "sidebar-accent-foreground": "oklch(0.97 0.004 95)",
   "sidebar-border": "oklch(0.3 0.012 268)",
   "sidebar-ring": "oklch(0.95 0.037 90.1)",
-  bevel: "3px",
-  "bevel-top": "oklch(1 0 0 / 0.2)",
-  "bevel-left": "oklch(1 0 0 / 0.09)",
+  bevel: "2px",
+  "bevel-sm": "1px",
+  "bevel-top": "oklch(1 0 0 / 0.26)",
+  "bevel-left": "oklch(1 0 0 / 0.12)",
   "bevel-right": "oklch(0 0 0 / 0.22)",
   "bevel-bottom": "oklch(0 0 0 / 0.42)",
+  "bevel-ledge": "oklch(0 0 0 / 0.55)",
+  "bevel-cast": "oklch(0 0 0 / 0.4)",
+  "bevel-ledge-primary": "oklch(0.322 0.122 17.6)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -72,9 +93,13 @@ const light = {
   "muted-foreground": "oklch(0.46 0.012 268)",
   accent: "oklch(0.875 0.009 90)",
   "accent-foreground": "oklch(0.2 0.012 268)",
-  destructive: "oklch(0.53 0.17 40)",
+  "card-hover": "oklch(0.925 0.007 90)",
+  "secondary-hover": "oklch(0.89 0.009 90)",
+  "primary-hover": "oklch(0.506 0.202 17.6)",
+  "primary-active": "oklch(0.473 0.189 17.6)",
+  destructive: "oklch(0.47 0.17 36)",
   border: "oklch(0.86 0.01 90)",
-  input: "oklch(0.8 0.012 90)",
+  input: "oklch(0.56 0.012 90)",
   ring: "oklch(0.36 0.03 268)",
   "chart-1": "oklch(0.55 0.22 17.6)",
   "chart-2": "oklch(0.36 0.03 268)",
@@ -89,11 +114,15 @@ const light = {
   "sidebar-accent-foreground": "oklch(0.2 0.012 268)",
   "sidebar-border": "oklch(0.86 0.01 90)",
   "sidebar-ring": "oklch(0.36 0.03 268)",
-  bevel: "3px",
+  bevel: "2px",
+  "bevel-sm": "1px",
   "bevel-top": "oklch(1 0 0 / 0.75)",
   "bevel-left": "oklch(1 0 0 / 0.4)",
-  "bevel-right": "oklch(0.2 0.02 268 / 0.08)",
-  "bevel-bottom": "oklch(0.2 0.02 268 / 0.16)",
+  "bevel-right": "oklch(0.2 0.02 268 / 0.11)",
+  "bevel-bottom": "oklch(0.2 0.02 268 / 0.22)",
+  "bevel-ledge": "oklch(0.2 0.02 268 / 0.26)",
+  "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
+  "bevel-ledge-primary": "oklch(0.303 0.121 17.6)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;
@@ -119,10 +148,8 @@ export const facetRamp = [
 ] as const;
 
 function facetOverlay(
-  top: string,
-  right: string,
-  bottom: string,
-  left: string,
+  [top, right, bottom, left]: readonly [string, string, string, string],
+  shadow: string,
 ) {
   const edge = (side: string) => `var(--bevel-${side}, transparent)`;
 
@@ -135,10 +162,28 @@ function facetOverlay(
       "border-style": "solid",
       "border-width": "var(--bevel, 0px)",
       "border-color": [top, right, bottom, left].map(edge).join(" "),
+      "box-shadow": shadow,
       "pointer-events": "none",
+      transition: "inherit",
     },
   };
 }
+
+// Depth beyond the facets, sized from `--bevel` where it is used, so a small
+// part's narrow facets also get a shallower ledge. A raised tile stands on a
+// ledge of `--bevel-ledge` (its side, seen from above) and casts a short soft
+// `--bevel-cast` shadow; a sunk one holds that shadow under its upper lip.
+// Both lists have the same three layers, outer, outer, inset, so a tile that
+// sinks interpolates: its ledge shrinks to nothing as the face drops.
+const bevelWidth = "var(--bevel, 0px)";
+const noShadow = "0 0 0 0 transparent";
+const raisedShadow = [
+  `0 ${bevelWidth} 0 var(--bevel-ledge, transparent)`,
+  `0 calc(${bevelWidth} * 2) calc(${bevelWidth} * 3) calc(${bevelWidth} * -1) var(--bevel-cast, transparent)`,
+  `inset ${noShadow}`,
+].join(", ");
+const sunkShadow = `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) var(--bevel-cast, transparent)`;
+const sunkOverlayShadow = [noShadow, noShadow, sunkShadow].join(", ");
 
 /**
  * The bevel utilities, in the shape of a registry item's `css` field. The
@@ -146,14 +191,24 @@ function facetOverlay(
  * all carry these, and tests keep the three identical.
  */
 export const bevelUtilities = {
-  "@utility bevel": facetOverlay("top", "right", "bottom", "left"),
-  "@utility bevel-inset": facetOverlay("bottom", "left", "top", "right"),
+  "@utility bevel": facetOverlay(
+    ["top", "right", "bottom", "left"],
+    raisedShadow,
+  ),
+  "@utility bevel-inset": facetOverlay(
+    ["bottom", "left", "top", "right"],
+    sunkOverlayShadow,
+  ),
   "@utility bevel-field": {
     "border-style": "solid",
-    "border-width": "var(--bevel, 1px)",
-    "border-color": ["bottom", "left", "top", "right"]
-      .map((side) => `var(--bevel-${side}, var(--input))`)
-      .join(" "),
+    "border-width": "1px",
+    "border-color": "var(--input)",
+    "box-shadow": [
+      "inset 0 var(--bevel, 0px) 0 var(--bevel-bottom, transparent)",
+      "inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent)",
+      "inset 0 -1px 0 var(--bevel-top, transparent)",
+      sunkShadow,
+    ].join(", "),
   },
 } satisfies CssRules;
 

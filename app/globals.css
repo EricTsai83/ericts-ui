@@ -31,11 +31,19 @@
  * colours meet on true diagonals in every browser. With the tokens unset,
  * `bevel` and `bevel-inset` draw nothing and `bevel-field` is a plain 1px
  * border in --input, so a theme without bevels looks exactly as before.
+ * A small part narrows its facets with `[--bevel:var(--bevel-sm)]`.
  *
  * `bevel` raises a surface and `bevel-inset` sinks it. Both draw on a
  * ::before overlay, so the host needs `relative`. `bevel-field` sinks a
- * replaced element (an input or textarea), which cannot host ::before, by
- * drawing on its own border.
+ * replaced element (an input or textarea), which cannot host ::before, with
+ * a 1px --input border, the shaded facets as an inner shadow, and a lit
+ * lower lip.
+ *
+ * Depth comes from two more tokens, sized from --bevel where they are used:
+ * a raised surface stands on a --bevel-ledge (its side, seen from above) and
+ * casts a short soft --bevel-cast shadow; a sunk one holds --bevel-cast under
+ * its upper lip. Unset, both draw nothing. The overlay inherits its host's
+ * transition, so the facets and ledge move with the host's colour and lift.
  */
 @utility bevel {
   &::before {
@@ -47,7 +55,13 @@
     border-width: var(--bevel, 0px);
     border-color: var(--bevel-top, transparent) var(--bevel-right, transparent)
       var(--bevel-bottom, transparent) var(--bevel-left, transparent);
+    box-shadow:
+      0 var(--bevel, 0px) 0 var(--bevel-ledge, transparent),
+      0 calc(var(--bevel, 0px) * 2) calc(var(--bevel, 0px) * 3)
+        calc(var(--bevel, 0px) * -1) var(--bevel-cast, transparent),
+      inset 0 0 0 0 transparent;
     pointer-events: none;
+    transition: inherit;
   }
 }
 
@@ -62,16 +76,26 @@
     border-color: var(--bevel-bottom, transparent)
       var(--bevel-left, transparent) var(--bevel-top, transparent)
       var(--bevel-right, transparent);
+    box-shadow:
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2)
+        var(--bevel-cast, transparent);
     pointer-events: none;
+    transition: inherit;
   }
 }
 
 @utility bevel-field {
   border-style: solid;
-  border-width: var(--bevel, 1px);
-  border-color: var(--bevel-bottom, var(--input))
-    var(--bevel-left, var(--input)) var(--bevel-top, var(--input))
-    var(--bevel-right, var(--input));
+  border-width: 1px;
+  border-color: var(--input);
+  box-shadow:
+    inset 0 var(--bevel, 0px) 0 var(--bevel-bottom, transparent),
+    inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent),
+    inset 0 -1px 0 var(--bevel-top, transparent),
+    inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2)
+      var(--bevel-cast, transparent);
 }
 
 @theme inline {

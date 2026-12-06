@@ -20,9 +20,13 @@
       "muted-foreground": "oklch(0.46 0.012 268)",
       "accent": "oklch(0.875 0.009 90)",
       "accent-foreground": "oklch(0.2 0.012 268)",
-      "destructive": "oklch(0.53 0.17 40)",
+      "card-hover": "oklch(0.925 0.007 90)",
+      "secondary-hover": "oklch(0.89 0.009 90)",
+      "primary-hover": "oklch(0.506 0.202 17.6)",
+      "primary-active": "oklch(0.473 0.189 17.6)",
+      "destructive": "oklch(0.47 0.17 36)",
       "border": "oklch(0.86 0.01 90)",
-      "input": "oklch(0.8 0.012 90)",
+      "input": "oklch(0.56 0.012 90)",
       "ring": "oklch(0.36 0.03 268)",
       "chart-1": "oklch(0.55 0.22 17.6)",
       "chart-2": "oklch(0.36 0.03 268)",
@@ -37,11 +41,15 @@
       "sidebar-accent-foreground": "oklch(0.2 0.012 268)",
       "sidebar-border": "oklch(0.86 0.01 90)",
       "sidebar-ring": "oklch(0.36 0.03 268)",
-      "bevel": "3px",
+      "bevel": "2px",
+      "bevel-sm": "1px",
       "bevel-top": "oklch(1 0 0 / 0.75)",
       "bevel-left": "oklch(1 0 0 / 0.4)",
-      "bevel-right": "oklch(0.2 0.02 268 / 0.08)",
-      "bevel-bottom": "oklch(0.2 0.02 268 / 0.16)"
+      "bevel-right": "oklch(0.2 0.02 268 / 0.11)",
+      "bevel-bottom": "oklch(0.2 0.02 268 / 0.22)",
+      "bevel-ledge": "oklch(0.2 0.02 268 / 0.26)",
+      "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
+      "bevel-ledge-primary": "oklch(0.303 0.121 17.6)"
     },
     "dark": {
       "radius": "0rem",
@@ -59,9 +67,13 @@
       "muted-foreground": "oklch(0.72 0.008 95)",
       "accent": "oklch(0.33 0.012 268)",
       "accent-foreground": "oklch(0.97 0.004 95)",
-      "destructive": "oklch(0.72 0.16 45)",
+      "card-hover": "oklch(0.268 0.01 268)",
+      "secondary-hover": "oklch(0.31 0.012 268)",
+      "primary-hover": "oklch(0.539 0.204 17.6)",
+      "primary-active": "oklch(0.504 0.191 17.6)",
+      "destructive": "oklch(0.76 0.15 45)",
       "border": "oklch(0.3 0.012 268)",
-      "input": "oklch(0.36 0.014 268)",
+      "input": "oklch(0.54 0.014 268)",
       "ring": "oklch(0.95 0.037 90.1)",
       "chart-1": "oklch(0.586 0.222 17.6)",
       "chart-2": "oklch(0.95 0.037 90.1)",
@@ -76,11 +88,15 @@
       "sidebar-accent-foreground": "oklch(0.97 0.004 95)",
       "sidebar-border": "oklch(0.3 0.012 268)",
       "sidebar-ring": "oklch(0.95 0.037 90.1)",
-      "bevel": "3px",
-      "bevel-top": "oklch(1 0 0 / 0.2)",
-      "bevel-left": "oklch(1 0 0 / 0.09)",
+      "bevel": "2px",
+      "bevel-sm": "1px",
+      "bevel-top": "oklch(1 0 0 / 0.26)",
+      "bevel-left": "oklch(1 0 0 / 0.12)",
       "bevel-right": "oklch(0 0 0 / 0.22)",
-      "bevel-bottom": "oklch(0 0 0 / 0.42)"
+      "bevel-bottom": "oklch(0 0 0 / 0.42)",
+      "bevel-ledge": "oklch(0 0 0 / 0.55)",
+      "bevel-cast": "oklch(0 0 0 / 0.4)",
+      "bevel-ledge-primary": "oklch(0.322 0.122 17.6)"
     }
   },
   "css": {
@@ -93,7 +109,9 @@
         "border-style": "solid",
         "border-width": "var(--bevel, 0px)",
         "border-color": "var(--bevel-top, transparent) var(--bevel-right, transparent) var(--bevel-bottom, transparent) var(--bevel-left, transparent)",
-        "pointer-events": "none"
+        "box-shadow": "0 var(--bevel, 0px) 0 var(--bevel-ledge, transparent), 0 calc(var(--bevel, 0px) * 2) calc(var(--bevel, 0px) * 3) calc(var(--bevel, 0px) * -1) var(--bevel-cast, transparent), inset 0 0 0 0 transparent",
+        "pointer-events": "none",
+        "transition": "inherit"
       }
     },
     "@utility bevel-inset": {
@@ -105,13 +123,16 @@
         "border-style": "solid",
         "border-width": "var(--bevel, 0px)",
         "border-color": "var(--bevel-bottom, transparent) var(--bevel-left, transparent) var(--bevel-top, transparent) var(--bevel-right, transparent)",
-        "pointer-events": "none"
+        "box-shadow": "0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2) var(--bevel-cast, transparent)",
+        "pointer-events": "none",
+        "transition": "inherit"
       }
     },
     "@utility bevel-field": {
       "border-style": "solid",
-      "border-width": "var(--bevel, 1px)",
-      "border-color": "var(--bevel-bottom, var(--input)) var(--bevel-left, var(--input)) var(--bevel-top, var(--input)) var(--bevel-right, var(--input))"
+      "border-width": "1px",
+      "border-color": "var(--input)",
+      "box-shadow": "inset 0 var(--bevel, 0px) 0 var(--bevel-bottom, transparent), inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent), inset 0 -1px 0 var(--bevel-top, transparent), inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2) var(--bevel-cast, transparent)"
     }
   },
   "meta": {

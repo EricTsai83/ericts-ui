@@ -27,9 +27,8 @@ function parseOklch(value: string): Oklch {
   return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
 
-/** WCAG relative luminance of an oklch colour, clamped to sRGB. */
-function luminance(value: string) {
-  const [L, C, h] = parseOklch(value);
+/** Linear sRGB channels of an oklch colour, clamped to the gamut. */
+function linearRgb([L, C, h]: Oklch): [number, number, number] {
   const a = C * Math.cos((h * Math.PI) / 180);
   const b = C * Math.sin((h * Math.PI) / 180);
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
@@ -41,15 +40,45 @@ function luminance(value: string) {
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
   ].map((channel) => Math.min(1, Math.max(0, channel)));
 
+  return [red, green, blue];
+}
+
+const encode = (channel: number) =>
+  channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055;
+const decode = (channel: number) =>
+  channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+
+/** WCAG relative luminance of linear sRGB channels. */
+function luminanceOf([red, green, blue]: [number, number, number]) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-function contrast(first: string, second: string) {
-  const [high, low] = [luminance(first), luminance(second)].sort(
-    (x, y) => y - x,
-  );
+/** WCAG relative luminance of an oklch colour, clamped to sRGB. */
+function luminance(value: string) {
+  return luminanceOf(linearRgb(parseOklch(value)));
+}
+
+function ratio(first: number, second: number) {
+  const [high, low] = [first, second].sort((x, y) => y - x);
 
   return (high + 0.05) / (low + 0.05);
+}
+
+function contrast(first: string, second: string) {
+  return ratio(luminance(first), luminance(second));
+}
+
+/**
+ * `fill` at `alpha` laid over `surface`, as the browser composites it: in
+ * gamma-encoded sRGB. Returns linear channels.
+ */
+function composite(fill: string, alpha: number, surface: string) {
+  const top = linearRgb(parseOklch(fill)).map(encode);
+  const bottom = linearRgb(parseOklch(surface)).map(encode);
+
+  return top.map((channel, index) =>
+    decode(channel * alpha + bottom[index] * (1 - alpha)),
+  ) as [number, number, number];
 }
 
 /** [text, surface, minimum ratio] */
@@ -68,12 +97,33 @@ const pairings = [
   ["muted-foreground", "popover", 4.5],
   ["muted-foreground", "secondary", 4.5],
   ["primary-foreground", "primary", 4.5],
+  ["primary-foreground", "primary-hover", 4.5],
+  ["primary-foreground", "primary-active", 4.5],
+  ["card-foreground", "card-hover", 7],
+  ["secondary-foreground", "secondary-hover", 7],
   ["sidebar-primary-foreground", "sidebar-primary", 4.5],
   ["primary", "background", 3],
   ["destructive", "background", 4.5],
   ["destructive", "card", 4.5],
   ["ring", "background", 3],
   ["ring", "card", 3],
+  ["ring", "popover", 3],
+  // A field's edge is all that marks it (WCAG 1.4.11).
+  ["input", "background", 3],
+  ["input", "card", 3],
+  ["input", "popover", 3],
+  ["input", "muted", 3],
+] as const;
+
+/**
+ * The tinted faces the components paint: [label, light alpha, dark alpha].
+ * Destructive text sits on its own tint, at rest and on hover, over the page,
+ * a card, and the sunk wells previews and trays sit in. Keep these in step with the `bg-destructive/N` classes in
+ * facet-button and facet-badge.
+ */
+const destructiveTints = [
+  ["rest", 0.08, 0.12],
+  ["hover", 0.14, 0.18],
 ] as const;
 
 const modes = Object.keys(facetTheme) as FacetThemeMode[];
@@ -158,6 +208,41 @@ describe("Facet theme", () => {
         );
       },
     );
+
+    it.each(destructiveTints)(
+      `${mode}: destructive text on its %s tint reaches 4.5:1`,
+      (_, lightAlpha, darkAlpha) => {
+        const tokens: Record<string, string> = facetTheme[mode];
+        const alpha = mode === "light" ? lightAlpha : darkAlpha;
+
+        for (const surface of ["background", "card", "muted", "popover"]) {
+          const face = composite(tokens.destructive, alpha, tokens[surface]);
+
+          expect(
+            ratio(luminance(tokens.destructive), luminanceOf(face)),
+            surface,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      },
+    );
+
+    it(`${mode}: each hover sits between its face and the accent`, () => {
+      const tokens: Record<string, string> = facetTheme[mode];
+      const lightness = (token: string) => parseOklch(tokens[token])[0];
+      const accent = lightness("accent");
+
+      for (const face of ["card", "secondary"]) {
+        const [low, high] = [lightness(face), accent].sort((a, b) => a - b);
+        const hover = lightness(`${face}-hover`);
+
+        expect(hover, face).toBeGreaterThan(low);
+        expect(hover, face).toBeLessThan(high);
+      }
+      expect(lightness("primary-hover")).toBeLessThan(lightness("primary"));
+      expect(lightness("primary-active")).toBeLessThan(
+        lightness("primary-hover"),
+      );
+    });
 
     it(`${mode}: every step of the ramp is its own shade`, () => {
       const tokens: Record<string, string> = facetTheme[mode];
