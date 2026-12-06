@@ -11,6 +11,10 @@
  * once, and letting go on it commits in the same frame, so a toggle being
  * turned on never rises before it settles. Letting go elsewhere cancels and
  * it eases back up.
+ *
+ * The flat variant keeps clear facets at rest, so a toggle turned off fades
+ * its facets out with its floor. Without them the facets would vanish in a
+ * frame while the floor faded, a dark tile with no edge for 100ms.
  */
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -22,7 +26,8 @@ const toggleVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-transparent hover:bg-accent/50",
+        default:
+          "bg-transparent before:pointer-events-none before:absolute before:inset-0 before:border-[length:var(--bevel,0px)] before:border-transparent before:content-[''] before:[transition:inherit] hover:bg-accent/50",
         outline:
           "bevel bg-card hover:bg-(--card-hover) active:translate-y-(--bevel) data-pressed:translate-y-(--bevel)",
       },
