@@ -32,23 +32,23 @@ import { CopyButton } from "@/registry/base/ui/copy-button";
 export const metadata: Metadata = {
   title: "Facet",
   description:
-    "Facet is a theme for ericts/ui: glazed colours, softly squared corners, and an elevation scale that draws every raised surface as a tile.",
+    "Facet is a theme for ericts/ui: every surface a flat face ringed by four bevelled facets, in graphite, crimson and cream.",
 };
 
 const themeCss = getFacetThemeCss();
 
 const rules = [
   {
-    title: "Glazed faces",
-    body: "Every surface is one flat colour. Nothing sits under the text but that colour, so nothing competes with it.",
+    title: "A flat face for the text",
+    body: "Every surface keeps one flat colour where its content sits. Nothing passes under the text but that colour.",
   },
   {
-    title: "Tile edges",
-    body: "A raised surface has a lit top edge and a shaded bottom edge, drawn inside its border and clear of its text.",
+    title: "Four facets at the edge",
+    body: "The face is ringed by four bevels that meet on true diagonals, so each surface reads as a cut tile.",
   },
   {
-    title: "Lit from above",
-    body: "Light is set once, in the elevation tokens. A component only says how high it sits; the theme draws the edges.",
+    title: "Raised or sunk",
+    body: "Controls and cards stand up from the page; fields and tracks sink into it. A press turns a tile inside out.",
   },
   {
     title: "One action colour",
@@ -81,7 +81,7 @@ const toneClassName = {
 const sectionClassName = "mx-auto w-full max-w-6xl px-4 sm:px-8";
 const headingClassName =
   "max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl";
-const tileClassName = "rounded-xl border bg-card shadow-sm";
+const tileClassName = "relative bg-card bevel [--bevel:5px]";
 
 export default function FacetPage() {
   return (
@@ -97,13 +97,13 @@ export default function FacetPage() {
             A theme for ericts/ui
           </p>
           <h1 className="mt-5 max-w-3xl text-5xl leading-none font-semibold tracking-[-0.045em] text-balance sm:text-7xl">
-            Glazed tiles, lit from above.
+            Cut like a tile, read like a page.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">
-            Facet is a theme, not a component set. It gives the shadcn tokens
-            glazed colours, softly squared corners, and an elevation scale that
-            draws every raised surface as a tile. Components that use the tokens
-            take the look with no change to their code.
+            Facet is a theme, not a component set. Every surface is a flat face
+            ringed by four bevelled facets: the text sits on the face, and the
+            facets catch the light. Where the light comes from is the
+            theme&apos;s call, made once in its tokens.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <Link
@@ -125,10 +125,7 @@ export default function FacetPage() {
             </Link>
           </div>
         </div>
-        <div
-          aria-hidden="true"
-          className="grid w-fit grid-cols-4 gap-2.5 rounded-xl border p-2.5"
-        >
+        <div aria-hidden="true" className="grid w-fit grid-cols-4 gap-1.5">
           {wall.map(({ tone, ...tile }, index) => {
             const Icon = "icon" in tile ? tile.icon : null;
 
@@ -136,7 +133,7 @@ export default function FacetPage() {
               <div
                 key={index}
                 className={cn(
-                  "grid size-16 place-items-center rounded-lg shadow-sm sm:size-20",
+                  "bevel relative grid size-16 place-items-center [--bevel:7px] sm:size-20 sm:[--bevel:9px]",
                   toneClassName[tone],
                 )}
               >
@@ -172,14 +169,17 @@ export default function FacetPage() {
       <section className={cn(sectionClassName, "pb-24 sm:pb-32")}>
         <h2 className={headingClassName}>The ramp.</h2>
         <p className="mt-4 max-w-xl text-muted-foreground">
-          Six shades carry every surface and state. Switch the site between
-          light and dark to see both ramps.
+          Six shades, from the wells sunk into the page to the hover on a
+          control. Switch the site between light and dark to see both ramps.
         </p>
         <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {facetRamp.map((step) => (
             <div
               key={step.token}
-              className="flex aspect-[4/3] flex-col justify-end gap-1 rounded-lg border p-4 text-sm shadow-xs"
+              className={cn(
+                "relative flex aspect-[4/3] flex-col justify-end gap-1 p-4 text-sm",
+                step.token === "muted" ? "bevel-inset" : "bevel",
+              )}
               style={{ background: `var(--${step.token})` }}
             >
               <span className="font-medium">{step.role}</span>
@@ -188,11 +188,11 @@ export default function FacetPage() {
           ))}
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <div className="flex items-end rounded-lg bg-primary p-4 text-sm text-primary-foreground shadow-xs">
+          <div className="bevel relative flex items-end bg-primary p-4 text-sm text-primary-foreground">
             <span className="font-medium">Action</span>
             <code className="ms-auto font-mono text-xs">--primary</code>
           </div>
-          <div className="flex items-end rounded-lg border bg-background p-4 text-sm shadow-xs outline-2 outline-offset-2 outline-ring">
+          <div className="bevel relative flex items-end bg-card p-4 text-sm outline-2 outline-offset-2 outline-ring">
             <span className="font-medium">Focus</span>
             <code className="ms-auto font-mono text-xs">--ring</code>
           </div>
@@ -314,13 +314,15 @@ export default function FacetPage() {
       >
         <h2 className={headingClassName}>Install.</h2>
         <p className="mt-4 max-w-xl text-muted-foreground">
-          Paste this into your global CSS. The{" "}
-          <code className="font-mono text-sm">@theme inline</code> block points
-          Tailwind&apos;s shadow scale at the elevation tokens; the rest
-          replaces your <code className="font-mono text-sm">:root</code> and{" "}
-          <code className="font-mono text-sm">.dark</code> values.
+          Paste this into your global CSS. It replaces your{" "}
+          <code className="font-mono text-sm">:root</code> and{" "}
+          <code className="font-mono text-sm">.dark</code> values and adds three
+          utilities. Give a surface{" "}
+          <code className="font-mono text-sm">relative bevel</code> to raise it,{" "}
+          <code className="font-mono text-sm">bevel-inset</code> to sink it, and
+          a text field <code className="font-mono text-sm">bevel-field</code>.
         </p>
-        <div className={cn(tileClassName, "relative mt-8")}>
+        <div className={cn(tileClassName, "mt-8")}>
           <pre className="max-h-[28rem] overflow-auto p-5 pe-14 font-mono text-xs leading-relaxed">
             <code>{themeCss}</code>
           </pre>

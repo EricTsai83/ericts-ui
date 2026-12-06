@@ -1,40 +1,34 @@
 /**
- * Facet is a theme, not a component set: the shadcn tokens, set to flat
- * glazed colours, softly squared corners, and an elevation scale that draws
- * every raised surface as a tile. Any component that reads the semantic
- * tokens and the shadow scale is a Facet component once these are in place.
+ * Facet is a theme, not a component set: the shadcn tokens, set to graphite,
+ * one crimson action, a cream focus ring and square corners, plus the bevel
+ * tokens that ring every raised surface with four facets. Light falls from
+ * the upper left, and that is decided here, once: a component only says
+ * whether it is raised (`bevel`) or sunk (`bevel-inset`, `bevel-field`), and
+ * the theme decides how each facet catches the light. The facets sit at the
+ * surface's edge; the face the text sits on stays one flat colour.
  *
  * This file is the only copy of the values. The /facet section applies them,
  * the install snippet is printed from them, and the contrast test reads them,
- * so the three can never disagree.
- *
- * Light is a theme decision, made once here: it falls from above, so each
- * elevation is a lit top edge, a shaded bottom edge, and a drop under the
- * tile. Components never say where light comes from; they only say how high
- * they sit (`shadow-xs` for a control, `shadow-sm` for a card, `shadow-md`
- * and `shadow-lg` for overlays). The edges sit inside the tile's border box
- * and outside its padding, so they never pass under text.
+ * so the three can never disagree. The bevel utilities themselves live in
+ * app/globals.css, which a test keeps identical to `bevelUtilitiesCss`.
  */
 export type FacetThemeTokens = Record<string, string>;
 
-/** Tailwind shadow levels the theme redraws, each read from `--elevation-*`. */
-export const facetElevations = ["xs", "sm", "md", "lg"] as const;
-
 const dark = {
-  radius: "0.375rem",
+  radius: "0rem",
   background: "oklch(0.155 0.006 265)",
   foreground: "oklch(0.97 0.004 95)",
-  card: "oklch(0.195 0.008 268)",
+  card: "oklch(0.205 0.008 268)",
   "card-foreground": "oklch(0.97 0.004 95)",
   popover: "oklch(0.225 0.009 268)",
   "popover-foreground": "oklch(0.97 0.004 95)",
   primary: "oklch(0.586 0.222 17.6)",
   "primary-foreground": "oklch(1 0 0)",
-  secondary: "oklch(0.26 0.01 268)",
+  secondary: "oklch(0.29 0.011 268)",
   "secondary-foreground": "oklch(0.97 0.004 95)",
-  muted: "oklch(0.225 0.009 268)",
+  muted: "oklch(0.13 0.006 265)",
   "muted-foreground": "oklch(0.72 0.008 95)",
-  accent: "oklch(0.3 0.012 268)",
+  accent: "oklch(0.33 0.012 268)",
   "accent-foreground": "oklch(0.97 0.004 95)",
   destructive: "oklch(0.72 0.16 45)",
   border: "oklch(0.3 0.012 268)",
@@ -45,39 +39,36 @@ const dark = {
   "chart-3": "oklch(0.62 0.07 250)",
   "chart-4": "oklch(0.72 0.16 45)",
   "chart-5": "oklch(0.5 0.012 268)",
-  sidebar: "oklch(0.195 0.008 268)",
+  sidebar: "oklch(0.205 0.008 268)",
   "sidebar-foreground": "oklch(0.97 0.004 95)",
   "sidebar-primary": "oklch(0.586 0.222 17.6)",
   "sidebar-primary-foreground": "oklch(1 0 0)",
-  "sidebar-accent": "oklch(0.3 0.012 268)",
+  "sidebar-accent": "oklch(0.33 0.012 268)",
   "sidebar-accent-foreground": "oklch(0.97 0.004 95)",
   "sidebar-border": "oklch(0.3 0.012 268)",
   "sidebar-ring": "oklch(0.95 0.037 90.1)",
-  "elevation-xs":
-    "inset 0 1px 0 0 oklch(1 0 0 / 0.16), inset 0 -2px 0 0 oklch(0 0 0 / 0.35), 0 1px 2px 0 oklch(0 0 0 / 0.5)",
-  "elevation-sm":
-    "inset 0 1px 0 0 oklch(1 0 0 / 0.12), inset 0 -3px 0 0 oklch(0 0 0 / 0.3), 0 2px 4px -1px oklch(0 0 0 / 0.5), 0 8px 16px -6px oklch(0 0 0 / 0.55)",
-  "elevation-md":
-    "inset 0 1px 0 0 oklch(1 0 0 / 0.12), 0 4px 8px -2px oklch(0 0 0 / 0.5), 0 12px 24px -10px oklch(0 0 0 / 0.6)",
-  "elevation-lg":
-    "inset 0 1px 0 0 oklch(1 0 0 / 0.12), 0 8px 16px -4px oklch(0 0 0 / 0.5), 0 24px 48px -16px oklch(0 0 0 / 0.65)",
+  bevel: "3px",
+  "bevel-top": "oklch(1 0 0 / 0.2)",
+  "bevel-left": "oklch(1 0 0 / 0.09)",
+  "bevel-right": "oklch(0 0 0 / 0.22)",
+  "bevel-bottom": "oklch(0 0 0 / 0.42)",
 } satisfies FacetThemeTokens;
 
 const light = {
-  radius: "0.375rem",
-  background: "oklch(0.955 0.006 90)",
+  radius: "0rem",
+  background: "oklch(0.94 0.006 90)",
   foreground: "oklch(0.2 0.012 268)",
-  card: "oklch(0.985 0.003 90)",
+  card: "oklch(0.975 0.004 90)",
   "card-foreground": "oklch(0.2 0.012 268)",
-  popover: "oklch(1 0 0)",
+  popover: "oklch(0.99 0.002 90)",
   "popover-foreground": "oklch(0.2 0.012 268)",
   primary: "oklch(0.55 0.22 17.6)",
   "primary-foreground": "oklch(1 0 0)",
-  secondary: "oklch(0.915 0.008 90)",
+  secondary: "oklch(0.905 0.008 90)",
   "secondary-foreground": "oklch(0.2 0.012 268)",
-  muted: "oklch(0.925 0.007 90)",
+  muted: "oklch(0.915 0.007 90)",
   "muted-foreground": "oklch(0.46 0.012 268)",
-  accent: "oklch(0.885 0.009 90)",
+  accent: "oklch(0.875 0.009 90)",
   "accent-foreground": "oklch(0.2 0.012 268)",
   destructive: "oklch(0.53 0.17 40)",
   border: "oklch(0.86 0.01 90)",
@@ -88,31 +79,28 @@ const light = {
   "chart-3": "oklch(0.55 0.08 250)",
   "chart-4": "oklch(0.53 0.17 40)",
   "chart-5": "oklch(0.7 0.012 268)",
-  sidebar: "oklch(0.985 0.003 90)",
+  sidebar: "oklch(0.975 0.004 90)",
   "sidebar-foreground": "oklch(0.2 0.012 268)",
   "sidebar-primary": "oklch(0.55 0.22 17.6)",
   "sidebar-primary-foreground": "oklch(1 0 0)",
-  "sidebar-accent": "oklch(0.885 0.009 90)",
+  "sidebar-accent": "oklch(0.875 0.009 90)",
   "sidebar-accent-foreground": "oklch(0.2 0.012 268)",
   "sidebar-border": "oklch(0.86 0.01 90)",
   "sidebar-ring": "oklch(0.36 0.03 268)",
-  "elevation-xs":
-    "inset 0 1px 0 0 oklch(1 0 0 / 0.45), inset 0 -2px 0 0 oklch(0.2 0.02 268 / 0.14), 0 1px 2px 0 oklch(0.2 0.02 268 / 0.14)",
-  "elevation-sm":
-    "inset 0 1px 0 0 oklch(1 0 0 / 0.8), inset 0 -3px 0 0 oklch(0.2 0.02 268 / 0.06), 0 1px 2px 0 oklch(0.2 0.02 268 / 0.1), 0 6px 14px -6px oklch(0.2 0.02 268 / 0.16)",
-  "elevation-md":
-    "inset 0 1px 0 0 oklch(1 0 0 / 0.8), 0 3px 6px -2px oklch(0.2 0.02 268 / 0.12), 0 12px 24px -10px oklch(0.2 0.02 268 / 0.2)",
-  "elevation-lg":
-    "inset 0 1px 0 0 oklch(1 0 0 / 0.8), 0 6px 12px -4px oklch(0.2 0.02 268 / 0.12), 0 24px 48px -16px oklch(0.2 0.02 268 / 0.24)",
+  bevel: "3px",
+  "bevel-top": "oklch(1 0 0 / 0.75)",
+  "bevel-left": "oklch(1 0 0 / 0.4)",
+  "bevel-right": "oklch(0.2 0.02 268 / 0.08)",
+  "bevel-bottom": "oklch(0.2 0.02 268 / 0.16)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;
 
 export type FacetThemeMode = keyof typeof facetTheme;
 
-/** True for the tokens that hold a single colour. */
+/** True for the tokens that hold one opaque surface or text colour. */
 export function isFacetColorToken(name: string) {
-  return name !== "radius" && !name.startsWith("elevation-");
+  return name !== "radius" && name !== "bevel" && !name.startsWith("bevel-");
 }
 
 /**
@@ -120,13 +108,54 @@ export function isFacetColorToken(name: string) {
  * from this list.
  */
 export const facetRamp = [
+  { token: "muted", role: "Well" },
   { token: "background", role: "Page" },
   { token: "card", role: "Card" },
   { token: "popover", role: "Overlay" },
   { token: "secondary", role: "Control" },
   { token: "accent", role: "Hover" },
-  { token: "border", role: "Edge" },
 ] as const;
+
+/**
+ * The bevel utilities, exactly as app/globals.css declares them. A shadcn
+ * project does not have them, so the install snippet carries them.
+ */
+export const bevelUtilitiesCss = `@utility bevel {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border-style: solid;
+    border-width: var(--bevel, 0px);
+    border-color: var(--bevel-top, transparent) var(--bevel-right, transparent)
+      var(--bevel-bottom, transparent) var(--bevel-left, transparent);
+    pointer-events: none;
+  }
+}
+
+@utility bevel-inset {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border-style: solid;
+    border-width: var(--bevel, 0px);
+    border-color: var(--bevel-bottom, transparent)
+      var(--bevel-left, transparent) var(--bevel-top, transparent)
+      var(--bevel-right, transparent);
+    pointer-events: none;
+  }
+}
+
+@utility bevel-field {
+  border-style: solid;
+  border-width: var(--bevel, 1px);
+  border-color: var(--bevel-bottom, var(--input))
+    var(--bevel-left, var(--input)) var(--bevel-top, var(--input))
+    var(--bevel-right, var(--input));
+}`;
 
 function declarations(tokens: FacetThemeTokens, indent: string) {
   return Object.entries(tokens)
@@ -134,24 +163,12 @@ function declarations(tokens: FacetThemeTokens, indent: string) {
     .join("\n");
 }
 
-/**
- * Points Tailwind's shadow scale at the elevation tokens. A shadcn project's
- * global CSS does not do this by default, so the snippet carries it.
- */
-export function getFacetShadowScaleCss() {
-  const lines = facetElevations.map(
-    (level) => `  --shadow-${level}: var(--elevation-${level});`,
-  );
-
-  return `@theme inline {\n${lines.join("\n")}\n}`;
-}
-
 /** The theme as a consumer pastes it into their global CSS. */
 export function getFacetThemeCss() {
   return [
-    getFacetShadowScaleCss(),
     `:root {\n${declarations(light, "  ")}\n}`,
     `.dark {\n${declarations(dark, "  ")}\n}`,
+    bevelUtilitiesCss,
   ].join("\n\n");
 }
 

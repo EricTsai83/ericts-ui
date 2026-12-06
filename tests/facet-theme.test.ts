@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
-  facetElevations,
+  bevelUtilitiesCss,
   facetRamp,
   facetTheme,
   getFacetScopedCss,
@@ -89,16 +91,29 @@ describe("Facet theme", () => {
     }
   });
 
-  it("draws every elevation it maps the shadow scale to", () => {
-    const pasted = getFacetThemeCss();
+  it("ships the same bevel utilities the site declares", () => {
+    const squash = (css: string) => css.replace(/\s+/g, " ").trim();
+    const globals = readFileSync(
+      join(process.cwd(), "app/globals.css"),
+      "utf8",
+    );
 
-    for (const level of facetElevations) {
-      expect(pasted).toContain(`--shadow-${level}: var(--elevation-${level});`);
-      for (const mode of modes) {
-        expect(facetTheme[mode], `${mode} ${level}`).toHaveProperty(
-          `elevation-${level}`,
-        );
+    expect(squash(globals)).toContain(squash(bevelUtilitiesCss));
+    expect(getFacetThemeCss()).toContain(bevelUtilitiesCss);
+  });
+
+  it("raises with the lit facets and sinks with the shaded ones", () => {
+    for (const mode of modes) {
+      const tokens: Record<string, string> = facetTheme[mode];
+      const alpha = (token: string) =>
+        Number(/\/ ([\d.]+)\)$/.exec(tokens[token])?.[1]);
+
+      expect(tokens.bevel).toMatch(/^\d+px$/);
+      for (const token of ["top", "left", "right", "bottom"]) {
+        expect(alpha(`bevel-${token}`), `${mode} ${token}`).toBeGreaterThan(0);
       }
+      expect(alpha("bevel-top")).toBeGreaterThan(alpha("bevel-left"));
+      expect(alpha("bevel-bottom")).toBeGreaterThan(alpha("bevel-right"));
     }
   });
 
@@ -113,12 +128,12 @@ describe("Facet theme", () => {
       },
     );
 
-    it(`${mode}: the ramp steps up from the page`, () => {
+    it(`${mode}: every step of the ramp is its own shade`, () => {
       const tokens: Record<string, string> = facetTheme[mode];
       const lightness = (token: string) => parseOklch(tokens[token])[0];
       const page = lightness("background");
 
-      for (const step of facetRamp.slice(1)) {
+      for (const step of facetRamp.filter((s) => s.token !== "background")) {
         expect(lightness(step.token), step.token).not.toBe(page);
       }
       expect(lightness("accent")).not.toBe(lightness("secondary"));
@@ -135,8 +150,7 @@ describe("Facet theme", () => {
         expect(scoped).toContain(`--${name}: ${value};`);
       }
     }
-    expect(pasted).toMatch(/^@theme inline \{/);
-    expect(pasted).toContain("\n:root {");
+    expect(pasted).toMatch(/^:root \{/);
     expect(pasted).toContain("\n.dark {");
     expect(scoped).toContain(".dark .facet-theme, .facet-theme .dark {");
   });
