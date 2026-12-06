@@ -139,7 +139,7 @@ function cssMs(value: string, fallback: number) {
 }
 
 /** Animate the visible segment's length and tail, without per-frame React state.
- * Snapshot before cancelling so every interruption starts at the current image. */
+ * Snapshot before canceling so every interruption starts at the current image. */
 function useDrawAnimation(
   node: SVGSVGElement | null,
   {

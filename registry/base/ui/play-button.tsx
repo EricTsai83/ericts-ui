@@ -110,7 +110,7 @@ function filletCorner(previous: Point, corner: Corner, next: Point): Fillet {
   const outY = next[1] - vy;
   const inLength = Math.hypot(inX, inY);
   const outLength = Math.hypot(outX, outY);
-  // Neighbouring fillets must not overlap, and mid-morph an edge can collapse
+  // Neighboring fillets must not overlap, and mid-morph an edge can collapse
   // to nothing (the play tip is two coincident corners), so clamp before use.
   const tangent = Math.min(corner.radius, inLength / 2, outLength / 2);
   const degenerate: Fillet = {

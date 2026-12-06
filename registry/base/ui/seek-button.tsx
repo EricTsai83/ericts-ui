@@ -87,24 +87,24 @@ export type SeekSurface = "ghost" | "glass" | "frosted";
  * The glass is a stack of layers rather than one translucent fill, because that
  * is what makes a pane read as a *solid* with thickness instead of a tinted
  * hole. From the back: the backdrop filter blurs and re-saturates the page
- * behind the disc; a scrim the colour of the page thins it out; a lens ring
+ * behind the disc; a scrim the color of the page thins it out; a lens ring
  * blurs the rim harder than the middle, the way a thick edge bends what passes
  * through it; a fixed sheen lays a specular across the surface; and the shadow
  * stack lights the top edge, catches the bottom one, and drops the disc onto
  * the page.
  *
  * The scrim follows the environment the way an iOS material does, but it is not
- * the same colour in both themes, because a material lets light *through*: on a
+ * the same color in both themes, because a material lets light *through*: on a
  * light page it thins the backdrop towards the page (`background`), and on a
  * dark one it has to lift it instead (`foreground`). Scrimming a dark page with
  * more dark is what makes glass read as a smudge — nothing separates the disc
  * from the page, the black inner shade and drop shadow land invisible, and the
- * specular is left carrying the whole shape as a grey fog. Lifting instead puts
+ * specular is left carrying the whole shape as a gray fog. Lifting instead puts
  * the pane in front of the page again, which is also why the sheen can come
  * down in the dark: it no longer has to do the separating on its own.
  *
  * The speculars stay light in both themes, since a highlight is a reflection of
- * the room rather than a colour of the surface. `frosted` pins the scrim to the
+ * the room rather than a color of the surface. `frosted` pins the scrim to the
  * player's fixed on-video palette and keeps the rest.
  */
 /**

@@ -19,24 +19,24 @@ type Registry = {
  *
  * Light is not a theme decision. A specular highlight is white and a drop
  * shadow is black in every theme there is, and a mask's black is not even a
- * colour — it is an alpha channel. So achromatic values are the component's own
+ * color — it is an alpha channel. So achromatic values are the component's own
  * business and are written literally, in the component, where they can be read
- * and tuned as one stack. The rule this file used to enforce — no colour
+ * and tuned as one stack. The rule this file used to enforce — no color
  * literals at all — pushed those into `cssVars`, which meant three globals a
  * consumer must not touch and a component that silently lost its shadows if it
  * was copied by hand rather than installed by the CLI.
  *
  * The line is mechanical on purpose. "Does it have a hue" needs no per-file
- * exemption list and no judgement call to litigate in review, which is why this
+ * exemption list and no judgment call to litigate in review, which is why this
  * file has no allowlist and should not grow one. Two carve-outs follow from the
  * same principle rather than softening it:
  *
- * - Tailwind's palette is banned whole, greys included, because `bg-zinc-100`
+ * - Tailwind's palette is banned whole, grays included, because `bg-zinc-100`
  *   is a *pick from a palette* even when the pick is achromatic; shadcn's
  *   `muted` / `border` / `background` already name what it was for.
  * - `white` and `black` utilities are allowed only with an alpha modifier
  *   (`bg-white/10`), since a translucent one is a scrim and an opaque one is a
- *   surface colour — the dark-mode bug this test exists to catch.
+ *   surface color — the dark-mode bug this test exists to catch.
  *
  * Unlike the version this replaces, it reads every registry item. Blocks were
  * silently exempt, which is how `vertical-scene.css` came to hold the very
@@ -51,7 +51,7 @@ const UTILITY =
 const PALETTE_UTILITY = new RegExp(
   `\\b(?:${UTILITY})-(?:${PALETTE})(?:-\\d+)?\\b`,
 );
-/** Opaque `bg-white` is a surface colour; `bg-white/10` is a scrim. */
+/** Opaque `bg-white` is a surface color; `bg-white/10` is a scrim. */
 const OPAQUE_BLACK_WHITE = new RegExp(
   `\\b(?:${UTILITY})-(?:white|black)\\b(?!/)`,
 );
@@ -62,7 +62,7 @@ const COLOR_FUNCTION =
  * A hued CSS keyword, as opposed to `white`, `black`, `transparent`,
  * `currentColor`. Only the Tailwind family names are enumerated, not all 148
  * CSS keywords: in a Tailwind codebase a bare `crimson` is already unusual, and
- * the list is here to catch `color: red`, not to be a parser. Hex and colour
+ * the list is here to catch `color: red`, not to be a parser. Hex and color
  * functions above are exhaustive, and that is where hues actually arrive.
  */
 const NAMED_HUE = new RegExp(`(?:^|[\\s,(:])(?:${PALETTE})(?:$|[\\s,;)])`, "i");
@@ -111,10 +111,10 @@ function isAchromatic(value: string, fn?: string, body?: string) {
 /** Every reason a line can be rejected, so one line is scanned in one place. */
 function scanLine(line: string, isCss = false) {
   const reasons: string[] = [];
-  // Data URIs carry their own encoded colours and are not theme.
+  // Data URIs carry their own encoded colors and are not theme.
   const code = line.replace(/data:[^"')\s]+/g, "");
 
-  if (PALETTE_UTILITY.test(code)) reasons.push("Tailwind palette colour");
+  if (PALETTE_UTILITY.test(code)) reasons.push("Tailwind palette color");
   if (OPAQUE_BLACK_WHITE.test(code)) reasons.push("opaque black/white utility");
 
   for (const hex of code.match(HEX) ?? []) {
@@ -126,19 +126,19 @@ function scanLine(line: string, isCss = false) {
   }
 
   if ((isCss && NAMED_HUE.test(code)) || NAMED_INLINE_HUE.test(code))
-    reasons.push("named colour keyword");
+    reasons.push("named color keyword");
 
   return reasons;
 }
 
-describe("registry colour rule", () => {
+describe("registry color rule", () => {
   it.each([
     'style={{ color: "red" }}',
     "style={{ backgroundColor: 'blue' }}",
     'style={{ borderColor: "teal" }}',
     '<path fill="red" stroke="blue" />',
   ])("rejects inline named hues: %s", (source) => {
-    expect(scanLine(source)).toContain("named colour keyword");
+    expect(scanLine(source)).toContain("named color keyword");
   });
 
   it.each([
@@ -147,7 +147,7 @@ describe("registry colour rule", () => {
     'style={{ backgroundColor: "transparent" }}',
     '<path fill="white" />',
     'const label = "red";',
-  ])("preserves neutral colours and unrelated strings: %s", (source) => {
+  ])("preserves neutral colors and unrelated strings: %s", (source) => {
     expect(scanLine(source)).toEqual([]);
   });
 

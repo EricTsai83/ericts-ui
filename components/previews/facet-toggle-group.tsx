@@ -39,7 +39,7 @@ export default function Preview() {
         <ToggleGroupItem value="left" aria-label="Align left">
           <AlignLeft aria-hidden="true" />
         </ToggleGroupItem>
-        <ToggleGroupItem value="center" aria-label="Align centre">
+        <ToggleGroupItem value="center" aria-label="Align center">
           <AlignCenter aria-hidden="true" />
         </ToggleGroupItem>
         <ToggleGroupItem value="right" aria-label="Align right">

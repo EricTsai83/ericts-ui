@@ -73,9 +73,9 @@ const DOCK = {
   /**
    * How much smaller each card is per step away from the active one. Deep
    * enough that the card being read is plainly the nearest thing on the row:
-   * the pile's own 0.04 a slot left the neighbours all but the same size as the
+   * the pile's own 0.04 a slot left the neighbors all but the same size as the
    * active card, which read as a flat strip rather than as one card in front of
-   * the others. At 0.14, the immediate neighbours sit at 86% and the next layer
+   * the others. At 0.14, the immediate neighbors sit at 86% and the next layer
    * at 72%: enough separation to identify the active card without making the
    * alternatives look disabled.
    */
@@ -89,12 +89,12 @@ const DOCK = {
 } as const;
 
 /**
- * Distance between card centres in the docked row.
+ * Distance between card centers in the docked row.
  *
- * A narrow stage cannot show two full cards, so leaving the centres one full
- * card apart makes the scaled neighbour almost impossible to tap: at the
+ * A narrow stage cannot show two full cards, so leaving the centers one full
+ * card apart makes the scaled neighbor almost impossible to tap: at the
  * default mobile geometry only a few pixels survive the stage clip. There the
- * step compensates for half of the neighbour's shrink, then keeps a slightly
+ * step compensates for half of the neighbor's shrink, then keeps a slightly
  * roomier visible gap between the edges. Once two cards fit, the uncompensated
  * spacing returns so the extra air can keep expressing depth on tablet and
  * desktop.
@@ -206,7 +206,7 @@ function cardState({
     // row that keeps receding reads as depth.
     //
     // The cards share one grid cell and are held apart by `x` alone, with
-    // `scale` applied about each card's centre. `step` only compensates that
+    // `scale` applied about each card's center. `step` only compensates that
     // shrink when the stage is too narrow to show two cards; on wider stages
     // the widening gaps remain part of the depth. Drag uses the same step, so
     // what the finger crosses and what the row advances never diverge.
@@ -410,7 +410,7 @@ export function DeckLift({
     });
   } else if (!open) {
     // The card the detail was showing can disappear from `items`. Fall back
-    // without a direction rather than sliding to a neighbour it never had.
+    // without a direction rather than sliding to a neighbor it never had.
     const fallback = items.some((item) => item.id === detail.id)
       ? detail.id
       : (items[0]?.id ?? "");
@@ -709,7 +709,7 @@ export function DeckLift({
           Two boxes, because the mask has to hold still. It lives on this frame
           rather than on the row, which is translated by `x` — a mask travels
           with the box it is set on, so one applied to the row would slide off
-          centre along with it. */}
+          center along with it. */}
       <div
         data-slot="deck-lift-focus"
         data-swipe-navigation="ignore"
@@ -720,7 +720,7 @@ export function DeckLift({
           // is transparent, which made the entire docked deck disappear.
           "pointer-events-none absolute inset-0 z-20",
           // Only once the stage has more width than the composition wants. On a
-          // phone the card already fills it and the neighbours see themselves
+          // phone the card already fills it and the neighbors see themselves
           // off; from here up the stage keeps growing while the card stops at
           // its cap, so the spare width turns into *more cards* rather than a
           // bigger one — three of them at desktop, none of which says which one

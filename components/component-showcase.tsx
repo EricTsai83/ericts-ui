@@ -372,7 +372,7 @@ function ComponentPreviewCard({
       data-slot="component-preview"
       className="group relative max-w-full min-w-0"
     >
-      {/* The toolbar mounts out here rather than inside the card: it is centred
+      {/* The toolbar mounts out here rather than inside the card: it is centered
           on the card's top border, and the card clips its own corners, which
           would cut the top half of it away. `contents` keeps the mount point
           out of the layout. */}
@@ -409,7 +409,7 @@ function ComponentPreviewCard({
               surfaces.stage,
               // A framed preview brings its own canvas — surface, height and
               // padding — so the card hands it the full width and stays out of
-              // the way. Anything else keeps the card's own centred well.
+              // the way. Anything else keeps the card's own centered well.
               previewDevice ? "" : "min-h-[288px] p-4 sm:p-10",
             )}
           >
@@ -1013,12 +1013,12 @@ function ManualInstallSteps({
         isPackageManagerReady={isPackageManagerReady}
       />
       {/* The command writes these into the project's stylesheet; copied
-          files alone leave the component's colour variables undefined. */}
+          files alone leave the component's color variables undefined. */}
       {cssVariables ? (
         <ManualInstallStep
           number={4}
           title="Add the CSS variables"
-          description="Add these theme variables to the global stylesheet that defines your shadcn/ui theme. The source reads its colours from them, so without them it renders uncoloured."
+          description="Add these theme variables to the global stylesheet that defines your shadcn/ui theme. The source reads its colors from them, so without them it renders uncolored."
           packageManager={packageManager}
           onPackageManagerChange={onPackageManagerChange}
           isPackageManagerReady={isPackageManagerReady}

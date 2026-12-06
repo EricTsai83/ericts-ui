@@ -2,11 +2,11 @@
    utilities in a later layer can override them. */
 @layer components {
   .like-burst {
-    /* Its own heart colour, a touch pinker than Like's --ericts-like, to suit
+    /* Its own heart color, a touch pinker than Like's --ericts-like, to suit
        the bubble's violet. A dedicated token rather than --destructive: a
        like is not an error. */
     --like-burst-color: var(--ericts-like-burst);
-    /* The bubble turns this colour before it hollows into a ring. Without
+    /* The bubble turns this color before it hollows into a ring. Without
        the token the burst keeps a single hue rather than losing its shadows. */
     --like-burst-ring-color: var(
       --ericts-like-burst-ring,
@@ -103,8 +103,8 @@
     inset: 0;
   }
 
-  /* A zero-size anchor at the centre, turned to face its own direction, so
-     travelling outward is a plain translateX in that rotated frame. */
+  /* A zero-size anchor at the center, turned to face its own direction, so
+     traveling outward is a plain translateX in that rotated frame. */
   .like-burst-particle {
     position: absolute;
     top: 50%;
@@ -130,7 +130,7 @@
     height: var(--like-burst-dot-size);
     margin: calc(var(--like-burst-dot-size) / -2);
     border-radius: 50%;
-    /* Mixing the heart and ring colours the long way round the hue wheel
+    /* Mixing the heart and ring colors the long way round the hue wheel
        spreads the two into a rainbow, which white then softens to pastel. */
     background-color: color-mix(
       in oklch,
@@ -161,8 +161,8 @@
     left: -0.075em;
   }
 
-  /* Seven groups, clockwise from the top. Each takes two neighbouring stops
-     of the heart→ring sweep, so adjacent groups share a colour and the burst
+  /* Seven groups, clockwise from the top. Each takes two neighboring stops
+     of the heart→ring sweep, so adjacent groups share a color and the burst
      reads as one continuous wheel. */
   .like-burst-particle:nth-child(1) {
     --like-burst-particle-angle: -90deg;
@@ -211,7 +211,7 @@
      the payoff, so it lands early and the dots carry the tail.
 
      0–8%     outline collapses to a point
-     3–22%    bubble grows from that point, turning ring-coloured from 15%
+     3–22%    bubble grows from that point, turning ring-colored from 15%
      20–38%   filled heart bursts out of the bubble, past full size
      22–40%   bubble hollows around it until the ring is gone
      38–54%   heart settles back to full size
@@ -241,7 +241,7 @@
       animation-timing-function: var(--like-burst-ease-out);
     }
 
-    /* The colour turns late and fast: an even blend lingers on a washed-out
+    /* The color turns late and fast: an even blend lingers on a washed-out
        pink-lavender midpoint. */
     15% {
       box-shadow: inset 0 0 0 0.66em var(--like-burst-color);
@@ -312,8 +312,8 @@
   }
 
   /* Icon-only hover tints the heart and fills the round hit area with a halo
-     of the same colour. The heart is targeted directly because the root's
-     text colour is a utility, which outranks this layer. */
+     of the same color. The heart is targeted directly because the root's
+     text color is a utility, which outranks this layer. */
   @media (hover: hover) and (pointer: fine) {
     .like-burst[data-icon-only]:hover {
       background-color: color-mix(

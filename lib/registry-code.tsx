@@ -260,7 +260,7 @@ function getRegistryItemTargetPath(item: RegistryItem) {
 
 /**
  * Registry targets use shadcn alias prefixes (`@ui/`, `@hooks/`) so the CLI
- * honours each project's `components.json` aliases. Manual install copy shows
+ * honors each project's `components.json` aliases. Manual install copy shows
  * the default location those aliases resolve to.
  */
 const defaultAliasPaths: Record<string, string> = {

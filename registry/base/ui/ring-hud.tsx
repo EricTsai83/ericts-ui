@@ -37,7 +37,7 @@ export type RingHudProps = Omit<ComponentProps<"div">, "children"> & {
    * Pass `null` to omit it. Defaults to the percentage.
    */
   label?: ReactNode | ((value: number) => ReactNode);
-  /** Content centred in the ring, usually an icon. Sized to 42% of the ring. */
+  /** Content centered in the ring, usually an icon. Sized to 42% of the ring. */
   icon?: ReactNode;
   /**
    * How long the settled ring shows, in milliseconds. `Infinity` holds until

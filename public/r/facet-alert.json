@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "facet-alert",
   "title": "Facet Alert",
-  "description": "A card-faced tile; destructive alerts colour the title and icon, not the text.",
+  "description": "A card-faced tile; destructive alerts color the title and icon, not the text.",
   "dependencies": [
     "class-variance-authority"
   ],

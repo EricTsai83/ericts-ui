@@ -375,7 +375,7 @@ describe("ExpandableSlider", () => {
 
     fireEvent.pointerUp(slider, { pointerId: 1 });
 
-    // A new drag measures again, so a rail that moved in between is honoured.
+    // A new drag measures again, so a rail that moved in between is honored.
     const nextClientXFor = stubRailRect(rail, 200);
     fireEvent.pointerDown(slider, {
       button: 0,
@@ -428,7 +428,7 @@ describe("ExpandableSlider", () => {
     expect(onValueChange).toHaveBeenCalledWith(41);
   });
 
-  it("honours a controlled expanded state over hover", () => {
+  it("honors a controlled expanded state over hover", () => {
     const { root, panel } = renderSlider({ expanded: true });
 
     expect(panel.style.getPropertyValue(PANEL_WIDTH_PROPERTY)).toBe(

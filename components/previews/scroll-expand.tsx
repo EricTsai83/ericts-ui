@@ -84,7 +84,7 @@ export default function Preview({
             "group-data-[size=compact]:!w-[58cqw]",
             "group-data-[size=compact]:!text-[clamp(1.125rem,5.6cqw,2rem)]",
             // Anchored low so the headline hands off to the copy in place, the
-            // way the desktop pair does at the vertical centre.
+            // way the desktop pair does at the vertical center.
             "group-data-[size=compact]:!items-end group-data-[size=compact]:!pb-[8%]",
             presentation === "fullscreen"
               ? "!text-[clamp(1.5rem,4.75cqw,4.125rem)]"
@@ -95,7 +95,7 @@ export default function Preview({
           contentLayer="stage"
           compact={{
             // A phone stage is far taller than it is wide, so rather than shrink
-            // the desktop's centred side-by-side it goes diagonal: the frame
+            // the desktop's centered side-by-side it goes diagonal: the frame
             // climbs to the top-right as a tall card and the copy drops to the
             // bottom-left. Its left edge (78 - 42/2 = 57%) is the hard limit the
             // copy column has to clear.

@@ -17,7 +17,7 @@ export const primaryNavItems = [
 const styleNavEntries = {
   facet: {
     label: "Facet",
-    description: "shadcn components as bevelled tiles",
+    description: "shadcn components as beveled tiles",
   },
 } satisfies Record<
   Exclude<RegistryStyle, "base">,

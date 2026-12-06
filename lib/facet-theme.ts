@@ -8,7 +8,7 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * whether it is raised (`bevel`) or sunk (`bevel-inset`, `bevel-field`), or
  * cut with a groove (`bevel-groove`, `bevel-groove-y`, `bevel-tray`), and the
  * theme decides how each facet catches the light. The facets sit at the
- * surface's edge; the face the text sits on stays one flat colour.
+ * surface's edge; the face the text sits on stays one flat color.
  *
  * `--bevel` is the facet width for controls and panels; `--bevel-sm` is the
  * width small parts (badges, keycaps, the xs and sm buttons) switch to with
@@ -130,7 +130,7 @@ export const facetTheme = { light, dark } as const;
 
 export type FacetThemeMode = keyof typeof facetTheme;
 
-/** True for the tokens that hold one opaque surface or text colour. */
+/** True for the tokens that hold one opaque surface or text color. */
 export function isFacetColorToken(name: string) {
   return name !== "radius" && name !== "bevel" && !name.startsWith("bevel-");
 }

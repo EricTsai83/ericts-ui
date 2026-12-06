@@ -62,7 +62,7 @@ adding an item. The rules that a validator cannot check:
   many-slot components, flat `*ClassName` props for few-slot ones. Do not
   unify them.
 - **Invariants for every new component**: controlled/uncontrolled must be
-  non-latching; animated components must honour `prefers-reduced-motion`; every
+  non-latching; animated components must honor `prefers-reduced-motion`; every
   effect, observer, and timer must clean up.
 - Deliberate local exceptions, so they are not "fixed" later: `RailList` and
   `SlidingList` accept arrow keys on both axes (`vertical-scene` depends on it),

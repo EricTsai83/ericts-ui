@@ -59,7 +59,7 @@ export function TextDecode({
         visual.textContent = children;
         return;
       }
-      // Limit text mutations to 25fps while using a single cancellable clock.
+      // Limit text mutations to 25fps while using a single cancelable clock.
       const tick = Math.floor((now - started) / 40);
       if (tick !== lastTick) {
         lastTick = tick;

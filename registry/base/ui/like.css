@@ -2,7 +2,7 @@
    utilities in a later layer can override them. */
 @layer components {
   .like {
-    /* Like's heart colour, which Like Button inherits. A dedicated token
+    /* Like's heart color, which Like Button inherits. A dedicated token
        rather than --destructive: a like is not an error. */
     --like-color: var(--ericts-like);
     --like-size: 32px;

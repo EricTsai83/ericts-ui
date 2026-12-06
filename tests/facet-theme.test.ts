@@ -21,13 +21,13 @@ function parseOklch(value: string): Oklch {
   const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(value);
 
   if (!match) {
-    throw new Error(`Expected an opaque oklch() colour, got ${value}`);
+    throw new Error(`Expected an opaque oklch() color, got ${value}`);
   }
 
   return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
 
-/** Linear sRGB channels of an oklch colour, clamped to the gamut. */
+/** Linear sRGB channels of an oklch color, clamped to the gamut. */
 function linearRgb([L, C, h]: Oklch): [number, number, number] {
   const a = C * Math.cos((h * Math.PI) / 180);
   const b = C * Math.sin((h * Math.PI) / 180);
@@ -53,7 +53,7 @@ function luminanceOf([red, green, blue]: [number, number, number]) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-/** WCAG relative luminance of an oklch colour, clamped to sRGB. */
+/** WCAG relative luminance of an oklch color, clamped to sRGB. */
 function luminance(value: string) {
   return luminanceOf(linearRgb(parseOklch(value)));
 }
@@ -135,7 +135,7 @@ describe("Facet theme", () => {
     );
   });
 
-  it("uses opaque colours, so every pairing is measurable", () => {
+  it("uses opaque colors, so every pairing is measurable", () => {
     for (const mode of modes) {
       for (const [name, value] of Object.entries(facetTheme[mode])) {
         if (!isFacetColorToken(name)) continue;

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The shadcn Card on Facet: one flat face for its content, ringed by the
- * theme's four bevelled facets, with square corners. The footer is a tray
+ * theme's four beveled facets, with square corners. The footer is a tray
  * below a groove (`bevel-tray`), so its actions sit apart from the content
  * without a second border.
  */

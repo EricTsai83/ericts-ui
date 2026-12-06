@@ -398,7 +398,7 @@ describe("deckLiftSwipeTarget", () => {
 });
 
 describe("deckLiftDockStep", () => {
-  it("pulls scaled neighbours into reach when two cards cannot fit", () => {
+  it("pulls scaled neighbors into reach when two cards cannot fit", () => {
     const step = deckLiftDockStep({ stageWidth: 390, cardWidth: 318 });
 
     // A 318px card at 86% scale leaves 20px inside a 390px stage while keeping

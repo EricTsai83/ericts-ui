@@ -95,7 +95,7 @@ function resolveDwell(stepMs: SequenceScript["stepMs"], step: number) {
  * and the fiddly part is not the timer but knowing when *not* to run it. This
  * hook holds all of that: it stays still until the container is on screen, pauses
  * on a hidden tab, pauses while focus is inside (so a keyboard user is never
- * interrupted mid-read), honours `prefers-reduced-motion` by never starting, and
+ * interrupted mid-read), honors `prefers-reduced-motion` by never starting, and
  * lets a pointer take the spotlight and give it back.
  *
  * The hook is deliberately content-blind. It never renders anything and never

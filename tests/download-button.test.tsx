@@ -276,10 +276,10 @@ it("calls onClick first and skips its own action when the event is prevented", (
   expect(onDownload).toHaveBeenCalledTimes(1);
 });
 
-it("lets the badge follow the button's colour and an ancestor's surface variable", () => {
+it("lets the badge follow the button's color and an ancestor's surface variable", () => {
   const { container } = render(<DownloadButton onDownload={() => {}} />);
   const badge = container.querySelector('[data-slot="download-button-badge"]')!;
-  // No colour or variable of its own, so both inherit.
+  // No color or variable of its own, so both inherit.
   expect(badge.getAttribute("class")).toBeNull();
   const [gap, disc] = badge.querySelectorAll("circle");
   expect(gap.getAttribute("fill")).toBe(

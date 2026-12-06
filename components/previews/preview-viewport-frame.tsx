@@ -381,7 +381,7 @@ export function PreviewViewportFrame({
           className="relative flex size-full items-center justify-center"
         >
           {/* Two boxes: this one holds the frame's *drawn* size so the canvas
-              can centre it, and the one inside stays at the device's own size
+              can center it, and the one inside stays at the device's own size
               and is scaled down into it. */}
           <div
             data-slot="preview-viewport-frame"

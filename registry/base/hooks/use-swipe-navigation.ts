@@ -371,7 +371,7 @@ export function useSwipeNavigation<T extends HTMLElement>({
       }
     }
 
-    function finishTouch(event: TouchEvent, cancelled: boolean) {
+    function finishTouch(event: TouchEvent, canceled: boolean) {
       const state = swipeStateRef.current;
 
       if (!state) return;
@@ -389,7 +389,7 @@ export function useSwipeNavigation<T extends HTMLElement>({
       const direction = getDirection(deltaX);
       const available = direction === "previous" ? hasPrevious : hasNext;
       const navigates =
-        !cancelled &&
+        !canceled &&
         available &&
         state.axis === "horizontal" &&
         (Math.abs(deltaX) >= resolvedDistanceThreshold ||

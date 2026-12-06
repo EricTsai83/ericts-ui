@@ -93,7 +93,7 @@ export default function Preview() {
         status={status}
         disabled={isVerifying || isLocked}
         errorMessage={errorMessage}
-        // Success is a colour change plus the wave, and reduced motion removes
+        // Success is a color change plus the wave, and reduced motion removes
         // the wave. This line is what carries it in that case, and it is what
         // the live region announces.
         successMessage="Code verified."

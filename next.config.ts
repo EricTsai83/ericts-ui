@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        // Rail Stage moved from the component catalogue to blocks without a
+        // Rail Stage moved from the component catalog to blocks without a
         // rename, so preserve links to its former detail page.
         source: "/components/rail-stage",
         destination: "/blocks/rail-stage",

@@ -429,7 +429,7 @@
       "name": "seek-button",
       "type": "registry:ui",
       "title": "Seek Button",
-      "description": "A circular media skip control whose ring spins one full turn per press while the seconds it jumps stay upright at the centre.",
+      "description": "A circular media skip control whose ring spins one full turn per press while the seconds it jumps stay upright at the center.",
       "categories": ["action"],
       "meta": {
         "tags": [
@@ -1475,7 +1475,7 @@
       "name": "ripple-scene",
       "type": "registry:block",
       "title": "Ripple Scene Gallery",
-      "description": "An immersive scene selector whose photo lifts into a travelling corrugated wave, swapping to the next scene at the crest before settling flat.",
+      "description": "An immersive scene selector whose photo lifts into a traveling corrugated wave, swapping to the next scene at the crest before settling flat.",
       "categories": ["marketing"],
       "meta": {
         "tags": [
@@ -2144,7 +2144,7 @@
       "name": "facet-toggle",
       "type": "registry:ui",
       "title": "Facet Toggle",
-      "description": "Sinks into a well when pressed, and its label lifts from muted to full colour.",
+      "description": "Sinks into a well when pressed, and its label lifts from muted to full color.",
       "categories": ["form"],
       "meta": {
         "tags": ["facet", "toggle", "pressed", "bevel"]
@@ -2259,7 +2259,7 @@
       "name": "facet-radio-group",
       "type": "registry:ui",
       "title": "Facet Radio Group",
-      "description": "Round wells that fill with the action colour around a centre dot.",
+      "description": "Round wells that fill with the action color around a center dot.",
       "categories": ["form"],
       "meta": {
         "tags": ["facet", "radio", "form", "bevel"]
@@ -2398,7 +2398,7 @@
       "name": "facet-alert",
       "type": "registry:ui",
       "title": "Facet Alert",
-      "description": "A card-faced tile; destructive alerts colour the title and icon, not the text.",
+      "description": "A card-faced tile; destructive alerts color the title and icon, not the text.",
       "categories": ["display"],
       "meta": {
         "tags": ["facet", "alert", "callout", "bevel"]

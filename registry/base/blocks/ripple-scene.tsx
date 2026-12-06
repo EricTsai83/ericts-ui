@@ -108,11 +108,11 @@ export function RippleScene({
   React.useEffect(() => {
     if (!selectedSrc || shownValue === selectedValue) return;
 
-    let cancelled = false;
+    let canceled = false;
 
     // Decode off-screen first so the wave never competes with image decoding.
     const commit = () => {
-      if (cancelled) return;
+      if (canceled) return;
 
       setMedia((previous) =>
         shouldReduceMotion
@@ -134,7 +134,7 @@ export function RippleScene({
     }
 
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [selectedSrc, selectedValue, shownValue, shouldReduceMotion]);
 

@@ -292,7 +292,7 @@ function StrokeTraceGuide({ snippet }: { snippet: SnippetLookup }) {
             Wrap SVG shapes in <InlineCode>StrokeTrace</InlineCode>, or place{" "}
             <InlineCode>StrokeTraceBorder</InlineCode> inside a positioned
             parent. Drive <InlineCode>active</InlineCode> from your UI state;
-            change the React key to replay. Colour follows{" "}
+            change the React key to replay. Color follows{" "}
             <InlineCode>currentColor</InlineCode>. Only strokes are traced;
             filled artwork and text need stroke paths. Shape{" "}
             <InlineCode>pathLength</InlineCode> is normalized to 1; shapes

@@ -26,7 +26,7 @@ export type ExpandableSubscribeProps = Omit<
   value?: string;
   defaultValue?: string;
   onValueChange?: (email: string) => void;
-  /** Called when editing is cancelled by outside press, focus leaving, or Escape. */
+  /** Called when editing is canceled by outside press, focus leaving, or Escape. */
   onCancel?: () => void;
   label?: string;
   placeholder?: string;
@@ -75,7 +75,7 @@ export function ExpandableSubscribe({
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const requestRef = React.useRef<AbortController | null>(null);
-  const cancelledRef = React.useRef(false);
+  const canceledRef = React.useRef(false);
   const restoreTriggerFocusRef = React.useRef(false);
   const errorId = React.useId();
 
@@ -83,7 +83,7 @@ export function ExpandableSubscribe({
 
   React.useEffect(() => {
     if (state === "editing") {
-      cancelledRef.current = false;
+      canceledRef.current = false;
       inputRef.current?.focus();
     } else if (state === "closed" && restoreTriggerFocusRef.current) {
       restoreTriggerFocusRef.current = false;
@@ -93,9 +93,9 @@ export function ExpandableSubscribe({
 
   const cancel = React.useCallback(
     (restoreFocus = false) => {
-      if (state !== "editing" || cancelledRef.current) return;
+      if (state !== "editing" || canceledRef.current) return;
       // An outside pointer press can also cause blur in the same event cycle.
-      cancelledRef.current = true;
+      canceledRef.current = true;
       restoreTriggerFocusRef.current = restoreFocus;
       setLocalValue("");
       setFailed(false);

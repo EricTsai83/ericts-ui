@@ -59,7 +59,7 @@ export default async function Page({ params }: PageProps) {
   const hasTableOfContents = page.data.toc.length > 0;
   const shouldReserveTableOfContentsSpace =
     !hasTableOfContents && page.data.full !== true;
-  const neighbours = findNeighbour(source.pageTree, page.url);
+  const neighbors = findNeighbour(source.pageTree, page.url);
 
   return (
     <DocsPage
@@ -86,7 +86,7 @@ export default async function Page({ params }: PageProps) {
             />
           </div>
           <div className="flex items-center gap-2">
-            {neighbours.previous ? (
+            {neighbors.previous ? (
               <Button
                 variant="secondary"
                 size="icon-sm"
@@ -94,15 +94,15 @@ export default async function Page({ params }: PageProps) {
                 className="extend-touch-target size-8 shadow-none md:size-7"
                 render={
                   <Link
-                    href={neighbours.previous.url}
-                    aria-label={`Previous page: ${String(neighbours.previous.name)}`}
+                    href={neighbors.previous.url}
+                    aria-label={`Previous page: ${String(neighbors.previous.name)}`}
                   />
                 }
               >
                 <ArrowLeftIcon aria-hidden="true" />
               </Button>
             ) : null}
-            {neighbours.next ? (
+            {neighbors.next ? (
               <Button
                 variant="secondary"
                 size="icon-sm"
@@ -110,8 +110,8 @@ export default async function Page({ params }: PageProps) {
                 className="extend-touch-target size-8 shadow-none md:size-7"
                 render={
                   <Link
-                    href={neighbours.next.url}
-                    aria-label={`Next page: ${String(neighbours.next.name)}`}
+                    href={neighbors.next.url}
+                    aria-label={`Next page: ${String(neighbors.next.name)}`}
                   />
                 }
               >

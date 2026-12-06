@@ -37,16 +37,16 @@ const SPINNER_LENGTH = 0.25;
 // Icons render at half the button (20px of 40px), lucide's 24px grid scaled.
 const ICON_SIZE = 20;
 const LUCIDE_SCALE = ICON_SIZE / 24;
-// The done icon sits up and left of centre so it and the badge balance as a
+// The done icon sits up and left of center so it and the badge balance as a
 // group; the badge overlaps the icon's lower right, where `RotateCw` is open.
-// Without the badge it moves back to the centre by `UNBADGED_SHIFT`.
+// Without the badge it moves back to the center by `UNBADGED_SHIFT`.
 const DONE_ICON_X = 8.5;
 const DONE_ICON_Y = 8;
 const UNBADGED_SHIFT = [
   CENTER - ICON_SIZE / 2 - DONE_ICON_X,
   CENTER - ICON_SIZE / 2 - DONE_ICON_Y,
 ] as const;
-// `RotateCw`'s arc: centre (12, 12), radius 9, drawn clockwise from 3 o'clock
+// `RotateCw`'s arc: center (12, 12), radius 9, drawn clockwise from 3 o'clock
 // round to its arrowhead's corner at (21, 8).
 const lucide = (x: number, y: number) =>
   [DONE_ICON_X + x * LUCIDE_SCALE, DONE_ICON_Y + y * LUCIDE_SCALE] as const;
@@ -76,7 +76,7 @@ const BADGE_RADIUS = 6;
 const SURFACE = "var(--download-button-surface, var(--background))";
 /** The gap cut around the badge where it overlaps the arc. */
 const BADGE_GAP = 2;
-// lucide's `Check`, at 64% of the badge, centred on it.
+// lucide's `Check`, at 64% of the badge, centered on it.
 const CHECK_PATH = "M20 6 9 17l-5-5";
 const CHECK_SCALE = (BADGE_RADIUS * 2 * 0.64) / 24;
 const CHECK_TRANSFORM = `translate(${BADGE_CX - 12 * CHECK_SCALE} ${BADGE_CY - 12 * CHECK_SCALE}) scale(${CHECK_SCALE})`;
@@ -155,7 +155,7 @@ function forwardTo(from: number, to: number, minimum = 0) {
 export type DownloadButtonState = "idle" | "loading" | "done";
 
 export type DownloadButtonContext = {
-  /** Aborted when the download is cancelled or the component unmounts. */
+  /** Aborted when the download is canceled or the component unmounts. */
   signal: AbortSignal;
   /**
    * Report progress from 0 to 1. Until the first call the ring spins
@@ -211,7 +211,7 @@ export type DownloadButtonProps = Omit<
   /**
    * Whether the done state shows the check badge. The badge says the download
    * finished; the done icon says what pressing does next. Without it the done
-   * icon is centred.
+   * icon is centered.
    */
   badge?: boolean;
   /**

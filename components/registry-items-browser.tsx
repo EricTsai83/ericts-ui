@@ -81,7 +81,7 @@ function getItemMetadata(
   return uniqueStrings([
     // `groupLabel` is the same taxonomy the group headings use; the raw
     // `categories` slug is only a fallback for an item with no display config.
-    // Reading the slug here instead is what let a card labelled "drawer" sit
+    // Reading the slug here instead is what let a card labeled "drawer" sit
     // under an "Overlays" heading.
     includeCategory ? (item.groupLabel ?? item.categories?.[0]) : undefined,
     item.meta?.tags?.includes("nextjs-only") ? "Next.js only" : undefined,

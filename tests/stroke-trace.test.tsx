@@ -286,7 +286,7 @@ describe("StrokeTrace", () => {
     expect(mediaListeners.size).toBe(0);
   });
 
-  it("normalises every shape, including those in groups and fragments", () => {
+  it("normalizes every shape, including those in groups and fragments", () => {
     const ref = createRef<SVGSVGElement>();
     render(
       <StrokeTrace ref={ref} viewBox="0 0 10 10" stagger={100}>

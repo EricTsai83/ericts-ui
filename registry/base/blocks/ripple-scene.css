@@ -62,7 +62,7 @@
     animation-delay: var(--ripple-scene-delay, 0ms);
   }
 
-  /* Alternating tilt and depth turn the travelling wave into a corrugation. */
+  /* Alternating tilt and depth turn the traveling wave into a corrugation. */
   .ripple-scene__strip:nth-child(even) {
     --ripple-scene-tilt: -13deg;
     --ripple-scene-lift: -2.4rem;

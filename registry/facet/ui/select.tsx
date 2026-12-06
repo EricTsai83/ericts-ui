@@ -8,7 +8,7 @@
  * UI's `alignItemWithTrigger`, `data-side="none"`) it only fades, so the
  * measured overlap never moves; placed beside the trigger it also grows from
  * it. The highlighted option takes the accent; the chosen one carries a
- * check in the text colour, so it holds contrast on any row.
+ * check in the text color, so it holds contrast on any row.
  */
 import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";

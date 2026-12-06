@@ -23,7 +23,7 @@ afterEach(cleanup);
 type SharedLikeProps = Omit<LikeProps, "fillOrigin">;
 
 /**
- * Each member owns a heart colour token instead of borrowing `--destructive`,
+ * Each member owns a heart color token instead of borrowing `--destructive`,
  * because a like is not an error. Like Burst's token is deliberately its own,
  * a touch pinker than Like's, so the two may differ; Like Button inherits
  * Like's by installing Like.
@@ -88,7 +88,7 @@ describe("like family", () => {
     },
   );
 
-  it("colours every member from its own token, never --destructive", () => {
+  it("colors every member from its own token, never --destructive", () => {
     const registry = JSON.parse(readRepoFile("registry.json")) as {
       items: RegistryItem[];
     };

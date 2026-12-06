@@ -36,7 +36,7 @@ describe("RailStage", () => {
     expect(screen.getByRole("heading", { name: "One header" })).toBeTruthy();
   });
 
-  it("honours defaultValue when uncontrolled", () => {
+  it("honors defaultValue when uncontrolled", () => {
     render(
       <RailStage items={items} defaultValue="three" railLabel="Sections" />,
     );

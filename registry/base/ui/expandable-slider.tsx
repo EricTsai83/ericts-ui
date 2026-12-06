@@ -608,7 +608,7 @@ export function ExpandableSliderRail({
           height: RAIL_HEIGHT,
           "--expandable-slider-thumb-size": `${THUMB_SIZE}px`,
           "--expandable-slider-thumb-offset": `${thumbOffset}px`,
-          // The fill stops at the thumb's centre, not its leading edge.
+          // The fill stops at the thumb's center, not its leading edge.
           "--expandable-slider-fill": `${thumbOffset + THUMB_SIZE / 2}px`,
           ...style,
         } as React.CSSProperties

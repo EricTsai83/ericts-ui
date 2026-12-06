@@ -57,7 +57,7 @@ const MEDIA_HEIGHT = 941;
 
 /**
  * Resolves where the media's own subject lands on the stage and where the frame
- * is centred, so the two can be compared at any stage aspect ratio. Because the
+ * is centered, so the two can be compared at any stage aspect ratio. Because the
  * zoom pivots on the subject, its stage position is `origin + offset` and does
  * not depend on the current scale.
  */
@@ -235,7 +235,7 @@ describe("ScrollExpand focal point", () => {
 
     // A minimal cover would be 900 wide (900 / 1672 beats 400 / 941). The
     // binding constraint is instead the stage's left edge: the subject sits 70%
-    // across the media and has to reach the resting frame centre at x = 657, so
+    // across the media and has to reach the resting frame center at x = 657, so
     // the box needs 657 / 0.7 = 938.571 of width to still cover the stage.
     expect(media.style.width).toBe("938.571px");
     expect(media.style.height).toBe("528.227px");

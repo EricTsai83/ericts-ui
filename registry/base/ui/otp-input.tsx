@@ -34,7 +34,7 @@ export interface OTPInputProps extends Omit<
   /**
    * Message shown below the slots when status is "success".
    *
-   * Success is otherwise carried by a colour change and a motion cue, and
+   * Success is otherwise carried by a color change and a motion cue, and
    * motion is the first thing `prefers-reduced-motion` removes. This string is
    * what is left, and it is what the live region announces — pass it whenever
    * the field can reach "success".

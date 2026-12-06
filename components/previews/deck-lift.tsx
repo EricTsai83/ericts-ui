@@ -5,9 +5,9 @@ import { DeckLift, type DeckLiftItem } from "@/registry/base/blocks/deck-lift";
 
 /**
  * Placeholders rather than a finished screen: the demo is here to show the
- * move, and every grey block marks a slot to drop real content into. Coloured
+ * move, and every gray block marks a slot to drop real content into. Colored
  * faces are `bg-foreground` under a tint, so `text-background` stays legible in
- * both themes — a raw chart colour flips lightness between them.
+ * both themes — a raw chart color flips lightness between them.
  */
 const cards = [
   { id: "one", name: "Card 01", tint: "" },

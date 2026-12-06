@@ -1,6 +1,6 @@
 /**
  * The shadcn Button on Facet: the same variants, sizes and props. The solid
- * variants stand up from the page on four bevelled facets and a ledge.
+ * variants stand up from the page on four beveled facets and a ledge.
  * Pressing drops the face onto that ledge, turns the facets inside out and
  * shades the face, all at once; letting go eases it back up. A trigger stays
  * down while the menu or popover it opened is showing. Ghost sinks only

@@ -19,7 +19,7 @@ const cssVarSelectors = [
  * The theme variables `shadcn add` writes into a project's global stylesheet,
  * as CSS a manual install pastes in by hand. Nothing else carries them:
  * copying the source files alone leaves every `var(--ericts-…)` the component
- * reads undefined, which renders it without its colours.
+ * reads undefined, which renders it without its colors.
  *
  * Linked registry dependencies contribute theirs too, for the same reason
  * their files join the code panel — Like Button's source is Like's, so its

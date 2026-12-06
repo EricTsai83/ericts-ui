@@ -330,7 +330,7 @@ function validateTitlesMatchNames() {
  * The published `registry.json` categories and this site's information
  * architecture are one taxonomy, so an item's first category must be its display
  * category. They used to be two uncoordinated vocabularies — 31 slugs against 22,
- * with nothing comparing them — which is how a card labelled "drawer" came to sit
+ * with nothing comparing them — which is how a card labeled "drawer" came to sit
  * under an "Overlays" heading, and how 26 of 42 items drifted apart unnoticed.
  *
  * Extra entries stay legal for genuine cross-filing, but only from the same

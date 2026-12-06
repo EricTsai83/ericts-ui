@@ -56,7 +56,7 @@
     animation-iteration-count: infinite;
   }
 
-  /* A near-white core with the colour moved into the glow, like a lit tube. */
+  /* A near-white core with the color moved into the glow, like a lit tube. */
   .stroke-trace[data-variant="neon"] {
     stroke: color-mix(in oklab, currentColor 15%, white);
   }

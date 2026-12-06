@@ -3,7 +3,7 @@
 /**
  * The shadcn Switch on Facet: a square track sunk into the page, and a
  * card-faced thumb raised out of it that slides across. Checked fills the
- * track with the action colour and lights the thumb, so it stays a raised
+ * track with the action color and lights the thumb, so it stays a raised
  * tile on the crimson instead of reading as a hole in it.
  */
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";

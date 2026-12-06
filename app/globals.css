@@ -27,8 +27,8 @@
 /*
  * Bevels. A theme can ring a surface with four facets by setting --bevel (a
  * width) and --bevel-top, --bevel-right, --bevel-bottom and --bevel-left
- * (translucent tints laid over the surface's own colour). Per-side border
- * colours meet on true diagonals in every browser. With the tokens unset,
+ * (translucent tints laid over the surface's own color). Per-side border
+ * colors meet on true diagonals in every browser. With the tokens unset,
  * `bevel` and `bevel-inset` draw nothing and `bevel-field` is a plain 1px
  * border in --input, so a theme without bevels looks exactly as before.
  * A small part narrows its facets with `[--bevel:var(--bevel-sm)]`.
@@ -43,7 +43,7 @@
  * a raised surface stands on a --bevel-ledge (its side, seen from above) and
  * casts a short soft --bevel-cast shadow; a sunk one holds --bevel-cast under
  * its upper lip. Unset, both draw nothing. The overlay inherits its host's
- * transition, so the facets and ledge move with the host's colour and lift.
+ * transition, so the facets and ledge move with the host's color and lift.
  */
 @utility bevel {
   &::before {

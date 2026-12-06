@@ -5,7 +5,7 @@ export default function Preview() {
   return (
     <div className="relative flex h-56 w-full max-w-sm items-center justify-center">
       {/* Two axes, and they are not the same axis. Whether the arrow fits is a
-          width question — it needs 12rem to the right of centre that a phone
+          width question — it needs 12rem to the right of center that a phone
           does not have — so it is gated on `sm`. Which verb is true is an input
           question, and the component gathers on `:active` wherever
           `(hover: none)` matches, which includes a tablet well above `sm`. */}

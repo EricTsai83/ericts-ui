@@ -117,7 +117,7 @@ export interface ScrollExpandProps extends Omit<
   useWindowScroll?: boolean;
   enabled?: boolean;
   /**
-   * Honour `prefers-reduced-motion` by settling on the resting composition.
+   * Honor `prefers-reduced-motion` by settling on the resting composition.
    * Set to `false` only where the viewer has explicitly asked to see the motion.
    */
   respectReducedMotion?: boolean;
@@ -443,9 +443,9 @@ export function ScrollExpand({
           stageWidth / intrinsic.width,
           viewportHeight / intrinsic.height,
         );
-        // Where the subject wants to sit: the centre of the resting detail
+        // Where the subject wants to sit: the center of the resting detail
         // frame. Fixed for the whole scroll, so the media is never chased around
-        // by the frame centre as it travels.
+        // by the frame center as it travels.
         const restX =
           ((motionValues.startInsetLeft + motionValues.startWidth / 2) / 100) *
           stageWidth;
