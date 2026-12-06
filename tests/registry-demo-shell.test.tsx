@@ -644,7 +644,6 @@ function createDisplayItem(name: string, title: string): RegistryDisplayItem {
     name,
     title,
     kind: "component",
-    style: "base",
     category: "animation",
     href: `/components/${name}`,
     viewHref: `/view/base/${name}`,

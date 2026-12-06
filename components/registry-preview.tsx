@@ -48,8 +48,6 @@ const previews: Record<string, PreviewComponent> = {
     () => import("@/components/previews/projected-shadow"),
   ),
   "status-badge": dynamic(() => import("@/components/previews/status-badge")),
-  "facet-button": dynamic(() => import("@/components/previews/facet-button")),
-  "facet-plate": dynamic(() => import("@/components/previews/facet-plate")),
   "status-button": dynamic(() => import("@/components/previews/status-button")),
   "expandable-toggle-button": dynamic(
     () => import("@/components/previews/expandable-toggle-button"),

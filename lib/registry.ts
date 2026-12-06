@@ -2,12 +2,6 @@ import {
   getRegistryKindFromCategory,
   getRegistryKindSegment,
 } from "@/lib/registry-kind";
-import {
-  defaultRegistryStyle,
-  getRegistryStyleFromFiles,
-  getRegistryStylePathPrefix,
-  type RegistryStyle,
-} from "@/lib/registry-style";
 import registry from "@/registry.json";
 
 type RegistryFile = {
@@ -46,7 +40,6 @@ type RegistrySourceItem = {
 
 export type RegistryItem = RegistrySourceItem & {
   category: string;
-  style: RegistryStyle;
   hasCssOnly: boolean;
   href: string;
   registryUrl: string;
@@ -104,27 +97,21 @@ function getSearchTerms(item: RegistrySourceItem, category: string) {
   ]);
 }
 
-function getHref(
-  item: RegistrySourceItem,
-  category: string,
-  style: RegistryStyle,
-) {
+function getHref(item: RegistrySourceItem, category: string) {
   const kind = getRegistryKindFromCategory(category);
   const segment = kind ? getRegistryKindSegment(kind) : "components";
 
-  return `${getRegistryStylePathPrefix(style)}/${segment}/${item.name}`;
+  return `/${segment}/${item.name}`;
 }
 
 export const registryItems: RegistryItem[] = registrySourceItems.map((item) => {
   const category = getCategory(item);
-  const style = getRegistryStyleFromFiles(item.files);
 
   return {
     ...item,
     category,
-    style,
     hasCssOnly: hasCssOnlySupport(item),
-    href: getHref(item, category, style),
+    href: getHref(item, category),
     registryUrl: `/r/${item.name}.json`,
     searchTerms: getSearchTerms(item, category),
   };
@@ -134,13 +121,8 @@ export function getRegistryItem(name: string) {
   return registryItems.find((item) => item.name === name);
 }
 
-export function getRegistryItemsByCategory(
-  category: string,
-  style: RegistryStyle = defaultRegistryStyle,
-) {
-  return registryItems.filter(
-    (item) => item.category === category && item.style === style,
-  );
+export function getRegistryItemsByCategory(category: string) {
+  return registryItems.filter((item) => item.category === category);
 }
 
 export function getRegistryCategories() {

@@ -1,10 +1,10 @@
 import type { SVGProps } from "react";
 
 /**
- * The Facet showcase's night: a faceted moon over two ranges and a ground of
- * flat triangles, with a tall sky so the ranges stay under the hero's copy, lit from the upper left like every Facet solid. Drawn in the
- * scene's own colours (it is illustration, not themed UI), after RecordStuff's
- * website by the same author.
+ * The Facet page's night: a faceted moon over two ranges and a ground of flat
+ * triangles, with a tall sky so the ranges stay under the hero's copy. It is
+ * illustration, not themed UI, so it is drawn in its own colours, after
+ * RecordStuff's website by the same author.
  */
 
 const pines = [

@@ -3,7 +3,6 @@ import {
   getRegistryKindFromCategory,
   type RegistryKind,
 } from "@/lib/registry-kind";
-import { defaultRegistryStyle, type RegistryStyle } from "@/lib/registry-style";
 
 export type RegistryDisplayKind = RegistryKind;
 export type RegistryDisplayViewport = "centered" | "wide" | "full";
@@ -37,8 +36,6 @@ export type RegistryDisplayItemConfig = {
 
 export type RegistryDisplayItem = RegistryDisplayItemConfig & {
   kind: RegistryDisplayKind;
-  /** Derived like `kind`, from where the item's source lives. */
-  style: RegistryStyle;
   title: string;
   description?: string;
   href: string;
@@ -228,9 +225,6 @@ const registryDisplayItemConfigs = [
   { name: "ripple-scene", category: "marketing", viewport: "full" },
   { name: "demo-tabs", category: "marketing", viewport: "wide" },
   { name: "vertical-scene", category: "marketing", viewport: "full" },
-  // Facet style. Listed only in its own section, under /facet.
-  { name: "facet-button", category: "action" },
-  { name: "facet-plate", category: "layout" },
 ] as const satisfies readonly RegistryDisplayItemConfig[];
 
 const registryDisplayItems = registryDisplayItemConfigs
@@ -241,14 +235,14 @@ const registryDisplayItemByName = new Map(
   registryDisplayItems.map((item) => [item.name, item]),
 );
 
-/** The items one style lists, optionally of one kind. */
 export function getRegistryDisplayItems(
   kind?: RegistryDisplayKind,
-  style: RegistryStyle = defaultRegistryStyle,
 ): RegistryDisplayItem[] {
-  return registryDisplayItems.filter(
-    (item) => item.style === style && (!kind || item.kind === kind),
-  );
+  if (!kind) {
+    return registryDisplayItems;
+  }
+
+  return registryDisplayItems.filter((item) => item.kind === kind);
 }
 
 export function getRegistryDisplayItem(name: string) {
@@ -270,11 +264,9 @@ export function getRegistryDisplayCategoryDetails(
 export function getRegistryDisplayItemsByCategory(
   kind: RegistryDisplayKind,
   category: string,
-  style: RegistryStyle = defaultRegistryStyle,
 ) {
   return registryDisplayItems.filter(
-    (item) =>
-      item.style === style && item.kind === kind && item.category === category,
+    (item) => item.kind === kind && item.category === category,
   );
 }
 
@@ -305,13 +297,10 @@ function createDisplayItem(
   return {
     ...config,
     kind,
-    style: item.style,
     title: item.title ?? item.name,
     description: item.description,
     href: item.href,
-    // Only the base style has a fullscreen tour.
-    viewHref:
-      item.style === defaultRegistryStyle ? `/view/base/${item.name}` : "",
+    viewHref: `/view/base/${item.name}`,
     registryUrl: item.registryUrl,
     tags: item.meta?.tags ?? [],
     effects: item.meta?.effects ?? [],
