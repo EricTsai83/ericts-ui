@@ -74,7 +74,16 @@
     border-style: solid;
     border-width: var(--bevel, 0px);
     border-color: var(--bevel-bottom, transparent)
-      var(--bevel-left, transparent) var(--bevel-top, transparent)
+      color-mix(
+        in oklab,
+        var(--bevel-left, transparent) var(--bevel-well-lit, 100%),
+        transparent
+      )
+      color-mix(
+        in oklab,
+        var(--bevel-top, transparent) var(--bevel-well-lit, 100%),
+        transparent
+      )
       var(--bevel-right, transparent);
     box-shadow:
       0 0 0 0 transparent,

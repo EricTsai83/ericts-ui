@@ -17,6 +17,11 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * shaded facets as an inner shadow, and a lit lower lip, so a well still
  * reads as sunk on the darkest surfaces.
  *
+ * A well's lit walls catch `--bevel-well-lit` of what a raised tile's facets
+ * do. Light mode keeps them at full strength, a crisp lower lip on a pale
+ * floor; dark mode halves them, since a bright lip on a near-black floor
+ * reads as a ledge and the well as a slab laid on the surface.
+ *
  * Interaction steps are tokens too, so no component mixes its own: a tile's
  * hover (`--card-hover`, `--secondary-hover`) sits half way from its face to
  * `--accent`, which is kept for open and highlighted states; the action has
@@ -75,6 +80,7 @@ const dark = {
   "bevel-bottom": "oklch(0 0 0 / 0.42)",
   "bevel-ledge": "oklch(0 0 0 / 0.55)",
   "bevel-cast": "oklch(0 0 0 / 0.4)",
+  "bevel-well-lit": "50%",
   "bevel-ledge-primary": "oklch(0.322 0.122 17.6)",
 } satisfies FacetThemeTokens;
 
@@ -123,6 +129,7 @@ const light = {
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.22)",
   "bevel-ledge": "oklch(0.2 0.02 268 / 0.26)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
+  "bevel-well-lit": "100%",
   "bevel-ledge-primary": "oklch(0.303 0.121 17.6)",
 } satisfies FacetThemeTokens;
 
@@ -148,12 +155,17 @@ export const facetRamp = [
   { token: "accent", role: "Highlight" },
 ] as const;
 
+const facetColor = (side: string) => `var(--bevel-${side}, transparent)`;
+
+// A well's lit walls, at the `--bevel-well-lit` strength the theme sets.
+const litWallColor = (side: string) =>
+  `color-mix(in oklab, ${facetColor(side)} var(--bevel-well-lit, 100%), transparent)`;
+
 function facetOverlay(
   [top, right, bottom, left]: readonly [string, string, string, string],
   shadow: string,
+  edge: (side: string) => string = facetColor,
 ) {
-  const edge = (side: string) => `var(--bevel-${side}, transparent)`;
-
   return {
     "&::before": {
       content: '""',
@@ -199,6 +211,8 @@ export const bevelUtilities = {
   "@utility bevel-inset": facetOverlay(
     ["bottom", "left", "top", "right"],
     sunkOverlayShadow,
+    (side) =>
+      (side === "top" || side === "left" ? litWallColor : facetColor)(side),
   ),
   "@utility bevel-field": {
     "border-style": "solid",

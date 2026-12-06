@@ -145,7 +145,10 @@ describe("Facet theme", () => {
   });
 
   it("ships the same bevel utilities the site declares", () => {
-    const squash = (css: string) => css.replace(/\s+/g, " ").trim();
+    // Whitespace-insensitive, including the padding Prettier leaves inside
+    // a function call it breaks across lines, such as a long color-mix().
+    const squash = (css: string) =>
+      css.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")").trim();
     const globals = readFileSync(
       join(process.cwd(), "app/globals.css"),
       "utf8",

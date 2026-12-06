@@ -49,6 +49,7 @@
       "bevel-bottom": "oklch(0.2 0.02 268 / 0.22)",
       "bevel-ledge": "oklch(0.2 0.02 268 / 0.26)",
       "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
+      "bevel-well-lit": "100%",
       "bevel-ledge-primary": "oklch(0.303 0.121 17.6)"
     },
     "dark": {
@@ -96,6 +97,7 @@
       "bevel-bottom": "oklch(0 0 0 / 0.42)",
       "bevel-ledge": "oklch(0 0 0 / 0.55)",
       "bevel-cast": "oklch(0 0 0 / 0.4)",
+      "bevel-well-lit": "50%",
       "bevel-ledge-primary": "oklch(0.322 0.122 17.6)"
     }
   },
@@ -122,7 +124,7 @@
         "border-radius": "inherit",
         "border-style": "solid",
         "border-width": "var(--bevel, 0px)",
-        "border-color": "var(--bevel-bottom, transparent) var(--bevel-left, transparent) var(--bevel-top, transparent) var(--bevel-right, transparent)",
+        "border-color": "var(--bevel-bottom, transparent) color-mix(in oklab, var(--bevel-left, transparent) var(--bevel-well-lit, 100%), transparent) color-mix(in oklab, var(--bevel-top, transparent) var(--bevel-well-lit, 100%), transparent) var(--bevel-right, transparent)",
         "box-shadow": "0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2) var(--bevel-cast, transparent)",
         "pointer-events": "none",
         "transition": "inherit"
