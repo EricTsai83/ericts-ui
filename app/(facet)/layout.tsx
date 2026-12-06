@@ -96,7 +96,7 @@ export default function FacetLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <div className={cn(frameClassName, "flex flex-1")}>
-        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 [scrollbar-width:thin] overflow-y-auto overscroll-contain border-e lg:block">
+        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 [scrollbar-width:thin] overflow-y-auto overscroll-contain border-e bg-card lg:block">
           <FacetSidebar groups={groups} />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>
