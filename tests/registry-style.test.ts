@@ -39,7 +39,7 @@ describe("registry styles", () => {
     expect(
       getRegistryStyle({
         name: "facet-button",
-        files: [{ path: "registry/facet/ui/facet-button.tsx" }],
+        files: [{ path: "registry/facet/ui/button.tsx" }],
       }),
     ).toBe("facet");
     expect(

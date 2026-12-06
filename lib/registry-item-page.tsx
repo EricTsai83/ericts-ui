@@ -34,7 +34,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ComponentShowcase } from "@/components/component-showcase";
-import { FacetBadge } from "@/registry/facet/ui/facet-badge";
+import { Badge as FacetBadge } from "@/registry/facet/ui/badge";
 
 type RegistryItemPageOptions = {
   name: string;
@@ -178,6 +178,7 @@ export async function RegistryItemPage({
         dependencies={codeModel.dependencies}
         registryDependencies={item.registryDependencies}
         cssVariables={codeModel.cssVariables}
+        replacesShadcnFile={codeModel.replacesShadcnFile}
         guideSnippets={guideSnippets}
         motionApiSnippets={motionApiSnippets}
         fullscreenHref={displayItem?.viewHref || undefined}

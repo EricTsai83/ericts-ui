@@ -3,78 +3,69 @@
 import { useState } from "react";
 import { ChevronDownIcon, CopyIcon, PencilIcon, TrashIcon } from "lucide-react";
 
-import { FacetButton } from "@/registry/facet/ui/facet-button";
+import { Button } from "@/registry/facet/ui/button";
 import {
-  FacetDropdownMenu,
-  FacetDropdownMenuCheckboxItem,
-  FacetDropdownMenuContent,
-  FacetDropdownMenuGroup,
-  FacetDropdownMenuItem,
-  FacetDropdownMenuLabel,
-  FacetDropdownMenuRadioGroup,
-  FacetDropdownMenuRadioItem,
-  FacetDropdownMenuSeparator,
-  FacetDropdownMenuShortcut,
-  FacetDropdownMenuSub,
-  FacetDropdownMenuSubContent,
-  FacetDropdownMenuSubTrigger,
-  FacetDropdownMenuTrigger,
-} from "@/registry/facet/ui/facet-dropdown-menu";
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/registry/facet/ui/dropdown-menu";
 
 export default function Preview() {
   const [loop, setLoop] = useState(true);
   const [format, setFormat] = useState("flac");
 
   return (
-    <FacetDropdownMenu>
-      <FacetDropdownMenuTrigger render={<FacetButton variant="outline" />}>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
         Take options
         <ChevronDownIcon data-icon="inline-end" aria-hidden="true" />
-      </FacetDropdownMenuTrigger>
-      <FacetDropdownMenuContent className="w-52">
-        <FacetDropdownMenuGroup>
-          <FacetDropdownMenuLabel>Night drive</FacetDropdownMenuLabel>
-          <FacetDropdownMenuItem>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-52">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Night drive</DropdownMenuLabel>
+          <DropdownMenuItem>
             <PencilIcon aria-hidden="true" />
             Rename
-            <FacetDropdownMenuShortcut>R</FacetDropdownMenuShortcut>
-          </FacetDropdownMenuItem>
-          <FacetDropdownMenuItem>
+            <DropdownMenuShortcut>R</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
             <CopyIcon aria-hidden="true" />
             Duplicate
-            <FacetDropdownMenuShortcut>⌘D</FacetDropdownMenuShortcut>
-          </FacetDropdownMenuItem>
-          <FacetDropdownMenuSub>
-            <FacetDropdownMenuSubTrigger>Export as</FacetDropdownMenuSubTrigger>
-            <FacetDropdownMenuSubContent>
-              <FacetDropdownMenuRadioGroup
-                value={format}
-                onValueChange={setFormat}
-              >
-                <FacetDropdownMenuRadioItem value="wav">
-                  WAV
-                </FacetDropdownMenuRadioItem>
-                <FacetDropdownMenuRadioItem value="flac">
-                  FLAC
-                </FacetDropdownMenuRadioItem>
-                <FacetDropdownMenuRadioItem value="mp3">
-                  MP3
-                </FacetDropdownMenuRadioItem>
-              </FacetDropdownMenuRadioGroup>
-            </FacetDropdownMenuSubContent>
-          </FacetDropdownMenuSub>
-        </FacetDropdownMenuGroup>
-        <FacetDropdownMenuSeparator />
-        <FacetDropdownMenuCheckboxItem checked={loop} onCheckedChange={setLoop}>
+            <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>Export as</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuRadioGroup value={format} onValueChange={setFormat}>
+                <DropdownMenuRadioItem value="wav">WAV</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="flac">FLAC</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="mp3">MP3</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuCheckboxItem checked={loop} onCheckedChange={setLoop}>
           Loop playback
-        </FacetDropdownMenuCheckboxItem>
-        <FacetDropdownMenuSeparator />
-        <FacetDropdownMenuItem variant="destructive">
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive">
           <TrashIcon aria-hidden="true" />
           Delete take
-          <FacetDropdownMenuShortcut>⌫</FacetDropdownMenuShortcut>
-        </FacetDropdownMenuItem>
-      </FacetDropdownMenuContent>
-    </FacetDropdownMenu>
+          <DropdownMenuShortcut>⌫</DropdownMenuShortcut>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

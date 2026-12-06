@@ -12,25 +12,25 @@ import { XIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-import { FacetButton } from "./facet-button";
+import { Button } from "./button";
 
-function FacetDialog({ ...props }: DialogPrimitive.Root.Props) {
+function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
-function FacetDialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
+function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
-function FacetDialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
+function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
 }
 
-function FacetDialogClose({ ...props }: DialogPrimitive.Close.Props) {
+function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-function FacetDialogOverlay({
+function DialogOverlay({
   className,
   ...props
 }: DialogPrimitive.Backdrop.Props) {
@@ -46,7 +46,7 @@ function FacetDialogOverlay({
   );
 }
 
-function FacetDialogContent({
+function DialogContent({
   className,
   children,
   showCloseButton = true,
@@ -55,8 +55,8 @@ function FacetDialogContent({
   showCloseButton?: boolean;
 }) {
   return (
-    <FacetDialogPortal>
-      <FacetDialogOverlay />
+    <DialogPortal>
+      <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
@@ -70,7 +70,7 @@ function FacetDialogContent({
           <DialogPrimitive.Close
             data-slot="dialog-close"
             render={
-              <FacetButton
+              <Button
                 variant="ghost"
                 size="icon-sm"
                 className="absolute top-3 right-3"
@@ -82,14 +82,11 @@ function FacetDialogContent({
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
-    </FacetDialogPortal>
+    </DialogPortal>
   );
 }
 
-function FacetDialogHeader({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
@@ -99,7 +96,7 @@ function FacetDialogHeader({
   );
 }
 
-function FacetDialogFooter({
+function DialogFooter({
   className,
   showCloseButton = false,
   children,
@@ -118,7 +115,7 @@ function FacetDialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<FacetButton variant="outline" />}>
+        <DialogPrimitive.Close render={<Button variant="outline" />}>
           Close
         </DialogPrimitive.Close>
       )}
@@ -126,10 +123,7 @@ function FacetDialogFooter({
   );
 }
 
-function FacetDialogTitle({
-  className,
-  ...props
-}: DialogPrimitive.Title.Props) {
+function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
@@ -139,7 +133,7 @@ function FacetDialogTitle({
   );
 }
 
-function FacetDialogDescription({
+function DialogDescription({
   className,
   ...props
 }: DialogPrimitive.Description.Props) {
@@ -156,14 +150,14 @@ function FacetDialogDescription({
 }
 
 export {
-  FacetDialog,
-  FacetDialogClose,
-  FacetDialogContent,
-  FacetDialogDescription,
-  FacetDialogFooter,
-  FacetDialogHeader,
-  FacetDialogOverlay,
-  FacetDialogPortal,
-  FacetDialogTitle,
-  FacetDialogTrigger,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
 };

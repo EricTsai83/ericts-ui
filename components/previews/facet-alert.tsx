@@ -1,28 +1,24 @@
 import { CircleAlert, Info } from "lucide-react";
 
-import {
-  FacetAlert,
-  FacetAlertDescription,
-  FacetAlertTitle,
-} from "@/registry/facet/ui/facet-alert";
+import { Alert, AlertDescription, AlertTitle } from "@/registry/facet/ui/alert";
 
 export default function Preview() {
   return (
     <div className="grid w-full max-w-md gap-3">
-      <FacetAlert>
+      <Alert>
         <Info aria-hidden="true" />
-        <FacetAlertTitle>Autosave is on</FacetAlertTitle>
-        <FacetAlertDescription>
+        <AlertTitle>Autosave is on</AlertTitle>
+        <AlertDescription>
           Every take is saved the moment you stop recording.
-        </FacetAlertDescription>
-      </FacetAlert>
-      <FacetAlert variant="destructive">
+        </AlertDescription>
+      </Alert>
+      <Alert variant="destructive">
         <CircleAlert aria-hidden="true" />
-        <FacetAlertTitle>Export failed</FacetAlertTitle>
-        <FacetAlertDescription>
+        <AlertTitle>Export failed</AlertTitle>
+        <AlertDescription>
           The disk is full. Free up 2.4 GB and try again.
-        </FacetAlertDescription>
-      </FacetAlert>
+        </AlertDescription>
+      </Alert>
     </div>
   );
 }

@@ -41,6 +41,16 @@ describe("RegistryInstallCommand", () => {
     ).toBeTruthy();
   });
 
+  it("adds --overwrite for items that replace a shadcn file", () => {
+    render(<RegistryInstallCommand name="facet-button" overwrite />);
+
+    expect(
+      screen.getByText(
+        "pnpm dlx shadcn@latest add @ericts/facet-button --overwrite",
+      ),
+    ).toBeTruthy();
+  });
+
   it("restores a saved package manager preference", () => {
     window.localStorage.setItem(PACKAGE_MANAGER_STORAGE_KEY, "bun");
 

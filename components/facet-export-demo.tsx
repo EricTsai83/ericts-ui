@@ -3,42 +3,39 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { CircleCheck, Download } from "lucide-react";
 
-import { FacetBadge } from "@/registry/facet/ui/facet-badge";
-import { FacetButton } from "@/registry/facet/ui/facet-button";
+import { Badge } from "@/registry/facet/ui/badge";
+import { Button } from "@/registry/facet/ui/button";
 import {
-  FacetCard,
-  FacetCardContent,
-  FacetCardDescription,
-  FacetCardFooter,
-  FacetCardHeader,
-  FacetCardTitle,
-} from "@/registry/facet/ui/facet-card";
-import { FacetCheckbox } from "@/registry/facet/ui/facet-checkbox";
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/registry/facet/ui/card";
+import { Checkbox } from "@/registry/facet/ui/checkbox";
 import {
-  FacetDialog,
-  FacetDialogClose,
-  FacetDialogContent,
-  FacetDialogDescription,
-  FacetDialogFooter,
-  FacetDialogHeader,
-  FacetDialogTitle,
-  FacetDialogTrigger,
-} from "@/registry/facet/ui/facet-dialog";
-import { FacetInput } from "@/registry/facet/ui/facet-input";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/registry/facet/ui/dialog";
+import { Input } from "@/registry/facet/ui/input";
 import {
-  FacetSelect,
-  FacetSelectContent,
-  FacetSelectGroup,
-  FacetSelectItem,
-  FacetSelectTrigger,
-  FacetSelectValue,
-} from "@/registry/facet/ui/facet-select";
-import { FacetSeparator } from "@/registry/facet/ui/facet-separator";
-import { FacetSwitch } from "@/registry/facet/ui/facet-switch";
-import {
-  FacetToggleGroup,
-  FacetToggleGroupItem,
-} from "@/registry/facet/ui/facet-toggle-group";
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/facet/ui/select";
+import { Separator } from "@/registry/facet/ui/separator";
+import { Switch } from "@/registry/facet/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/facet/ui/toggle-group";
 
 const formats = [
   { value: "wav", label: "WAV", size: 41.2 },
@@ -88,17 +85,17 @@ export function FacetExportDemo() {
   }
 
   return (
-    <FacetCard className="w-full max-w-md">
-      <FacetCardHeader>
-        <FacetCardTitle>Export a take</FacetCardTitle>
-        <FacetCardDescription>
+    <Card className="w-full max-w-md">
+      <CardHeader>
+        <CardTitle>Export a take</CardTitle>
+        <CardDescription>
           Rename it, pick a format, and send it to the mix.
-        </FacetCardDescription>
-      </FacetCardHeader>
-      <FacetCardContent className="grid gap-4">
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
         <label className="grid gap-1.5 text-sm font-medium">
           Name
-          <FacetInput
+          <Input
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
@@ -108,7 +105,7 @@ export function FacetExportDemo() {
             <span id={`${id}-format`} className="text-sm font-medium">
               Format
             </span>
-            <FacetToggleGroup
+            <ToggleGroup
               variant="outline"
               spacing={0}
               value={[format]}
@@ -120,48 +117,45 @@ export function FacetExportDemo() {
               className="w-full"
             >
               {formats.map((entry) => (
-                <FacetToggleGroupItem
+                <ToggleGroupItem
                   key={entry.value}
                   value={entry.value}
                   className="flex-1"
                 >
                   {entry.label}
-                </FacetToggleGroupItem>
+                </ToggleGroupItem>
               ))}
-            </FacetToggleGroup>
+            </ToggleGroup>
           </div>
           <div className="grid gap-1.5">
             <span id={`${id}-rate`} className="text-sm font-medium">
               Rate
             </span>
-            <FacetSelect items={rates} defaultValue="48">
-              <FacetSelectTrigger
-                className="w-36"
-                aria-labelledby={`${id}-rate`}
-              >
-                <FacetSelectValue />
-              </FacetSelectTrigger>
-              <FacetSelectContent>
-                <FacetSelectGroup>
+            <Select items={rates} defaultValue="48">
+              <SelectTrigger className="w-36" aria-labelledby={`${id}-rate`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
                   {rates.map((rate) => (
-                    <FacetSelectItem key={rate.value} value={rate.value}>
+                    <SelectItem key={rate.value} value={rate.value}>
                       {rate.label}
-                    </FacetSelectItem>
+                    </SelectItem>
                   ))}
-                </FacetSelectGroup>
-              </FacetSelectContent>
-            </FacetSelect>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </div>
         </div>
-        <FacetSeparator />
+        <Separator />
         <div className="grid gap-3 text-sm">
           <label className="flex items-center justify-between gap-4 font-medium">
             Normalize loudness
-            <FacetSwitch defaultChecked />
+            <Switch defaultChecked />
           </label>
           <div className="flex items-center gap-2.5">
             <label className="flex items-center gap-2.5 font-medium">
-              <FacetCheckbox
+              <Checkbox
                 checked={stems}
                 onCheckedChange={(checked) => setStems(checked)}
               />
@@ -172,19 +166,19 @@ export function FacetExportDemo() {
             </span>
           </div>
         </div>
-      </FacetCardContent>
-      <FacetCardFooter className="gap-2">
-        <FacetDialog>
-          <FacetDialogTrigger render={<FacetButton variant="outline" />}>
+      </CardContent>
+      <CardFooter className="gap-2">
+        <Dialog>
+          <DialogTrigger render={<Button variant="outline" />}>
             Preview
-          </FacetDialogTrigger>
-          <FacetDialogContent>
-            <FacetDialogHeader>
-              <FacetDialogTitle>{fileName}</FacetDialogTitle>
-              <FacetDialogDescription>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{fileName}</DialogTitle>
+              <DialogDescription>
                 What the mix engineer will receive.
-              </FacetDialogDescription>
-            </FacetDialogHeader>
+              </DialogDescription>
+            </DialogHeader>
             <dl className="grid grid-cols-3 gap-3 text-sm">
               {[
                 ["Format", selected.label],
@@ -197,29 +191,29 @@ export function FacetExportDemo() {
                 </div>
               ))}
             </dl>
-            <FacetDialogFooter>
-              <FacetDialogClose render={<FacetButton variant="ghost" />}>
+            <DialogFooter>
+              <DialogClose render={<Button variant="ghost" />}>
                 Close
-              </FacetDialogClose>
-            </FacetDialogFooter>
-          </FacetDialogContent>
-        </FacetDialog>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
         <span
           role="status"
           className="ms-auto inline-flex items-center gap-2 text-sm text-muted-foreground"
         >
           {exported ? (
-            <FacetBadge variant="secondary">
+            <Badge variant="secondary">
               <CircleCheck data-icon="inline-start" aria-hidden="true" />
               Sent to the mix
-            </FacetBadge>
+            </Badge>
           ) : null}
         </span>
-        <FacetButton onClick={exportTake}>
+        <Button onClick={exportTake}>
           <Download data-icon="inline-start" aria-hidden="true" />
           Export
-        </FacetButton>
-      </FacetCardFooter>
-    </FacetCard>
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }

@@ -16,12 +16,9 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const FacetSelect = SelectPrimitive.Root;
+const Select = SelectPrimitive.Root;
 
-function FacetSelectGroup({
-  className,
-  ...props
-}: SelectPrimitive.Group.Props) {
+function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
     <SelectPrimitive.Group
       data-slot="select-group"
@@ -31,10 +28,7 @@ function FacetSelectGroup({
   );
 }
 
-function FacetSelectValue({
-  className,
-  ...props
-}: SelectPrimitive.Value.Props) {
+function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
@@ -44,7 +38,7 @@ function FacetSelectValue({
   );
 }
 
-function FacetSelectTrigger({
+function SelectTrigger({
   className,
   size = "default",
   children,
@@ -75,7 +69,7 @@ function FacetSelectTrigger({
   );
 }
 
-function FacetSelectContent({
+function SelectContent({
   className,
   children,
   side = "bottom",
@@ -107,16 +101,16 @@ function FacetSelectContent({
           )}
           {...props}
         >
-          <FacetSelectScrollUpButton />
+          <SelectScrollUpButton />
           <SelectPrimitive.List>{children}</SelectPrimitive.List>
-          <FacetSelectScrollDownButton />
+          <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
   );
 }
 
-function FacetSelectLabel({
+function SelectLabel({
   className,
   ...props
 }: SelectPrimitive.GroupLabel.Props) {
@@ -129,7 +123,7 @@ function FacetSelectLabel({
   );
 }
 
-function FacetSelectItem({
+function SelectItem({
   className,
   children,
   ...props
@@ -157,7 +151,7 @@ function FacetSelectItem({
   );
 }
 
-function FacetSelectSeparator({
+function SelectSeparator({
   className,
   ...props
 }: SelectPrimitive.Separator.Props) {
@@ -173,7 +167,7 @@ function FacetSelectSeparator({
   );
 }
 
-function FacetSelectScrollUpButton({
+function SelectScrollUpButton({
   className,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.ScrollUpArrow>) {
@@ -191,7 +185,7 @@ function FacetSelectScrollUpButton({
   );
 }
 
-function FacetSelectScrollDownButton({
+function SelectScrollDownButton({
   className,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.ScrollDownArrow>) {
@@ -210,14 +204,14 @@ function FacetSelectScrollDownButton({
 }
 
 export {
-  FacetSelect,
-  FacetSelectContent,
-  FacetSelectGroup,
-  FacetSelectItem,
-  FacetSelectLabel,
-  FacetSelectScrollDownButton,
-  FacetSelectScrollUpButton,
-  FacetSelectSeparator,
-  FacetSelectTrigger,
-  FacetSelectValue,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectScrollDownButton,
+  SelectScrollUpButton,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
 };

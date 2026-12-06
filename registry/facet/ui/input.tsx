@@ -9,11 +9,7 @@ import { Input as InputPrimitive } from "@base-ui/react/input";
 
 import { cn } from "@/lib/utils";
 
-function FacetInput({
-  className,
-  type,
-  ...props
-}: React.ComponentProps<"input">) {
+function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <InputPrimitive
       type={type}
@@ -27,4 +23,4 @@ function FacetInput({
   );
 }
 
-export { FacetInput };
+export { Input };

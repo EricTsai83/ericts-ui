@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  FacetTabs,
-  FacetTabsContent,
-  FacetTabsList,
-  FacetTabsTrigger,
-} from "@/registry/facet/ui/facet-tabs";
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/registry/facet/ui/tabs";
 
 const ranges = [
   { value: "day", label: "Day", summary: "Twelve takes recorded today." },
@@ -16,31 +16,31 @@ const ranges = [
 export default function Preview() {
   return (
     <div className="flex flex-col items-center gap-6">
-      <FacetTabs defaultValue="day" className="items-center">
-        <FacetTabsList aria-label="Range">
+      <Tabs defaultValue="day" className="items-center">
+        <TabsList aria-label="Range">
           {ranges.map((range) => (
-            <FacetTabsTrigger key={range.value} value={range.value}>
+            <TabsTrigger key={range.value} value={range.value}>
               {range.label}
-            </FacetTabsTrigger>
+            </TabsTrigger>
           ))}
-        </FacetTabsList>
+        </TabsList>
         {ranges.map((range) => (
-          <FacetTabsContent
+          <TabsContent
             key={range.value}
             value={range.value}
             className="text-sm text-muted-foreground"
           >
             {range.summary}
-          </FacetTabsContent>
+          </TabsContent>
         ))}
-      </FacetTabs>
-      <FacetTabs defaultValue="mix">
-        <FacetTabsList variant="line" aria-label="Session view">
-          <FacetTabsTrigger value="mix">Mix</FacetTabsTrigger>
-          <FacetTabsTrigger value="edit">Edit</FacetTabsTrigger>
-          <FacetTabsTrigger value="notes">Notes</FacetTabsTrigger>
-        </FacetTabsList>
-      </FacetTabs>
+      </Tabs>
+      <Tabs defaultValue="mix">
+        <TabsList variant="line" aria-label="Session view">
+          <TabsTrigger value="mix">Mix</TabsTrigger>
+          <TabsTrigger value="edit">Edit</TabsTrigger>
+          <TabsTrigger value="notes">Notes</TabsTrigger>
+        </TabsList>
+      </Tabs>
     </div>
   );
 }

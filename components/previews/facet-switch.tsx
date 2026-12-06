@@ -1,6 +1,6 @@
 "use client";
 
-import { FacetSwitch } from "@/registry/facet/ui/facet-switch";
+import { Switch } from "@/registry/facet/ui/switch";
 
 const settings = [
   { id: "monitor", label: "Input monitoring", checked: true },
@@ -17,7 +17,7 @@ export default function Preview() {
           className="flex items-center justify-between gap-4 text-sm font-medium"
         >
           {setting.label}
-          <FacetSwitch defaultChecked={setting.checked} size={setting.size} />
+          <Switch defaultChecked={setting.checked} size={setting.size} />
         </label>
       ))}
     </div>

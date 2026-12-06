@@ -13,10 +13,10 @@ import { type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-import { facetToggleVariants } from "./facet-toggle";
+import { toggleVariants } from "./toggle";
 
-const FacetToggleGroupContext = React.createContext<
-  VariantProps<typeof facetToggleVariants> & {
+const ToggleGroupContext = React.createContext<
+  VariantProps<typeof toggleVariants> & {
     spacing?: number;
     orientation?: "horizontal" | "vertical";
   }
@@ -27,7 +27,7 @@ const FacetToggleGroupContext = React.createContext<
   orientation: "horizontal",
 });
 
-function FacetToggleGroup({
+function ToggleGroup({
   className,
   variant,
   size,
@@ -36,7 +36,7 @@ function FacetToggleGroup({
   children,
   ...props
 }: ToggleGroupPrimitive.Props &
-  VariantProps<typeof facetToggleVariants> & {
+  VariantProps<typeof toggleVariants> & {
     spacing?: number;
     orientation?: "horizontal" | "vertical";
   }) {
@@ -59,23 +59,23 @@ function FacetToggleGroup({
       )}
       {...props}
     >
-      <FacetToggleGroupContext.Provider
+      <ToggleGroupContext.Provider
         value={{ variant, size, spacing, orientation }}
       >
         {children}
-      </FacetToggleGroupContext.Provider>
+      </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive>
   );
 }
 
-function FacetToggleGroupItem({
+function ToggleGroupItem({
   className,
   children,
   variant = "default",
   size = "default",
   ...props
-}: TogglePrimitive.Props & VariantProps<typeof facetToggleVariants>) {
-  const context = React.useContext(FacetToggleGroupContext);
+}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
+  const context = React.useContext(ToggleGroupContext);
   const resolvedVariant = context.variant || variant;
   // Joined items share the group's tile, so each one drops its own facets
   // and only sinks when pressed.
@@ -89,7 +89,7 @@ function FacetToggleGroupItem({
       data-spacing={context.spacing}
       className={cn(
         "shrink-0 focus:z-10 focus-visible:z-10",
-        facetToggleVariants({
+        toggleVariants({
           variant: joined ? "default" : resolvedVariant,
           size: context.size || size,
         }),
@@ -103,4 +103,4 @@ function FacetToggleGroupItem({
   );
 }
 
-export { FacetToggleGroup, FacetToggleGroupItem };
+export { ToggleGroup, ToggleGroupItem };

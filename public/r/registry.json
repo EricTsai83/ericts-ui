@@ -2059,9 +2059,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-button.tsx",
+          "path": "registry/facet/ui/button.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-button.tsx"
+          "target": "@ui/button.tsx"
         }
       ]
     },
@@ -2078,9 +2078,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-badge.tsx",
+          "path": "registry/facet/ui/badge.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-badge.tsx"
+          "target": "@ui/badge.tsx"
         }
       ]
     },
@@ -2097,9 +2097,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-input.tsx",
+          "path": "registry/facet/ui/input.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-input.tsx"
+          "target": "@ui/input.tsx"
         }
       ]
     },
@@ -2115,9 +2115,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-textarea.tsx",
+          "path": "registry/facet/ui/textarea.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-textarea.tsx"
+          "target": "@ui/textarea.tsx"
         }
       ]
     },
@@ -2134,9 +2134,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-tabs.tsx",
+          "path": "registry/facet/ui/tabs.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-tabs.tsx"
+          "target": "@ui/tabs.tsx"
         }
       ]
     },
@@ -2153,9 +2153,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-toggle.tsx",
+          "path": "registry/facet/ui/toggle.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-toggle.tsx"
+          "target": "@ui/toggle.tsx"
         }
       ]
     },
@@ -2175,9 +2175,9 @@
       ],
       "files": [
         {
-          "path": "registry/facet/ui/facet-toggle-group.tsx",
+          "path": "registry/facet/ui/toggle-group.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-toggle-group.tsx"
+          "target": "@ui/toggle-group.tsx"
         }
       ]
     },
@@ -2193,9 +2193,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-kbd.tsx",
+          "path": "registry/facet/ui/kbd.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-kbd.tsx"
+          "target": "@ui/kbd.tsx"
         }
       ]
     },
@@ -2211,9 +2211,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-card.tsx",
+          "path": "registry/facet/ui/card.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-card.tsx"
+          "target": "@ui/card.tsx"
         }
       ]
     },
@@ -2230,9 +2230,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-checkbox.tsx",
+          "path": "registry/facet/ui/checkbox.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-checkbox.tsx"
+          "target": "@ui/checkbox.tsx"
         }
       ]
     },
@@ -2249,9 +2249,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-switch.tsx",
+          "path": "registry/facet/ui/switch.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-switch.tsx"
+          "target": "@ui/switch.tsx"
         }
       ]
     },
@@ -2268,9 +2268,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-radio-group.tsx",
+          "path": "registry/facet/ui/radio-group.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-radio-group.tsx"
+          "target": "@ui/radio-group.tsx"
         }
       ]
     },
@@ -2287,9 +2287,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-select.tsx",
+          "path": "registry/facet/ui/select.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-select.tsx"
+          "target": "@ui/select.tsx"
         }
       ]
     },
@@ -2309,9 +2309,9 @@
       ],
       "files": [
         {
-          "path": "registry/facet/ui/facet-dialog.tsx",
+          "path": "registry/facet/ui/dialog.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-dialog.tsx"
+          "target": "@ui/dialog.tsx"
         }
       ]
     },
@@ -2328,9 +2328,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-tooltip.tsx",
+          "path": "registry/facet/ui/tooltip.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-tooltip.tsx"
+          "target": "@ui/tooltip.tsx"
         }
       ]
     },
@@ -2347,9 +2347,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-popover.tsx",
+          "path": "registry/facet/ui/popover.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-popover.tsx"
+          "target": "@ui/popover.tsx"
         }
       ]
     },
@@ -2366,9 +2366,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-dropdown-menu.tsx",
+          "path": "registry/facet/ui/dropdown-menu.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-dropdown-menu.tsx"
+          "target": "@ui/dropdown-menu.tsx"
         }
       ]
     },
@@ -2388,9 +2388,9 @@
       ],
       "files": [
         {
-          "path": "registry/facet/ui/facet-sonner.tsx",
+          "path": "registry/facet/ui/sonner.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-sonner.tsx"
+          "target": "@ui/sonner.tsx"
         }
       ]
     },
@@ -2407,9 +2407,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-alert.tsx",
+          "path": "registry/facet/ui/alert.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-alert.tsx"
+          "target": "@ui/alert.tsx"
         }
       ]
     },
@@ -2426,9 +2426,9 @@
       "registryDependencies": ["https://ui.ericts.com/r/facet-theme.json"],
       "files": [
         {
-          "path": "registry/facet/ui/facet-separator.tsx",
+          "path": "registry/facet/ui/separator.tsx",
           "type": "registry:ui",
-          "target": "@ui/facet-separator.tsx"
+          "target": "@ui/separator.tsx"
         }
       ]
     }

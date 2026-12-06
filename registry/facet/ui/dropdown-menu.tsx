@@ -13,19 +13,19 @@ import { CheckIcon, ChevronRightIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-function FacetDropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
+function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
-function FacetDropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
+function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
   return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />;
 }
 
-function FacetDropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
+function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
-function FacetDropdownMenuContent({
+function DropdownMenuContent({
   align = "start",
   alignOffset = 0,
   side = "bottom",
@@ -59,11 +59,11 @@ function FacetDropdownMenuContent({
   );
 }
 
-function FacetDropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
+function DropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
   return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
 }
 
-function FacetDropdownMenuLabel({
+function DropdownMenuLabel({
   className,
   inset,
   ...props
@@ -83,7 +83,7 @@ function FacetDropdownMenuLabel({
   );
 }
 
-function FacetDropdownMenuItem({
+function DropdownMenuItem({
   className,
   inset,
   variant = "default",
@@ -106,11 +106,11 @@ function FacetDropdownMenuItem({
   );
 }
 
-function FacetDropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
+function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
   return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />;
 }
 
-function FacetDropdownMenuSubTrigger({
+function DropdownMenuSubTrigger({
   className,
   inset,
   children,
@@ -134,16 +134,16 @@ function FacetDropdownMenuSubTrigger({
   );
 }
 
-function FacetDropdownMenuSubContent({
+function DropdownMenuSubContent({
   align = "start",
   alignOffset = -3,
   side = "right",
   sideOffset = 0,
   className,
   ...props
-}: React.ComponentProps<typeof FacetDropdownMenuContent>) {
+}: React.ComponentProps<typeof DropdownMenuContent>) {
   return (
-    <FacetDropdownMenuContent
+    <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
       className={cn("w-auto min-w-[96px]", className)}
       align={align}
@@ -155,7 +155,7 @@ function FacetDropdownMenuSubContent({
   );
 }
 
-function FacetDropdownMenuCheckboxItem({
+function DropdownMenuCheckboxItem({
   className,
   children,
   checked,
@@ -188,9 +188,7 @@ function FacetDropdownMenuCheckboxItem({
   );
 }
 
-function FacetDropdownMenuRadioGroup({
-  ...props
-}: MenuPrimitive.RadioGroup.Props) {
+function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
   return (
     <MenuPrimitive.RadioGroup
       data-slot="dropdown-menu-radio-group"
@@ -199,7 +197,7 @@ function FacetDropdownMenuRadioGroup({
   );
 }
 
-function FacetDropdownMenuRadioItem({
+function DropdownMenuRadioItem({
   className,
   children,
   inset,
@@ -230,7 +228,7 @@ function FacetDropdownMenuRadioItem({
   );
 }
 
-function FacetDropdownMenuSeparator({
+function DropdownMenuSeparator({
   className,
   ...props
 }: MenuPrimitive.Separator.Props) {
@@ -246,7 +244,7 @@ function FacetDropdownMenuSeparator({
   );
 }
 
-function FacetDropdownMenuShortcut({
+function DropdownMenuShortcut({
   className,
   ...props
 }: React.ComponentProps<"span">) {
@@ -263,19 +261,19 @@ function FacetDropdownMenuShortcut({
 }
 
 export {
-  FacetDropdownMenu,
-  FacetDropdownMenuPortal,
-  FacetDropdownMenuTrigger,
-  FacetDropdownMenuContent,
-  FacetDropdownMenuGroup,
-  FacetDropdownMenuLabel,
-  FacetDropdownMenuItem,
-  FacetDropdownMenuCheckboxItem,
-  FacetDropdownMenuRadioGroup,
-  FacetDropdownMenuRadioItem,
-  FacetDropdownMenuSeparator,
-  FacetDropdownMenuShortcut,
-  FacetDropdownMenuSub,
-  FacetDropdownMenuSubTrigger,
-  FacetDropdownMenuSubContent,
+  DropdownMenu,
+  DropdownMenuPortal,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
 };

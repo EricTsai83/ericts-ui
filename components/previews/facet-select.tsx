@@ -1,15 +1,15 @@
 "use client";
 
 import {
-  FacetSelect,
-  FacetSelectContent,
-  FacetSelectGroup,
-  FacetSelectItem,
-  FacetSelectLabel,
-  FacetSelectSeparator,
-  FacetSelectTrigger,
-  FacetSelectValue,
-} from "@/registry/facet/ui/facet-select";
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/facet/ui/select";
 
 const rates = [
   { value: "44.1", label: "44.1 kHz" },
@@ -19,27 +19,25 @@ const rates = [
 
 export default function Preview() {
   return (
-    <FacetSelect items={rates} defaultValue="48">
-      <FacetSelectTrigger className="w-44" aria-label="Sample rate">
-        <FacetSelectValue />
-      </FacetSelectTrigger>
-      <FacetSelectContent>
-        <FacetSelectGroup>
-          <FacetSelectLabel>Sample rate</FacetSelectLabel>
+    <Select items={rates} defaultValue="48">
+      <SelectTrigger className="w-44" aria-label="Sample rate">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          <SelectLabel>Sample rate</SelectLabel>
           {rates.slice(0, 2).map((rate) => (
-            <FacetSelectItem key={rate.value} value={rate.value}>
+            <SelectItem key={rate.value} value={rate.value}>
               {rate.label}
-            </FacetSelectItem>
+            </SelectItem>
           ))}
-        </FacetSelectGroup>
-        <FacetSelectSeparator />
-        <FacetSelectGroup>
-          <FacetSelectLabel>High resolution</FacetSelectLabel>
-          <FacetSelectItem value={rates[2].value}>
-            {rates[2].label}
-          </FacetSelectItem>
-        </FacetSelectGroup>
-      </FacetSelectContent>
-    </FacetSelect>
+        </SelectGroup>
+        <SelectSeparator />
+        <SelectGroup>
+          <SelectLabel>High resolution</SelectLabel>
+          <SelectItem value={rates[2].value}>{rates[2].label}</SelectItem>
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   );
 }

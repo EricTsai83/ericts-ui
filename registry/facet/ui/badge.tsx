@@ -9,7 +9,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-const facetBadgeVariants = cva(
+const badgeVariants = cva(
   "group/badge relative inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-none px-2 py-0.5 text-xs font-medium whitespace-nowrap transition duration-100 ease-out outline-none [--bevel:var(--bevel-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:outline-1 aria-invalid:outline-offset-0 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
@@ -32,17 +32,17 @@ const facetBadgeVariants = cva(
   },
 );
 
-function FacetBadge({
+function Badge({
   className,
   variant = "default",
   render,
   ...props
-}: useRender.ComponentProps<"span"> & VariantProps<typeof facetBadgeVariants>) {
+}: useRender.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
   return useRender({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
-        className: cn(facetBadgeVariants({ variant }), className),
+        className: cn(badgeVariants({ variant }), className),
       },
       props,
     ),
@@ -54,4 +54,4 @@ function FacetBadge({
   });
 }
 
-export { FacetBadge, facetBadgeVariants };
+export { Badge, badgeVariants };

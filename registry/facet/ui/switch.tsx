@@ -10,7 +10,7 @@ import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 
 import { cn } from "@/lib/utils";
 
-function FacetSwitch({
+function Switch({
   className,
   size = "default",
   ...props
@@ -35,4 +35,4 @@ function FacetSwitch({
   );
 }
 
-export { FacetSwitch };
+export { Switch };

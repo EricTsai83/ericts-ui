@@ -66,6 +66,8 @@ type ComponentShowcaseProps = {
   cssVariables?: ComponentCodeFile;
   /** The style whose section the page is in; it picks the demo's frame. */
   style?: RegistryStyle;
+  /** The item replaces shadcn's file at `targetPath`, so it installs over it. */
+  replacesShadcnFile?: boolean;
 };
 
 export function ComponentShowcase({
@@ -81,6 +83,7 @@ export function ComponentShowcase({
   previewDevice,
   cssVariables,
   style = defaultRegistryStyle,
+  replacesShadcnFile = false,
 }: ComponentShowcaseProps) {
   const browseOrder = useRegistryBrowseOrder();
   const fullscreenHref = sourceFullscreenHref
@@ -113,6 +116,7 @@ export function ComponentShowcase({
           primaryFileNames={primaryFileNames}
           motionApiSnippets={motionApiSnippets}
           cssVariables={cssVariables}
+          replacesShadcnFile={replacesShadcnFile}
         />
       </div>
     );
@@ -140,6 +144,7 @@ export function ComponentShowcase({
         primaryFileNames={primaryFileNames}
         motionApiSnippets={motionApiSnippets}
         cssVariables={cssVariables}
+        replacesShadcnFile={replacesShadcnFile}
       />
     </div>
   );
@@ -689,6 +694,7 @@ function InstallationPanel({
   primaryFileNames,
   motionApiSnippets,
   cssVariables,
+  replacesShadcnFile,
 }: {
   name: string;
   targetPath: string;
@@ -699,11 +705,21 @@ function InstallationPanel({
   primaryFileNames: string[];
   motionApiSnippets: ComponentCodeFile[];
   cssVariables?: ComponentCodeFile;
+  replacesShadcnFile: boolean;
 }) {
   return (
     <section className="flex min-w-0 flex-col gap-5">
       <div className="flex max-w-3xl flex-col gap-2">
         <h2 className="text-2xl font-semibold tracking-tight">Installation</h2>
+        {replacesShadcnFile ? (
+          <p className="text-sm leading-6 text-foreground">
+            The command replaces shadcn&apos;s{" "}
+            <code className="font-mono">{targetPath}</code> and keeps its
+            exports, so everything that imports it changes with no edits. It is
+            built on Base UI, so the project needs a Base UI shadcn style, one
+            whose name starts with <code className="font-mono">base-</code>.
+          </p>
+        ) : null}
         {hasCssOnlyVariant ? (
           <p className="text-sm leading-6 text-foreground">
             The command installs the Motion version. The CSS-only source is
@@ -727,7 +743,10 @@ function InstallationPanel({
         </TabsList>
         <TabsContent value="command" className="min-w-0">
           <div className="flex min-w-0 flex-col gap-3">
-            <RegistryInstallCommand name={name} />
+            <RegistryInstallCommand
+              name={name}
+              overwrite={replacesShadcnFile}
+            />
             {hasCssOnlyVariant ? <CssOnlyCommandNote /> : null}
           </div>
         </TabsContent>

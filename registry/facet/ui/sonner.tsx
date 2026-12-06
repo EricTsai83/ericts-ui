@@ -16,9 +16,9 @@ import {
 } from "lucide-react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-import { facetButtonVariants } from "./facet-button";
+import { buttonVariants } from "./button";
 
-function FacetToaster({ toastOptions, ...props }: ToasterProps) {
+function Toaster({ toastOptions, ...props }: ToasterProps) {
   return (
     <Sonner
       icons={{
@@ -38,8 +38,8 @@ function FacetToaster({ toastOptions, ...props }: ToasterProps) {
           title: "font-medium",
           description: "text-muted-foreground",
           icon: "mt-0.5 flex size-4 shrink-0 items-center justify-center",
-          actionButton: facetButtonVariants({ size: "xs" }),
-          cancelButton: facetButtonVariants({ variant: "ghost", size: "xs" }),
+          actionButton: buttonVariants({ size: "xs" }),
+          cancelButton: buttonVariants({ variant: "ghost", size: "xs" }),
           ...toastOptions?.classNames,
         },
       }}
@@ -48,4 +48,4 @@ function FacetToaster({ toastOptions, ...props }: ToasterProps) {
   );
 }
 
-export { FacetToaster };
+export { Toaster };

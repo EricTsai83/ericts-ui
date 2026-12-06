@@ -2,13 +2,13 @@
 
 import { toast } from "sonner";
 
-import { FacetButton } from "@/registry/facet/ui/facet-button";
-import { FacetToaster } from "@/registry/facet/ui/facet-sonner";
+import { Button } from "@/registry/facet/ui/button";
+import { Toaster } from "@/registry/facet/ui/sonner";
 
 export default function Preview() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
-      <FacetButton
+      <Button
         onClick={() =>
           toast.success("Night drive.flac exported", {
             description: "24.6 MB, sent to the mix.",
@@ -17,14 +17,14 @@ export default function Preview() {
         }
       >
         Export
-      </FacetButton>
-      <FacetButton
+      </Button>
+      <Button
         variant="outline"
         onClick={() => toast("Take renamed", { description: "Night drive 2" })}
       >
         Rename
-      </FacetButton>
-      <FacetButton
+      </Button>
+      <Button
         variant="destructive"
         onClick={() =>
           toast.error("Export failed", {
@@ -33,8 +33,8 @@ export default function Preview() {
         }
       >
         Fail
-      </FacetButton>
-      <FacetToaster position="bottom-right" />
+      </Button>
+      <Toaster position="bottom-right" />
     </div>
   );
 }

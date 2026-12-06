@@ -14,7 +14,7 @@ import {
 } from "@/lib/registry-kind";
 import { cn } from "@/lib/utils";
 import { RegistryPreview } from "@/components/registry-preview";
-import { FacetCard } from "@/registry/facet/ui/facet-card";
+import { Card } from "@/registry/facet/ui/card";
 
 type PageProps = {
   params: Promise<{
@@ -133,7 +133,7 @@ function FacetItemCard({
   categoryLabel: string;
 }) {
   return (
-    <FacetCard className="w-full gap-0 p-2 sm:p-2">
+    <Card className="w-full gap-0 p-2 sm:p-2">
       <div className="bevel-inset relative flex h-60 items-center justify-center overflow-hidden bg-muted p-5">
         <RegistryPreview name={name} />
       </div>
@@ -154,6 +154,6 @@ function FacetItemCard({
           </p>
         ) : null}
       </div>
-    </FacetCard>
+    </Card>
   );
 }

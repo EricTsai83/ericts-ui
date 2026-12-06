@@ -1,6 +1,6 @@
 "use client";
 
-import { FacetCheckbox } from "@/registry/facet/ui/facet-checkbox";
+import { Checkbox } from "@/registry/facet/ui/checkbox";
 
 const options = [
   { id: "normalize", label: "Normalize loudness", checked: true },
@@ -16,7 +16,7 @@ export default function Preview() {
           key={option.id}
           className="flex items-center gap-2.5 text-sm font-medium has-data-disabled:text-muted-foreground"
         >
-          <FacetCheckbox
+          <Checkbox
             defaultChecked={option.checked}
             disabled={option.disabled}
           />

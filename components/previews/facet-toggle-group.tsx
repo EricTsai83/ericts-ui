@@ -9,46 +9,43 @@ import {
   Underline,
 } from "lucide-react";
 
-import {
-  FacetToggleGroup,
-  FacetToggleGroupItem,
-} from "@/registry/facet/ui/facet-toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/facet/ui/toggle-group";
 
 export default function Preview() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-4">
-      <FacetToggleGroup
+      <ToggleGroup
         variant="outline"
         multiple
         defaultValue={["bold"]}
         aria-label="Text formatting"
       >
-        <FacetToggleGroupItem value="bold" aria-label="Bold">
+        <ToggleGroupItem value="bold" aria-label="Bold">
           <Bold aria-hidden="true" />
-        </FacetToggleGroupItem>
-        <FacetToggleGroupItem value="italic" aria-label="Italic">
+        </ToggleGroupItem>
+        <ToggleGroupItem value="italic" aria-label="Italic">
           <Italic aria-hidden="true" />
-        </FacetToggleGroupItem>
-        <FacetToggleGroupItem value="underline" aria-label="Underline">
+        </ToggleGroupItem>
+        <ToggleGroupItem value="underline" aria-label="Underline">
           <Underline aria-hidden="true" />
-        </FacetToggleGroupItem>
-      </FacetToggleGroup>
-      <FacetToggleGroup
+        </ToggleGroupItem>
+      </ToggleGroup>
+      <ToggleGroup
         variant="outline"
         spacing={0}
         defaultValue={["left"]}
         aria-label="Alignment"
       >
-        <FacetToggleGroupItem value="left" aria-label="Align left">
+        <ToggleGroupItem value="left" aria-label="Align left">
           <AlignLeft aria-hidden="true" />
-        </FacetToggleGroupItem>
-        <FacetToggleGroupItem value="center" aria-label="Align centre">
+        </ToggleGroupItem>
+        <ToggleGroupItem value="center" aria-label="Align centre">
           <AlignCenter aria-hidden="true" />
-        </FacetToggleGroupItem>
-        <FacetToggleGroupItem value="right" aria-label="Align right">
+        </ToggleGroupItem>
+        <ToggleGroupItem value="right" aria-label="Align right">
           <AlignRight aria-hidden="true" />
-        </FacetToggleGroupItem>
-      </FacetToggleGroup>
+        </ToggleGroupItem>
+      </ToggleGroup>
     </div>
   );
 }

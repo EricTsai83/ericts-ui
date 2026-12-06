@@ -2,40 +2,40 @@
 
 import { Share2Icon } from "lucide-react";
 
-import { FacetButton } from "@/registry/facet/ui/facet-button";
-import { FacetInput } from "@/registry/facet/ui/facet-input";
+import { Button } from "@/registry/facet/ui/button";
+import { Input } from "@/registry/facet/ui/input";
 import {
-  FacetPopover,
-  FacetPopoverContent,
-  FacetPopoverDescription,
-  FacetPopoverHeader,
-  FacetPopoverTitle,
-  FacetPopoverTrigger,
-} from "@/registry/facet/ui/facet-popover";
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/registry/facet/ui/popover";
 
 export default function Preview() {
   return (
-    <FacetPopover>
-      <FacetPopoverTrigger render={<FacetButton variant="outline" />}>
+    <Popover>
+      <PopoverTrigger render={<Button variant="outline" />}>
         <Share2Icon data-icon="inline-start" aria-hidden="true" />
         Share take
-      </FacetPopoverTrigger>
-      <FacetPopoverContent>
-        <FacetPopoverHeader>
-          <FacetPopoverTitle>Share “Night drive”</FacetPopoverTitle>
-          <FacetPopoverDescription>
+      </PopoverTrigger>
+      <PopoverContent>
+        <PopoverHeader>
+          <PopoverTitle>Share “Night drive”</PopoverTitle>
+          <PopoverDescription>
             Anyone with the link can listen.
-          </FacetPopoverDescription>
-        </FacetPopoverHeader>
+          </PopoverDescription>
+        </PopoverHeader>
         <div className="flex gap-2">
-          <FacetInput
+          <Input
             readOnly
             defaultValue="studio.fm/t/night-drive"
             aria-label="Share link"
           />
-          <FacetButton>Copy</FacetButton>
+          <Button>Copy</Button>
         </div>
-      </FacetPopoverContent>
-    </FacetPopover>
+      </PopoverContent>
+    </Popover>
   );
 }

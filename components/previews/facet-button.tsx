@@ -1,38 +1,38 @@
 import { ArrowRight, Download, Plus, Trash2 } from "lucide-react";
 
-import { FacetButton } from "@/registry/facet/ui/facet-button";
+import { Button } from "@/registry/facet/ui/button";
 
 export default function Preview() {
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <FacetButton>
+        <Button>
           <Download data-icon="inline-start" aria-hidden="true" />
           Export
-        </FacetButton>
-        <FacetButton variant="secondary">Settings</FacetButton>
-        <FacetButton variant="outline">Share</FacetButton>
-        <FacetButton variant="ghost">Cancel</FacetButton>
-        <FacetButton variant="destructive">
+        </Button>
+        <Button variant="secondary">Settings</Button>
+        <Button variant="outline">Share</Button>
+        <Button variant="ghost">Cancel</Button>
+        <Button variant="destructive">
           <Trash2 data-icon="inline-start" aria-hidden="true" />
           Delete
-        </FacetButton>
+        </Button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <FacetButton size="xs" variant="outline">
+        <Button size="xs" variant="outline">
           Extra small
-        </FacetButton>
-        <FacetButton size="sm" variant="outline">
+        </Button>
+        <Button size="sm" variant="outline">
           Small
-        </FacetButton>
-        <FacetButton size="lg">
+        </Button>
+        <Button size="lg">
           Continue
           <ArrowRight data-icon="inline-end" aria-hidden="true" />
-        </FacetButton>
-        <FacetButton size="icon" variant="outline" aria-label="Add">
+        </Button>
+        <Button size="icon" variant="outline" aria-label="Add">
           <Plus aria-hidden="true" />
-        </FacetButton>
-        <FacetButton disabled>Disabled</FacetButton>
+        </Button>
+        <Button disabled>Disabled</Button>
       </div>
     </div>
   );

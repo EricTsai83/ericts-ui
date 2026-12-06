@@ -1,28 +1,26 @@
-import { FacetBadge } from "@/registry/facet/ui/facet-badge";
-import { FacetButton } from "@/registry/facet/ui/facet-button";
+import { Badge } from "@/registry/facet/ui/badge";
+import { Button } from "@/registry/facet/ui/button";
 import {
-  FacetCard,
-  FacetCardAction,
-  FacetCardContent,
-  FacetCardDescription,
-  FacetCardFooter,
-  FacetCardHeader,
-  FacetCardTitle,
-} from "@/registry/facet/ui/facet-card";
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/registry/facet/ui/card";
 
 export default function Preview() {
   return (
-    <FacetCard className="w-full max-w-sm">
-      <FacetCardHeader>
-        <FacetCardTitle>Recording settings</FacetCardTitle>
-        <FacetCardDescription>
-          Applied to every take from now on.
-        </FacetCardDescription>
-        <FacetCardAction>
-          <FacetBadge variant="secondary">Default</FacetBadge>
-        </FacetCardAction>
-      </FacetCardHeader>
-      <FacetCardContent>
+    <Card className="w-full max-w-sm">
+      <CardHeader>
+        <CardTitle>Recording settings</CardTitle>
+        <CardDescription>Applied to every take from now on.</CardDescription>
+        <CardAction>
+          <Badge variant="secondary">Default</Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
         <dl className="grid grid-cols-3 gap-2 text-sm">
           {[
             ["Rate", "48 kHz"],
@@ -35,13 +33,13 @@ export default function Preview() {
             </div>
           ))}
         </dl>
-      </FacetCardContent>
-      <FacetCardFooter className="justify-end gap-2">
-        <FacetButton size="sm" variant="ghost">
+      </CardContent>
+      <CardFooter className="justify-end gap-2">
+        <Button size="sm" variant="ghost">
           Reset
-        </FacetButton>
-        <FacetButton size="sm">Save</FacetButton>
-      </FacetCardFooter>
-    </FacetCard>
+        </Button>
+        <Button size="sm">Save</Button>
+      </CardFooter>
+    </Card>
   );
 }

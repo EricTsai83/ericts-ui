@@ -22,17 +22,22 @@ export function RegistryInstallCommand({
   name,
   className,
   mode = "namespace",
+  overwrite = false,
   defaultPackageManager = DEFAULT_PACKAGE_MANAGER,
 }: {
   name: string;
   className?: string;
   mode?: RegistryInstallMode;
+  /** Replace files the project already has instead of asking. */
+  overwrite?: boolean;
   defaultPackageManager?: PackageManager;
 }) {
   const [packageManager, setPackageManager, isPackageManagerReady] =
     usePackageManager(defaultPackageManager);
   const installTarget = getRegistryInstallTarget(name, mode);
-  const command = getRegistryInstallCommand(installTarget, packageManager);
+  const command = getRegistryInstallCommand(installTarget, packageManager, {
+    overwrite,
+  });
 
   return (
     <div
@@ -72,7 +77,9 @@ export function RegistryInstallCommand({
         </div>
         <div className="no-scrollbar overflow-x-auto">
           {packageManagers.map((item) => {
-            const itemCommand = getRegistryInstallCommand(installTarget, item);
+            const itemCommand = getRegistryInstallCommand(installTarget, item, {
+              overwrite,
+            });
 
             return (
               <TabsContent

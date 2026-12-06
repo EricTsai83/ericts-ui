@@ -42,11 +42,15 @@ adding an item. The rules that a validator cannot check:
   owns the site's root sections; every other style is prefixed (`facet-*`),
   listed only under `/<style>`, and kept out of base lists, the homepage, and
   the fullscreen tour.
-- **Facet components are the shadcn ones plus bevels.** Each copies the
-  shadcn component's API and adds the `bevel`, `bevel-inset`, or
-  `bevel-field` utility, and depends on `facet-theme`. Its values live only
-  in `lib/facet-theme.ts`; `tests/facet-theme.test.ts` keeps the registry item
-  and the utilities in `app/globals.css` identical to it.
+- **Facet components are the shadcn ones plus bevels, and replace them.**
+  Each copies the Base UI shadcn component's file name, exports, variants and
+  sizes, adds the bevel utilities, and depends on `facet-theme`. It installs
+  over shadcn's copy (`registry/facet/ui/button.tsx` → `@ui/button.tsx`, with
+  `--overwrite` on its page), so code that already imports `Button` changes
+  without an edit; never prefix, rename, or drop one of shadcn's exports. Site
+  code alias-imports one only where a base component has the same name. Theme
+  values live only in `lib/facet-theme.ts`; `tests/facet-theme.test.ts` keeps
+  the registry item and the utilities in `app/globals.css` identical to it.
 - **`ref` points at a DOM node**, matching React 19 ref-as-prop. Imperative
   handles go on a separate prop (`controlsRef`, `inputRef`). Guarded by
   `tests/registry-ref-forwarding.test.tsx`; components whose root ref is also used

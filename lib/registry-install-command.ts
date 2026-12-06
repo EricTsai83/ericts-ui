@@ -26,11 +26,17 @@ const packageAddCommandPrefix: Record<PackageManager, string> = {
   bun: "bun add",
 };
 
+/**
+ * `overwrite` is for items that replace a file shadcn already put in the
+ * project: without it the CLI asks before each one, defaulting to no, and
+ * skips them when it cannot ask.
+ */
 export function getRegistryInstallCommand(
   installTarget: string,
   packageManager: PackageManager = DEFAULT_PACKAGE_MANAGER,
+  { overwrite = false }: { overwrite?: boolean } = {},
 ) {
-  return `${commandPrefix[packageManager]} shadcn@latest add ${installTarget}`;
+  return `${commandPrefix[packageManager]} shadcn@latest add ${installTarget}${overwrite ? " --overwrite" : ""}`;
 }
 
 export function getPackageInstallCommand(

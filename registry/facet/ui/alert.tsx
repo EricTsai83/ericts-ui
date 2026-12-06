@@ -8,7 +8,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-const facetAlertVariants = cva(
+const alertVariants = cva(
   "group/alert bevel relative grid w-full gap-0.5 rounded-none bg-card px-3.5 py-3 text-left text-sm text-card-foreground has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
   {
     variants: {
@@ -24,22 +24,22 @@ const facetAlertVariants = cva(
   },
 );
 
-function FacetAlert({
+function Alert({
   className,
   variant,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof facetAlertVariants>) {
+}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
   return (
     <div
       data-slot="alert"
       role="alert"
-      className={cn(facetAlertVariants({ variant }), className)}
+      className={cn(alertVariants({ variant }), className)}
       {...props}
     />
   );
 }
 
-function FacetAlertTitle({ className, ...props }: React.ComponentProps<"div">) {
+function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-title"
@@ -52,7 +52,7 @@ function FacetAlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FacetAlertDescription({
+function AlertDescription({
   className,
   ...props
 }: React.ComponentProps<"div">) {
@@ -68,10 +68,7 @@ function FacetAlertDescription({
   );
 }
 
-function FacetAlertAction({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-action"
@@ -81,4 +78,4 @@ function FacetAlertAction({
   );
 }
 
-export { FacetAlert, FacetAlertTitle, FacetAlertDescription, FacetAlertAction };
+export { Alert, AlertTitle, AlertDescription, AlertAction };

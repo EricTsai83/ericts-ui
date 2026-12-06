@@ -12,7 +12,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-function FacetTabs({
+function Tabs({
   className,
   orientation = "horizontal",
   ...props
@@ -32,7 +32,7 @@ function FacetTabs({
   );
 }
 
-const facetTabsListVariants = cva(
+const tabsListVariants = cva(
   "group/tabs-list relative isolate inline-flex w-fit items-center justify-center rounded-none text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
   {
     variants: {
@@ -47,7 +47,7 @@ const facetTabsListVariants = cva(
   },
 );
 
-const facetTabsIndicatorVariants = cva(
+const tabsIndicatorVariants = cva(
   "absolute top-0 left-0 -z-10 translate-x-(--active-tab-left) translate-y-(--active-tab-top) transition-[translate,width,height] duration-200 ease-out motion-reduce:transition-none",
   {
     variants: {
@@ -62,30 +62,30 @@ const facetTabsIndicatorVariants = cva(
   },
 );
 
-function FacetTabsList({
+function TabsList({
   className,
   variant = "default",
   children,
   ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof facetTabsListVariants>) {
+}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
-      className={cn(facetTabsListVariants({ variant }), className)}
+      className={cn(tabsListVariants({ variant }), className)}
       {...props}
     >
       {children}
       <TabsPrimitive.Indicator
         data-slot="tabs-indicator"
         renderBeforeHydration
-        className={facetTabsIndicatorVariants({ variant })}
+        className={tabsIndicatorVariants({ variant })}
       />
     </TabsPrimitive.List>
   );
 }
 
-function FacetTabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
@@ -98,7 +98,7 @@ function FacetTabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   );
 }
 
-function FacetTabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
@@ -111,10 +111,4 @@ function FacetTabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   );
 }
 
-export {
-  FacetTabs,
-  FacetTabsList,
-  FacetTabsTrigger,
-  FacetTabsContent,
-  facetTabsListVariants,
-};
+export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants };

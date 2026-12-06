@@ -12,7 +12,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-const facetToggleVariants = cva(
+const toggleVariants = cva(
   "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-sm font-medium whitespace-nowrap text-muted-foreground transition duration-100 ease-out outline-none hover:text-foreground focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 aria-invalid:outline-1 aria-invalid:outline-offset-0 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-pressed:bevel-inset data-pressed:bg-muted data-pressed:text-foreground data-pressed:hover:bg-muted motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
@@ -35,19 +35,19 @@ const facetToggleVariants = cva(
   },
 );
 
-function FacetToggle({
+function Toggle({
   className,
   variant = "default",
   size = "default",
   ...props
-}: TogglePrimitive.Props & VariantProps<typeof facetToggleVariants>) {
+}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
   return (
     <TogglePrimitive
       data-slot="toggle"
-      className={cn(facetToggleVariants({ variant, size, className }))}
+      className={cn(toggleVariants({ variant, size, className }))}
       {...props}
     />
   );
 }
 
-export { FacetToggle, facetToggleVariants };
+export { Toggle, toggleVariants };

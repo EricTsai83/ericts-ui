@@ -11,15 +11,15 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 
 import { cn } from "@/lib/utils";
 
-function FacetPopover({ ...props }: PopoverPrimitive.Root.Props) {
+function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
-function FacetPopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
+function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
-type FacetPopoverContentProps = PopoverPrimitive.Popup.Props &
+type PopoverContentProps = PopoverPrimitive.Popup.Props &
   Pick<
     PopoverPrimitive.Positioner.Props,
     | "align"
@@ -34,7 +34,7 @@ type FacetPopoverContentProps = PopoverPrimitive.Popup.Props &
     positionerClassName?: string;
   };
 
-function FacetPopoverContent({
+function PopoverContent({
   className,
   align = "center",
   alignOffset = 0,
@@ -46,7 +46,7 @@ function FacetPopoverContent({
   sideOffset = 6,
   sticky,
   ...props
-}: FacetPopoverContentProps) {
+}: PopoverContentProps) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
@@ -73,10 +73,7 @@ function FacetPopoverContent({
   );
 }
 
-function FacetPopoverHeader({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="popover-header"
@@ -86,10 +83,7 @@ function FacetPopoverHeader({
   );
 }
 
-function FacetPopoverTitle({
-  className,
-  ...props
-}: PopoverPrimitive.Title.Props) {
+function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
@@ -99,7 +93,7 @@ function FacetPopoverTitle({
   );
 }
 
-function FacetPopoverDescription({
+function PopoverDescription({
   className,
   ...props
 }: PopoverPrimitive.Description.Props) {
@@ -113,10 +107,10 @@ function FacetPopoverDescription({
 }
 
 export {
-  FacetPopover,
-  FacetPopoverContent,
-  FacetPopoverDescription,
-  FacetPopoverHeader,
-  FacetPopoverTitle,
-  FacetPopoverTrigger,
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
 };

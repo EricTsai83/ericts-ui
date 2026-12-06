@@ -10,6 +10,7 @@ import {
 } from "@/lib/registry";
 import { getRegistryCssVariablesSource } from "@/lib/registry-css-vars";
 import { getRegistryInstallTarget } from "@/lib/registry-install";
+import { defaultRegistryStyle } from "@/lib/registry-style";
 import type {
   ComponentCodeFile,
   ComponentCodeVariant,
@@ -21,6 +22,11 @@ export type RegistryCodeModel = {
   targetPath: string;
   dependencies: string[];
   hasCssOnlyVariant: boolean;
+  /**
+   * Every style but `base` restyles shadcn's own components under shadcn's
+   * file names, so its items install over the copies a project already has.
+   */
+  replacesShadcnFile: boolean;
   /** Theme variables a manual install must add; absent when there are none. */
   cssVariables?: ComponentCodeFile;
 };
@@ -67,6 +73,8 @@ export async function getRegistryCodeModel(
     targetPath: getRegistryItemTargetPath(item),
     dependencies: item.dependencies ?? [],
     hasCssOnlyVariant: cssOnlyFiles.length > 0,
+    replacesShadcnFile:
+      item.style !== defaultRegistryStyle && (item.files?.length ?? 0) > 0,
     cssVariables: cssVariablesSource
       ? (
           await highlightCodeFiles(

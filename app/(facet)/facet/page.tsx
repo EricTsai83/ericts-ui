@@ -10,11 +10,8 @@ import { cn } from "@/lib/utils";
 import { FacetExportDemo } from "@/components/facet-export-demo";
 import { RegistryInstallCommand } from "@/components/registry-install-command";
 import { CopyButton } from "@/registry/base/ui/copy-button";
-import {
-  FacetButton,
-  facetButtonVariants,
-} from "@/registry/facet/ui/facet-button";
-import { FacetCard } from "@/registry/facet/ui/facet-card";
+import { Button, buttonVariants } from "@/registry/facet/ui/button";
+import { Card } from "@/registry/facet/ui/card";
 
 export const metadata: Metadata = {
   title: "Facet",
@@ -64,14 +61,14 @@ export default function FacetPage() {
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
               href="/facet/components"
-              className={facetButtonVariants({ size: "lg" })}
+              className={buttonVariants({ size: "lg" })}
             >
               Browse components
               <ArrowRight data-icon="inline-end" aria-hidden="true" />
             </Link>
             <Link
               href="#install"
-              className={facetButtonVariants({
+              className={buttonVariants({
                 variant: "outline",
                 size: "lg",
               })}
@@ -118,7 +115,7 @@ export default function FacetPage() {
             <div className="flex items-center gap-4">
               <div className="bevel relative size-16 bg-card [--bevel:8px]" />
               <div className="bevel-inset relative size-16 bg-muted [--bevel:8px]" />
-              <FacetButton variant="outline">Press</FacetButton>
+              <Button variant="outline">Press</Button>
             </div>
           </MaterialRule>
           <MaterialRule
@@ -219,14 +216,21 @@ export default function FacetPage() {
           its own first, add it directly: it writes the tokens into your{" "}
           <code className="font-mono text-sm">:root</code> and{" "}
           <code className="font-mono text-sm">.dark</code> blocks and adds the
-          three bevel utilities.
+          bevel utilities.
         </p>
         <RegistryInstallCommand name="facet-theme" className="mt-8" />
+        <p className="mt-6 max-w-xl text-muted-foreground">
+          Each component then installs over shadcn&apos;s file of the same name,{" "}
+          <code className="font-mono text-sm">button.tsx</code> or{" "}
+          <code className="font-mono text-sm">card.tsx</code>, and keeps its
+          exports, so every screen that imports it turns Facet without an edit.
+          They are built on Base UI, so start from a Base UI shadcn style.
+        </p>
         <details className="group mt-6">
           <summary className="cursor-pointer text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
             Or paste the CSS yourself
           </summary>
-          <FacetCard className="mt-4 py-0">
+          <Card className="mt-4 py-0">
             <pre className="max-h-[28rem] overflow-auto p-5 pe-14 font-mono text-xs leading-relaxed">
               <code>{themeCss}</code>
             </pre>
@@ -237,7 +241,7 @@ export default function FacetPage() {
               aria-label="Copy the Facet theme"
               title="Copy theme"
             />
-          </FacetCard>
+          </Card>
         </details>
       </section>
 
@@ -271,7 +275,7 @@ function MaterialRule({
   children: ReactNode;
 }) {
   return (
-    <FacetCard className="gap-0 p-2">
+    <Card className="gap-0 p-2">
       <div className="bevel-inset relative flex h-44 items-center justify-center bg-muted">
         {children}
       </div>
@@ -281,6 +285,6 @@ function MaterialRule({
           {body}
         </p>
       </div>
-    </FacetCard>
+    </Card>
   );
 }

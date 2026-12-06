@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  FacetRadioGroup,
-  FacetRadioGroupItem,
-} from "@/registry/facet/ui/facet-radio-group";
+import { RadioGroup, RadioGroupItem } from "@/registry/facet/ui/radio-group";
 
 const formats = [
   { value: "wav", label: "WAV", detail: "Lossless, largest" },
@@ -13,18 +10,18 @@ const formats = [
 
 export default function Preview() {
   return (
-    <FacetRadioGroup
+    <RadioGroup
       defaultValue="flac"
       aria-label="Export format"
       className="w-auto gap-3"
     >
       {formats.map((format) => (
         <label key={format.value} className="flex items-center gap-2.5">
-          <FacetRadioGroupItem value={format.value} />
+          <RadioGroupItem value={format.value} />
           <span className="text-sm font-medium">{format.label}</span>
           <span className="text-sm text-muted-foreground">{format.detail}</span>
         </label>
       ))}
-    </FacetRadioGroup>
+    </RadioGroup>
   );
 }

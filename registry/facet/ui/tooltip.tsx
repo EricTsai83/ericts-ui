@@ -9,7 +9,7 @@ import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 
 import { cn } from "@/lib/utils";
 
-function FacetTooltipProvider({
+function TooltipProvider({
   delay = 300,
   closeDelay = 0,
   ...props
@@ -23,15 +23,15 @@ function FacetTooltipProvider({
   );
 }
 
-function FacetTooltip({ ...props }: TooltipPrimitive.Root.Props) {
+function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }
 
-function FacetTooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
+function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
 }
 
-type FacetTooltipContentProps = TooltipPrimitive.Popup.Props &
+type TooltipContentProps = TooltipPrimitive.Popup.Props &
   Pick<
     TooltipPrimitive.Positioner.Props,
     | "align"
@@ -46,7 +46,7 @@ type FacetTooltipContentProps = TooltipPrimitive.Popup.Props &
     positionerClassName?: string;
   };
 
-function FacetTooltipContent({
+function TooltipContent({
   className,
   align = "center",
   alignOffset = 0,
@@ -58,7 +58,7 @@ function FacetTooltipContent({
   sideOffset = 6,
   sticky,
   ...props
-}: FacetTooltipContentProps) {
+}: TooltipContentProps) {
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Positioner
@@ -85,9 +85,4 @@ function FacetTooltipContent({
   );
 }
 
-export {
-  FacetTooltip,
-  FacetTooltipContent,
-  FacetTooltipProvider,
-  FacetTooltipTrigger,
-};
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

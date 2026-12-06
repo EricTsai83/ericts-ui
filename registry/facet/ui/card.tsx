@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * below a groove (`bevel-tray`), so its actions sit apart from the content
  * without a second border.
  */
-function FacetCard({
+function Card({
   className,
   size = "default",
   ...props
@@ -26,7 +26,7 @@ function FacetCard({
   );
 }
 
-function FacetCardHeader({ className, ...props }: React.ComponentProps<"div">) {
+function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-header"
@@ -39,7 +39,7 @@ function FacetCardHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FacetCardTitle({ className, ...props }: React.ComponentProps<"div">) {
+function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
@@ -52,10 +52,7 @@ function FacetCardTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FacetCardDescription({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
@@ -65,7 +62,7 @@ function FacetCardDescription({
   );
 }
 
-function FacetCardAction({ className, ...props }: React.ComponentProps<"div">) {
+function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-action"
@@ -78,10 +75,7 @@ function FacetCardAction({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FacetCardContent({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
@@ -91,7 +85,7 @@ function FacetCardContent({
   );
 }
 
-function FacetCardFooter({ className, ...props }: React.ComponentProps<"div">) {
+function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-footer"
@@ -105,11 +99,11 @@ function FacetCardFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export {
-  FacetCard,
-  FacetCardHeader,
-  FacetCardFooter,
-  FacetCardTitle,
-  FacetCardAction,
-  FacetCardDescription,
-  FacetCardContent,
+  Card,
+  CardHeader,
+  CardFooter,
+  CardTitle,
+  CardAction,
+  CardDescription,
+  CardContent,
 };

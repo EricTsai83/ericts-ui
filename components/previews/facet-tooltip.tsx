@@ -2,14 +2,14 @@
 
 import { BookmarkIcon, Share2Icon, TrashIcon } from "lucide-react";
 
-import { FacetButton } from "@/registry/facet/ui/facet-button";
-import { FacetKbd } from "@/registry/facet/ui/facet-kbd";
+import { Button } from "@/registry/facet/ui/button";
+import { Kbd } from "@/registry/facet/ui/kbd";
 import {
-  FacetTooltip,
-  FacetTooltipContent,
-  FacetTooltipProvider,
-  FacetTooltipTrigger,
-} from "@/registry/facet/ui/facet-tooltip";
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/registry/facet/ui/tooltip";
 
 const actions = [
   { label: "Save take", shortcut: "S", icon: BookmarkIcon },
@@ -19,26 +19,26 @@ const actions = [
 
 export default function Preview() {
   return (
-    <FacetTooltipProvider>
+    <TooltipProvider>
       <div className="flex items-center gap-2">
         {actions.map(({ label, shortcut, icon: Icon }) => (
-          <FacetTooltip key={label}>
-            <FacetTooltipTrigger
+          <Tooltip key={label}>
+            <TooltipTrigger
               render={
-                <FacetButton variant="outline" size="icon" aria-label={label} />
+                <Button variant="outline" size="icon" aria-label={label} />
               }
             >
               <Icon aria-hidden="true" />
-            </FacetTooltipTrigger>
-            <FacetTooltipContent className="flex items-center gap-2">
+            </TooltipTrigger>
+            <TooltipContent className="flex items-center gap-2">
               {label}
-              <FacetKbd className="h-4 min-w-4 bg-background/15 px-1 text-[0.65rem] text-background">
+              <Kbd className="h-4 min-w-4 bg-background/15 px-1 text-[0.65rem] text-background">
                 {shortcut}
-              </FacetKbd>
-            </FacetTooltipContent>
-          </FacetTooltip>
+              </Kbd>
+            </TooltipContent>
+          </Tooltip>
         ))}
       </div>
-    </FacetTooltipProvider>
+    </TooltipProvider>
   );
 }

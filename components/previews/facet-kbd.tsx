@@ -1,4 +1,4 @@
-import { FacetKbd, FacetKbdGroup } from "@/registry/facet/ui/facet-kbd";
+import { Kbd, KbdGroup } from "@/registry/facet/ui/kbd";
 
 const shortcuts = [
   { label: "Record", keys: ["⌘", "R"] },
@@ -16,11 +16,11 @@ export default function Preview() {
         >
           <dt className="text-muted-foreground">{shortcut.label}</dt>
           <dd>
-            <FacetKbdGroup>
+            <KbdGroup>
               {shortcut.keys.map((key) => (
-                <FacetKbd key={key}>{key}</FacetKbd>
+                <Kbd key={key}>{key}</Kbd>
               ))}
-            </FacetKbdGroup>
+            </KbdGroup>
           </dd>
         </div>
       ))}

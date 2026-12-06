@@ -1,17 +1,17 @@
 import { CircleCheck } from "lucide-react";
 
-import { FacetBadge } from "@/registry/facet/ui/facet-badge";
+import { Badge } from "@/registry/facet/ui/badge";
 
 export default function Preview() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
-      <FacetBadge>
+      <Badge>
         <CircleCheck data-icon="inline-start" aria-hidden="true" />
         Live
-      </FacetBadge>
-      <FacetBadge variant="secondary">Draft</FacetBadge>
-      <FacetBadge variant="outline">v2.1</FacetBadge>
-      <FacetBadge variant="destructive">Failed</FacetBadge>
+      </Badge>
+      <Badge variant="secondary">Draft</Badge>
+      <Badge variant="outline">v2.1</Badge>
+      <Badge variant="destructive">Failed</Badge>
     </div>
   );
 }
