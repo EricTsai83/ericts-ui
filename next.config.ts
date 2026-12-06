@@ -36,6 +36,9 @@ const renamedRegistryItems = [
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   devIndicators: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
   async redirects() {
     return [
       {
