@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-import { primaryNavItems } from "@/lib/navigation";
+import { primaryNavItems, styleNavItems } from "@/lib/navigation";
 import { HeaderActions } from "@/components/header-actions";
+import { HeaderStylesMenu } from "@/components/header-styles-menu";
 import { LogoIcon } from "@/components/icons";
 import { MobileHeaderMenu } from "@/components/mobile-header-menu";
 
@@ -11,7 +12,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 h-14 border-b bg-background/95 text-foreground shadow-none backdrop-blur supports-backdrop-filter:bg-background/80 dark:shadow-sm">
         <div className="relative flex h-full w-full items-center px-4 sm:px-6">
-          <MobileHeaderMenu items={primaryNavItems} />
+          <MobileHeaderMenu items={primaryNavItems} styles={styleNavItems} />
           <Link
             href="/"
             className="hidden h-full items-center gap-2 text-sm leading-none font-semibold text-foreground transition-colors hover:text-accent-foreground lg:mr-5 lg:flex lg:min-w-28"
@@ -29,6 +30,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 {item.label}
               </Link>
             ))}
+            <HeaderStylesMenu />
           </nav>
           <HeaderActions />
         </div>

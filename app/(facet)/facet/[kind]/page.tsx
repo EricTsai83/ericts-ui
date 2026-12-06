@@ -79,7 +79,7 @@ export default async function FacetKindPage({ params }: PageProps) {
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-32 pb-28 sm:px-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-20 pb-28 sm:px-8">
       <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
         Facet
       </p>

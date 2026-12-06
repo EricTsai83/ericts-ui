@@ -105,7 +105,7 @@ export default function FacetPage() {
       <section
         className={cn(
           sectionClassName,
-          "grid items-center gap-14 pt-32 pb-24 sm:pt-40 sm:pb-32 lg:grid-cols-[1fr_auto]",
+          "grid items-center gap-14 pt-20 pb-24 sm:pt-28 sm:pb-32 lg:grid-cols-[1fr_auto]",
         )}
       >
         <div>

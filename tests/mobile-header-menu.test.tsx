@@ -13,9 +13,11 @@ const items = [
   { href: "/components", label: "Components" },
 ] as const;
 
+const styles = [{ href: "/facet", label: "Facet" }] as const;
+
 function openMenu(pathname: string) {
   navigation.pathname = pathname;
-  render(<MobileHeaderMenu items={items} />);
+  render(<MobileHeaderMenu items={items} styles={styles} />);
   fireEvent.click(screen.getByRole("button"));
 }
 
@@ -52,6 +54,15 @@ describe("MobileHeaderMenu", () => {
     expect(screen.queryByRole("link", { name: "Installation" })).toBeNull();
     expect(
       screen.getByRole("link", { name: "Docs" }).getAttribute("aria-current"),
+    ).toBe("location");
+  });
+
+  it("lists the styles under their own heading, current on their routes", () => {
+    openMenu("/facet/components");
+
+    expect(screen.getByText("Styles")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Facet" }).getAttribute("aria-current"),
     ).toBe("location");
   });
 });

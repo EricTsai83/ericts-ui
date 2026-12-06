@@ -56,9 +56,5 @@ export default async function FacetItemPage({ params }: PageProps) {
     notFound();
   }
 
-  return (
-    <div className="pt-16">
-      <RegistryItemPage name={name} kind={kind} style="facet" />
-    </div>
-  );
+  return <RegistryItemPage name={name} kind={kind} style="facet" />;
 }

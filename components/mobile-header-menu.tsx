@@ -13,10 +13,15 @@ import { NavLink, type NavLinkMatch } from "@/registry/base/ui/nav-link";
 
 type MobileHeaderMenuProps = {
   items: readonly { href: string; label: string }[];
+  styles: readonly { href: string; label: string }[];
   className?: string;
 };
 
-export function MobileHeaderMenu({ items, className }: MobileHeaderMenuProps) {
+export function MobileHeaderMenu({
+  items,
+  styles,
+  className,
+}: MobileHeaderMenuProps) {
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -81,6 +86,23 @@ export function MobileHeaderMenu({ items, className }: MobileHeaderMenuProps) {
               {items.map((item) => (
                 <MobileLink
                   key={`${item.href}-${item.label}`}
+                  href={item.href}
+                  match="prefix"
+                  onOpenChange={setOpen}
+                >
+                  {item.label}
+                </MobileLink>
+              ))}
+            </div>
+          </div>
+          <div className="mt-8 flex flex-col gap-4">
+            <div className="text-sm font-medium text-muted-foreground">
+              Styles
+            </div>
+            <div className="flex flex-col gap-3">
+              {styles.map((item) => (
+                <MobileLink
+                  key={item.href}
                   href={item.href}
                   match="prefix"
                   onOpenChange={setOpen}

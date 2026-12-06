@@ -6,7 +6,7 @@ import { RootProvider } from "fumadocs-ui/provider/next";
 
 import "./globals.css";
 
-import { primaryNavItems } from "@/lib/navigation";
+import { primaryNavItems, styleNavItems } from "@/lib/navigation";
 import { siteConfig, siteOgImage } from "@/lib/site-config";
 import { source } from "@/lib/source";
 import { DocsSearchDialog } from "@/components/docs-search";
@@ -92,7 +92,7 @@ function getSearchLinks(): SearchLink[] {
       (page) => [page.data.title ?? page.url, page.url] satisfies SearchLink,
     );
   const links = [
-    ...primaryNavItems.map(
+    ...[...primaryNavItems, ...styleNavItems].map(
       (item) => [item.label, item.href] satisfies SearchLink,
     ),
     ...docsLinks,
