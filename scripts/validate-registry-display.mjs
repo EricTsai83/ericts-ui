@@ -13,6 +13,7 @@ const registryPath = path.join(root, "registry.json");
 const publishedRegistryPath = path.join(root, "public/r/registry.json");
 const displayPath = path.join(root, "lib/registry-display.ts");
 const previewPath = path.join(root, "components/registry-preview.tsx");
+const stylePath = path.join(root, "lib/registry-style.ts");
 
 const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
 const publishedRegistry = JSON.parse(
@@ -29,6 +30,11 @@ const displayCategories = readObjectArray(
   "registryDisplayCategories",
 );
 const previewNames = new Set(readObjectMapKeys(previewSource, "previews"));
+const registryStyles = readStringArray(
+  readSourceFile(stylePath),
+  "registryStyles",
+);
+const defaultRegistryStyle = "base";
 const registryItemsByName = new Map(
   registry.items.map((item) => [item.name, item]),
 );
@@ -54,6 +60,7 @@ validateRegistryCoverage("registry:hook", "hook");
 validateRegistryCoverage("registry:block", "block");
 validateDisplayItemsExist();
 validateConfigsDeclareNoKind();
+validateRegistryStyles();
 validateKindCategories();
 validatePrimaryCategoryAlignment();
 validateCategoriesAreOccupied();
@@ -153,6 +160,67 @@ function validateConfigsDeclareNoKind() {
     if (config.kind !== undefined) {
       errors.push(
         `Display config ${config.name} declares kind "${config.kind}" — kind comes from the registry item's type, so drop the field.`,
+      );
+    }
+  }
+}
+
+/**
+ * An item's style is read from its source directory, so every file must agree
+ * on one. A non-base style's items also carry its name as a prefix, which
+ * keeps the install names of two styles' versions of a component apart.
+ */
+function validateRegistryStyles() {
+  if (!registryStyles.includes(defaultRegistryStyle)) {
+    errors.push(
+      `lib/registry-style.ts must list the "${defaultRegistryStyle}" style.`,
+    );
+  }
+
+  for (const item of registry.items) {
+    const styles = new Set(
+      (item.files ?? []).map((file) => String(file.path).split("/")[1]),
+    );
+
+    if (styles.size !== 1) {
+      errors.push(
+        `Registry item "${item.name}" has files in ${styles.size === 0 ? "no" : "more than one"} registry/<style>/ directory.`,
+      );
+      continue;
+    }
+
+    const [style] = styles;
+
+    if (!registryStyles.includes(style)) {
+      errors.push(
+        `Registry item "${item.name}" lives in registry/${style}/, which is not a style listed in lib/registry-style.ts.`,
+      );
+      continue;
+    }
+
+    const prefixedStyle = registryStyles.find(
+      (candidate) =>
+        candidate !== defaultRegistryStyle &&
+        item.name.startsWith(`${candidate}-`),
+    );
+
+    if (style !== defaultRegistryStyle && prefixedStyle !== style) {
+      errors.push(
+        `Registry item "${item.name}" is in the ${style} style, so its name must start with "${style}-".`,
+      );
+    }
+
+    if (style === defaultRegistryStyle && prefixedStyle) {
+      errors.push(
+        `Registry item "${item.name}" starts with "${prefixedStyle}-" but lives in registry/${style}/ — move it to registry/${prefixedStyle}/ or rename it.`,
+      );
+    }
+  }
+
+  for (const config of displayConfigs) {
+    if (config.style !== undefined) {
+      errors.push(
+        `Display config ${config.name} declares style "${config.style}" — style comes from the item's registry/<style>/ directory, so drop the field.`,
       );
     }
   }
@@ -582,6 +650,17 @@ function readObjectArray(sourceFile, variableName) {
   }
 
   return expression.elements.map((element) => readObjectLiteral(element));
+}
+
+function readStringArray(sourceFile, variableName) {
+  const declaration = findVariableDeclaration(sourceFile, variableName);
+  const expression = unwrapExpression(declaration?.initializer);
+
+  if (!expression || !ts.isArrayLiteralExpression(expression)) {
+    throw new Error(`Could not read array ${variableName}.`);
+  }
+
+  return expression.elements.map((element) => readLiteralValue(element));
 }
 
 function readObjectMapKeys(sourceFile, variableName) {

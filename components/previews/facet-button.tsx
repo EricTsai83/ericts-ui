@@ -6,7 +6,7 @@ import { FacetButton } from "@/registry/facet/ui/facet-button";
 
 export default function Preview() {
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-6 bg-facet-background px-5 py-8">
+    <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-6 px-5 py-8">
       <FacetButton size="lg">
         <Download aria-hidden="true" />
         Download

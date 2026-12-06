@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Download } from "lucide-react";
 
+import { getRegistryItem } from "@/lib/registry";
 import { getRegistryNamespaceTarget } from "@/lib/registry-install";
 import { getRegistryInstallCommand } from "@/lib/registry-install-command";
 import { FacetInstallButton } from "@/components/facet/facet-install-button";
@@ -75,10 +76,10 @@ export default function FacetPage() {
               Copy install command
             </FacetInstallButton>
             <Link
-              href="/components/facet-button"
+              href="/facet/components"
               className="inline-flex items-center gap-2 text-sm font-medium text-facet-muted-foreground outline-none hover:text-facet-foreground focus-visible:text-facet-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-facet-accent"
             >
-              Read the docs
+              Browse components
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
@@ -112,9 +113,18 @@ export default function FacetPage() {
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 pb-28 sm:px-8 sm:pb-36">
-        <h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-          Components
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
+            Components
+          </h2>
+          <Link
+            href="/facet/components"
+            className="inline-flex items-center gap-2 text-sm font-medium text-facet-muted-foreground outline-none hover:text-facet-foreground focus-visible:text-facet-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-facet-accent"
+          >
+            All components
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
         <div className="mt-14 grid gap-4 lg:grid-cols-2">
           <FacetPlate className="flex flex-col gap-8 p-8">
             <div className="flex min-h-40 flex-wrap items-center justify-center gap-4">
@@ -178,7 +188,7 @@ function ComponentCaption({
   return (
     <div className="flex flex-col gap-2">
       <Link
-        href={`/components/${name}`}
+        href={getRegistryItem(name)?.href ?? "/facet/components"}
         className="inline-flex w-fit items-center gap-2 text-lg font-semibold tracking-tight outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-facet-accent"
       >
         {title}

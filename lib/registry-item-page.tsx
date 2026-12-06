@@ -19,6 +19,11 @@ import {
   getRegistryKindSegment,
   type RegistryKind,
 } from "@/lib/registry-kind";
+import {
+  defaultRegistryStyle,
+  getRegistryStylePathPrefix,
+  type RegistryStyle,
+} from "@/lib/registry-style";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -27,19 +32,26 @@ import { ComponentShowcase } from "@/components/component-showcase";
 type RegistryItemPageOptions = {
   name: string;
   kind: RegistryKind;
+  /** The style whose section the page is in; items of any other style 404. */
+  style?: RegistryStyle;
 };
 
-export function generateRegistryItemStaticParams(kind: RegistryKind) {
-  return getRegistryItemsByCategory(getRegistryKindRegistryCategory(kind)).map(
-    (item) => ({ name: item.name }),
-  );
+export function generateRegistryItemStaticParams(
+  kind: RegistryKind,
+  style: RegistryStyle = defaultRegistryStyle,
+) {
+  return getRegistryItemsByCategory(
+    getRegistryKindRegistryCategory(kind),
+    style,
+  ).map((item) => ({ name: item.name }));
 }
 
 export async function generateRegistryItemMetadata({
   name,
   kind,
+  style = defaultRegistryStyle,
 }: RegistryItemPageOptions): Promise<Metadata> {
-  const item = getRegistryItemForKind(name, kind);
+  const item = getRegistryItemForKind(name, kind, style);
 
   if (!item) {
     return {};
@@ -54,8 +66,9 @@ export async function generateRegistryItemMetadata({
 export async function RegistryItemPage({
   name,
   kind,
+  style = defaultRegistryStyle,
 }: RegistryItemPageOptions) {
-  const item = getRegistryItemForKind(name, kind);
+  const item = getRegistryItemForKind(name, kind, style);
 
   if (!item) {
     notFound();
@@ -74,7 +87,7 @@ export async function RegistryItemPage({
     <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-8 px-4 py-10 sm:px-8 lg:px-10">
       <header className="flex max-w-3xl flex-col gap-5">
         <Link
-          href={`/${segment}`}
+          href={`${getRegistryStylePathPrefix(style)}/${segment}`}
           className={buttonVariants({
             variant: "ghost",
             size: "sm",
@@ -144,17 +157,24 @@ export async function RegistryItemPage({
         cssVariables={codeModel.cssVariables}
         guideSnippets={guideSnippets}
         motionApiSnippets={motionApiSnippets}
-        fullscreenHref={displayItem?.viewHref}
+        fullscreenHref={displayItem?.viewHref || undefined}
         previewDevice={displayItem?.resizable}
       />
     </main>
   );
 }
 
-function getRegistryItemForKind(name: string, kind: RegistryKind) {
+function getRegistryItemForKind(
+  name: string,
+  kind: RegistryKind,
+  style: RegistryStyle,
+) {
   const item = getRegistryItem(name);
 
-  if (item?.category !== getRegistryKindRegistryCategory(kind)) {
+  if (
+    item?.category !== getRegistryKindRegistryCategory(kind) ||
+    item.style !== style
+  ) {
     return undefined;
   }
 

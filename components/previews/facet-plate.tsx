@@ -15,7 +15,7 @@ export default function Preview() {
       {(replayKey) => (
         <div
           key={replayKey}
-          className="mx-auto grid w-full max-w-lg grid-cols-1 gap-3 bg-facet-background p-5 sm:grid-cols-3"
+          className="mx-auto grid w-full max-w-lg grid-cols-1 gap-3 p-5 sm:grid-cols-3"
         >
           {plates.map((plate, index) => (
             <FacetPlate

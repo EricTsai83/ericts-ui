@@ -36,6 +36,10 @@ adding an item. The rules that a validator cannot check:
 - **Categories describe what an item is, never that it animates.** Every item
   animates, so an "animation" category sorts nothing. Add a category only when an
   item occupies it.
+- **Styles are directories.** An item's style is read from `registry/<style>/`
+  (listed in `lib/registry-style.ts`), never declared. `base` owns the site's
+  root sections; every other style is prefixed (`facet-*`), listed only under
+  `/<style>`, and kept out of base lists, the homepage, and the fullscreen tour.
 - **`ref` points at a DOM node**, matching React 19 ref-as-prop. Imperative
   handles go on a separate prop (`controlsRef`, `inputRef`). Guarded by
   `tests/registry-ref-forwarding.test.tsx`; components whose root ref is also used
