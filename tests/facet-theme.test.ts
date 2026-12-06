@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  facetElevations,
   facetRamp,
   facetTheme,
   getFacetScopedCss,
   getFacetThemeCss,
+  isFacetColorToken,
   type FacetThemeMode,
 } from "@/lib/facet-theme";
 
@@ -81,8 +83,21 @@ describe("Facet theme", () => {
   it("uses opaque colours, so every pairing is measurable", () => {
     for (const mode of modes) {
       for (const [name, value] of Object.entries(facetTheme[mode])) {
-        if (name === "radius") continue;
+        if (!isFacetColorToken(name)) continue;
         expect(() => parseOklch(value), `${mode} --${name}`).not.toThrow();
+      }
+    }
+  });
+
+  it("draws every elevation it maps the shadow scale to", () => {
+    const pasted = getFacetThemeCss();
+
+    for (const level of facetElevations) {
+      expect(pasted).toContain(`--shadow-${level}: var(--elevation-${level});`);
+      for (const mode of modes) {
+        expect(facetTheme[mode], `${mode} ${level}`).toHaveProperty(
+          `elevation-${level}`,
+        );
       }
     }
   });
@@ -120,7 +135,8 @@ describe("Facet theme", () => {
         expect(scoped).toContain(`--${name}: ${value};`);
       }
     }
-    expect(pasted).toMatch(/^:root \{/);
+    expect(pasted).toMatch(/^@theme inline \{/);
+    expect(pasted).toContain("\n:root {");
     expect(pasted).toContain("\n.dark {");
     expect(scoped).toContain(".dark .facet-theme, .facet-theme .dark {");
   });

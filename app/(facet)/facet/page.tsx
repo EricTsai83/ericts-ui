@@ -8,6 +8,11 @@ import {
   Download,
   Info,
   Italic,
+  Mic,
+  Pause,
+  Play,
+  Scissors,
+  Share2,
   Underline,
 } from "lucide-react";
 
@@ -22,29 +27,28 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { FacetLandscape } from "@/components/facet/facet-landscape";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 
 export const metadata: Metadata = {
   title: "Facet",
   description:
-    "Facet is a theme for ericts/ui: flat faces, hard edges, and one stepped ramp of shades, set entirely through the shadcn tokens.",
+    "Facet is a theme for ericts/ui: glazed colours, softly squared corners, and an elevation scale that draws every raised surface as a tile.",
 };
 
 const themeCss = getFacetThemeCss();
 
 const rules = [
   {
-    title: "Flat faces",
-    body: "Every surface is one colour. No gradient, shadow, or texture sits under the text, so nothing competes with it.",
+    title: "Glazed faces",
+    body: "Every surface is one flat colour. Nothing sits under the text but that colour, so nothing competes with it.",
   },
   {
-    title: "Hard edges",
-    body: "Corners are square. Radius is a token, so the same components take their usual shape again wherever you set it back.",
+    title: "Tile edges",
+    body: "A raised surface has a lit top edge and a shaded bottom edge, drawn inside its border and clear of its text.",
   },
   {
-    title: "Stepped tones",
-    body: "Elevation and state move one step along a single ramp: page, card, overlay; rest, hover. An edge is where two faces meet.",
+    title: "Lit from above",
+    body: "Light is set once, in the elevation tokens. A component only says how high it sits; the theme draws the edges.",
   },
   {
     title: "One action colour",
@@ -52,31 +56,54 @@ const rules = [
   },
 ] as const;
 
+/** The hero's wall: decoration, drawn from the same tokens as the UI. */
+const wall = [
+  { tone: "card" },
+  { tone: "card", icon: Mic },
+  { tone: "secondary" },
+  { tone: "card" },
+  { tone: "secondary", icon: Scissors },
+  { tone: "primary", icon: Play },
+  { tone: "card" },
+  { tone: "card", icon: Share2 },
+  { tone: "card" },
+  { tone: "card", icon: Pause },
+  { tone: "secondary" },
+  { tone: "card" },
+] as const;
+
+const toneClassName = {
+  card: "bg-card text-muted-foreground",
+  secondary: "bg-secondary text-muted-foreground",
+  primary: "bg-primary text-primary-foreground",
+} as const;
+
 const sectionClassName = "mx-auto w-full max-w-6xl px-4 sm:px-8";
 const headingClassName =
   "max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl";
+const tileClassName = "rounded-xl border bg-card shadow-sm";
 
 export default function FacetPage() {
   return (
     <main className="flex-1">
-      <section className="dark relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-background text-foreground">
-        <FacetLandscape className="absolute inset-0 -z-10 size-full" />
-        <div
-          className={cn(
-            sectionClassName,
-            "flex flex-1 flex-col justify-center pt-28 pb-[38vh]",
-          )}
-        >
+      <section
+        className={cn(
+          sectionClassName,
+          "grid items-center gap-14 pt-32 pb-24 sm:pt-40 sm:pb-32 lg:grid-cols-[1fr_auto]",
+        )}
+      >
+        <div>
           <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
             A theme for ericts/ui
           </p>
           <h1 className="mt-5 max-w-3xl text-5xl leading-none font-semibold tracking-[-0.045em] text-balance sm:text-7xl">
-            Flat faces, hard edges.
+            Glazed tiles, lit from above.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">
-            Facet is a theme, not a component set. It sets the shadcn tokens to
-            flat colours, square corners, and one stepped ramp of shades, so the
-            components you already use change look without changing code.
+            Facet is a theme, not a component set. It gives the shadcn tokens
+            glazed colours, softly squared corners, and an elevation scale that
+            draws every raised surface as a tile. Components that use the tokens
+            take the look with no change to their code.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <Link
@@ -98,13 +125,36 @@ export default function FacetPage() {
             </Link>
           </div>
         </div>
+        <div
+          aria-hidden="true"
+          className="grid w-fit grid-cols-4 gap-2.5 rounded-xl border p-2.5"
+        >
+          {wall.map(({ tone, ...tile }, index) => {
+            const Icon = "icon" in tile ? tile.icon : null;
+
+            return (
+              <div
+                key={index}
+                className={cn(
+                  "grid size-16 place-items-center rounded-lg shadow-sm sm:size-20",
+                  toneClassName[tone],
+                )}
+              >
+                {Icon ? <Icon className="size-5" /> : null}
+              </div>
+            );
+          })}
+        </div>
       </section>
 
-      <section className={cn(sectionClassName, "py-24 sm:py-32")}>
+      <section className={cn(sectionClassName, "pb-24 sm:pb-32")}>
         <h2 className={headingClassName}>Four rules, all in the tokens.</h2>
-        <div className="mt-12 grid gap-px border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {rules.map((rule, index) => (
-            <div key={rule.title} className="flex flex-col gap-3 bg-card p-6">
+            <div
+              key={rule.title}
+              className={cn(tileClassName, "flex flex-col gap-3 p-6")}
+            >
               <span className="font-mono text-xs text-muted-foreground">
                 0{index + 1}
               </span>
@@ -125,11 +175,11 @@ export default function FacetPage() {
           Six shades carry every surface and state. Switch the site between
           light and dark to see both ramps.
         </p>
-        <div className="mt-12 grid grid-cols-2 border sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {facetRamp.map((step) => (
             <div
               key={step.token}
-              className="flex aspect-[4/3] flex-col justify-end gap-1 p-4 text-sm"
+              className="flex aspect-[4/3] flex-col justify-end gap-1 rounded-lg border p-4 text-sm shadow-xs"
               style={{ background: `var(--${step.token})` }}
             >
               <span className="font-medium">{step.role}</span>
@@ -137,16 +187,14 @@ export default function FacetPage() {
             </div>
           ))}
         </div>
-        <div className="mt-px grid grid-cols-2 border border-t-0">
-          <div className="flex items-end bg-primary p-4 text-sm text-primary-foreground">
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="flex items-end rounded-lg bg-primary p-4 text-sm text-primary-foreground shadow-xs">
             <span className="font-medium">Action</span>
             <code className="ms-auto font-mono text-xs">--primary</code>
           </div>
-          <div className="flex items-end bg-background p-4 text-sm outline-2 -outline-offset-6 outline-ring">
+          <div className="flex items-end rounded-lg border bg-background p-4 text-sm shadow-xs outline-2 outline-offset-2 outline-ring">
             <span className="font-medium">Focus</span>
-            <code className="ms-auto font-mono text-xs text-muted-foreground">
-              --ring
-            </code>
+            <code className="ms-auto font-mono text-xs">--ring</code>
           </div>
         </div>
       </section>
@@ -154,10 +202,10 @@ export default function FacetPage() {
       <section className={cn(sectionClassName, "pb-24 sm:pb-32")}>
         <h2 className={headingClassName}>The components you already have.</h2>
         <p className="mt-4 max-w-xl text-muted-foreground">
-          Everything below is the site&apos;s ordinary UI, unchanged. Only the
-          tokens around it are Facet&apos;s.
+          Everything below is the site&apos;s ordinary UI. Only the tokens
+          around it are Facet&apos;s.
         </p>
-        <div className="mt-12 grid gap-4 lg:grid-cols-2">
+        <div className="mt-12 grid gap-3 lg:grid-cols-2">
           <Panel title="Button">
             <div className="flex flex-wrap gap-2">
               <Button>
@@ -266,11 +314,13 @@ export default function FacetPage() {
       >
         <h2 className={headingClassName}>Install.</h2>
         <p className="mt-4 max-w-xl text-muted-foreground">
-          Paste this over the <code className="font-mono text-sm">:root</code>{" "}
-          and <code className="font-mono text-sm">.dark</code> blocks in your
-          global CSS. No component, dependency, or class changes.
+          Paste this into your global CSS. The{" "}
+          <code className="font-mono text-sm">@theme inline</code> block points
+          Tailwind&apos;s shadow scale at the elevation tokens; the rest
+          replaces your <code className="font-mono text-sm">:root</code> and{" "}
+          <code className="font-mono text-sm">.dark</code> values.
         </p>
-        <div className="relative mt-8 border bg-card">
+        <div className={cn(tileClassName, "relative mt-8")}>
           <pre className="max-h-[28rem] overflow-auto p-5 pe-14 font-mono text-xs leading-relaxed">
             <code>{themeCss}</code>
           </pre>
@@ -312,7 +362,7 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("flex flex-col gap-5 border bg-card p-6", className)}>
+    <div className={cn(tileClassName, "flex flex-col gap-5 p-6", className)}>
       <h3 className="font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
         {title}
       </h3>

@@ -11,14 +11,13 @@ const facetScopedCss = getFacetScopedCss(".facet-theme");
  * The Facet section is the site's own components under the Facet tokens.
  * Nothing here is Facet-specific code: the subtree takes the theme's values
  * for the shadcn tokens and follows the site's light and dark mode like any
- * other page. The header sits over the hero's night scene, so it is pinned to
- * the dark ramp with the hero.
+ * other page.
  */
 export default function FacetLayout({ children }: { children: ReactNode }) {
   return (
     <div className="facet-theme flex min-h-screen flex-col bg-background text-foreground">
       <style dangerouslySetInnerHTML={{ __html: facetScopedCss }} />
-      <header className="dark absolute inset-x-0 top-0 z-40 text-foreground">
+      <header className="absolute inset-x-0 top-0 z-40">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 sm:px-8">
           <Link
             href="/"
