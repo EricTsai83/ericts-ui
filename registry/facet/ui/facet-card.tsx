@@ -4,7 +4,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * A card as a Facet tile: one flat face for its content, ringed by the
- * theme's four bevelled facets. The parts follow the shadcn Card.
+ * theme's four bevelled facets, with square corners. The footer is a tray
+ * sunk below a groove, so its actions sit apart from the content without a
+ * second border. The parts follow the shadcn Card.
  */
 function FacetCard({
   className,
@@ -16,7 +18,7 @@ function FacetCard({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card bevel relative flex flex-col gap-4 rounded-xl bg-card py-4 text-sm text-card-foreground has-[>[data-slot=card-footer]]:pb-0 data-[size=sm]:gap-3 data-[size=sm]:py-3",
+        "group/card bevel relative flex flex-col gap-4 rounded-none bg-card py-4 text-sm text-card-foreground has-[>[data-slot=card-footer]]:pb-0 data-[size=sm]:gap-3 data-[size=sm]:py-3",
         className,
       )}
       {...props}
@@ -94,7 +96,7 @@ function FacetCardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center border-t bg-muted/50 p-4 group-data-[size=sm]/card:p-3",
+        "flex items-center bg-muted/60 p-4 shadow-[inset_0_1px_0_var(--bevel-bottom,var(--border)),inset_0_2px_0_var(--bevel-top,transparent)] group-data-[size=sm]/card:p-3",
         className,
       )}
       {...props}

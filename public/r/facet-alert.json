@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "facet-alert",
+  "title": "Facet Alert",
+  "description": "A card-faced tile; destructive alerts colour the title and icon, not the text.",
+  "dependencies": [
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "https://ui.ericts.com/r/facet-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/facet/ui/facet-alert.tsx",
+      "content": "/**\n * The default Alert as a Facet tile: a card face on the theme's facets, with\n * no border. The destructive variant keeps the card face and paints the\n * title and icon in destructive, so its description stays fully legible.\n */\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\n\nimport { cn } from \"@/lib/utils\";\n\nconst facetAlertVariants = cva(\n  \"group/alert bevel relative grid w-full gap-0.5 rounded-none bg-card px-3.5 py-3 text-left text-sm text-card-foreground has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4\",\n  {\n    variants: {\n      variant: {\n        default: \"\",\n        destructive:\n          \"*:data-[slot=alert-title]:text-destructive *:[svg]:text-destructive\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n    },\n  },\n);\n\nfunction FacetAlert({\n  className,\n  variant,\n  ...props\n}: React.ComponentProps<\"div\"> & VariantProps<typeof facetAlertVariants>) {\n  return (\n    <div\n      data-slot=\"alert\"\n      role=\"alert\"\n      className={cn(facetAlertVariants({ variant }), className)}\n      {...props}\n    />\n  );\n}\n\nfunction FacetAlertTitle({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"alert-title\"\n      className={cn(\n        \"font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nfunction FacetAlertDescription({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"alert-description\"\n      className={cn(\n        \"text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nfunction FacetAlertAction({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"alert-action\"\n      className={cn(\"absolute top-2.5 right-2.5\", className)}\n      {...props}\n    />\n  );\n}\n\nexport { FacetAlert, FacetAlertTitle, FacetAlertDescription, FacetAlertAction };\n",
+      "type": "registry:ui",
+      "target": "@ui/facet-alert.tsx"
+    }
+  ],
+  "meta": {
+    "tags": [
+      "facet",
+      "alert",
+      "callout",
+      "bevel"
+    ]
+  },
+  "categories": [
+    "display"
+  ],
+  "type": "registry:ui"
+}

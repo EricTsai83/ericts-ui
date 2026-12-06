@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "facet-separator",
+  "title": "Facet Separator",
+  "description": "A groove cut into the surface, lit on one wall and shaded on the other.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://ui.ericts.com/r/facet-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/facet/ui/facet-separator.tsx",
+      "content": "\"use client\";\n\n/**\n * The default Separator on Facet: a groove cut into the surface, its shaded\n * wall on the side away from the light and its lit wall facing it, drawn from\n * the theme's bevel tokens. Without them it is a plain 1px `--border` line.\n */\nimport { Separator as SeparatorPrimitive } from \"@base-ui/react/separator\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction FacetSeparator({\n  className,\n  orientation = \"horizontal\",\n  ...props\n}: SeparatorPrimitive.Props) {\n  return (\n    <SeparatorPrimitive\n      data-slot=\"separator\"\n      orientation={orientation}\n      className={cn(\n        \"shrink-0 data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-full data-[orientation=horizontal]:shadow-[inset_0_1px_0_var(--bevel-bottom,var(--border)),inset_0_-1px_0_var(--bevel-top,transparent)] data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:self-stretch data-[orientation=vertical]:shadow-[inset_1px_0_0_var(--bevel-bottom,var(--border)),inset_-1px_0_0_var(--bevel-left,transparent)]\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { FacetSeparator };\n",
+      "type": "registry:ui",
+      "target": "@ui/facet-separator.tsx"
+    }
+  ],
+  "meta": {
+    "tags": [
+      "facet",
+      "separator",
+      "divider",
+      "bevel"
+    ]
+  },
+  "categories": [
+    "layout"
+  ],
+  "type": "registry:ui"
+}

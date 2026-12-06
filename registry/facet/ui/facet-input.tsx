@@ -1,7 +1,8 @@
 /**
- * The default Input sunk into the page: its own border carries the Facet
- * bevels, inverted, so the field reads as a well. Focus and invalid states
- * still repaint the border exactly as the default Input does.
+ * The default Input as a Facet well: a 1px `--input` edge that holds 3:1
+ * against every surface, the shaded facets as an inner shadow, and the
+ * `--muted` face the ramp names as a well. Focus is the same square ring as
+ * every Facet control; an invalid field repaints its edge in destructive.
  */
 import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
@@ -18,7 +19,7 @@ function FacetInput({
       type={type}
       data-slot="input"
       className={cn(
-        "h-8 w-full min-w-0 rounded-lg bevel-field bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        "h-8 w-full min-w-0 rounded-none bevel-field bg-muted px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:outline-destructive md:text-sm",
         className,
       )}
       {...props}

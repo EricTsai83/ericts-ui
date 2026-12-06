@@ -234,10 +234,21 @@ const registryDisplayItemConfigs = [
   { name: "facet-textarea", category: "form" },
   { name: "facet-toggle", category: "form" },
   { name: "facet-toggle-group", category: "form" },
+  { name: "facet-checkbox", category: "form" },
+  { name: "facet-switch", category: "form" },
+  { name: "facet-radio-group", category: "form" },
+  { name: "facet-select", category: "form" },
   { name: "facet-tabs", category: "navigation" },
   { name: "facet-badge", category: "display" },
   { name: "facet-kbd", category: "display" },
+  { name: "facet-alert", category: "display" },
+  { name: "facet-dialog", category: "overlay" },
+  { name: "facet-tooltip", category: "overlay" },
+  { name: "facet-popover", category: "overlay" },
+  { name: "facet-dropdown-menu", category: "overlay" },
+  { name: "facet-sonner", category: "overlay" },
   { name: "facet-card", category: "layout" },
+  { name: "facet-separator", category: "layout" },
 ] as const satisfies readonly RegistryDisplayItemConfig[];
 
 const registryDisplayItems = registryDisplayItemConfigs

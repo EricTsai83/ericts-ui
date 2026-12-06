@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "facet-textarea",
   "title": "Facet Textarea",
-  "description": "The default Textarea sunk into the page as a well, like Facet Input.",
+  "description": "A sunk well for longer text, cut like the Input.",
   "registryDependencies": [
     "https://ui.ericts.com/r/facet-theme.json"
   ],
   "files": [
     {
       "path": "registry/facet/ui/facet-textarea.tsx",
-      "content": "/**\n * The default Textarea sunk into the page, like Facet Input.\n */\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction FacetTextarea({\n  className,\n  ...props\n}: React.ComponentProps<\"textarea\">) {\n  return (\n    <textarea\n      data-slot=\"textarea\"\n      className={cn(\n        \"flex field-sizing-content min-h-16 w-full rounded-lg bevel-field bg-transparent px-2.5 py-2 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { FacetTextarea };\n",
+      "content": "/**\n * The default Textarea as a Facet well, like Facet Input.\n */\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction FacetTextarea({\n  className,\n  ...props\n}: React.ComponentProps<\"textarea\">) {\n  return (\n    <textarea\n      data-slot=\"textarea\"\n      className={cn(\n        \"flex field-sizing-content min-h-16 w-full rounded-none bevel-field bg-muted px-2.5 py-2 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:outline-destructive md:text-sm\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { FacetTextarea };\n",
       "type": "registry:ui",
       "target": "@ui/facet-textarea.tsx"
     }

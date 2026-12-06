@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "facet-kbd",
   "title": "Facet Kbd",
-  "description": "The default Kbd as a Facet keycap.",
+  "description": "A keycap: a small control-shaded tile on narrow facets.",
   "registryDependencies": [
     "https://ui.ericts.com/r/facet-theme.json"
   ],
   "files": [
     {
       "path": "registry/facet/ui/facet-kbd.tsx",
-      "content": "/**\n * The default Kbd as a Facet keycap.\n */\nimport { cn } from \"@/lib/utils\";\n\nfunction FacetKbd({ className, ...props }: React.ComponentProps<\"kbd\">) {\n  return (\n    <kbd\n      data-slot=\"kbd\"\n      className={cn(\n        \"bevel pointer-events-none relative inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nfunction FacetKbdGroup({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <kbd\n      data-slot=\"kbd-group\"\n      className={cn(\"inline-flex items-center gap-1\", className)}\n      {...props}\n    />\n  );\n}\n\nexport { FacetKbd, FacetKbdGroup };\n",
+      "content": "/**\n * The default Kbd as a Facet keycap: a small control-shaded tile on the\n * narrow `--bevel-sm` facets.\n */\nimport { cn } from \"@/lib/utils\";\n\nfunction FacetKbd({ className, ...props }: React.ComponentProps<\"kbd\">) {\n  return (\n    <kbd\n      data-slot=\"kbd\"\n      className={cn(\n        \"bevel pointer-events-none relative inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-none bg-secondary px-1 font-sans text-xs font-medium text-secondary-foreground select-none [--bevel:var(--bevel-sm)] in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nfunction FacetKbdGroup({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <kbd\n      data-slot=\"kbd-group\"\n      className={cn(\"inline-flex items-center gap-1\", className)}\n      {...props}\n    />\n  );\n}\n\nexport { FacetKbd, FacetKbdGroup };\n",
       "type": "registry:ui",
       "target": "@ui/facet-kbd.tsx"
     }

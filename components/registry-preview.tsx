@@ -62,6 +62,25 @@ const previews: Record<string, PreviewComponent> = {
   ),
   "facet-kbd": dynamic(() => import("@/components/previews/facet-kbd")),
   "facet-card": dynamic(() => import("@/components/previews/facet-card")),
+  "facet-checkbox": dynamic(
+    () => import("@/components/previews/facet-checkbox"),
+  ),
+  "facet-switch": dynamic(() => import("@/components/previews/facet-switch")),
+  "facet-radio-group": dynamic(
+    () => import("@/components/previews/facet-radio-group"),
+  ),
+  "facet-select": dynamic(() => import("@/components/previews/facet-select")),
+  "facet-dialog": dynamic(() => import("@/components/previews/facet-dialog")),
+  "facet-tooltip": dynamic(() => import("@/components/previews/facet-tooltip")),
+  "facet-popover": dynamic(() => import("@/components/previews/facet-popover")),
+  "facet-dropdown-menu": dynamic(
+    () => import("@/components/previews/facet-dropdown-menu"),
+  ),
+  "facet-sonner": dynamic(() => import("@/components/previews/facet-sonner")),
+  "facet-alert": dynamic(() => import("@/components/previews/facet-alert")),
+  "facet-separator": dynamic(
+    () => import("@/components/previews/facet-separator"),
+  ),
   "expandable-toggle-button": dynamic(
     () => import("@/components/previews/expandable-toggle-button"),
   ),

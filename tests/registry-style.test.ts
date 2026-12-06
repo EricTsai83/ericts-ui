@@ -12,15 +12,26 @@ import {
 vi.mock("server-only", () => ({}));
 
 const facetComponents = [
+  "facet-alert",
   "facet-badge",
   "facet-button",
   "facet-card",
+  "facet-checkbox",
+  "facet-dialog",
+  "facet-dropdown-menu",
   "facet-input",
   "facet-kbd",
+  "facet-popover",
+  "facet-radio-group",
+  "facet-select",
+  "facet-separator",
+  "facet-sonner",
+  "facet-switch",
   "facet-tabs",
   "facet-textarea",
   "facet-toggle",
   "facet-toggle-group",
+  "facet-tooltip",
 ];
 
 describe("registry styles", () => {

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "facet-input",
   "title": "Facet Input",
-  "description": "The default Input sunk into the page as a well, its own border carrying the inverted Facet bevels.",
+  "description": "A sunk well with a 1px edge that holds 3:1 contrast on every surface.",
   "dependencies": [
     "@base-ui/react"
   ],
@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "registry/facet/ui/facet-input.tsx",
-      "content": "/**\n * The default Input sunk into the page: its own border carries the Facet\n * bevels, inverted, so the field reads as a well. Focus and invalid states\n * still repaint the border exactly as the default Input does.\n */\nimport * as React from \"react\";\nimport { Input as InputPrimitive } from \"@base-ui/react/input\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction FacetInput({\n  className,\n  type,\n  ...props\n}: React.ComponentProps<\"input\">) {\n  return (\n    <InputPrimitive\n      type={type}\n      data-slot=\"input\"\n      className={cn(\n        \"h-8 w-full min-w-0 rounded-lg bevel-field bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { FacetInput };\n",
+      "content": "/**\n * The default Input as a Facet well: a 1px `--input` edge that holds 3:1\n * against every surface, the shaded facets as an inner shadow, and the\n * `--muted` face the ramp names as a well. Focus is the same square ring as\n * every Facet control; an invalid field repaints its edge in destructive.\n */\nimport * as React from \"react\";\nimport { Input as InputPrimitive } from \"@base-ui/react/input\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction FacetInput({\n  className,\n  type,\n  ...props\n}: React.ComponentProps<\"input\">) {\n  return (\n    <InputPrimitive\n      type={type}\n      data-slot=\"input\"\n      className={cn(\n        \"h-8 w-full min-w-0 rounded-none bevel-field bg-muted px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:outline-destructive md:text-sm\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { FacetInput };\n",
       "type": "registry:ui",
       "target": "@ui/facet-input.tsx"
     }

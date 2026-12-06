@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "facet-popover",
+  "title": "Facet Popover",
+  "description": "A popover tile raised on facets with a drop shadow, growing from its trigger.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "https://ui.ericts.com/r/facet-theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/facet/ui/facet-popover.tsx",
+      "content": "\"use client\";\n\n/**\n * The default Popover on Facet: a popover tile raised on the theme's facets,\n * with a drop shadow to lift it off the page, like Facet Select's list. It\n * grows from its trigger and drops the motion when reduced motion is asked\n * for.\n */\nimport * as React from \"react\";\nimport { Popover as PopoverPrimitive } from \"@base-ui/react/popover\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction FacetPopover({ ...props }: PopoverPrimitive.Root.Props) {\n  return <PopoverPrimitive.Root data-slot=\"popover\" {...props} />;\n}\n\nfunction FacetPopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {\n  return <PopoverPrimitive.Trigger data-slot=\"popover-trigger\" {...props} />;\n}\n\ntype FacetPopoverContentProps = PopoverPrimitive.Popup.Props &\n  Pick<\n    PopoverPrimitive.Positioner.Props,\n    | \"align\"\n    | \"alignOffset\"\n    | \"collisionAvoidance\"\n    | \"collisionPadding\"\n    | \"positionMethod\"\n    | \"side\"\n    | \"sideOffset\"\n    | \"sticky\"\n  > & {\n    positionerClassName?: string;\n  };\n\nfunction FacetPopoverContent({\n  className,\n  align = \"center\",\n  alignOffset = 0,\n  collisionAvoidance,\n  collisionPadding,\n  positionerClassName,\n  positionMethod,\n  side = \"bottom\",\n  sideOffset = 6,\n  sticky,\n  ...props\n}: FacetPopoverContentProps) {\n  return (\n    <PopoverPrimitive.Portal>\n      <PopoverPrimitive.Positioner\n        align={align}\n        alignOffset={alignOffset}\n        collisionAvoidance={collisionAvoidance}\n        collisionPadding={collisionPadding}\n        positionMethod={positionMethod}\n        side={side}\n        sideOffset={sideOffset}\n        sticky={sticky}\n        className={cn(\"isolate z-50\", positionerClassName)}\n      >\n        <PopoverPrimitive.Popup\n          data-slot=\"popover-content\"\n          className={cn(\n            \"bevel relative z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-none bg-popover p-3 text-sm text-popover-foreground shadow-lg outline-hidden duration-100 ease-out data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none\",\n            className,\n          )}\n          {...props}\n        />\n      </PopoverPrimitive.Positioner>\n    </PopoverPrimitive.Portal>\n  );\n}\n\nfunction FacetPopoverHeader({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"popover-header\"\n      className={cn(\"flex flex-col gap-0.5 text-sm\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction FacetPopoverTitle({\n  className,\n  ...props\n}: PopoverPrimitive.Title.Props) {\n  return (\n    <PopoverPrimitive.Title\n      data-slot=\"popover-title\"\n      className={cn(\"font-medium\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction FacetPopoverDescription({\n  className,\n  ...props\n}: PopoverPrimitive.Description.Props) {\n  return (\n    <PopoverPrimitive.Description\n      data-slot=\"popover-description\"\n      className={cn(\"text-muted-foreground\", className)}\n      {...props}\n    />\n  );\n}\n\nexport {\n  FacetPopover,\n  FacetPopoverContent,\n  FacetPopoverDescription,\n  FacetPopoverHeader,\n  FacetPopoverTitle,\n  FacetPopoverTrigger,\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/facet-popover.tsx"
+    }
+  ],
+  "meta": {
+    "tags": [
+      "facet",
+      "popover",
+      "floating",
+      "bevel"
+    ]
+  },
+  "categories": [
+    "overlay"
+  ],
+  "type": "registry:ui"
+}

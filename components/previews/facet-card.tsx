@@ -1,6 +1,8 @@
+import { FacetBadge } from "@/registry/facet/ui/facet-badge";
 import { FacetButton } from "@/registry/facet/ui/facet-button";
 import {
   FacetCard,
+  FacetCardAction,
   FacetCardContent,
   FacetCardDescription,
   FacetCardFooter,
@@ -16,15 +18,29 @@ export default function Preview() {
         <FacetCardDescription>
           Applied to every take from now on.
         </FacetCardDescription>
+        <FacetCardAction>
+          <FacetBadge variant="secondary">Default</FacetBadge>
+        </FacetCardAction>
       </FacetCardHeader>
-      <FacetCardContent className="text-muted-foreground">
-        48 kHz, 24-bit, mono.
+      <FacetCardContent>
+        <dl className="grid grid-cols-3 gap-2 text-sm">
+          {[
+            ["Rate", "48 kHz"],
+            ["Depth", "24-bit"],
+            ["Channels", "Mono"],
+          ].map(([term, value]) => (
+            <div key={term} className="grid gap-0.5">
+              <dt className="text-xs text-muted-foreground">{term}</dt>
+              <dd className="font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </FacetCardContent>
-      <FacetCardFooter className="gap-2">
-        <FacetButton size="sm">Save</FacetButton>
-        <FacetButton size="sm" variant="outline">
-          Cancel
+      <FacetCardFooter className="justify-end gap-2">
+        <FacetButton size="sm" variant="ghost">
+          Reset
         </FacetButton>
+        <FacetButton size="sm">Save</FacetButton>
       </FacetCardFooter>
     </FacetCard>
   );
