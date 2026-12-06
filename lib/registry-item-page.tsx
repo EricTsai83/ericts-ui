@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
 
 import {
   getRegistryItem,
   getRegistryItemBadges,
   getRegistryItemsByCategory,
 } from "@/lib/registry";
+import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
 import {
   getRegistryCodeModel,
   getRegistryGuideSnippets,
   getRegistryMotionApiSnippets,
 } from "@/lib/registry-code";
-import { getRegistryDisplayItem } from "@/lib/registry-display";
+import {
+  getRegistryDisplayCategoryDetails,
+  getRegistryDisplayItem,
+} from "@/lib/registry-display";
 import {
   getRegistryKindRegistryCategory,
   getRegistryKindSegment,
@@ -24,10 +28,13 @@ import {
   getRegistryStylePathPrefix,
   type RegistryStyle,
 } from "@/lib/registry-style";
+import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
+import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ComponentShowcase } from "@/components/component-showcase";
+import { FacetBadge } from "@/registry/facet/ui/facet-badge";
 
 type RegistryItemPageOptions = {
   name: string;
@@ -82,9 +89,19 @@ export async function RegistryItemPage({
   const segment = getRegistryKindSegment(kind);
   const isNextJsOnly = item.meta?.tags?.includes("nextjs-only") ?? false;
   const references = item.meta?.references ?? [];
+  const categoryLabel = displayItem
+    ? getRegistryDisplayCategoryDetails(kind).find(
+        (category) => category.slug === displayItem.category,
+      )?.label
+    : undefined;
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-8 px-4 py-10 sm:px-8 lg:px-10">
+    <main
+      className={cn(
+        "mx-auto flex w-full min-w-0 flex-col gap-8 px-4 py-10 sm:px-8",
+        registryStyleSurfaces[style].page,
+      )}
+    >
       <header className="flex max-w-3xl flex-col gap-5">
         <Link
           href={`${getRegistryStylePathPrefix(style)}/${segment}`}
@@ -132,7 +149,13 @@ export async function RegistryItemPage({
               </AlertDescription>
             </Alert>
           ) : null}
-          {!isNextJsOnly && badges.visible.length > 0 ? (
+          {style !== defaultRegistryStyle && categoryLabel ? (
+            // A smaller style's page names its browse group, in the words the
+            // grid and the landing page use, rather than the raw tag slugs.
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              <FacetBadge variant="secondary">{categoryLabel}</FacetBadge>
+            </div>
+          ) : !isNextJsOnly && badges.visible.length > 0 ? (
             <div className="flex flex-wrap gap-1.5 pt-1">
               {badges.visible.map((badge) => (
                 <Badge key={badge} variant="secondary">
@@ -159,8 +182,83 @@ export async function RegistryItemPage({
         motionApiSnippets={motionApiSnippets}
         fullscreenHref={displayItem?.viewHref || undefined}
         previewDevice={displayItem?.resizable}
+        style={style}
       />
+
+      {style === defaultRegistryStyle ? null : (
+        <RegistryItemPager name={item.name} kind={kind} style={style} />
+      )}
     </main>
+  );
+}
+
+/**
+ * Previous and next within a style's section, in its browse order. The base
+ * sections keep their own browse and fullscreen tour for this, so only the
+ * smaller styles, whose pages are read one after another, get a pager.
+ */
+function RegistryItemPager({
+  name,
+  kind,
+  style,
+}: {
+  name: string;
+  kind: RegistryKind;
+  style: RegistryStyle;
+}) {
+  const items = getStaticRegistryBrowseModel(kind, style).groups.flatMap(
+    (group) => group.items,
+  );
+  const index = items.findIndex((entry) => entry.name === name);
+
+  if (index < 0 || items.length < 2) {
+    return null;
+  }
+
+  const links = [
+    { label: "Previous", item: items[index - 1], direction: "previous" },
+    { label: "Next", item: items[index + 1], direction: "next" },
+  ] as const;
+
+  return (
+    <nav
+      aria-label="More components"
+      className="grid gap-3 pt-4 sm:grid-cols-2"
+    >
+      {links.map(({ label, item, direction }) => {
+        const href = item ? getRegistryDisplayItem(item.name)?.href : undefined;
+
+        if (!item || !href) {
+          return <span key={direction} aria-hidden="true" />;
+        }
+
+        return (
+          <Link
+            key={direction}
+            href={href}
+            rel={direction === "next" ? "next" : "prev"}
+            className={cn(
+              "group flex flex-col gap-1 px-4 py-3 transition-colors outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+              style === "facet"
+                ? "bevel relative bg-card"
+                : "rounded-xl border",
+              direction === "next" && "sm:col-start-2 sm:items-end sm:text-end",
+            )}
+          >
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              {direction === "previous" ? (
+                <ArrowLeft className="size-3.5" aria-hidden="true" />
+              ) : null}
+              {label}
+              {direction === "next" ? (
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              ) : null}
+            </span>
+            <span className="font-medium">{item.title}</span>
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 

@@ -1,48 +1,20 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Bold,
-  Download,
-  Italic,
-  Mic,
-  Pause,
-  Play,
-  Scissors,
-  Share2,
-  Underline,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { facetRamp, getFacetThemeCss } from "@/lib/facet-theme";
-import { getRegistryDisplayItems } from "@/lib/registry-display";
+import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
+import { getRegistryDisplayItem } from "@/lib/registry-display";
 import { cn } from "@/lib/utils";
+import { FacetExportDemo } from "@/components/facet-export-demo";
 import { RegistryInstallCommand } from "@/components/registry-install-command";
 import { CopyButton } from "@/registry/base/ui/copy-button";
-import { FacetBadge } from "@/registry/facet/ui/facet-badge";
 import {
   FacetButton,
   facetButtonVariants,
 } from "@/registry/facet/ui/facet-button";
-import {
-  FacetCard,
-  FacetCardContent,
-  FacetCardDescription,
-  FacetCardFooter,
-  FacetCardHeader,
-  FacetCardTitle,
-} from "@/registry/facet/ui/facet-card";
-import { FacetInput } from "@/registry/facet/ui/facet-input";
-import { FacetKbd, FacetKbdGroup } from "@/registry/facet/ui/facet-kbd";
-import {
-  FacetTabs,
-  FacetTabsList,
-  FacetTabsTrigger,
-} from "@/registry/facet/ui/facet-tabs";
-import { FacetTextarea } from "@/registry/facet/ui/facet-textarea";
-import {
-  FacetToggleGroup,
-  FacetToggleGroupItem,
-} from "@/registry/facet/ui/facet-toggle-group";
+import { FacetCard } from "@/registry/facet/ui/facet-card";
 
 export const metadata: Metadata = {
   title: "Facet",
@@ -52,82 +24,47 @@ export const metadata: Metadata = {
 
 const themeCss = getFacetThemeCss();
 
-const rules = [
-  {
-    title: "A flat face for the text",
-    body: "Every surface keeps one flat colour where its content sits. Nothing passes under the text but that colour.",
-  },
-  {
-    title: "Four facets at the edge",
-    body: "The face is ringed by four bevels that meet on true diagonals, so each surface reads as a cut tile.",
-  },
-  {
-    title: "Raised or sunk",
-    body: "Controls and cards stand up from the page; fields and tracks sink into it. A press turns a tile inside out.",
-  },
-  {
-    title: "One action colour",
-    body: "Crimson marks the action and a cream ring marks focus. Every text pairing is tested for contrast, in light and in dark.",
-  },
-] as const;
-
-/** The hero's wall: decoration, drawn from the same tokens as the UI. */
-const wall = [
-  { tone: "card" },
-  { tone: "card", icon: Mic },
-  { tone: "secondary" },
-  { tone: "card" },
-  { tone: "secondary", icon: Scissors },
-  { tone: "primary", icon: Play },
-  { tone: "card" },
-  { tone: "card", icon: Share2 },
-  { tone: "card" },
-  { tone: "card", icon: Pause },
-  { tone: "secondary" },
-  { tone: "card" },
-] as const;
-
-const toneClassName = {
-  card: "bg-card text-muted-foreground",
-  secondary: "bg-secondary text-muted-foreground",
-  primary: "bg-primary text-primary-foreground",
-} as const;
-
 const sectionClassName = "mx-auto w-full max-w-6xl px-4 sm:px-8";
 const headingClassName =
   "max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl";
+const eyebrowClassName =
+  "font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase";
 
 export default function FacetPage() {
-  const componentCount = getRegistryDisplayItems("component", "facet").length;
+  const components = getStaticRegistryBrowseModel("component", "facet")
+    .groups.flatMap((group) =>
+      group.items.map((item) => ({ ...item, category: group.label })),
+    )
+    .flatMap((item) => {
+      const href = getRegistryDisplayItem(item.name)?.href;
+
+      return href
+        ? [{ ...item, href, title: item.title.replace(/^Facet /, "") }]
+        : [];
+    });
 
   return (
     <main className="flex-1">
       <section
         className={cn(
           sectionClassName,
-          "grid items-center gap-14 pt-20 pb-24 sm:pt-28 sm:pb-32 lg:grid-cols-[1fr_auto]",
+          "grid items-center gap-12 pt-14 pb-20 sm:pt-20 sm:pb-28 lg:grid-cols-[1fr_minmax(0,28rem)] lg:gap-16",
         )}
       >
         <div>
-          <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
-            A style for ericts/ui
-          </p>
-          <h1 className="mt-5 max-w-3xl text-5xl leading-none font-semibold tracking-[-0.045em] text-balance sm:text-7xl">
+          <p className={eyebrowClassName}>A style for ericts/ui</p>
+          <h1 className="mt-5 max-w-3xl text-5xl leading-[0.95] font-semibold tracking-[-0.045em] text-balance sm:text-7xl">
             Cut like a tile, read like a page.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">
-            Facet is the shadcn components you already know, cut as tiles. Every
-            surface is a flat face ringed by four bevelled facets: the text sits
-            on the face, and the facets catch the light. Where the light comes
-            from is the theme&apos;s call, made once in its tokens.
+            Facet is the shadcn components you already know, cut as tiles: a
+            flat face for the text, four bevelled facets to catch the light.
+            Same props, same parts. One theme decides where the light falls.
           </p>
-          <div className="mt-10 flex flex-wrap items-center gap-3">
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
               href="/facet/components"
-              className={facetButtonVariants({
-                size: "lg",
-                className: "px-4",
-              })}
+              className={facetButtonVariants({ size: "lg" })}
             >
               Browse components
               <ArrowRight data-icon="inline-end" aria-hidden="true" />
@@ -135,198 +72,148 @@ export default function FacetPage() {
             <Link
               href="#install"
               className={facetButtonVariants({
-                variant: "ghost",
+                variant: "outline",
                 size: "lg",
-                className: "px-4",
               })}
             >
               Install the theme
             </Link>
           </div>
-        </div>
-        <div aria-hidden="true" className="grid w-fit grid-cols-4 gap-1.5">
-          {wall.map(({ tone, ...tile }, index) => {
-            const Icon = "icon" in tile ? tile.icon : null;
-
-            return (
-              <div
-                key={index}
-                className={cn(
-                  "bevel relative grid size-16 place-items-center [--bevel:7px] sm:size-20 sm:[--bevel:9px]",
-                  toneClassName[tone],
-                )}
-              >
-                {Icon ? <Icon className="size-5" /> : null}
+          <dl className="mt-12 grid max-w-md grid-cols-3 gap-6 text-sm">
+            {[
+              [String(components.length), "components"],
+              ["1", "theme to install"],
+              ["AA", "tested contrast"],
+            ].map(([value, label]) => (
+              <div key={label} className="flex flex-col-reverse gap-1">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="text-2xl font-semibold tracking-tight tabular-nums">
+                  {value}
+                </dd>
               </div>
-            );
-          })}
+            ))}
+          </dl>
+        </div>
+        <div className="flex justify-center lg:justify-end">
+          <FacetExportDemo />
         </div>
       </section>
 
-      <section className={cn(sectionClassName, "pb-24 sm:pb-32")}>
-        <h2 className={headingClassName}>Four rules, all in the tokens.</h2>
-        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {rules.map((rule, index) => (
-            <FacetCard key={rule.title} className="gap-3 p-6">
-              <span className="font-mono text-xs text-muted-foreground">
-                0{index + 1}
-              </span>
-              <h3 className="text-lg font-semibold tracking-tight">
-                {rule.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {rule.body}
-              </p>
-            </FacetCard>
-          ))}
+      <section className={cn(sectionClassName, "pb-20 sm:pb-28")}>
+        <p className={eyebrowClassName}>The material</p>
+        <h2 className={cn(headingClassName, "mt-4")}>
+          Three rules, all in the tokens.
+        </h2>
+        <div className="mt-10 grid gap-3 md:grid-cols-3">
+          <MaterialRule
+            title="Four facets, one face"
+            body="Every surface keeps one flat colour under its content. Four facets ring it and meet on true diagonals, lit from the upper left."
+          >
+            <div className="bevel relative size-28 bg-card [--bevel:16px]" />
+          </MaterialRule>
+          <MaterialRule
+            title="Raised or sunk"
+            body="Controls and cards stand up from the page; fields, tracks and wells sink into it. A press turns a tile inside out."
+          >
+            <div className="flex items-center gap-4">
+              <div className="bevel relative size-16 bg-card [--bevel:8px]" />
+              <div className="bevel-inset relative size-16 bg-muted [--bevel:8px]" />
+              <FacetButton variant="outline">Press</FacetButton>
+            </div>
+          </MaterialRule>
+          <MaterialRule
+            title="One action, one ring"
+            body="Crimson marks the action and a square ring marks focus. Every text pairing, tints included, is tested for contrast."
+          >
+            <div className="flex items-center gap-5">
+              <div className="bevel relative size-16 bg-primary [--bevel:8px]" />
+              <div className="bevel relative size-16 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel:8px]" />
+            </div>
+          </MaterialRule>
         </div>
-      </section>
 
-      <section className={cn(sectionClassName, "pb-24 sm:pb-32")}>
-        <h2 className={headingClassName}>The ramp.</h2>
-        <p className="mt-4 max-w-xl text-muted-foreground">
-          Six shades, from the wells sunk into the page to the hover on a
-          control. Switch the site between light and dark to see both ramps.
-        </p>
-        <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
           {facetRamp.map((step) => (
             <div
               key={step.token}
               className={cn(
-                "relative flex aspect-[4/3] flex-col justify-end gap-1 p-4 text-sm",
+                "relative flex aspect-[4/3] flex-col justify-end gap-0.5 p-3 text-sm",
                 step.token === "muted" ? "bevel-inset" : "bevel",
               )}
               style={{ background: `var(--${step.token})` }}
             >
               <span className="font-medium">{step.role}</span>
-              <code className="font-mono text-xs">--{step.token}</code>
+              <code className="font-mono text-xs text-muted-foreground">
+                --{step.token}
+              </code>
             </div>
           ))}
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <div className="bevel relative flex items-end bg-primary p-4 text-sm text-primary-foreground">
+          <div className="bevel relative flex aspect-[4/3] flex-col justify-end gap-0.5 bg-primary p-3 text-sm text-primary-foreground">
             <span className="font-medium">Action</span>
-            <code className="ms-auto font-mono text-xs">--primary</code>
+            <code className="font-mono text-xs">--primary</code>
           </div>
-          <div className="bevel relative flex items-end bg-card p-4 text-sm outline-2 outline-offset-2 outline-ring">
+          <div className="bevel relative flex aspect-[4/3] flex-col justify-end gap-0.5 bg-card p-3 text-sm outline-2 -outline-offset-6 outline-ring outline-solid">
             <span className="font-medium">Focus</span>
-            <code className="ms-auto font-mono text-xs">--ring</code>
+            <code className="font-mono text-xs text-muted-foreground">
+              --ring
+            </code>
           </div>
         </div>
       </section>
 
-      <section className={cn(sectionClassName, "pb-24 sm:pb-32")}>
+      <section className={cn(sectionClassName, "pb-20 sm:pb-28")}>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className={headingClassName}>Built from Facet components.</h2>
+          <div>
+            <p className={eyebrowClassName}>The set</p>
+            <h2 className={cn(headingClassName, "mt-4")}>
+              Every component, one key each.
+            </h2>
+          </div>
           <Link
             href="/facet/components"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
-            All {componentCount} components
+            See them all live
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <p className="mt-4 max-w-xl text-muted-foreground">
-          Each one is the shadcn component with the same props, plus the bevel
-          classes. Install them one at a time.
-        </p>
-        <div className="mt-12 grid gap-3 lg:grid-cols-[1.2fr_1fr]">
-          <FacetCard>
-            <FacetCardHeader>
-              <FacetCardTitle>Export a take</FacetCardTitle>
-              <FacetCardDescription>
-                Rename it, pick a format, and add a note for the mix.
-              </FacetCardDescription>
-            </FacetCardHeader>
-            <FacetCardContent className="flex flex-col gap-4">
-              <FacetInput defaultValue="Night drive" aria-label="Take name" />
-              <div className="flex flex-wrap items-center gap-3">
-                <FacetTabs defaultValue="wav">
-                  <FacetTabsList aria-label="Format">
-                    <FacetTabsTrigger value="wav">WAV</FacetTabsTrigger>
-                    <FacetTabsTrigger value="flac">FLAC</FacetTabsTrigger>
-                    <FacetTabsTrigger value="mp3">MP3</FacetTabsTrigger>
-                  </FacetTabsList>
-                </FacetTabs>
-                <FacetToggleGroup
-                  variant="outline"
-                  multiple
-                  defaultValue={["bold"]}
-                  aria-label="Note formatting"
+        <ul className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+          {components.map((component, index) => (
+            <li key={component.name}>
+              <Link
+                href={component.href}
+                className={cn(
+                  "bevel relative flex aspect-[5/3] flex-col justify-between p-3 text-sm font-medium transition duration-100 ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:bevel-inset active:translate-y-(--bevel) active:duration-0 motion-reduce:transition-none sm:aspect-square",
+                  index === 0
+                    ? "bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] hover:bg-(--primary-hover) active:bg-(--primary-active)"
+                    : "bg-card hover:bg-(--card-hover) active:bg-muted",
+                )}
+              >
+                <span
+                  className={cn(
+                    "font-mono text-[0.65rem] tracking-[0.14em] text-balance uppercase",
+                    index === 0
+                      ? "text-primary-foreground"
+                      : "text-muted-foreground",
+                  )}
                 >
-                  <FacetToggleGroupItem value="bold" aria-label="Bold">
-                    <Bold aria-hidden="true" />
-                  </FacetToggleGroupItem>
-                  <FacetToggleGroupItem value="italic" aria-label="Italic">
-                    <Italic aria-hidden="true" />
-                  </FacetToggleGroupItem>
-                  <FacetToggleGroupItem
-                    value="underline"
-                    aria-label="Underline"
-                  >
-                    <Underline aria-hidden="true" />
-                  </FacetToggleGroupItem>
-                </FacetToggleGroup>
-              </div>
-              <FacetTextarea
-                placeholder="A note for the mix"
-                aria-label="Note"
-                rows={3}
-              />
-            </FacetCardContent>
-            <FacetCardFooter className="flex-wrap gap-2">
-              <FacetButton>
-                <Download data-icon="inline-start" aria-hidden="true" />
-                Export
-              </FacetButton>
-              <FacetButton variant="outline">Preview</FacetButton>
-              <FacetButton variant="ghost" className="ms-auto">
-                Cancel
-              </FacetButton>
-            </FacetCardFooter>
-          </FacetCard>
-          <div className="grid gap-3">
-            <FacetCard>
-              <FacetCardHeader>
-                <FacetCardTitle>Status</FacetCardTitle>
-              </FacetCardHeader>
-              <FacetCardContent className="flex flex-wrap gap-2">
-                <FacetBadge>Live</FacetBadge>
-                <FacetBadge variant="secondary">Draft</FacetBadge>
-                <FacetBadge variant="outline">v2.1</FacetBadge>
-                <FacetBadge variant="destructive">Failed</FacetBadge>
-              </FacetCardContent>
-            </FacetCard>
-            <FacetCard>
-              <FacetCardHeader>
-                <FacetCardTitle>Shortcuts</FacetCardTitle>
-              </FacetCardHeader>
-              <FacetCardContent className="flex flex-col gap-3 text-muted-foreground">
-                <p className="flex items-center justify-between">
-                  Record
-                  <FacetKbdGroup>
-                    <FacetKbd>⌘</FacetKbd>
-                    <FacetKbd>R</FacetKbd>
-                  </FacetKbdGroup>
-                </p>
-                <p className="flex items-center justify-between">
-                  Search
-                  <FacetKbdGroup>
-                    <FacetKbd>⌘</FacetKbd>
-                    <FacetKbd>K</FacetKbd>
-                  </FacetKbdGroup>
-                </p>
-              </FacetCardContent>
-            </FacetCard>
-          </div>
-        </div>
+                  {component.category}
+                </span>
+                {component.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section
         id="install"
-        className={cn(sectionClassName, "scroll-mt-8 pb-24 sm:pb-32")}
+        className={cn(sectionClassName, "scroll-mt-20 pb-20 sm:pb-28")}
       >
-        <h2 className={headingClassName}>Install.</h2>
+        <p className={eyebrowClassName}>Install</p>
+        <h2 className={cn(headingClassName, "mt-4")}>
+          One theme, then any tile.
+        </h2>
         <p className="mt-4 max-w-xl text-muted-foreground">
           Every Facet component brings the theme with it. To set the theme up on
           its own first, add it directly: it writes the tokens into your{" "}
@@ -336,7 +223,7 @@ export default function FacetPage() {
         </p>
         <RegistryInstallCommand name="facet-theme" className="mt-8" />
         <details className="group mt-6">
-          <summary className="cursor-pointer text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+          <summary className="cursor-pointer text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
             Or paste the CSS yourself
           </summary>
           <FacetCard className="mt-4 py-0">
@@ -354,20 +241,46 @@ export default function FacetPage() {
         </details>
       </section>
 
-      <footer
-        className={cn(
-          sectionClassName,
-          "flex flex-wrap items-center justify-between gap-4 border-t py-10 text-sm text-muted-foreground",
-        )}
-      >
-        <span>Facet is a style of ericts/ui.</span>
-        <Link
-          href="/"
-          className="outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      <footer className="border-t">
+        <div
+          className={cn(
+            sectionClassName,
+            "flex flex-wrap items-center justify-between gap-4 py-10 text-sm text-muted-foreground",
+          )}
         >
-          Back to the default style
-        </Link>
+          <span>Facet is a style of ericts/ui.</span>
+          <Link
+            href="/"
+            className="outline-none hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            Back to the default style
+          </Link>
+        </div>
       </footer>
     </main>
+  );
+}
+
+function MaterialRule({
+  title,
+  body,
+  children,
+}: {
+  title: string;
+  body: string;
+  children: ReactNode;
+}) {
+  return (
+    <FacetCard className="gap-0 p-2">
+      <div className="bevel-inset relative flex h-44 items-center justify-center bg-muted">
+        {children}
+      </div>
+      <div className="grid gap-2 px-3 pt-4 pb-3">
+        <h3 className="text-base font-semibold tracking-tight">{title}</h3>
+        <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+          {body}
+        </p>
+      </div>
+    </FacetCard>
   );
 }

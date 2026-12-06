@@ -13,6 +13,8 @@ import {
   packageManagers,
   type PackageManager,
 } from "@/lib/registry-install-command";
+import { defaultRegistryStyle, type RegistryStyle } from "@/lib/registry-style";
+import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { usePackageManager } from "@/lib/use-package-manager";
 import { useRegistryBrowseOrder } from "@/lib/use-registry-browse-order";
 import { cn } from "@/lib/utils";
@@ -62,6 +64,8 @@ type ComponentShowcaseProps = {
   previewDevice?: PreviewDeviceId;
   /** Theme variables the manual install adds to the global stylesheet. */
   cssVariables?: ComponentCodeFile;
+  /** The style whose section the page is in; it picks the demo's frame. */
+  style?: RegistryStyle;
 };
 
 export function ComponentShowcase({
@@ -76,6 +80,7 @@ export function ComponentShowcase({
   fullscreenHref: sourceFullscreenHref,
   previewDevice,
   cssVariables,
+  style = defaultRegistryStyle,
 }: ComponentShowcaseProps) {
   const browseOrder = useRegistryBrowseOrder();
   const fullscreenHref = sourceFullscreenHref
@@ -120,6 +125,7 @@ export function ComponentShowcase({
         codeVariants={codeVariants}
         fullscreenHref={fullscreenHref}
         previewDevice={previewDevice}
+        style={style}
       />
       <RegistryGuide name={name} snippets={guideSnippets} />
       <InstallationPanel
@@ -334,12 +340,15 @@ function ComponentPreviewCard({
   codeVariants,
   fullscreenHref,
   previewDevice,
+  style,
 }: {
   name: string;
   codeVariants: ComponentCodeVariant[];
   fullscreenHref?: string;
   previewDevice?: PreviewDeviceId;
+  style: RegistryStyle;
 }) {
+  const surfaces = registryStyleSurfaces[style];
   const variants: ComponentCodeVariant[] =
     codeVariants.length > 0
       ? codeVariants
@@ -364,10 +373,15 @@ function ComponentPreviewCard({
           out of the layout. */}
       {previewDevice ? <div ref={setToolbarSlot} className="contents" /> : null}
 
-      <div className="max-w-full min-w-0 overflow-hidden rounded-xl border bg-background">
+      <div className={cn("max-w-full min-w-0 overflow-hidden", surfaces.frame)}>
         <Tabs defaultValue={variants[0].value} className="min-w-0 gap-0">
           {hasMultipleVariants ? (
-            <div className="flex min-h-12 items-center border-b bg-muted/30 px-3 py-3">
+            <div
+              className={cn(
+                "flex min-h-12 items-center px-3 py-3",
+                surfaces.toolbar,
+              )}
+            >
               <TabsList
                 aria-label="Implementation"
                 className="max-w-full overflow-x-auto shadow-none sm:w-fit"
@@ -387,6 +401,7 @@ function ComponentPreviewCard({
           <div
             className={cn(
               "relative flex items-center justify-center",
+              surfaces.stage,
               // A framed preview brings its own canvas — surface, height and
               // padding — so the card hands it the full width and stays out of
               // the way. Anything else keeps the card's own centred well.
@@ -426,7 +441,10 @@ function ComponentPreviewCard({
           </div>
           <div
             data-slot="code"
-            className="relative max-w-full min-w-0 overflow-hidden border-t bg-muted/30"
+            className={cn(
+              "relative max-w-full min-w-0 overflow-hidden",
+              surfaces.code,
+            )}
           >
             {variants.map((variant) => (
               <TabsContent
