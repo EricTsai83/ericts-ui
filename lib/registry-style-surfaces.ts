@@ -6,8 +6,6 @@ import type { RegistryStyle } from "@/lib/registry-style";
  * a new style fails to typecheck until it says how its pages look.
  */
 export type RegistryStyleSurfaces = {
-  /** The page column. */
-  page: string;
   /** The card holding the preview and its source. */
   frame: string;
   /** The preview's own canvas inside the card. */
@@ -20,14 +18,12 @@ export type RegistryStyleSurfaces = {
 
 export const registryStyleSurfaces = {
   base: {
-    page: "max-w-5xl lg:px-10",
     frame: "rounded-xl border bg-background",
     stage: "",
     toolbar: "border-b bg-muted/30",
     code: "border-t bg-muted/30",
   },
   facet: {
-    page: "max-w-6xl",
     frame: "bevel relative bg-card",
     stage: "bevel-inset m-2 bg-muted sm:m-3",
     toolbar: "shadow-[inset_0_-1px_0_var(--border)]",

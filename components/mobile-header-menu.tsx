@@ -11,15 +11,26 @@ import {
 } from "@/components/ui/popover";
 import { NavLink, type NavLinkMatch } from "@/registry/base/ui/nav-link";
 
+type MobileHeaderMenuLink = { href: string; label: string };
+
 type MobileHeaderMenuProps = {
-  items: readonly { href: string; label: string }[];
-  styles: readonly { href: string; label: string }[];
+  items: readonly MobileHeaderMenuLink[];
+  styles: readonly MobileHeaderMenuLink[];
+  /**
+   * A section's own page list, such as a style's sidebar, shown between the
+   * site menu and the styles. Each link matches its page exactly.
+   */
+  sections?: readonly {
+    label: string;
+    items: readonly MobileHeaderMenuLink[];
+  }[];
   className?: string;
 };
 
 export function MobileHeaderMenu({
   items,
   styles,
+  sections = [],
   className,
 }: MobileHeaderMenuProps) {
   const [open, setOpen] = React.useState(false);
@@ -95,6 +106,25 @@ export function MobileHeaderMenu({
               ))}
             </div>
           </div>
+          {sections.map((section) => (
+            <div key={section.label} className="mt-8 flex flex-col gap-3">
+              <div className="text-sm font-medium text-muted-foreground">
+                {section.label}
+              </div>
+              <div className="flex flex-col gap-2">
+                {section.items.map((item) => (
+                  <MobileLink
+                    key={item.href}
+                    href={item.href}
+                    onOpenChange={setOpen}
+                    className="text-lg"
+                  >
+                    {item.label}
+                  </MobileLink>
+                ))}
+              </div>
+            </div>
+          ))}
           <div className="mt-8 flex flex-col gap-4">
             <div className="text-sm font-medium text-muted-foreground">
               Styles

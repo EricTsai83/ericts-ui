@@ -13,8 +13,14 @@ import {
   type RegistryKind,
 } from "@/lib/registry-kind";
 import { cn } from "@/lib/utils";
+import {
+  Cell,
+  CellGrid,
+  framedEyebrowClassName,
+  FramedPageHeader,
+  PagePager,
+} from "@/components/framed-page";
 import { RegistryPreview } from "@/components/registry-preview";
-import { Card } from "@/registry/facet/ui/card";
 
 type PageProps = {
   params: Promise<{
@@ -29,9 +35,8 @@ const kindTitles = {
 } as const satisfies Record<RegistryKind, string>;
 
 /**
- * Items whose demo needs a wider well. Spanning two columns also squares the
- * grid off: sixteen items in three columns would leave one alone on the
- * last row.
+ * Items whose demo needs a full row. Keep the rest an even count, so no
+ * half-width cell is left alone on the last row.
  */
 const wideItems = new Set(["facet-button", "facet-card"]);
 
@@ -84,76 +89,101 @@ export default async function FacetKindPage({ params }: PageProps) {
       }),
   );
 
-  return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-16 pb-28 sm:px-8 sm:pt-20">
-      <header className="flex flex-col gap-4">
-        <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
-          Facet · {items.length} {kindTitles[kind].toLowerCase()}
-        </p>
-        <h1 className="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
-          {kindTitles[kind]}
-        </h1>
-        <p className="max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
-          The shadcn components you know, cut as Facet tiles. Same props, same
-          parts; each installs on its own and brings the Facet theme with it.
-        </p>
-      </header>
+  const first = items[0]?.item;
 
-      <ul className="mt-12 grid grid-flow-row-dense gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  return (
+    <main className="flex flex-1 flex-col">
+      <FramedPageHeader
+        eyebrow={`Facet · ${items.length} ${kindTitles[kind].toLowerCase()}`}
+        title={kindTitles[kind]}
+        description="The shadcn components you know, cut as Facet tiles. Same props, same parts; each installs on its own and brings the Facet theme with it."
+      />
+
+      <CellGrid
+        className="border-b"
+        listClassName="grid-flow-row-dense md:grid-cols-2"
+      >
         {items.map(({ item, categoryLabel }) => (
-          <li
+          <FacetItemCell
             key={item.name}
-            className={cn("flex", wideItems.has(item.name) && "sm:col-span-2")}
-          >
-            <FacetItemCard
-              name={item.name}
-              title={item.title ?? item.name}
-              description={item.description}
-              href={item.href}
-              categoryLabel={categoryLabel}
-            />
-          </li>
+            name={item.name}
+            title={item.title ?? item.name}
+            description={item.description}
+            href={item.href}
+            categoryLabel={categoryLabel}
+            wide={wideItems.has(item.name)}
+          />
         ))}
-      </ul>
+      </CellGrid>
+
+      <PagePager
+        label="Facet pages"
+        previous={{ href: "/facet", label: "Introduction" }}
+        next={
+          first
+            ? {
+                href: first.href,
+                label: stripStylePrefix(first.title ?? first.name),
+              }
+            : undefined
+        }
+      />
     </main>
   );
 }
 
-function FacetItemCard({
+function stripStylePrefix(title: string) {
+  return title.replace(/^Facet /, "");
+}
+
+/**
+ * The demo sits straight on the page, the way it would in an app, with the
+ * caption under it. Only the caption is the link: the demo stays usable, and
+ * hovering the link lights the whole cell so the target still reads as one.
+ */
+function FacetItemCell({
   name,
   title,
   description,
   href,
   categoryLabel,
+  wide,
 }: {
   name: string;
   title: string;
   description?: string;
   href: string;
   categoryLabel: string;
+  wide: boolean;
 }) {
   return (
-    <Card className="w-full gap-0 p-2 sm:p-2">
-      <div className="bevel-inset relative flex h-60 items-center justify-center overflow-hidden bg-muted p-5">
+    <Cell
+      className={cn(
+        "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 motion-reduce:transition-none",
+        wide && "md:col-span-2",
+      )}
+    >
+      <div className="flex h-60 items-center justify-center overflow-hidden p-4 sm:p-6">
         <RegistryPreview name={name} />
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 px-3 pt-4 pb-3">
-        <span className="font-mono text-[0.7rem] tracking-[0.18em] text-muted-foreground uppercase">
+      <div className="relative flex flex-1 flex-col gap-1.5 px-4 pb-6 sm:px-8 sm:pb-8">
+        <span className={cn(framedEyebrowClassName, "text-[0.65rem]")}>
           {categoryLabel}
         </span>
         <Link
           href={href}
-          className="inline-flex w-fit items-center gap-2 text-base font-semibold tracking-tight outline-none after:absolute after:inset-x-0 after:bottom-0 after:h-[calc(100%-15.5rem)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          data-cell-link=""
+          className="inline-flex w-fit items-center gap-2 text-base font-medium tracking-tight outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
         >
-          {title.replace(/^Facet /, "")}
+          {stripStylePrefix(title)}
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
         {description ? (
-          <p className="line-clamp-2 text-sm text-muted-foreground">
+          <p className="line-clamp-2 text-sm text-pretty text-muted-foreground">
             {description}
           </p>
         ) : null}
       </div>
-    </Card>
+    </Cell>
   );
 }

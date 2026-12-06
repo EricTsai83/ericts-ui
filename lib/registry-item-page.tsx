@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
+import { ArrowLeft, TriangleAlert } from "lucide-react";
 
 import {
   getRegistryItem,
@@ -28,13 +28,16 @@ import {
   getRegistryStylePathPrefix,
   type RegistryStyle,
 } from "@/lib/registry-style";
-import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ComponentShowcase } from "@/components/component-showcase";
-import { Badge as FacetBadge } from "@/registry/facet/ui/badge";
+import {
+  framedGutterClassName,
+  FramedPageHeader,
+  PagePager,
+} from "@/components/framed-page";
 
 type RegistryItemPageOptions = {
   name: string;
@@ -95,13 +98,84 @@ export async function RegistryItemPage({
       )?.label
     : undefined;
 
+  const details = (
+    <>
+      {references.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
+          <span>Designed with reference to</span>
+          {references.map((reference) => (
+            <a
+              key={reference.href}
+              href={reference.href}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              {reference.label}
+            </a>
+          ))}
+        </div>
+      ) : null}
+      {isNextJsOnly ? (
+        <Alert variant="warning" className="mt-1">
+          <TriangleAlert aria-hidden="true" />
+          <AlertTitle>Next.js App Router only</AlertTitle>
+          <AlertDescription>
+            Built on <code>next/link</code> and <code>next/navigation</code>.
+            Not compatible with the Pages Router or other frameworks.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+    </>
+  );
+
+  const showcase = (
+    <ComponentShowcase
+      name={item.name}
+      type={item.type}
+      codeVariants={codeModel.variants}
+      targetPath={codeModel.targetPath}
+      dependencies={codeModel.dependencies}
+      registryDependencies={item.registryDependencies}
+      cssVariables={codeModel.cssVariables}
+      replacesShadcnFile={codeModel.replacesShadcnFile}
+      guideSnippets={guideSnippets}
+      motionApiSnippets={motionApiSnippets}
+      fullscreenHref={displayItem?.viewHref || undefined}
+      previewDevice={displayItem?.resizable}
+      style={style}
+    />
+  );
+
+  // A style's own section frames its pages: a ruled header band, the
+  // showcase, and a pager, inside the column its layout draws beside the
+  // sidebar. The sidebar is the way back, so there is no back link, and the
+  // category its sidebar files the item under heads the page.
+  if (style !== defaultRegistryStyle) {
+    return (
+      <main className="flex w-full min-w-0 flex-1 flex-col">
+        <FramedPageHeader
+          eyebrow={categoryLabel}
+          title={(item.title ?? item.name).replace(/^Facet /, "")}
+          description={item.description}
+        >
+          {details}
+        </FramedPageHeader>
+        <div
+          className={cn(
+            "flex min-w-0 flex-col gap-8 border-b py-8 sm:py-10",
+            framedGutterClassName,
+          )}
+        >
+          {showcase}
+        </div>
+        <RegistryItemPager name={item.name} kind={kind} style={style} />
+      </main>
+    );
+  }
+
   return (
-    <main
-      className={cn(
-        "mx-auto flex w-full min-w-0 flex-col gap-8 px-4 py-10 sm:px-8",
-        registryStyleSurfaces[style].page,
-      )}
-    >
+    <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-8 px-4 py-10 sm:px-8 lg:px-10">
       <header className="flex max-w-3xl flex-col gap-5">
         <Link
           href={`${getRegistryStylePathPrefix(style)}/${segment}`}
@@ -123,39 +197,8 @@ export async function RegistryItemPage({
               {item.description}
             </p>
           ) : null}
-          {references.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
-              <span>Designed with reference to</span>
-              {references.map((reference) => (
-                <a
-                  key={reference.href}
-                  href={reference.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  {reference.label}
-                </a>
-              ))}
-            </div>
-          ) : null}
-          {isNextJsOnly ? (
-            <Alert variant="warning" className="mt-1">
-              <TriangleAlert aria-hidden="true" />
-              <AlertTitle>Next.js App Router only</AlertTitle>
-              <AlertDescription>
-                Built on <code>next/link</code> and <code>next/navigation</code>
-                . Not compatible with the Pages Router or other frameworks.
-              </AlertDescription>
-            </Alert>
-          ) : null}
-          {style !== defaultRegistryStyle && categoryLabel ? (
-            // A smaller style's page names its browse group, in the words the
-            // grid and the landing page use, rather than the raw tag slugs.
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              <FacetBadge variant="secondary">{categoryLabel}</FacetBadge>
-            </div>
-          ) : !isNextJsOnly && badges.visible.length > 0 ? (
+          {details}
+          {!isNextJsOnly && badges.visible.length > 0 ? (
             <div className="flex flex-wrap gap-1.5 pt-1">
               {badges.visible.map((badge) => (
                 <Badge key={badge} variant="secondary">
@@ -170,25 +213,7 @@ export async function RegistryItemPage({
         </div>
       </header>
 
-      <ComponentShowcase
-        name={item.name}
-        type={item.type}
-        codeVariants={codeModel.variants}
-        targetPath={codeModel.targetPath}
-        dependencies={codeModel.dependencies}
-        registryDependencies={item.registryDependencies}
-        cssVariables={codeModel.cssVariables}
-        replacesShadcnFile={codeModel.replacesShadcnFile}
-        guideSnippets={guideSnippets}
-        motionApiSnippets={motionApiSnippets}
-        fullscreenHref={displayItem?.viewHref || undefined}
-        previewDevice={displayItem?.resizable}
-        style={style}
-      />
-
-      {style === defaultRegistryStyle ? null : (
-        <RegistryItemPager name={item.name} kind={kind} style={style} />
-      )}
+      {showcase}
     </main>
   );
 }
@@ -196,7 +221,8 @@ export async function RegistryItemPage({
 /**
  * Previous and next within a style's section, in its browse order. The base
  * sections keep their own browse and fullscreen tour for this, so only the
- * smaller styles, whose pages are read one after another, get a pager.
+ * smaller styles, whose pages are read one after another, get a pager. The
+ * first item steps back to the section's grid, which the reader came through.
  */
 function RegistryItemPager({
   name,
@@ -212,54 +238,30 @@ function RegistryItemPager({
   );
   const index = items.findIndex((entry) => entry.name === name);
 
-  if (index < 0 || items.length < 2) {
+  if (index < 0) {
     return null;
   }
 
-  const links = [
-    { label: "Previous", item: items[index - 1], direction: "previous" },
-    { label: "Next", item: items[index + 1], direction: "next" },
-  ] as const;
+  const toLink = (entry: (typeof items)[number] | undefined) => {
+    const href = entry ? getRegistryDisplayItem(entry.name)?.href : undefined;
+
+    return entry && href
+      ? { href, label: entry.title.replace(/^Facet /, "") }
+      : undefined;
+  };
+  const segment = getRegistryKindSegment(kind);
 
   return (
-    <nav
-      aria-label="More components"
-      className="grid gap-3 pt-4 sm:grid-cols-2"
-    >
-      {links.map(({ label, item, direction }) => {
-        const href = item ? getRegistryDisplayItem(item.name)?.href : undefined;
-
-        if (!item || !href) {
-          return <span key={direction} aria-hidden="true" />;
+    <PagePager
+      label={`More ${segment}`}
+      previous={
+        toLink(items[index - 1]) ?? {
+          href: `${getRegistryStylePathPrefix(style)}/${segment}`,
+          label: segment.charAt(0).toUpperCase() + segment.slice(1),
         }
-
-        return (
-          <Link
-            key={direction}
-            href={href}
-            rel={direction === "next" ? "next" : "prev"}
-            className={cn(
-              "group flex flex-col gap-1 px-4 py-3 transition-colors outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
-              style === "facet"
-                ? "bevel relative bg-card"
-                : "rounded-xl border",
-              direction === "next" && "sm:col-start-2 sm:items-end sm:text-end",
-            )}
-          >
-            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              {direction === "previous" ? (
-                <ArrowLeft className="size-3.5" aria-hidden="true" />
-              ) : null}
-              {label}
-              {direction === "next" ? (
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              ) : null}
-            </span>
-            <span className="font-medium">{item.title}</span>
-          </Link>
-        );
-      })}
-    </nav>
+      }
+      next={toLink(items[index + 1])}
+    />
   );
 }
 

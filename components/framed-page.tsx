@@ -1,0 +1,240 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+/**
+ * The building blocks of a framed page: a content column ruled into bands by
+ * full-width hairlines, with grids of cells that share their borders. Every
+ * band uses the same gutter so text in the header, the sections and the pager
+ * starts on one vertical line.
+ */
+export const framedGutterClassName = "px-4 sm:px-8 lg:px-12";
+
+const focusRingClassName =
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid";
+
+export const framedEyebrowClassName =
+  "font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase";
+
+export function FramedPageHeader({
+  eyebrow,
+  title,
+  description,
+  children,
+}: {
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <header
+      className={cn(
+        "flex flex-col gap-4 border-b py-10 sm:py-14",
+        framedGutterClassName,
+      )}
+    >
+      {eyebrow ? <p className={framedEyebrowClassName}>{eyebrow}</p> : null}
+      <h1 className="text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-5xl">
+        {title}
+      </h1>
+      {description ? (
+        <p className="max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
+          {description}
+        </p>
+      ) : null}
+      {children}
+    </header>
+  );
+}
+
+/**
+ * A titled band. The heading links to its own anchor. `flush` hands the body
+ * the full width of the column, for a cell grid that runs edge to edge.
+ */
+export function FramedSection({
+  id,
+  title,
+  description,
+  flush = false,
+  children,
+}: {
+  id: string;
+  title: string;
+  description?: ReactNode;
+  flush?: boolean;
+  children: ReactNode;
+}) {
+  const headingId = `${id}-heading`;
+
+  return (
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      className="scroll-mt-14 border-b"
+    >
+      <div
+        className={cn("pt-10 sm:pt-12", flush && "pb-8", framedGutterClassName)}
+      >
+        <h2
+          id={headingId}
+          className="text-2xl font-semibold tracking-[-0.03em]"
+        >
+          <a
+            href={`#${id}`}
+            className={cn(
+              "decoration-border underline-offset-4 hover:underline",
+              focusRingClassName,
+            )}
+          >
+            {title}
+          </a>
+        </h2>
+        {description ? (
+          <p className="mt-2 max-w-2xl text-pretty text-muted-foreground">
+            {description}
+          </p>
+        ) : null}
+      </div>
+      {flush ? (
+        <div className="border-t">{children}</div>
+      ) : (
+        <div className={cn("pt-6 pb-10 sm:pb-12", framedGutterClassName)}>
+          {children}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Cells share hairlines: each draws only its end and bottom borders, and the
+ * list is pulled a pixel past the clipping wrapper so the outer column and
+ * the last row lose theirs. Any column count and any short last row stay
+ * ruled correctly without counting cells. Put the outer line, when one is
+ * wanted, on the wrapper through `className`.
+ */
+export function CellGrid({
+  className,
+  listClassName,
+  children,
+}: {
+  className?: string;
+  listClassName?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cn("overflow-hidden", className)}>
+      <ul className={cn("-me-px -mb-px grid", listClassName)}>{children}</ul>
+    </div>
+  );
+}
+
+export function Cell({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <li
+      className={cn(
+        "relative flex min-w-0 flex-col border-e border-b",
+        className,
+      )}
+    >
+      {children}
+    </li>
+  );
+}
+
+/** A cell's title and one line of description, set under its preview. */
+export function CellCaption({
+  title,
+  description,
+  className,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-col gap-1", className)}>
+      <h3 className="text-base font-medium tracking-tight">{title}</h3>
+      {description ? (
+        <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+          {description}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export type PagerLink = {
+  href: string;
+  label: string;
+};
+
+/** Previous and next in the section's reading order, at the foot of a page. */
+export function PagePager({
+  label,
+  previous,
+  next,
+}: {
+  label: string;
+  previous?: PagerLink;
+  next?: PagerLink;
+}) {
+  if (!previous && !next) {
+    return null;
+  }
+
+  const linkClassName = cn(
+    "group flex min-w-0 flex-col gap-1 py-2",
+    focusRingClassName,
+  );
+  const titleClassName =
+    "inline-flex max-w-full items-center gap-1 text-base font-medium transition-colors group-hover:text-muted-foreground";
+
+  return (
+    <nav
+      aria-label={label}
+      className={cn(
+        "grid grid-cols-2 gap-4 py-8 sm:py-10",
+        framedGutterClassName,
+      )}
+    >
+      {previous ? (
+        <Link
+          href={previous.href}
+          rel="prev"
+          className={cn(linkClassName, "items-start")}
+        >
+          <span className="text-xs text-muted-foreground">Previous</span>
+          <span className={titleClassName}>
+            <ChevronLeft className="size-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{previous.label}</span>
+          </span>
+        </Link>
+      ) : (
+        <span aria-hidden="true" />
+      )}
+      {next ? (
+        <Link
+          href={next.href}
+          rel="next"
+          className={cn(linkClassName, "col-start-2 items-end text-end")}
+        >
+          <span className="text-xs text-muted-foreground">Next</span>
+          <span className={titleClassName}>
+            <span className="truncate">{next.label}</span>
+            <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+          </span>
+        </Link>
+      ) : null}
+    </nav>
+  );
+}
