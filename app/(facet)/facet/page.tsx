@@ -154,7 +154,7 @@ export default function FacetPage() {
             <Cell key={component.name}>
               <Link
                 href={component.href}
-                className="flex h-full flex-col gap-1.5 p-5 transition-colors duration-100 ease-out outline-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid motion-reduce:transition-none"
+                className="flex h-full flex-col gap-1.5 p-5 transition-colors duration-100 ease-out outline-none hover:bg-accent hover:duration-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid motion-reduce:transition-none"
               >
                 <span className={cn(framedEyebrowClassName, "text-[0.65rem]")}>
                   {component.category}

@@ -159,7 +159,7 @@ function FacetItemCell({
   return (
     <Cell
       className={cn(
-        "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 motion-reduce:transition-none",
+        "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 has-[[data-cell-link]:hover]:duration-0 motion-reduce:transition-none",
         wide && "md:col-span-2",
       )}
     >

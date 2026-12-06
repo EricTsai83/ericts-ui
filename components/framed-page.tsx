@@ -197,7 +197,7 @@ export function PagePager({
     focusRingClassName,
   );
   const titleClassName =
-    "inline-flex max-w-full items-center gap-1 text-base font-medium transition-colors group-hover:text-muted-foreground";
+    "inline-flex max-w-full items-center gap-1 text-base font-medium transition-colors duration-100 ease-out group-hover:text-muted-foreground group-hover:duration-0 motion-reduce:transition-none";
 
   return (
     <nav
