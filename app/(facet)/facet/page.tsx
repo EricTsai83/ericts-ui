@@ -128,12 +128,14 @@ export default function FacetPage() {
         <div className="mt-14 grid gap-4 lg:grid-cols-2">
           <FacetPlate className="flex flex-col gap-8 p-8">
             <div className="flex min-h-40 flex-wrap items-center justify-center gap-4">
-              <FacetButton>
-                <Download aria-hidden="true" />
+              <FacetButton size="lg">
+                <Download data-icon="inline-start" aria-hidden="true" />
                 Download
               </FacetButton>
-              <FacetButton tone="neutral">Settings</FacetButton>
-              <FacetButton tone="neutral" size="sm">
+              <FacetButton variant="secondary" size="lg">
+                Settings
+              </FacetButton>
+              <FacetButton variant="outline" size="lg">
                 Share
               </FacetButton>
             </div>

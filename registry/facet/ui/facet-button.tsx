@@ -1,94 +1,179 @@
 import type { ComponentProps } from "react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-import { FacetSolid, type FacetTone } from "./facet-plate";
+import { FacetSolid } from "./facet-plate";
 
-export type FacetButtonSize = "sm" | "md" | "lg";
+/**
+ * The default Button's variants and sizes, drawn in Facet. The box keeps the
+ * default Button's metrics; the solid behind it carries the style.
+ *
+ * Padding is split into variables so the wedge can claim its own room at the
+ * far end: `--facet-wedge-space` is zero unless the variant draws a wedge.
+ */
+const facetButtonVariants = cva(
+  "group/facet-button relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center ps-(--facet-pad-start) pe-[calc(var(--facet-pad-end)+var(--facet-wedge-space))] text-sm font-medium whitespace-nowrap transition-[translate,color] outline-none select-none [--facet-pad-end:var(--facet-pad)] [--facet-pad-start:var(--facet-pad)] [--facet-wedge-space:0px] [--facet-wedge:var(--facet-wedge-rest)] hover:[--facet-wedge:var(--facet-wedge-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-facet-accent active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-expanded:[--facet-wedge:var(--facet-wedge-hover)] aria-invalid:outline-2 aria-invalid:outline-offset-2 aria-invalid:outline-(--facet-primary-top) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default:
+          "text-facet-primary-foreground [--facet-wedge-space:var(--facet-wedge-rest)]",
+        outline: "text-facet-foreground",
+        secondary:
+          "text-facet-foreground [--facet-wedge-space:var(--facet-wedge-rest)]",
+        ghost:
+          "text-facet-muted-foreground hover:text-facet-foreground aria-expanded:text-facet-foreground",
+        destructive: "text-(--facet-primary-top)",
+        link: "text-(--facet-primary-top) underline-offset-4 hover:underline",
+      },
+      size: {
+        default:
+          "h-8 gap-1.5 [--facet-cut:6px] [--facet-pad:0.625rem] [--facet-wedge-hover:14px] [--facet-wedge-rest:10px] has-data-[icon=inline-end]:[--facet-pad-end:0.5rem] has-data-[icon=inline-start]:[--facet-pad-start:0.5rem]",
+        xs: "h-6 gap-1 text-xs [--facet-cut:4px] [--facet-pad:0.5rem] [--facet-wedge-hover:10px] [--facet-wedge-rest:7px] has-data-[icon=inline-end]:[--facet-pad-end:0.375rem] has-data-[icon=inline-start]:[--facet-pad-start:0.375rem] [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-7 gap-1 text-[0.8rem] [--facet-cut:5px] [--facet-pad:0.625rem] [--facet-wedge-hover:12px] [--facet-wedge-rest:8px] has-data-[icon=inline-end]:[--facet-pad-end:0.375rem] has-data-[icon=inline-start]:[--facet-pad-start:0.375rem] [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-9 gap-1.5 [--facet-cut:7px] [--facet-pad:0.625rem] [--facet-wedge-hover:17px] [--facet-wedge-rest:12px] has-data-[icon=inline-end]:[--facet-pad-end:0.5rem] has-data-[icon=inline-start]:[--facet-pad-start:0.5rem]",
+        icon: "size-8 [--facet-cut:6px] [--facet-pad:0px] [--facet-wedge-hover:9px] [--facet-wedge-rest:6px]",
+        "icon-xs":
+          "size-6 [--facet-cut:4px] [--facet-pad:0px] [--facet-wedge-hover:6px] [--facet-wedge-rest:4px] [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm":
+          "size-7 [--facet-cut:5px] [--facet-pad:0px] [--facet-wedge-hover:7px] [--facet-wedge-rest:5px]",
+        "icon-lg":
+          "size-9 [--facet-cut:7px] [--facet-pad:0px] [--facet-wedge-hover:10px] [--facet-wedge-rest:7px]",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  },
+);
 
-export interface FacetButtonProps extends ComponentProps<"button"> {
-  /** `primary` is the one action on a surface; `neutral` is everything else. */
-  tone?: FacetTone;
-  size?: FacetButtonSize;
+type FacetButtonVariant = NonNullable<
+  VariantProps<typeof facetButtonVariants>["variant"]
+>;
+
+export type FacetButtonProps = ComponentProps<typeof ButtonPrimitive> &
+  VariantProps<typeof facetButtonVariants>;
+
+/** The solid inherits the button's cut; every size keeps a one-pixel rim. */
+const solidClassName = "[--facet-cut:inherit] [--facet-edge:1px]";
+
+/**
+ * A darker wedge closing the far end of a filled key, widening on hover. It
+ * moves by `translate` alone, so hovering never repaints the face, and the
+ * face stays one flat colour so the label keeps its contrast.
+ */
+function Wedge({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="facet-button-wedge"
+      className={cn(
+        "absolute inset-y-0 right-0 w-16 translate-x-[calc(4rem-var(--facet-wedge))] skew-x-[-14deg] transition-[translate] duration-[220ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none",
+        className,
+      )}
+    />
+  );
+}
+
+/** The face an unfilled key takes on hover, inside its rim. */
+function Fill({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="facet-button-fill"
+      className={cn(
+        "absolute inset-0 opacity-0 transition-opacity duration-150 group-hover/facet-button:opacity-100 group-aria-expanded/facet-button:opacity-100 motion-reduce:transition-none",
+        className,
+      )}
+    />
+  );
+}
+
+function FacetButtonSolid({ variant }: { variant: FacetButtonVariant }) {
+  switch (variant) {
+    case "default":
+      return (
+        <FacetSolid tone="primary" face="flat" className={solidClassName}>
+          <Wedge className="bg-facet-primary-shade" />
+        </FacetSolid>
+      );
+    case "secondary":
+      return (
+        <FacetSolid tone="neutral" face="flat" className={solidClassName}>
+          <Wedge className="bg-[color-mix(in_oklch,var(--facet-solid-face),var(--facet-solid-bottom))]" />
+        </FacetSolid>
+      );
+    case "outline":
+      return (
+        <FacetSolid
+          tone="neutral"
+          face="flat"
+          className={cn(solidClassName, "[--facet-face-a:transparent]")}
+        >
+          <Fill className="bg-facet-solid-face-lit" />
+        </FacetSolid>
+      );
+    case "ghost":
+      // A bare face, no rim, that appears on hover.
+      return (
+        <FacetSolid
+          tone="neutral"
+          face="flat"
+          className={cn(
+            solidClassName,
+            "opacity-0 transition-opacity duration-150 [--facet-edge:0px] [--facet-rim-b:var(--facet-face-a)] [--facet-rim-t:var(--facet-face-a)] group-hover/facet-button:opacity-100 group-aria-expanded/facet-button:opacity-100 motion-reduce:transition-none",
+          )}
+        />
+      );
+    case "destructive":
+      // The action colour as a tint, so a destructive key never reads as the
+      // surface's one primary action.
+      return (
+        <FacetSolid
+          tone="primary"
+          face="flat"
+          className={cn(
+            solidClassName,
+            "[--facet-face-a:color-mix(in_oklch,var(--facet-primary)_16%,transparent)] [--facet-rim-b:color-mix(in_oklch,var(--facet-primary-bottom)_40%,transparent)] [--facet-rim-l:color-mix(in_oklch,var(--facet-primary-left)_40%,transparent)] [--facet-rim-r:color-mix(in_oklch,var(--facet-primary-right)_40%,transparent)] [--facet-rim-t:color-mix(in_oklch,var(--facet-primary-top)_50%,transparent)]",
+          )}
+        >
+          <Fill className="bg-facet-primary/25" />
+        </FacetSolid>
+      );
+    case "link":
+      return null;
+  }
 }
 
 /**
- * Each size: the button's box (its end padding keeps the label clear of the
- * wedge), the solid's cut and rim, and the wedge's width at rest and on hover.
+ * The default Button in Facet: the same variants and sizes, each drawn as a
+ * solid with two corners cut and a rim lit from the upper left. Filled keys
+ * (`default`, `secondary`) close with a wedge that widens on hover; unfilled
+ * ones (`outline`, `ghost`, `destructive`) take on a face instead.
  */
-const sizeClassNames: Record<
-  FacetButtonSize,
-  { root: string; solid: string; wedge: string }
-> = {
-  sm: {
-    root: "h-9 gap-1.5 ps-3.5 pe-[calc(0.875rem+12px)] text-sm",
-    solid: "[--facet-cut:7px] [--facet-edge:1px]",
-    wedge:
-      "[--facet-wedge:12px] group-enabled/facet-button:group-hover/facet-button:[--facet-wedge:17px]",
-  },
-  md: {
-    root: "h-11 gap-2 ps-5 pe-[calc(1.25rem+14px)] text-[15px]",
-    solid: "[--facet-cut:11px] [--facet-edge:2px]",
-    wedge:
-      "[--facet-wedge:22px] group-enabled/facet-button:group-hover/facet-button:[--facet-wedge:28px]",
-  },
-  lg: {
-    root: "h-[54px] gap-2.5 ps-7 pe-[calc(1.75rem+18px)] text-base",
-    solid: "[--facet-cut:13px] [--facet-edge:2px]",
-    wedge:
-      "[--facet-wedge:30px] group-enabled/facet-button:group-hover/facet-button:[--facet-wedge:38px]",
-  },
-};
-
-/**
- * A button drawn as a Facet solid, with a darker wedge closing its far end
- * that widens on hover. The wedge moves by `translate` alone, so hovering
- * never repaints the face, and the face keeps its colour so the label keeps
- * its contrast.
- */
-export function FacetButton({
-  tone = "primary",
-  size = "md",
-  type = "button",
+function FacetButton({
   className,
+  variant = "default",
+  size = "default",
   children,
   ...props
 }: FacetButtonProps) {
-  const sizes = sizeClassNames[size];
+  const resolvedVariant = variant ?? "default";
 
   return (
-    <button
-      type={type}
+    <ButtonPrimitive
       data-slot="facet-button"
-      data-tone={tone}
-      className={cn(
-        "group/facet-button relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold tracking-[-0.005em] whitespace-nowrap transition-[translate] duration-150 select-none",
-        "outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-facet-accent",
-        "enabled:active:translate-y-px motion-reduce:enabled:active:translate-y-0",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        tone === "primary"
-          ? "text-facet-primary-foreground"
-          : "text-facet-foreground",
-        sizes.root,
-        className,
-      )}
+      data-variant={resolvedVariant}
+      className={cn(facetButtonVariants({ variant, size, className }))}
       {...props}
     >
-      <FacetSolid tone={tone} face="flat" className={sizes.solid}>
-        <span
-          aria-hidden="true"
-          data-slot="facet-button-wedge"
-          className={cn(
-            "absolute inset-y-0 right-0 w-16 translate-x-[calc(4rem-var(--facet-wedge))] skew-x-[-14deg] transition-[translate] duration-[220ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none",
-            tone === "primary"
-              ? "bg-facet-primary-shade"
-              : "bg-facet-solid-face",
-            sizes.wedge,
-          )}
-        />
-      </FacetSolid>
+      <FacetButtonSolid variant={resolvedVariant} />
       {children}
-    </button>
+    </ButtonPrimitive>
   );
 }
+
+export { FacetButton, facetButtonVariants };

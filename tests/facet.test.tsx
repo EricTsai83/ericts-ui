@@ -31,21 +31,35 @@ describe("FacetButton", () => {
 
     expect(ref.current).toBe(button);
     expect(button.getAttribute("type")).toBe("button");
-    expect(button.getAttribute("data-tone")).toBe("primary");
+    expect(button.getAttribute("data-variant")).toBe("default");
   });
 
-  it("draws its solid and wedge as decoration outside the accessible name", () => {
+  it("draws its solid as decoration outside the accessible name", () => {
     const { container } = render(
-      <FacetButton tone="neutral">Settings</FacetButton>,
+      <FacetButton variant="secondary">Settings</FacetButton>,
     );
     const solid = container.querySelector("[data-slot='facet-solid']");
 
     expect(solid?.getAttribute("aria-hidden")).toBe("true");
     expect(solid?.getAttribute("data-tone")).toBe("neutral");
-    expect(
-      solid?.querySelector("[data-slot='facet-button-wedge']"),
-    ).toBeTruthy();
     expect(screen.getByRole("button").textContent).toBe("Settings");
+  });
+
+  it("closes filled keys with a wedge and gives unfilled ones a face", () => {
+    const wedge = "[data-slot='facet-button-wedge']";
+    const fill = "[data-slot='facet-button-fill']";
+    const { container: filled } = render(<FacetButton>Save</FacetButton>);
+    const { container: outline } = render(
+      <FacetButton variant="outline">Share</FacetButton>,
+    );
+    const { container: link } = render(
+      <FacetButton variant="link">Docs</FacetButton>,
+    );
+
+    expect(filled.querySelector(wedge)).toBeTruthy();
+    expect(outline.querySelector(wedge)).toBeNull();
+    expect(outline.querySelector(fill)).toBeTruthy();
+    expect(link.querySelector("[data-slot='facet-solid']")).toBeNull();
   });
 });
 

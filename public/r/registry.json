@@ -1970,10 +1970,18 @@
       "name": "facet-button",
       "type": "registry:ui",
       "title": "Facet Button",
-      "description": "A button drawn as a low-poly solid, with a darker wedge closing its far end that widens on hover. Primary for the one action on a surface, neutral for the rest, in three sizes.",
+      "description": "The default Button drawn in Facet, with the same variants and sizes: each key a low-poly solid with two corners cut and a rim lit from the upper left. Filled keys close with a darker wedge that widens on hover; outline, ghost, and destructive keys take on a face instead.",
       "categories": ["action"],
       "meta": {
-        "tags": ["facet", "low-poly", "button", "chamfer", "bevel", "cta"],
+        "tags": [
+          "facet",
+          "low-poly",
+          "button",
+          "chamfer",
+          "bevel",
+          "cta",
+          "base-ui"
+        ],
         "effects": ["hover-wedge", "press", "reduced-motion"]
       },
       "cssVars": {
@@ -2027,6 +2035,7 @@
           "facet-solid-face": "oklch(0.253 0.01 276.7)"
         }
       },
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["https://ui.ericts.com/r/facet-plate.json"],
       "files": [
         {
