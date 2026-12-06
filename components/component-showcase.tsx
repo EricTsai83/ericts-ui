@@ -718,6 +718,9 @@ function InstallationPanel({
             exports, so everything that imports it changes with no edits. It is
             built on Base UI, so the project needs a Base UI shadcn style, one
             whose name starts with <code className="font-mono">base-</code>.
+            Edits made to the replaced files are lost, so commit first; add{" "}
+            <code className="font-mono">--dry-run</code> to list the files it
+            will replace.
           </p>
         ) : null}
         {hasCssOnlyVariant ? (
