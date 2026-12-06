@@ -19,24 +19,42 @@ export type FacetPlateUnfold = "none" | "mount" | "in-view";
 export interface FacetSolidProps extends ComponentProps<"span"> {
   /** `neutral` is the graphite solid; `primary` is the one action colour. */
   tone?: FacetTone;
-  /** `faceted` splits the face into a lit and a base facet; `flat` keeps one. */
+  /**
+   * `faceted` breaks the face into a few large, low-contrast facets, like a
+   * cut stone; `flat` keeps one colour, for faces that carry a short label.
+   */
   face?: FacetFace;
 }
 
 /**
+ * Facets that never cost a label its contrast. A face under light text may
+ * only darken, so the primary solid, which carries white text, has no lit
+ * facet at all; the graphite one lifts by a few percent at most, which the
+ * contrast test budgets for.
+ */
+const facetsClassNames = {
+  neutral:
+    "[--facet-facets:linear-gradient(118deg,color-mix(in_oklab,white_4%,transparent)_0_20%,transparent_20%),linear-gradient(152deg,color-mix(in_oklab,white_2%,transparent)_0_46%,transparent_46%),linear-gradient(208deg,transparent_0_66%,color-mix(in_oklab,black_12%,transparent)_66%),linear-gradient(325deg,color-mix(in_oklab,black_9%,transparent)_0_18%,transparent_18%)]",
+  primary:
+    "[--facet-facets:linear-gradient(152deg,transparent_0_46%,color-mix(in_oklab,black_7%,transparent)_46%),linear-gradient(325deg,color-mix(in_oklab,black_10%,transparent)_0_18%,transparent_18%)]",
+  flat: "[--facet-facets:linear-gradient(transparent,transparent)]",
+} as const;
+
+/**
  * The material: a solid with its top-left and bottom-right corners cut, lit
- * from the upper left. Its rim is four bevels (lit top and left, shaded right
- * and bottom), each cut corner takes the bevel beside it, and its face is a lit
- * and a base facet.
+ * from the upper left. A hairline rim catches the light along the top and left
+ * and loses it along the right and bottom; the cut where the light enters is
+ * the brightest edge on the solid, and the cut where it leaves the darkest.
  *
  * It is a layer, not a box: it fills its nearest positioned ancestor from
  * behind, so the element that holds it stays a plain rectangle and keeps its
- * focus ring and hit area unclipped. Resize the cuts with `[--facet-cut:…]` and
- * the rim with `[--facet-edge:…]` in its `className`.
+ * focus ring and hit area unclipped. Resize the cuts with `[--facet-cut:…]`,
+ * the rim with `[--facet-edge:…]`, and recolour the face with
+ * `[--facet-face:…]`, all in its `className`.
  */
 export function FacetSolid({
   tone = "neutral",
-  face = tone === "primary" ? "flat" : "faceted",
+  face = "faceted",
   className,
   ...props
 }: FacetSolidProps) {
@@ -46,18 +64,15 @@ export function FacetSolid({
       data-slot="facet-solid"
       data-tone={tone}
       className={cn(
-        "pointer-events-none absolute inset-0 -z-10 overflow-hidden [--facet-cut:14px] [--facet-edge:2px]",
+        "pointer-events-none absolute inset-0 -z-10 overflow-hidden [--facet-cut:14px] [--facet-edge:1px]",
         tone === "primary"
-          ? "[--facet-face-a:var(--facet-primary)] [--facet-rim-b:var(--facet-primary-bottom)] [--facet-rim-l:var(--facet-primary-left)] [--facet-rim-r:var(--facet-primary-right)] [--facet-rim-t:var(--facet-primary-top)]"
-          : "[--facet-face-a:var(--facet-solid-face-lit)] [--facet-rim-b:var(--facet-solid-bottom)] [--facet-rim-l:var(--facet-solid-left)] [--facet-rim-r:var(--facet-solid-right)] [--facet-rim-t:var(--facet-solid-top)]",
-        face === "flat"
-          ? "[--facet-face-b:var(--facet-face-a)]"
-          : tone === "primary"
-            ? "[--facet-face-b:var(--facet-primary-shade)]"
-            : "[--facet-face-b:var(--facet-solid-face)]",
+          ? "[--facet-face:var(--facet-primary)] [--facet-rim-b:var(--facet-primary-bottom)] [--facet-rim-l:var(--facet-primary-left)] [--facet-rim-r:var(--facet-primary-right)] [--facet-rim-t:var(--facet-primary-top)]"
+          : "[--facet-face:var(--facet-solid-face)] [--facet-rim-b:var(--facet-solid-bottom)] [--facet-rim-l:var(--facet-solid-left)] [--facet-rim-r:var(--facet-solid-right)] [--facet-rim-t:var(--facet-solid-top)]",
+        face === "flat" ? facetsClassNames.flat : facetsClassNames[tone],
+        "[--facet-cut-lit:color-mix(in_oklab,var(--facet-rim-t),white_22%)] [--facet-cut-shade:color-mix(in_oklab,var(--facet-rim-b),black_18%)]",
         "[clip-path:polygon(var(--facet-cut)_0,100%_0,100%_calc(100%-var(--facet-cut)),calc(100%-var(--facet-cut))_100%,0_100%,0_var(--facet-cut))]",
         "[border-width:var(--facet-edge)] border-solid [border-color:var(--facet-rim-t)_var(--facet-rim-r)_var(--facet-rim-b)_var(--facet-rim-l)]",
-        "[background:linear-gradient(135deg,var(--facet-rim-t)_0_calc(50%+var(--facet-edge)),transparent_0)_top_left/var(--facet-cut)_var(--facet-cut)_no-repeat_border-box,linear-gradient(135deg,transparent_calc(50%-var(--facet-edge)),var(--facet-rim-b)_0)_bottom_right/var(--facet-cut)_var(--facet-cut)_no-repeat_border-box,linear-gradient(158deg,var(--facet-face-a)_0_42%,var(--facet-face-b)_42%)_padding-box]",
+        "[background:linear-gradient(135deg,var(--facet-cut-lit)_0_calc(50%+var(--facet-edge)*1.5),transparent_0)_top_left/var(--facet-cut)_var(--facet-cut)_no-repeat_border-box,linear-gradient(135deg,transparent_calc(50%-var(--facet-edge)*1.5),var(--facet-cut-shade)_0)_bottom_right/var(--facet-cut)_var(--facet-cut)_no-repeat_border-box,var(--facet-facets),var(--facet-face)_padding-box]",
         className,
       )}
       {...props}
@@ -72,7 +87,7 @@ export interface FacetPlateProps extends Omit<
   children?: ReactNode;
   tone?: FacetTone;
   face?: FacetFace;
-  /** Size of the two cut corners and the rim. */
+  /** Size of the two cut corners. */
   cut?: FacetPlateCut;
   /**
    * Open out from the lit corner: once on mount, once when the plate scrolls
@@ -86,9 +101,9 @@ export interface FacetPlateProps extends Omit<
 }
 
 const cutClassNames: Record<FacetPlateCut, string> = {
-  sm: "[--facet-cut:7px] [--facet-edge:1px]",
-  md: "[--facet-cut:10px] [--facet-edge:2px]",
-  lg: "[--facet-cut:14px] [--facet-edge:2px]",
+  sm: "[--facet-cut:6px]",
+  md: "[--facet-cut:10px]",
+  lg: "[--facet-cut:14px]",
 };
 
 const UNFOLD_TRANSITION = {

@@ -1900,7 +1900,7 @@
       "name": "facet-plate",
       "type": "registry:ui",
       "title": "Facet Plate",
-      "description": "A surface drawn as a low-poly solid: two corners cut, lit from the upper left, with a bevelled rim and a faceted face. It can unfold from its lit corner on mount or when scrolled into view, and exports the bare FacetSolid layer that every Facet component is drawn with. Respects reduced motion.",
+      "description": "A surface drawn as a low-poly solid: two corners cut, a hairline rim lit from the upper left, and a face cut into a few low-contrast facets that never cost text its contrast. It can unfold from its lit corner on mount or when scrolled into view, and exports the bare FacetSolid layer that every Facet component is drawn with. Respects reduced motion.",
       "categories": ["layout"],
       "meta": {
         "tags": ["facet", "low-poly", "surface", "card", "chamfer", "bevel"],
@@ -1932,8 +1932,8 @@
           "facet-primary-bottom": "oklch(0.4 0.155 17)",
           "facet-solid-top": "oklch(0.38 0.025 269.7)",
           "facet-solid-left": "oklch(0.342 0.022 270.7)",
-          "facet-solid-right": "oklch(0.277 0.014 267.1)",
-          "facet-solid-bottom": "oklch(0.222 0.01 268.2)",
+          "facet-solid-right": "oklch(0.215 0.01 268)",
+          "facet-solid-bottom": "oklch(0.19 0.008 268)",
           "facet-solid-face-lit": "oklch(0.281 0.011 271)",
           "facet-solid-face": "oklch(0.253 0.01 276.7)"
         },
@@ -1951,8 +1951,8 @@
           "facet-primary-bottom": "oklch(0.4 0.155 17)",
           "facet-solid-top": "oklch(0.38 0.025 269.7)",
           "facet-solid-left": "oklch(0.342 0.022 270.7)",
-          "facet-solid-right": "oklch(0.277 0.014 267.1)",
-          "facet-solid-bottom": "oklch(0.222 0.01 268.2)",
+          "facet-solid-right": "oklch(0.215 0.01 268)",
+          "facet-solid-bottom": "oklch(0.19 0.008 268)",
           "facet-solid-face-lit": "oklch(0.281 0.011 271)",
           "facet-solid-face": "oklch(0.253 0.01 276.7)"
         }
@@ -2010,8 +2010,8 @@
           "facet-primary-bottom": "oklch(0.4 0.155 17)",
           "facet-solid-top": "oklch(0.38 0.025 269.7)",
           "facet-solid-left": "oklch(0.342 0.022 270.7)",
-          "facet-solid-right": "oklch(0.277 0.014 267.1)",
-          "facet-solid-bottom": "oklch(0.222 0.01 268.2)",
+          "facet-solid-right": "oklch(0.215 0.01 268)",
+          "facet-solid-bottom": "oklch(0.19 0.008 268)",
           "facet-solid-face-lit": "oklch(0.281 0.011 271)",
           "facet-solid-face": "oklch(0.253 0.01 276.7)"
         },
@@ -2029,8 +2029,8 @@
           "facet-primary-bottom": "oklch(0.4 0.155 17)",
           "facet-solid-top": "oklch(0.38 0.025 269.7)",
           "facet-solid-left": "oklch(0.342 0.022 270.7)",
-          "facet-solid-right": "oklch(0.277 0.014 267.1)",
-          "facet-solid-bottom": "oklch(0.222 0.01 268.2)",
+          "facet-solid-right": "oklch(0.215 0.01 268)",
+          "facet-solid-bottom": "oklch(0.19 0.008 268)",
           "facet-solid-face-lit": "oklch(0.281 0.011 271)",
           "facet-solid-face": "oklch(0.253 0.01 276.7)"
         }

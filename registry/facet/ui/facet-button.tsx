@@ -57,13 +57,16 @@ type FacetButtonVariant = NonNullable<
 export type FacetButtonProps = ComponentProps<typeof ButtonPrimitive> &
   VariantProps<typeof facetButtonVariants>;
 
-/** The solid inherits the button's cut; every size keeps a one-pixel rim. */
-const solidClassName = "[--facet-cut:inherit] [--facet-edge:1px]";
+/**
+ * The solid inherits the button's cut. A label sits on every key's face, so
+ * every face is flat.
+ */
+const solidClassName = "[--facet-cut:inherit]";
 
 /**
- * A darker wedge closing the far end of a filled key, widening on hover. It
- * moves by `translate` alone, so hovering never repaints the face, and the
- * face stays one flat colour so the label keeps its contrast.
+ * A darker wedge closing the far end of a filled key, widening on hover. It is
+ * two facets, lit above and shaded below, and moves by `translate` alone, so
+ * hovering never repaints the face.
  */
 function Wedge({ className }: { className: string }) {
   return (
@@ -71,7 +74,7 @@ function Wedge({ className }: { className: string }) {
       aria-hidden="true"
       data-slot="facet-button-wedge"
       className={cn(
-        "absolute inset-y-0 right-0 w-16 translate-x-[calc(4rem-var(--facet-wedge))] skew-x-[-14deg] transition-[translate] duration-[220ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none",
+        "absolute inset-y-0 right-0 w-16 translate-x-[calc(4rem-var(--facet-wedge))] skew-x-[-14deg] bg-linear-to-b from-(--facet-wedge-lit) from-50% to-(--facet-wedge-shade) to-50% transition-[translate] duration-[220ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none",
         className,
       )}
     />
@@ -97,13 +100,20 @@ function FacetButtonSolid({ variant }: { variant: FacetButtonVariant }) {
     case "default":
       return (
         <FacetSolid tone="primary" face="flat" className={solidClassName}>
-          <Wedge className="bg-facet-primary-shade" />
+          <Wedge className="[--facet-wedge-lit:var(--facet-primary-shade)] [--facet-wedge-shade:color-mix(in_oklab,var(--facet-primary-shade),black_14%)]" />
         </FacetSolid>
       );
     case "secondary":
       return (
-        <FacetSolid tone="neutral" face="flat" className={solidClassName}>
-          <Wedge className="bg-[color-mix(in_oklch,var(--facet-solid-face),var(--facet-solid-bottom))]" />
+        <FacetSolid
+          tone="neutral"
+          face="flat"
+          className={cn(
+            solidClassName,
+            "[--facet-face:var(--facet-solid-face-lit)]",
+          )}
+        >
+          <Wedge className="[--facet-wedge-lit:var(--facet-solid-face)] [--facet-wedge-shade:color-mix(in_oklab,var(--facet-solid-face),black_18%)]" />
         </FacetSolid>
       );
     case "outline":
@@ -111,20 +121,20 @@ function FacetButtonSolid({ variant }: { variant: FacetButtonVariant }) {
         <FacetSolid
           tone="neutral"
           face="flat"
-          className={cn(solidClassName, "[--facet-face-a:transparent]")}
+          className={cn(solidClassName, "[--facet-face:transparent]")}
         >
           <Fill className="bg-facet-solid-face-lit" />
         </FacetSolid>
       );
     case "ghost":
-      // A bare face, no rim, that appears on hover.
+      // A bare face, no rim or cuts, that appears on hover.
       return (
         <FacetSolid
           tone="neutral"
           face="flat"
           className={cn(
             solidClassName,
-            "opacity-0 transition-opacity duration-150 [--facet-edge:0px] [--facet-rim-b:var(--facet-face-a)] [--facet-rim-t:var(--facet-face-a)] group-hover/facet-button:opacity-100 group-aria-expanded/facet-button:opacity-100 motion-reduce:transition-none",
+            "opacity-0 transition-opacity duration-150 [--facet-cut-lit:var(--facet-face)] [--facet-cut-shade:var(--facet-face)] [--facet-edge:0px] [--facet-face:var(--facet-solid-face-lit)] group-hover/facet-button:opacity-100 group-aria-expanded/facet-button:opacity-100 motion-reduce:transition-none",
           )}
         />
       );
@@ -137,7 +147,7 @@ function FacetButtonSolid({ variant }: { variant: FacetButtonVariant }) {
           face="flat"
           className={cn(
             solidClassName,
-            "[--facet-face-a:color-mix(in_oklch,var(--facet-primary)_16%,transparent)] [--facet-rim-b:color-mix(in_oklch,var(--facet-primary-bottom)_40%,transparent)] [--facet-rim-l:color-mix(in_oklch,var(--facet-primary-left)_40%,transparent)] [--facet-rim-r:color-mix(in_oklch,var(--facet-primary-right)_40%,transparent)] [--facet-rim-t:color-mix(in_oklch,var(--facet-primary-top)_50%,transparent)]",
+            "[--facet-face:color-mix(in_oklab,var(--facet-primary)_16%,transparent)] [--facet-rim-b:color-mix(in_oklab,var(--facet-primary-bottom)_40%,transparent)] [--facet-rim-l:color-mix(in_oklab,var(--facet-primary-left)_40%,transparent)] [--facet-rim-r:color-mix(in_oklab,var(--facet-primary-right)_40%,transparent)] [--facet-rim-t:color-mix(in_oklab,var(--facet-primary-top)_50%,transparent)]",
           )}
         >
           <Fill className="bg-facet-primary/25" />

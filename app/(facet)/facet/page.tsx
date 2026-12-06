@@ -19,19 +19,19 @@ export const metadata: Metadata = {
 const rules = [
   {
     title: "Lit from the upper left",
-    body: "Every solid takes the same light: its top and left bevels catch it, its right and bottom fall away, and its face splits into a lit and a base facet.",
+    body: "A hairline rim catches the light along the top and left and loses it along the right and bottom. The cut where the light enters is the brightest edge on the solid.",
   },
   {
-    title: "Two corners cut",
-    body: "The top-left and bottom-right corners are cut, each taking the bevel beside it. Cuts scale with the solid, from a keycap to a card.",
+    title: "Cut like a stone",
+    body: "Surfaces break into a few large facets, each only a shade apart, so they read as material rather than as lines.",
+  },
+  {
+    title: "Readable first",
+    body: "A facet under text may only darken, and every label is tested for contrast against the brightest facet it can sit on. Keys keep a flat face.",
   },
   {
     title: "One action colour",
-    body: "Crimson marks the one action on a surface. Everything else is graphite, and moonlight marks focus and the chosen option.",
-  },
-  {
-    title: "Motion starts at the light",
-    body: "Plates unfold from the lit corner, and a button's wedge widens on hover. Under reduced motion, everything is simply there.",
+    body: "Crimson marks the one action on a surface. Everything else is graphite, and moonlight marks focus.",
   },
 ];
 
@@ -40,7 +40,7 @@ const components = [
     name: "facet-button",
     title: "Facet Button",
     description:
-      "A solid with a darker wedge closing its far end that widens on hover.",
+      "The default Button's variants and sizes as Facet keys, closing with a wedge that widens on hover.",
   },
   {
     name: "facet-plate",
@@ -68,7 +68,7 @@ export default function FacetPage() {
           </h1>
           <p className="mt-6 max-w-xl text-lg text-pretty text-facet-muted-foreground">
             Facet draws every surface as a low-poly solid: two corners cut, a
-            bevelled rim lit from the upper left, and one colour for the one
+            hairline rim lit from the upper left, and one colour for the one
             action.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -149,11 +149,7 @@ export default function FacetPage() {
                   cut="sm"
                   unfold="in-view"
                   transition={{ delay: 0.2 + index * 0.07 }}
-                  solidClassName={
-                    index === 0
-                      ? undefined
-                      : "[--facet-face-a:var(--facet-solid-face)]"
-                  }
+                  tone={index === 0 ? "primary" : "neutral"}
                   className="flex aspect-square items-end p-3 text-sm font-medium"
                 >
                   {label}
