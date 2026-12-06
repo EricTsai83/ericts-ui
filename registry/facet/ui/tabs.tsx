@@ -6,6 +6,16 @@
  * edge. The line variant stays flat and marks the active tab with a bar. The
  * tile or bar is one Base UI indicator that slides to the chosen tab, so the
  * selection travels instead of jumping.
+ *
+ * A tab is chosen as the pointer goes down on it, as the Radix tabs under
+ * shadcn's original do, so the tile starts toward it at the press rather
+ * than at the release, and arrow keys choose as they move focus. Pass
+ * `activateOnFocus={false}` to choose with Enter or Space instead.
+ *
+ * A label changes color on the tile's clock, 200ms ease-out, so the label
+ * leaving goes dim as the tile slides out from under it and the label
+ * arriving lights as the tile reaches it; on a faster clock both read half
+ * lit while the tile sits between them, a flash. Hover lands at once.
  */
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -65,6 +75,7 @@ const tabsIndicatorVariants = cva(
 function TabsList({
   className,
   variant = "default",
+  activateOnFocus = true,
   children,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
@@ -72,6 +83,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
+      activateOnFocus={activateOnFocus}
       className={cn(tabsListVariants({ variant }), className)}
       {...props}
     >
@@ -90,7 +102,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-100 outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 hover:text-foreground focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-200 ease-out outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 hover:text-foreground hover:duration-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
