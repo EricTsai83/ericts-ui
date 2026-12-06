@@ -1,13 +1,12 @@
 /**
- * The default Button as a Facet tile: the same variants, sizes and props. The
- * solid variants stand up from the page on four bevelled facets and a ledge.
+ * The shadcn Button on Facet: the same variants, sizes and props. The solid
+ * variants stand up from the page on four bevelled facets and a ledge.
  * Pressing drops the face onto that ledge, turns the facets inside out and
  * shades the face, all at once; letting go eases it back up. A trigger stays
  * down while the menu or popover it opened is showing. Ghost sinks only
- * while pressed, and link stays flat. The facets are the only edge a tile has, so no variant paints a
- * border, and focus is a square ring set off from the tile. The facets come
- * from the Facet theme's bevel tokens, so the component never decides where
- * light falls.
+ * while pressed, and link stays flat. The facets are the only edge a tile
+ * has, so no variant paints a border, and focus is a square ring set off
+ * from the tile.
  */
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";

@@ -1,5 +1,5 @@
 /**
- * The default Input as a Facet well: a 1px `--input` edge that holds 3:1
+ * The shadcn Input on Facet: a well with a 1px `--input` edge that holds 3:1
  * against every surface, the shaded facets as an inner shadow, and the
  * `--muted` face the ramp names as a well. Focus is the same square ring as
  * every Facet control; an invalid field repaints its edge in destructive.

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The default Sonner Toaster on Facet: each toast is a popover tile raised on
+ * The shadcn Sonner Toaster on Facet: each toast is a popover tile raised on
  * the theme's facets with a drop shadow, its actions are Facet Buttons, and
  * an error marks only its icon, like Facet Alert. Sonner keeps doing the
  * stacking, swiping and timing, and stills its motion when reduced motion is
@@ -16,14 +16,11 @@ import {
 } from "lucide-react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-import { cn } from "@/lib/utils";
-
 import { facetButtonVariants } from "./facet-button";
 
-function FacetToaster({ className, toastOptions, ...props }: ToasterProps) {
+function FacetToaster({ toastOptions, ...props }: ToasterProps) {
   return (
     <Sonner
-      className={cn("toaster group", className)}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,

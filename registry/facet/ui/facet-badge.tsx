@@ -1,7 +1,7 @@
 /**
- * The default Badge as a small Facet tile. It takes the theme's square corners
- * rather than a pill, and the narrow `--bevel-sm` facets, so a 20px chip reads
- * as a cut tile instead of a framed sticker.
+ * The shadcn Badge on Facet: a small tile with square corners rather than a
+ * pill, on the narrow `--bevel-sm` facets, so a 20px chip reads as a cut
+ * tile instead of a framed sticker.
  */
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";

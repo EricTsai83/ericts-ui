@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * The default Dialog on Facet: a popover tile raised on the theme's facets
+ * The shadcn Dialog on Facet: a popover tile raised on the theme's facets
  * above a scrim, with a drop shadow to lift it off the page. The footer is a
- * tray sunk below a groove, like Facet Card's, and the close button is a
- * ghost Facet Button.
+ * tray below a groove, like Facet Card's, and the close button is a ghost
+ * Facet Button.
  */
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
@@ -111,7 +111,7 @@ function FacetDialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-5 -mb-5 flex flex-col-reverse gap-2 bg-muted/60 p-4 px-5 shadow-[inset_0_1px_0_var(--bevel-bottom,var(--border)),inset_0_2px_0_var(--bevel-top,transparent)] sm:flex-row sm:justify-end",
+        "-mx-5 -mb-5 flex flex-col-reverse gap-2 bg-muted/60 p-4 px-5 bevel-tray sm:flex-row sm:justify-end",
         className,
       )}
       {...props}

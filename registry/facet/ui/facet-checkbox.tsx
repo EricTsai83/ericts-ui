@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * The default Checkbox on Facet: unchecked, a small well sunk into the page
+ * The shadcn Checkbox on Facet: unchecked, a small well sunk into the page
  * with a 1px `--input` edge; checked, a crimson tile raised out of it on the
- * narrow facets. Square, like every Facet surface. The tile changes at once,
- * like a key, and only the check pops in.
+ * narrow facets. The tile changes at once, like a key, and only the check
+ * pops in.
  */
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { CheckIcon } from "lucide-react";

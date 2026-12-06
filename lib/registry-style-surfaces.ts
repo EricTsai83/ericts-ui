@@ -31,6 +31,6 @@ export const registryStyleSurfaces = {
     frame: "bevel relative bg-card",
     stage: "bevel-inset m-2 bg-muted sm:m-3",
     toolbar: "shadow-[inset_0_-1px_0_var(--border)]",
-    code: "bg-card shadow-[inset_0_1px_0_var(--bevel-bottom),inset_0_2px_0_var(--bevel-top)]",
+    code: "bevel-tray bg-card",
   },
 } as const satisfies Record<RegistryStyle, RegistryStyleSurfaces>;

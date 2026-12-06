@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * The default Dropdown Menu on Facet: the same parts and props, on a popover
+ * The shadcn Dropdown Menu on Facet: the same parts and props, on a popover
  * tile raised on the theme's facets with a drop shadow, like Facet Select's
- * list. The highlighted row takes the accent, a destructive row its own tint,
- * and separators are grooves cut into the tile. It grows from its trigger and
- * drops the motion when reduced motion is asked for.
+ * list. The highlighted row takes the accent, a destructive row its own
+ * tint, and separators are grooves cut into the tile. It grows from its
+ * trigger and drops the motion when reduced motion is asked for.
  */
 import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
@@ -238,7 +238,7 @@ function FacetDropdownMenuSeparator({
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
       className={cn(
-        "pointer-events-none -mx-1 my-1 h-0.5 shadow-[inset_0_1px_0_var(--bevel-bottom,var(--border)),inset_0_-1px_0_var(--bevel-top,transparent)]",
+        "pointer-events-none -mx-1 my-1 h-0.5 bevel-groove",
         className,
       )}
       {...props}

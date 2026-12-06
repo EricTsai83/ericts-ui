@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The default Popover on Facet: a popover tile raised on the theme's facets,
+ * The shadcn Popover on Facet: a popover tile raised on the theme's facets,
  * with a drop shadow to lift it off the page, like Facet Select's list. It
  * grows from its trigger and drops the motion when reduced motion is asked
  * for.

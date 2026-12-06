@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The default Tabs on Facet: the track is a well sunk into the page and the
+ * The shadcn Tabs on Facet: the track is a well sunk into the page and the
  * active tab sits on a card-faced tile raised out of it, its facets the only
  * edge. The line variant stays flat and marks the active tab with a bar. The
  * tile or bar is one Base UI indicator that slides to the chosen tab, so the

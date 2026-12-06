@@ -2034,6 +2034,15 @@
           "border-width": "1px",
           "border-color": "var(--input)",
           "box-shadow": "inset 0 var(--bevel, 0px) 0 var(--bevel-bottom, transparent), inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent), inset 0 -1px 0 var(--bevel-top, transparent), inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2) var(--bevel-cast, transparent)"
+        },
+        "@utility bevel-groove": {
+          "box-shadow": "inset 0 1px 0 var(--bevel-bottom, var(--border)), inset 0 -1px 0 var(--bevel-top, transparent)"
+        },
+        "@utility bevel-groove-y": {
+          "box-shadow": "inset 1px 0 0 var(--bevel-bottom, var(--border)), inset -1px 0 0 var(--bevel-left, transparent)"
+        },
+        "@utility bevel-tray": {
+          "box-shadow": "inset 0 1px 0 var(--bevel-bottom, var(--border)), inset 0 2px 0 var(--bevel-top, transparent)"
         }
       }
     },

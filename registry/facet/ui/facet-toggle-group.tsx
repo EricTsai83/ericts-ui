@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * The default Toggle Group built from Facet Toggles, so each item is a tile
- * that sinks when pressed. With `spacing={0}` the items share one tile: the
- * outline facets ring the group instead of every item, so no seam doubles,
- * and a pressed item sinks into it.
+ * The shadcn Toggle Group on Facet, built from Facet Toggles, so each item
+ * is a tile that sinks when pressed. With `spacing={0}` the items share one
+ * tile: the outline facets ring the group instead of every item, so no seam
+ * doubles, and a pressed item sinks into it.
  */
 import * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";

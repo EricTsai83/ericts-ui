@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The default Tooltip on Facet: a small inverted tile on the narrow facets,
+ * The shadcn Tooltip on Facet: a small inverted tile on the narrow facets,
  * square like every Facet surface. It eases in from the side it opens on and
  * fades out, and drops the motion when reduced motion is asked for.
  */

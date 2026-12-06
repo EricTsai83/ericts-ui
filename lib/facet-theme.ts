@@ -5,8 +5,9 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * one crimson action, a cream focus ring and square corners, plus the bevel
  * tokens that ring every raised surface with four facets. Light falls from
  * the upper left, and that is decided here, once: a component only says
- * whether it is raised (`bevel`) or sunk (`bevel-inset`, `bevel-field`), and
- * the theme decides how each facet catches the light. The facets sit at the
+ * whether it is raised (`bevel`) or sunk (`bevel-inset`, `bevel-field`), or
+ * cut with a groove (`bevel-groove`, `bevel-groove-y`, `bevel-tray`), and the
+ * theme decides how each facet catches the light. The facets sit at the
  * surface's edge; the face the text sits on stays one flat colour.
  *
  * `--bevel` is the facet width for controls and panels; `--bevel-sm` is the
@@ -144,7 +145,7 @@ export const facetRamp = [
   { token: "card", role: "Card" },
   { token: "popover", role: "Overlay" },
   { token: "secondary", role: "Control" },
-  { token: "accent", role: "Hover" },
+  { token: "accent", role: "Highlight" },
 ] as const;
 
 function facetOverlay(
@@ -208,6 +209,28 @@ export const bevelUtilities = {
       "inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent)",
       "inset 0 -1px 0 var(--bevel-top, transparent)",
       sunkShadow,
+    ].join(", "),
+  },
+  // Grooves cut into a surface: a shaded wall over a lit one. A rule across
+  // (`bevel-groove`) or down (`bevel-groove-y`), and the groove along the top
+  // of a sunk tray (`bevel-tray`). Without the tokens a groove is a 1px
+  // `--border` line.
+  "@utility bevel-groove": {
+    "box-shadow": [
+      "inset 0 1px 0 var(--bevel-bottom, var(--border))",
+      "inset 0 -1px 0 var(--bevel-top, transparent)",
+    ].join(", "),
+  },
+  "@utility bevel-groove-y": {
+    "box-shadow": [
+      "inset 1px 0 0 var(--bevel-bottom, var(--border))",
+      "inset -1px 0 0 var(--bevel-left, transparent)",
+    ].join(", "),
+  },
+  "@utility bevel-tray": {
+    "box-shadow": [
+      "inset 0 1px 0 var(--bevel-bottom, var(--border))",
+      "inset 0 2px 0 var(--bevel-top, transparent)",
     ].join(", "),
   },
 } satisfies CssRules;

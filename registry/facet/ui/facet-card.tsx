@@ -3,10 +3,10 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * A card as a Facet tile: one flat face for its content, ringed by the
+ * The shadcn Card on Facet: one flat face for its content, ringed by the
  * theme's four bevelled facets, with square corners. The footer is a tray
- * sunk below a groove, so its actions sit apart from the content without a
- * second border. The parts follow the shadcn Card.
+ * below a groove (`bevel-tray`), so its actions sit apart from the content
+ * without a second border.
  */
 function FacetCard({
   className,
@@ -96,7 +96,7 @@ function FacetCardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center bg-muted/60 p-4 shadow-[inset_0_1px_0_var(--bevel-bottom,var(--border)),inset_0_2px_0_var(--bevel-top,transparent)] group-data-[size=sm]/card:p-3",
+        "flex items-center bg-muted/60 p-4 bevel-tray group-data-[size=sm]/card:p-3",
         className,
       )}
       {...props}

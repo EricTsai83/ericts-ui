@@ -1,5 +1,5 @@
 /**
- * The default Kbd as a Facet keycap: a small control-shaded tile on the
+ * The shadcn Kbd on Facet: a keycap, a small control-shaded tile on the
  * narrow `--bevel-sm` facets.
  */
 import { cn } from "@/lib/utils";

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The default Radio Group on Facet: each option is a round well sunk into the
+ * The shadcn Radio Group on Facet: each option is a round well sunk into the
  * page with a 1px `--input` edge. Selected fills it with the action colour
  * around a centre dot. Radios stay round so they never read as checkboxes.
  * The well fills at once and only the dot pops in.

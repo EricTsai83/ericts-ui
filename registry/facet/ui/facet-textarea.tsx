@@ -1,5 +1,5 @@
 /**
- * The default Textarea as a Facet well, like Facet Input.
+ * The shadcn Textarea on Facet: a well, like Facet Input.
  */
 import * as React from "react";
 

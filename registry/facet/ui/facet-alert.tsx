@@ -1,7 +1,7 @@
 /**
- * The default Alert as a Facet tile: a card face on the theme's facets, with
- * no border. The destructive variant keeps the card face and paints the
- * title and icon in destructive, so its description stays fully legible.
+ * The shadcn Alert on Facet: a card face on the theme's facets, with no
+ * border. The destructive variant keeps the card face and paints the title
+ * and icon in destructive, so its description stays fully legible.
  */
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";

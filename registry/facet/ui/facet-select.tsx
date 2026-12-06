@@ -1,15 +1,14 @@
 "use client";
 
 /**
- * The default Select on Facet: the trigger is a card-faced tile that sinks
+ * The shadcn Select on Facet: the trigger is a card-faced tile that sinks
  * onto its ledge while its list is open, like a pressed Button, and the list
- * is a popover tile raised above the page on the theme's facets, with a drop
- * shadow to lift it off. The list always eases in: when it opens over the
- * trigger (Base UI's `alignItemWithTrigger`, `data-side="none"`) it only
- * fades, so the measured overlap never moves; placed beside the trigger it
- * also grows from it. The
- * highlighted option takes the hover shade; the chosen one carries a check
- * in the text colour, so it holds contrast on any row.
+ * is a popover tile raised on the theme's facets, with a drop shadow to lift
+ * it off. The list always eases in: when it opens over the trigger (Base
+ * UI's `alignItemWithTrigger`, `data-side="none"`) it only fades, so the
+ * measured overlap never moves; placed beside the trigger it also grows from
+ * it. The highlighted option takes the accent; the chosen one carries a
+ * check in the text colour, so it holds contrast on any row.
  */
 import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
@@ -102,7 +101,6 @@ function FacetSelectContent({
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
-          data-align-trigger={alignItemWithTrigger}
           className={cn(
             "bevel relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-lg duration-100 ease-out data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=none]:zoom-in-100 data-[side=none]:zoom-out-100 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none",
             className,
@@ -167,7 +165,7 @@ function FacetSelectSeparator({
     <SelectPrimitive.Separator
       data-slot="select-separator"
       className={cn(
-        "pointer-events-none -mx-1 my-1 h-0.5 shadow-[inset_0_1px_0_var(--bevel-bottom,var(--border)),inset_0_-1px_0_var(--bevel-top,transparent)]",
+        "pointer-events-none -mx-1 my-1 h-0.5 bevel-groove",
         className,
       )}
       {...props}

@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * The default Toggle on Facet: pressed sinks it into the page as a well and
+ * The shadcn Toggle on Facet: pressed sinks it into the page as a well and
  * brings its label from the muted tone up to full foreground, so the state
  * reads by more than the facets. The outline variant stands up as a
- * card-faced tile while it is off; its facets are its only edge, and
- * pressing turns them inside out.
+ * card-faced tile on a ledge while it is off; pressing drops it onto the
+ * ledge and turns its facets inside out.
  */
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { cva, type VariantProps } from "class-variance-authority";
