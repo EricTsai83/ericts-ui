@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import type { Route } from "next";
 import Link from "next/link";
 
-import { useNavigationLatch } from "@/lib/use-navigation-latch";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/registry/facet/ui/button";
 
@@ -26,18 +25,18 @@ const pressedClassName = {
 const clickGraceMs = 1000;
 
 /**
- * A Facet Button that navigates. A Link drawn as a Button rose as soon as it
- * was let go, then sat there until the next page arrived; this one stays
- * down from the press until the route changes (see `useNavigationLatch`),
- * so the new page is what lets it up. A link to a hash on the same page
- * scrolls at once and rises as a Button does.
+ * A Facet Button that navigates, and presses like one: it sinks while the
+ * pointer is down and eases back up on release, whether or not the next page
+ * has arrived. It is deliberately not held down until the route changes; a
+ * slow page would leave it stuck down after the finger had lifted, which
+ * reads as a jammed control rather than as progress.
  *
- * The press is held from `pointerdown` rather than left to `:active`. On a
- * phone, Safari drops `:active` when the finger lifts, sets it again for the
- * mouse events it sends after the touch, drops it once more, and only then
- * sends the click, so a tile drawn from `:active` bobbed up and down twice
- * before the latch caught it. Holding from the first touch to the click
- * keeps it down through all of that.
+ * The press is held from `pointerdown` to the click rather than left to
+ * `:active`. On a phone, Safari drops `:active` when the finger lifts, sets
+ * it again for the mouse events it sends after the touch, drops it once
+ * more, and only then sends the click, so a tile drawn from `:active` bobbed
+ * up and down twice before rising. Holding from the first touch to the click
+ * makes that one press and one release.
  */
 export function FacetLinkButton({
   href,
@@ -53,7 +52,6 @@ export function FacetLinkButton({
   href: Route;
   variant?: keyof typeof pressedClassName;
 }) {
-  const { latchedHref, latchOnClick } = useNavigationLatch();
   const [pressed, setPressed] = useState(false);
   const graceTimer = useRef<number | undefined>(undefined);
 
@@ -68,7 +66,7 @@ export function FacetLinkButton({
     <Link
       {...props}
       href={href}
-      data-pressed={pressed || latchedHref === href ? "" : undefined}
+      data-pressed={pressed ? "" : undefined}
       onPointerDown={(event) => {
         onPointerDown?.(event);
         if (!event.defaultPrevented && event.isPrimary && event.button === 0) {
@@ -106,9 +104,8 @@ export function FacetLinkButton({
       }}
       onClick={(event) => {
         onClick?.(event);
-        // The latch takes over in the same render when the click navigates;
-        // otherwise the tile rises as a Button does.
-        latchOnClick(event, href);
+        // The click ends the press; the tile rises as a Button does, and the
+        // navigation carries on without it.
         hold(false);
       }}
       className={cn(
