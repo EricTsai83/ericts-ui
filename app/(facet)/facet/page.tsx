@@ -61,12 +61,15 @@ export default function FacetPage() {
                 Browse components
                 <ArrowRight data-icon="inline-end" aria-hidden="true" />
               </FacetLinkButton>
-              <Link
+              {/* A plain anchor, so the browser jumps in the same task as the
+                  click. Through Link the jump waited on the router's commit,
+                  and landed partway through the Button rising. */}
+              <a
                 href="#install"
                 className={buttonVariants({ variant: "outline" })}
               >
                 Install the theme
-              </Link>
+              </a>
             </div>
             <dl className="mt-10 grid max-w-sm grid-cols-3 gap-6 text-sm">
               {[
