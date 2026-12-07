@@ -4,7 +4,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * The shadcn Card on Facet: one flat face for its content, ringed by the
- * theme's four beveled facets, with square corners. The footer is a tray
+ * theme's four beveled facets, with square corners. It is never pressed, so
+ * it is a panel (`bevel-panel`): no ledge under it like a Button's, just a
+ * soft shadow, lying flat on the page. The footer is a tray
  * below a groove (`bevel-tray`), so its actions sit apart from the content
  * without a second border.
  */
@@ -18,7 +20,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card bevel relative flex flex-col gap-4 rounded-none bg-card py-4 text-sm text-card-foreground has-[>[data-slot=card-footer]]:pb-0 data-[size=sm]:gap-3 data-[size=sm]:py-3",
+        "group/card bevel-panel relative flex flex-col gap-4 rounded-none bg-card py-4 text-sm text-card-foreground has-[>[data-slot=card-footer]]:pb-0 data-[size=sm]:gap-3 data-[size=sm]:py-3",
         className,
       )}
       {...props}

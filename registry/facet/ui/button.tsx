@@ -21,15 +21,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] hover:bg-(--primary-hover) active:bg-(--primary-active) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel)",
+          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] hover:bg-(--primary-hover) active:bg-(--primary-active) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth)",
         outline:
-          "bevel bg-card text-card-foreground hover:bg-(--card-hover) active:bg-muted active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel) aria-expanded:bg-accent aria-expanded:text-accent-foreground",
+          "bevel bg-card text-card-foreground hover:bg-(--card-hover) active:bg-muted active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) aria-expanded:bg-accent aria-expanded:text-accent-foreground",
         secondary:
-          "bevel bg-secondary text-secondary-foreground hover:bg-(--secondary-hover) active:bg-muted active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel) aria-expanded:bg-accent aria-expanded:text-accent-foreground",
+          "bevel bg-secondary text-secondary-foreground hover:bg-(--secondary-hover) active:bg-muted active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) aria-expanded:bg-accent aria-expanded:text-accent-foreground",
         ghost:
           "before:pointer-events-none before:absolute before:inset-0 before:border-[length:var(--bevel,0px)] before:border-transparent before:content-[''] before:[transition:inherit] hover:bg-accent/50 active:bg-muted active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-px aria-expanded:bg-accent aria-expanded:text-accent-foreground",
         destructive:
-          "bevel bg-destructive/8 text-destructive hover:bg-destructive/14 focus-visible:outline-destructive active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel) dark:bg-destructive/12 dark:hover:bg-destructive/18",
+          "bevel bg-destructive/8 text-destructive hover:bg-destructive/14 focus-visible:outline-destructive active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) dark:bg-destructive/12 dark:hover:bg-destructive/18",
         link: "text-foreground underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px",
       },
       size: {

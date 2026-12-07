@@ -29,7 +29,7 @@ const toggleVariants = cva(
         default:
           "bg-transparent before:pointer-events-none before:absolute before:inset-0 before:border-[length:var(--bevel,0px)] before:border-transparent before:content-[''] before:[transition:inherit] hover:bg-accent/50",
         outline:
-          "bevel bg-card hover:bg-(--card-hover) active:translate-y-(--bevel) data-pressed:translate-y-(--bevel)",
+          "bevel bg-card hover:bg-(--card-hover) active:translate-y-(--bevel-depth) data-pressed:translate-y-(--bevel-depth)",
       },
       size: {
         default:

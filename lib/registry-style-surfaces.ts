@@ -24,7 +24,7 @@ export const registryStyleSurfaces = {
     code: "border-t bg-muted/30",
   },
   facet: {
-    frame: "bevel relative bg-card",
+    frame: "bevel-panel relative bg-card",
     stage: "bevel-inset m-2 bg-muted sm:m-3",
     toolbar: "shadow-[inset_0_-1px_0_var(--border)]",
     code: "bevel-tray bg-card",

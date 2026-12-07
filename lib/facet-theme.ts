@@ -5,9 +5,10 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * one crimson action, a cream focus ring and square corners, plus the bevel
  * tokens that ring every raised surface with four facets. Light falls from
  * the upper left, and that is decided here, once: a component only says
- * whether it is raised (`bevel`) or sunk (`bevel-inset`, `bevel-field`), or
- * cut with a groove (`bevel-groove`, `bevel-groove-y`, `bevel-tray`), and the
- * theme decides how each facet catches the light. The facets sit at the
+ * whether it is a raised control (`bevel`), a raised panel (`bevel-panel`),
+ * sunk (`bevel-inset`, `bevel-field`), or cut with a groove (`bevel-groove`,
+ * `bevel-groove-y`, `bevel-tray`), and the theme decides how each facet
+ * catches the light. The facets sit at the
  * surface's edge; the face the text sits on stays one flat color.
  *
  * `--bevel` is the facet width for controls and panels; `--bevel-sm` is the
@@ -16,6 +17,12 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * sink with a 1px `--input` edge, which holds 3:1 against every surface, the
  * shaded facets as an inner shadow, and a lit lower lip, so a well still
  * reads as sunk on the darkest surfaces.
+ *
+ * A control stands on a ledge `--bevel-depth` tall, the distance a press
+ * travels, and a panel lies flat on the page; both shed the same faint
+ * layered shadow (`--bevel-crease`, `--bevel-near`, `--bevel-far`). The
+ * ledge is opaque and lighter than the shaded facet above it, so the facet,
+ * the side and the crease read as three steps rather than one dark band.
  *
  * A well's lit walls catch `--bevel-well-lit` of what a raised tile's facets
  * do. Light mode keeps them at full strength, a crisp lower lip on a pale
@@ -78,10 +85,14 @@ const dark = {
   "bevel-left": "oklch(1 0 0 / 0.12)",
   "bevel-right": "oklch(0 0 0 / 0.22)",
   "bevel-bottom": "oklch(0 0 0 / 0.42)",
-  "bevel-ledge": "oklch(0 0 0 / 0.55)",
+  "bevel-depth": "1px",
+  "bevel-ledge": "oklch(0.185 0.008 268)",
+  "bevel-crease": "oklch(0 0 0 / 0.4)",
+  "bevel-near": "oklch(0 0 0 / 0.18)",
+  "bevel-far": "oklch(0 0 0 / 0.1)",
   "bevel-cast": "oklch(0 0 0 / 0.4)",
   "bevel-well-lit": "50%",
-  "bevel-ledge-primary": "oklch(0.322 0.122 17.6)",
+  "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -127,10 +138,14 @@ const light = {
   "bevel-left": "oklch(1 0 0 / 0.4)",
   "bevel-right": "oklch(0.2 0.02 268 / 0.11)",
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.22)",
-  "bevel-ledge": "oklch(0.2 0.02 268 / 0.26)",
+  "bevel-depth": "1px",
+  "bevel-ledge": "oklch(0.855 0.009 85)",
+  "bevel-crease": "oklch(0.2 0.02 268 / 0.12)",
+  "bevel-near": "oklch(0.2 0.02 268 / 0.045)",
+  "bevel-far": "oklch(0.2 0.02 268 / 0.02)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
-  "bevel-ledge-primary": "oklch(0.303 0.121 17.6)",
+  "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;
@@ -182,21 +197,47 @@ function facetOverlay(
   };
 }
 
-// Depth beyond the facets, sized from `--bevel` where it is used, so a small
-// part's narrow facets also get a shallower ledge. A raised tile stands on a
-// ledge of `--bevel-ledge` (its side, seen from above) and casts a short soft
-// `--bevel-cast` shadow; a sunk one holds that shadow under its upper lip.
-// Both lists have the same three layers, outer, outer, inset, so a tile that
-// sinks interpolates: its ledge shrinks to nothing as the face drops.
+// Depth beyond the facets. A control (`bevel`) stands on a ledge
+// `--bevel-depth` tall: its side, opaque and lit by light bounced off the
+// page, so it reads apart from the shaded lower facet above it and the
+// `--bevel-crease` where it meets the page below. Under that, a tight
+// `--bevel-near` shadow on every edge and a wider one as wide as the tile,
+// then a faint `--bevel-far` one, so the tile sits on the page rather than
+// on a strip. A press sinks the face by the same depth, onto its ledge. A
+// panel (`bevel-panel`) cannot be pressed, so it has no ledge: it lies on the
+// page, seen from straight above, with the crease and a softer, longer
+// shadow. A sunk surface holds `--bevel-cast` under its upper lip. Every list
+// has the same six layers, five outer and one inset, so a tile that sinks
+// interpolates: its ledge and shadows shrink to nothing as the face drops.
 const bevelWidth = "var(--bevel, 0px)";
+const depth = "var(--bevel-depth, 0px)";
 const noShadow = "0 0 0 0 transparent";
+const nearShadow = `0 1px 3px 0 var(--bevel-near, transparent)`;
 const raisedShadow = [
-  `0 ${bevelWidth} 0 var(--bevel-ledge, transparent)`,
-  `0 calc(${bevelWidth} * 2) calc(${bevelWidth} * 3) calc(${bevelWidth} * -1) var(--bevel-cast, transparent)`,
+  `0 ${depth} 0 var(--bevel-ledge, transparent)`,
+  `0 calc(${depth} + 1px) 1px 0 var(--bevel-crease, transparent)`,
+  nearShadow,
+  `0 calc(${depth} * 2) calc(${depth} * 4) 0 var(--bevel-near, transparent)`,
+  `0 calc(${depth} * 5) calc(${depth} * 8) calc(${depth} * -1) var(--bevel-far, transparent)`,
   `inset ${noShadow}`,
 ].join(", ");
-const sunkShadow = `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) var(--bevel-cast, transparent)`;
-const sunkOverlayShadow = [noShadow, noShadow, sunkShadow].join(", ");
+const panelShadow = [
+  noShadow,
+  `0 1px 1px 0 var(--bevel-crease, transparent)`,
+  nearShadow,
+  `0 calc(${depth} * 4) calc(${depth} * 8) 0 var(--bevel-near, transparent)`,
+  `0 calc(${depth} * 10) calc(${depth} * 16) calc(${depth} * -2) var(--bevel-far, transparent)`,
+  `inset ${noShadow}`,
+].join(", ");
+const sunkOverlayShadow = [
+  noShadow,
+  noShadow,
+  noShadow,
+  noShadow,
+  noShadow,
+  `inset 0 ${depth} calc(${depth} * 2) var(--bevel-cast, transparent)`,
+].join(", ");
+const fieldShadow = `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) var(--bevel-cast, transparent)`;
 
 /**
  * The bevel utilities, in the shape of a registry item's `css` field. The
@@ -207,6 +248,10 @@ export const bevelUtilities = {
   "@utility bevel": facetOverlay(
     ["top", "right", "bottom", "left"],
     raisedShadow,
+  ),
+  "@utility bevel-panel": facetOverlay(
+    ["top", "right", "bottom", "left"],
+    panelShadow,
   ),
   "@utility bevel-inset": facetOverlay(
     ["bottom", "left", "top", "right"],
@@ -222,7 +267,7 @@ export const bevelUtilities = {
       "inset 0 var(--bevel, 0px) 0 var(--bevel-bottom, transparent)",
       "inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent)",
       "inset 0 -1px 0 var(--bevel-top, transparent)",
-      sunkShadow,
+      fieldShadow,
     ].join(", "),
   },
   // Grooves cut into a surface: a shaded wall over a lit one. A rule across

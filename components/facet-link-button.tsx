@@ -14,9 +14,9 @@ import { buttonVariants } from "@/registry/facet/ui/button";
  */
 const pressedClassName = {
   default:
-    "data-pressed:bevel-inset data-pressed:translate-y-(--bevel) data-pressed:bg-(--primary-active) data-pressed:duration-0 data-pressed:hover:bg-(--primary-active)",
+    "data-pressed:bevel-inset data-pressed:translate-y-(--bevel-depth) data-pressed:bg-(--primary-active) data-pressed:duration-0 data-pressed:hover:bg-(--primary-active)",
   outline:
-    "data-pressed:bevel-inset data-pressed:translate-y-(--bevel) data-pressed:bg-muted data-pressed:duration-0 data-pressed:hover:bg-muted",
+    "data-pressed:bevel-inset data-pressed:translate-y-(--bevel-depth) data-pressed:bg-muted data-pressed:duration-0 data-pressed:hover:bg-muted",
 } as const;
 
 /**

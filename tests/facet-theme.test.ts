@@ -201,6 +201,47 @@ describe("Facet theme", () => {
     }
   });
 
+  it("stands a control on an opaque ledge as deep as its press", () => {
+    for (const mode of modes) {
+      const tokens: Record<string, string> = facetTheme[mode];
+
+      expect(tokens["bevel-depth"], mode).toMatch(/^\d+px$/);
+      // Opaque, so the shadows under it never show through the side.
+      expect(() => parseOklch(tokens["bevel-ledge"]), mode).not.toThrow();
+      expect(
+        () => parseOklch(tokens["bevel-ledge-primary"]),
+        mode,
+      ).not.toThrow();
+      for (const token of ["crease", "near", "far"]) {
+        expect(tokens[`bevel-${token}`], `${mode} ${token}`).toMatch(
+          /\/ [\d.]+\)$/,
+        );
+      }
+    }
+  });
+
+  it("gives every raised and sunk overlay the same shadow layers", () => {
+    // A press swaps `bevel` for `bevel-inset`; box-shadow only interpolates
+    // between lists of the same length, so a mismatch would snap.
+    const layers = (utility: string) => {
+      const rules = bevelUtilities[utility as keyof typeof bevelUtilities];
+      const overlay = (rules as Record<string, Record<string, string>>)[
+        "&::before"
+      ];
+      let depth = 0;
+      let count = 1;
+      for (const char of overlay["box-shadow"]) {
+        if (char === "(") depth++;
+        if (char === ")") depth--;
+        if (char === "," && depth === 0) count++;
+      }
+      return count;
+    };
+
+    expect(layers("@utility bevel-panel")).toBe(layers("@utility bevel"));
+    expect(layers("@utility bevel-inset")).toBe(layers("@utility bevel"));
+  });
+
   for (const mode of modes) {
     it.each(pairings)(
       `${mode}: --%s on --%s reaches %s:1`,
