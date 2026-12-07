@@ -33,7 +33,7 @@ function Toaster({ toastOptions, ...props }: ToasterProps) {
         ...toastOptions,
         classNames: {
           toast:
-            "bevel flex w-(--width) items-start gap-2.5 rounded-none bg-popover p-3.5 text-sm text-popover-foreground shadow-lg",
+            "bevel-panel flex w-(--width) items-start gap-2.5 rounded-none bg-popover p-3.5 text-sm text-popover-foreground shadow-lg",
           content: "flex flex-1 flex-col gap-0.5",
           title: "font-medium",
           description: "text-muted-foreground",

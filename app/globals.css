@@ -29,21 +29,24 @@
  * width) and --bevel-top, --bevel-right, --bevel-bottom and --bevel-left
  * (translucent tints laid over the surface's own color). Per-side border
  * colors meet on true diagonals in every browser. With the tokens unset,
- * `bevel` and `bevel-inset` draw nothing and `bevel-field` is a plain 1px
- * border in --input, so a theme without bevels looks exactly as before.
- * A small part narrows its facets with `[--bevel:var(--bevel-sm)]`.
+ * `bevel`, `bevel-panel` and `bevel-inset` draw nothing and `bevel-field` is
+ * a plain 1px border in --input, so a theme without bevels looks exactly as
+ * before. A small part narrows its facets with `[--bevel:var(--bevel-sm)]`.
  *
- * `bevel` raises a surface and `bevel-inset` sinks it. Both draw on a
- * ::before overlay, so the host needs `relative`. `bevel-field` sinks a
+ * `bevel` raises a control, `bevel-panel` raises a surface that is never
+ * pressed (a card, an overlay), and `bevel-inset` sinks one. All three draw
+ * on a ::before overlay, so the host needs `relative`. `bevel-field` sinks a
  * replaced element (an input or textarea), which cannot host ::before, with
  * a 1px --input border, the shaded facets as an inner shadow, and a lit
  * lower lip.
  *
- * Depth comes from two more tokens, sized from --bevel where they are used:
- * a raised surface stands on a --bevel-ledge (its side, seen from above) and
- * casts a short soft --bevel-cast shadow; a sunk one holds --bevel-cast under
- * its upper lip. Unset, both draw nothing. The overlay inherits its host's
- * transition, so the facets and ledge move with the host's color and lift.
+ * Depth comes from more tokens. A control stands on a --bevel-ledge (its
+ * side) --bevel-depth tall, which is how far a press sinks it; a panel has
+ * no ledge and lies flat. Under both, a --bevel-crease where the tile meets
+ * the page and two soft shadows, --bevel-near and --bevel-far, thin out. A
+ * sunk surface holds --bevel-cast under its upper lip. Unset, all of it draws
+ * nothing. The overlay inherits its host's transition, so the facets and
+ * ledge move with the host's color and lift.
  */
 @utility bevel {
   &::before {
@@ -56,9 +59,38 @@
     border-color: var(--bevel-top, transparent) var(--bevel-right, transparent)
       var(--bevel-bottom, transparent) var(--bevel-left, transparent);
     box-shadow:
-      0 var(--bevel, 0px) 0 var(--bevel-ledge, transparent),
-      0 calc(var(--bevel, 0px) * 2) calc(var(--bevel, 0px) * 3)
-        calc(var(--bevel, 0px) * -1) var(--bevel-cast, transparent),
+      0 var(--bevel-depth, 0px) 0 var(--bevel-ledge, transparent),
+      0 calc(var(--bevel-depth, 0px) + 1px) 1px 0
+        var(--bevel-crease, transparent),
+      0 1px 3px 0 var(--bevel-near, transparent),
+      0 calc(var(--bevel-depth, 0px) * 2) calc(var(--bevel-depth, 0px) * 4) 0
+        var(--bevel-near, transparent),
+      0 calc(var(--bevel-depth, 0px) * 5) calc(var(--bevel-depth, 0px) * 8)
+        calc(var(--bevel-depth, 0px) * -1) var(--bevel-far, transparent),
+      inset 0 0 0 0 transparent;
+    pointer-events: none;
+    transition: inherit;
+  }
+}
+
+@utility bevel-panel {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border-style: solid;
+    border-width: var(--bevel, 0px);
+    border-color: var(--bevel-top, transparent) var(--bevel-right, transparent)
+      var(--bevel-bottom, transparent) var(--bevel-left, transparent);
+    box-shadow:
+      0 0 0 0 transparent,
+      0 1px 1px 0 var(--bevel-crease, transparent),
+      0 1px 3px 0 var(--bevel-near, transparent),
+      0 calc(var(--bevel-depth, 0px) * 4) calc(var(--bevel-depth, 0px) * 8) 0
+        var(--bevel-near, transparent),
+      0 calc(var(--bevel-depth, 0px) * 10) calc(var(--bevel-depth, 0px) * 16)
+        calc(var(--bevel-depth, 0px) * -2) var(--bevel-far, transparent),
       inset 0 0 0 0 transparent;
     pointer-events: none;
     transition: inherit;
@@ -88,7 +120,10 @@
     box-shadow:
       0 0 0 0 transparent,
       0 0 0 0 transparent,
-      inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2)
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      inset 0 var(--bevel-depth, 0px) calc(var(--bevel-depth, 0px) * 2)
         var(--bevel-cast, transparent);
     pointer-events: none;
     transition: inherit;

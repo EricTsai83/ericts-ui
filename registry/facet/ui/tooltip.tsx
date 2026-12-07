@@ -75,7 +75,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "bevel relative z-50 w-fit origin-(--transform-origin) rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden duration-100 ease-out [--bevel:var(--bevel-sm)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 motion-reduce:animate-none",
+            "bevel-panel relative z-50 w-fit origin-(--transform-origin) rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden duration-100 ease-out [--bevel:var(--bevel-sm)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 motion-reduce:animate-none",
             className,
           )}
           {...props}

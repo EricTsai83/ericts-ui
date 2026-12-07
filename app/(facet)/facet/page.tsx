@@ -99,7 +99,7 @@ export default function FacetPage() {
         </MaterialCell>
         <MaterialCell
           title="Raised or sunk"
-          description="Controls and cards stand up from the page; fields, tracks and wells sink into it. A press turns a tile inside out."
+          description="Controls stand on a ledge and a press sinks them onto it, turning the tile inside out. Cards lie flat on the page; fields, tracks and wells sink into it."
         >
           <div className="flex items-center gap-4">
             <div className="bevel relative size-16 bg-card [--bevel:8px]" />
