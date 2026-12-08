@@ -2,9 +2,15 @@
 
 /**
  * The shadcn Toggle Group on Facet, built from Facet Toggles, so each item
- * is a tile that sinks when pressed. With `spacing={0}` the items share one
- * tile: the outline facets ring the group instead of every item, so no seam
- * doubles, and a pressed item sinks into it.
+ * is a tile that sinks when pressed. With `spacing={0}` an outline group
+ * reads as a row of keys: each item stays a raised key, set a narrow seam
+ * apart in a tray sunk into the page, so the row holds together while every
+ * key keeps its own height. A flat (default) group joins its items flush.
+ *
+ * A group that picks one item latches like a row of interlocked keys: the
+ * pointer going down on an item sinks it and pops the pressed one up in the
+ * same frame, so two items never sit down together. Letting go elsewhere
+ * cancels, and the popped item drops back.
  */
 import * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
@@ -27,12 +33,80 @@ const ToggleGroupContext = React.createContext<
   orientation: "horizontal",
 });
 
+const ITEM = "[data-slot=toggle-group-item]";
+
+/**
+ * Pops the pressed items of a one-pick group up while the pointer holds
+ * another one down, by marking them `data-releasing`. The click that
+ * commits lands after pointerup, so the mark clears a frame later, once
+ * the group has moved its value (or kept it, when the press was cancelled).
+ */
+function useInterlock(enabled: boolean) {
+  const stopRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(
+    () => () => {
+      stopRef.current?.();
+    },
+    [],
+  );
+
+  return React.useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (!enabled || event.button !== 0) return;
+      const group = event.currentTarget;
+      const target = event.target as Element;
+      const item = target.closest<HTMLElement>(ITEM);
+      if (
+        !item ||
+        item.parentElement !== group ||
+        item.hasAttribute("data-pressed") ||
+        item.hasAttribute("data-disabled")
+      ) {
+        return;
+      }
+
+      stopRef.current?.();
+      const popped = Array.from(
+        group.querySelectorAll<HTMLElement>(`:scope > ${ITEM}[data-pressed]`),
+      );
+      if (popped.length === 0) return;
+      popped.forEach((node) => node.setAttribute("data-releasing", ""));
+
+      let frame = 0;
+      const clear = () => {
+        popped.forEach((node) => node.removeAttribute("data-releasing"));
+      };
+      const release = () => {
+        window.removeEventListener("pointerup", release);
+        window.removeEventListener("pointercancel", release);
+        frame = requestAnimationFrame(() => {
+          clear();
+          stopRef.current = null;
+        });
+      };
+      window.addEventListener("pointerup", release);
+      window.addEventListener("pointercancel", release);
+      stopRef.current = () => {
+        window.removeEventListener("pointerup", release);
+        window.removeEventListener("pointercancel", release);
+        cancelAnimationFrame(frame);
+        clear();
+        stopRef.current = null;
+      };
+    },
+    [enabled],
+  );
+}
+
 function ToggleGroup({
   className,
   variant,
   size,
   spacing = 2,
   orientation = "horizontal",
+  multiple,
+  onPointerDown,
   children,
   ...props
 }: ToggleGroupPrimitive.Props &
@@ -40,10 +114,13 @@ function ToggleGroup({
     spacing?: number;
     orientation?: "horizontal" | "vertical";
   }) {
+  const interlock = useInterlock(!multiple);
+
   return (
     <ToggleGroupPrimitive
       data-slot="toggle-group"
       orientation={orientation}
+      multiple={multiple}
       data-variant={variant}
       data-size={size}
       data-spacing={spacing}
@@ -54,9 +131,13 @@ function ToggleGroup({
         "group/toggle-group relative flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-none data-vertical:flex-col data-vertical:items-stretch",
         spacing === 0 &&
           variant === "outline" &&
-          "bevel bg-card data-[size=sm]:[--bevel:var(--bevel-sm)]",
+          "bevel-inset gap-1 bg-muted p-1 data-[size=sm]:gap-[3px] data-[size=sm]:p-[3px] data-[size=sm]:[--bevel:var(--bevel-sm)]",
         className,
       )}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        interlock(event);
+      }}
       {...props}
     >
       <ToggleGroupContext.Provider
@@ -77,9 +158,10 @@ function ToggleGroupItem({
 }: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
   const context = React.useContext(ToggleGroupContext);
   const resolvedVariant = context.variant || variant;
-  // Joined items share the group's tile, so each one drops its own facets
-  // and only sinks when pressed.
-  const joined = context.spacing === 0;
+  // Outline items stay raised keys even when joined (the group sets them in
+  // a tray); flat joined items sit flush and only sink when pressed.
+  const flush = context.spacing === 0 && resolvedVariant !== "outline";
+  const variantKey = flush ? "default" : resolvedVariant;
 
   return (
     <TogglePrimitive
@@ -90,10 +172,15 @@ function ToggleGroupItem({
       className={cn(
         "shrink-0 focus:z-10 focus-visible:z-10",
         toggleVariants({
-          variant: joined ? "default" : resolvedVariant,
+          variant: variantKey,
           size: context.size || size,
         }),
-        joined && "px-2",
+        // Popped by a press on a sibling: look released while still pressed.
+        // The doubled attribute outranks the pressed styles it undoes.
+        variantKey === "outline"
+          ? "data-pressed:data-releasing:bevel data-pressed:data-releasing:translate-y-0"
+          : "data-pressed:data-releasing:before:border-transparent data-pressed:data-releasing:before:[box-shadow:none]",
+        flush && "px-2",
         className,
       )}
       {...props}

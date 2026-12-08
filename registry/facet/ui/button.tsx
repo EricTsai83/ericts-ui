@@ -1,12 +1,13 @@
 /**
  * The shadcn Button on Facet: the same variants, sizes and props. The solid
  * variants stand up from the page on four beveled facets and a ledge.
- * Pressing drops the face onto that ledge, turns the facets inside out and
- * shades the face, all at once; letting go eases it back up. A trigger stays
- * down while the menu or popover it opened is showing. Ghost sinks only
- * while pressed, and keeps clear facets at rest so they fade out with its
- * floor when it is let go rather than vanishing in a frame; link stays
- * flat. The facets are the only edge a tile
+ * Pressing drops the face onto that ledge and turns the facets inside out,
+ * all at once; letting go eases it back up. A press is a change of height,
+ * never of color: the face keeps its own color all the way down. A trigger
+ * stays down while the menu or popover it opened is showing. Ghost sinks
+ * into a well only while pressed or open, and keeps clear facets at rest so
+ * they fade out when it is let go rather than vanishing in a frame; link
+ * stays flat. The facets are the only edge a tile
  * has, so no variant paints a border, and focus is a square ring set off
  * from the tile. Labels are printed on the tile in the theme's sans, in caps
  * with a little tracking; link reads as running text, so it keeps its case.
@@ -22,13 +23,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] hover:bg-(--primary-hover) active:bg-(--primary-active) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth)",
+          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] hover:bg-(--primary-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth)",
         outline:
-          "bevel bg-card text-card-foreground hover:bg-(--card-hover) active:bg-muted active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) aria-expanded:bg-accent aria-expanded:text-accent-foreground",
+          "bevel bg-card text-card-foreground hover:bg-(--card-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth)",
         secondary:
-          "bevel bg-secondary text-secondary-foreground hover:bg-(--secondary-hover) active:bg-muted active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) aria-expanded:bg-accent aria-expanded:text-accent-foreground",
+          "bevel bg-secondary text-secondary-foreground hover:bg-(--secondary-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth)",
         ghost:
-          "before:pointer-events-none before:absolute before:inset-0 before:border-[length:var(--bevel,0px)] before:border-transparent before:content-[''] before:[transition:inherit] hover:bg-accent/50 active:bg-muted active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-px aria-expanded:bg-accent aria-expanded:text-accent-foreground",
+          "before:pointer-events-none before:absolute before:inset-0 before:border-[length:var(--bevel,0px)] before:border-transparent before:content-[''] before:[transition:inherit] hover:bg-accent/50 active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-px aria-expanded:bevel-inset aria-expanded:translate-y-px",
         destructive:
           "bevel bg-destructive/8 text-destructive hover:bg-destructive/14 focus-visible:outline-destructive active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) dark:bg-destructive/12 dark:hover:bg-destructive/18",
         link: "text-sm font-medium tracking-normal text-foreground normal-case underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px",
