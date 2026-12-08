@@ -3,7 +3,11 @@ import { Kode_Mono, Tektur } from "next/font/google";
 import Link from "next/link";
 
 import { getFacetNavGroups } from "@/lib/facet-site-nav.server";
-import { facetFonts, getFacetScopedCss } from "@/lib/facet-theme";
+import {
+  facetFonts,
+  facetFontVariables,
+  getFacetScopedCss,
+} from "@/lib/facet-theme";
 import { styleNavItems } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { FacetBodyScope } from "@/components/facet-body-scope";
@@ -47,8 +51,8 @@ const kodeMono = Kode_Mono({ subsets: ["latin"] });
  * at the root, and the body carries the scope for popups.
  */
 const facetSiteFontCss = `.facet-theme {
-  --font-tektur: ${tektur.style.fontFamily};
-  --font-kode-mono: ${kodeMono.style.fontFamily};
+  ${facetFontVariables.sans}: ${tektur.style.fontFamily};
+  ${facetFontVariables.mono}: ${kodeMono.style.fontFamily};
   --font-geist-sans: ${facetFonts["font-sans"]};
   --font-geist-mono: ${facetFonts["font-mono"]};
   font-family: var(--font-geist-sans);

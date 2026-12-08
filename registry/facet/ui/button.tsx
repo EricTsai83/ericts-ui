@@ -46,6 +46,13 @@ const buttonVariants = cva(
         "icon-lg": "size-9",
       },
     },
+    // Link reads as running text, so it keeps shadcn's text sizes rather
+    // than the smaller ones the caps labels take.
+    compoundVariants: [
+      { variant: "link", size: "xs", className: "text-xs" },
+      { variant: "link", size: "sm", className: "text-[0.8rem]" },
+      { variant: "link", size: "lg", className: "text-sm" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

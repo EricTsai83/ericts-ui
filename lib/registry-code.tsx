@@ -6,6 +6,7 @@ import { collectCssOnlyGraph } from "@/lib/css-only-graph.mjs";
 import {
   getLocalRegistryDependencyName,
   getRegistryItem,
+  getRegistryThemeDependencies,
   type RegistryItem,
 } from "@/lib/registry";
 import { getRegistryCssVariablesSource } from "@/lib/registry-css-vars";
@@ -27,6 +28,8 @@ export type RegistryCodeModel = {
    * file names, so its items install over the copies a project already has.
    */
   replacesShadcnFile: boolean;
+  /** Themes the install command names before the item, so their values apply. */
+  installWith: string[];
   /** Theme variables a manual install must add; absent when there are none. */
   cssVariables?: ComponentCodeFile;
 };
@@ -75,6 +78,7 @@ export async function getRegistryCodeModel(
     hasCssOnlyVariant: cssOnlyFiles.length > 0,
     replacesShadcnFile:
       item.style !== defaultRegistryStyle && (item.files?.length ?? 0) > 0,
+    installWith: getRegistryThemeDependencies(item),
     cssVariables: cssVariablesSource
       ? (
           await highlightCodeFiles(

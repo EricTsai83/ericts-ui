@@ -13,7 +13,11 @@ import {
   isFacetColorToken,
   type FacetThemeMode,
 } from "@/lib/facet-theme";
-import { getRegistryItem, registryItems } from "@/lib/registry";
+import {
+  getRegistryItem,
+  getRegistryThemeDependencies,
+  registryItems,
+} from "@/lib/registry";
 import { getRegistryCssVariablesSource } from "@/lib/registry-css-vars";
 
 type Oklch = [number, number, number];
@@ -195,6 +199,18 @@ describe("Facet theme", () => {
     expect(facetFonts["font-mono"]).toMatch(
       /^var\(--font-kode-mono, "Kode Mono"\), .*monospace$/,
     );
+  });
+
+  it("names the theme in every Facet component's install command", () => {
+    // Pulled in as a dependency, the theme keeps a project's own colors,
+    // radius and fonts; named, it replaces them.
+    for (const component of registryItems.filter(
+      (entry) => entry.style === "facet" && entry.type === "registry:ui",
+    )) {
+      expect(getRegistryThemeDependencies(component), component.name).toEqual([
+        "facet-theme",
+      ]);
+    }
   });
 
   it("raises with the lit facets and sinks with the shaded ones", () => {

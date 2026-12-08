@@ -4,7 +4,11 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { getFacetComponentEntries } from "@/lib/facet-site-nav.server";
-import { facetRamp, getFacetThemeCss } from "@/lib/facet-theme";
+import {
+  facetFontVariables,
+  facetRamp,
+  getFacetThemeCss,
+} from "@/lib/facet-theme";
 import { cn } from "@/lib/utils";
 import { FacetExportDemo } from "@/components/facet-export-demo";
 import { FacetLinkButton } from "@/components/facet-link-button";
@@ -32,19 +36,20 @@ const themeCss = getFacetThemeCss();
 
 /** How a Next.js project loads the faces the theme names. */
 const fontLoadingSource = `// app/layout.tsx
+import type { ReactNode } from "react";
 import { Kode_Mono, Tektur } from "next/font/google";
 
 const tektur = Tektur({
   subsets: ["latin"],
   axes: ["wdth"],
-  variable: "--font-tektur",
+  variable: "${facetFontVariables.sans}",
 });
 const kodeMono = Kode_Mono({
   subsets: ["latin"],
-  variable: "--font-kode-mono",
+  variable: "${facetFontVariables.mono}",
 });
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={\`\${tektur.variable} \${kodeMono.variable}\`}>
       <body>{children}</body>
@@ -223,13 +228,17 @@ export default function FacetPage() {
         title="Install"
         description={
           <>
-            Every Facet component brings the theme with it. To set the theme up
-            on its own first, add it directly: it writes the tokens into your{" "}
-            <code className="font-mono text-sm">:root</code> and{" "}
-            <code className="font-mono text-sm">.dark</code> blocks, points{" "}
+            Add the theme by name first. shadcn writes a theme&apos;s values
+            over the ones a project already has only when the theme is named in
+            the command; pulled in by a component, it keeps your colors, radius
+            and fonts. Named, it replaces them in{" "}
+            <code className="font-mono text-sm">:root</code>,{" "}
+            <code className="font-mono text-sm">.dark</code> and{" "}
+            <code className="font-mono text-sm">@theme</code>, points{" "}
             <code className="font-mono text-sm">font-sans</code> and{" "}
             <code className="font-mono text-sm">font-mono</code> at Tektur and
-            Kode Mono, and adds the bevel utilities.
+            Kode Mono, and adds the bevel utilities. Every component page names
+            it in its command for the same reason.
           </>
         }
       >

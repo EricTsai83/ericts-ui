@@ -162,11 +162,14 @@ export const facetTheme = { light, dark } as const;
  * than to the browser default. These go in the `@theme` block, so
  * `font-sans` and `font-mono` follow them.
  */
+export const facetFontVariables = {
+  sans: "--font-tektur",
+  mono: "--font-kode-mono",
+} as const;
+
 export const facetFonts = {
-  "font-sans":
-    'var(--font-tektur, "Tektur"), ui-sans-serif, system-ui, sans-serif',
-  "font-mono":
-    'var(--font-kode-mono, "Kode Mono"), ui-monospace, SFMono-Regular, monospace',
+  "font-sans": `var(${facetFontVariables.sans}, "Tektur"), ui-sans-serif, system-ui, sans-serif`,
+  "font-mono": `var(${facetFontVariables.mono}, "Kode Mono"), ui-monospace, SFMono-Regular, monospace`,
 } as const;
 
 export type FacetThemeMode = keyof typeof facetTheme;

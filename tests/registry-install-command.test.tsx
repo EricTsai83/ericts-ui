@@ -51,6 +51,22 @@ describe("RegistryInstallCommand", () => {
     ).toBeTruthy();
   });
 
+  it("names the items it installs with before the item", () => {
+    render(
+      <RegistryInstallCommand
+        name="facet-button"
+        installWith={["facet-theme"]}
+        overwrite
+      />,
+    );
+
+    expect(
+      screen.getByText(
+        "pnpm dlx shadcn@latest add @ericts/facet-theme @ericts/facet-button --overwrite",
+      ),
+    ).toBeTruthy();
+  });
+
   it("restores a saved package manager preference", () => {
     window.localStorage.setItem(PACKAGE_MANAGER_STORAGE_KEY, "bun");
 
