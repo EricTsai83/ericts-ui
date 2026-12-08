@@ -5,12 +5,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { FacetLinkButton } from "@/components/facet-link-button";
 
-const navigation = vi.hoisted(() => ({ pathname: "/facet" }));
-
-vi.mock("next/navigation", () => ({
-  usePathname: () => navigation.pathname,
-}));
-
 vi.mock("next/link", async () => {
   const { createElement } = await import("react");
 
@@ -46,28 +40,21 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
-  navigation.pathname = "/facet";
 });
 
 function renderButton() {
-  const { getByRole, rerender } = render(
+  const { getByRole } = render(
     <FacetLinkButton href="/facet/components">Browse</FacetLinkButton>,
   );
 
-  return {
-    link: getByRole("link"),
-    rerender: () =>
-      rerender(
-        <FacetLinkButton href="/facet/components">Browse</FacetLinkButton>,
-      ),
-  };
+  return { link: getByRole("link") };
 }
 
 const touch = { pointerType: "touch", isPrimary: true, button: 0 };
 
 describe("FacetLinkButton", () => {
-  it("stays down from the touch through Safari's late click to the new page", () => {
-    const { link, rerender } = renderButton();
+  it("stays down through Safari's late click, then rises before the new page", () => {
+    const { link } = renderButton();
 
     fireEvent.pointerDown(link, touch);
     expect(link.hasAttribute("data-pressed")).toBe(true);
@@ -79,11 +66,8 @@ describe("FacetLinkButton", () => {
     fireEvent.mouseUp(link);
     expect(link.hasAttribute("data-pressed")).toBe(true);
 
+    // The pathname has not changed yet: the next page is still loading.
     fireEvent.click(link);
-    expect(link.hasAttribute("data-pressed")).toBe(true);
-
-    navigation.pathname = "/facet/components";
-    rerender();
     expect(link.hasAttribute("data-pressed")).toBe(false);
   });
 
