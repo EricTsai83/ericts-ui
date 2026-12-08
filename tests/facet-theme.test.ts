@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   bevelUtilities,
   bevelUtilitiesCss,
+  facetFonts,
   facetRamp,
   facetTheme,
   getFacetScopedCss,
@@ -12,7 +13,11 @@ import {
   isFacetColorToken,
   type FacetThemeMode,
 } from "@/lib/facet-theme";
-import { getRegistryItem, registryItems } from "@/lib/registry";
+import {
+  getRegistryItem,
+  getRegistryThemeDependencies,
+  registryItems,
+} from "@/lib/registry";
 import { getRegistryCssVariablesSource } from "@/lib/registry-css-vars";
 
 type Oklch = [number, number, number];
@@ -163,6 +168,7 @@ describe("Facet theme", () => {
 
     expect(item?.type).toBe("registry:theme");
     expect(item?.cssVars).toEqual({
+      theme: facetFonts,
       light: facetTheme.light,
       dark: facetTheme.dark,
     });
@@ -183,6 +189,27 @@ describe("Facet theme", () => {
         getRegistryCssVariablesSource(component),
         component.name,
       ).toContain(bevelUtilitiesCss);
+    }
+  });
+
+  it("names loaded faces first and a system face to fall back on", () => {
+    expect(facetFonts["font-sans"]).toMatch(
+      /^var\(--font-tektur, "Tektur"\), .*sans-serif$/,
+    );
+    expect(facetFonts["font-mono"]).toMatch(
+      /^var\(--font-kode-mono, "Kode Mono"\), .*monospace$/,
+    );
+  });
+
+  it("names the theme in every Facet component's install command", () => {
+    // Pulled in as a dependency, the theme keeps a project's own colors,
+    // radius and fonts; named, it replaces them.
+    for (const component of registryItems.filter(
+      (entry) => entry.style === "facet" && entry.type === "registry:ui",
+    )) {
+      expect(getRegistryThemeDependencies(component), component.name).toEqual([
+        "facet-theme",
+      ]);
     }
   });
 
@@ -310,7 +337,11 @@ describe("Facet theme", () => {
         expect(scoped).toContain(`--${name}: ${value};`);
       }
     }
-    expect(pasted).toMatch(/^:root \{/);
+    for (const [name, value] of Object.entries(facetFonts)) {
+      expect(pasted).toContain(`--${name}: ${value};`);
+    }
+    expect(pasted).toMatch(/^@theme inline \{/);
+    expect(pasted).toContain("\n:root {");
     expect(pasted).toContain("\n.dark {");
     expect(scoped).toContain(".dark .facet-theme, .facet-theme .dark {");
   });

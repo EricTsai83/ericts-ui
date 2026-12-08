@@ -150,6 +150,28 @@ const light = {
 
 export const facetTheme = { light, dark } as const;
 
+/**
+ * The type: Tektur, whose corners are cut on the same diagonals as the
+ * facets, and Kode Mono for labels, code and readings. Controls set their
+ * labels in Tektur caps with a little tracking, as a panel is printed; the
+ * condensed width (`font-stretch-condensed`) is for headlines.
+ *
+ * The theme names the faces but never ships them: a project loads them, with
+ * `next/font` under these variable names or any other way under these family
+ * names, and an unloaded face falls back to the system sans or mono rather
+ * than to the browser default. These go in the `@theme` block, so
+ * `font-sans` and `font-mono` follow them.
+ */
+export const facetFontVariables = {
+  sans: "--font-tektur",
+  mono: "--font-kode-mono",
+} as const;
+
+export const facetFonts = {
+  "font-sans": `var(${facetFontVariables.sans}, "Tektur"), ui-sans-serif, system-ui, sans-serif`,
+  "font-mono": `var(${facetFontVariables.mono}, "Kode Mono"), ui-monospace, SFMono-Regular, monospace`,
+} as const;
+
 export type FacetThemeMode = keyof typeof facetTheme;
 
 /** True for the tokens that hold one opaque surface or text color. */
@@ -292,6 +314,20 @@ export const bevelUtilities = {
       "inset 0 2px 0 var(--bevel-top, transparent)",
     ].join(", "),
   },
+  // Type raised off the page under the same light: a lit upper-left edge, a
+  // shaded lower-right one, and a two-pixel ledge with a soft cast below.
+  // Meant for display sizes. The ledge is read where the class sits, so a
+  // word in the action color sets
+  // `[--bevel-ledge:var(--bevel-ledge-primary)]` beside its own `bevel-text`.
+  "@utility bevel-text": {
+    "text-shadow": [
+      "-1px -1px 0 var(--bevel-top, transparent)",
+      "1px 1px 0 var(--bevel-bottom, transparent)",
+      "0 2px 0 var(--bevel-ledge, transparent)",
+      "0 3px 0 var(--bevel-ledge, transparent)",
+      "0 4px 4px var(--bevel-cast, transparent)",
+    ].join(", "),
+  },
 } satisfies CssRules;
 
 /** The bevel utilities as CSS text. */
@@ -306,6 +342,7 @@ function declarations(tokens: FacetThemeTokens, indent: string) {
 /** The theme as a consumer pastes it into their global CSS. */
 export function getFacetThemeCss() {
   return [
+    `@theme inline {\n${declarations(facetFonts, "  ")}\n}`,
     `:root {\n${declarations(light, "  ")}\n}`,
     `.dark {\n${declarations(dark, "  ")}\n}`,
     bevelUtilitiesCss,

@@ -20,12 +20,19 @@ import { CopyButton } from "@/registry/base/ui/copy-button";
 
 export function RegistryInstallCommand({
   name,
+  installWith = [],
   className,
   mode = "namespace",
   overwrite = false,
   defaultPackageManager = DEFAULT_PACKAGE_MANAGER,
 }: {
   name: string;
+  /**
+   * Items named before `name` in the same command. A theme only replaces a
+   * project's existing values when it is named, not when it arrives as a
+   * dependency.
+   */
+  installWith?: readonly string[];
   className?: string;
   mode?: RegistryInstallMode;
   /** Replace files the project already has instead of asking. */
@@ -34,7 +41,9 @@ export function RegistryInstallCommand({
 }) {
   const [packageManager, setPackageManager, isPackageManagerReady] =
     usePackageManager(defaultPackageManager);
-  const installTarget = getRegistryInstallTarget(name, mode);
+  const installTarget = [...installWith, name]
+    .map((item) => getRegistryInstallTarget(item, mode))
+    .join(" ");
   const command = getRegistryInstallCommand(installTarget, packageManager, {
     overwrite,
   });

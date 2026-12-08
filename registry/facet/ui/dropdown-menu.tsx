@@ -4,7 +4,8 @@
  * The shadcn Dropdown Menu on Facet: the same parts and props, on a popover
  * tile raised on the theme's facets with a drop shadow, like Facet Select's
  * list. The highlighted row takes the accent, a destructive row its own
- * tint, and separators are grooves cut into the tile. It grows from its
+ * tint, and separators are grooves cut into the tile. A group label is set
+ * in the theme's mono, in spaced caps, like a label printed on a panel. It grows from its
  * trigger and drops the motion when reduced motion is asked for.
  */
 import * as React from "react";
@@ -75,7 +76,7 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        "px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7",
+        "px-1.5 py-1 font-mono text-[0.6875rem] tracking-[0.2em] text-muted-foreground uppercase data-inset:pl-7",
         className,
       )}
       {...props}

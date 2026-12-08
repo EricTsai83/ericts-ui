@@ -139,6 +139,7 @@ export async function RegistryItemPage({
       registryDependencies={item.registryDependencies}
       cssVariables={codeModel.cssVariables}
       replacesShadcnFile={codeModel.replacesShadcnFile}
+      installWith={codeModel.installWith}
       guideSnippets={guideSnippets}
       motionApiSnippets={motionApiSnippets}
       fullscreenHref={displayItem?.viewHref || undefined}

@@ -161,6 +161,24 @@ export function getLocalRegistryDependencyName(dependency: string) {
   return dependency.match(/\/r\/([a-z0-9-]+)\.json$/)?.[1];
 }
 
+/**
+ * The themes on this registry an item depends on, by name. `shadcn add`
+ * writes a theme's values over a project's existing ones only when the theme
+ * is named in the command; pulled in as a dependency, it adds the variables
+ * the project lacks and keeps the rest, so a project made by `shadcn init`
+ * would keep its own colors, radius and fonts. An install command names these
+ * before the item.
+ */
+export function getRegistryThemeDependencies(item: RegistryItem) {
+  return (item.registryDependencies ?? []).flatMap((dependency) => {
+    const name = getLocalRegistryDependencyName(dependency);
+
+    return name && getRegistryItem(name)?.type === "registry:theme"
+      ? [name]
+      : [];
+  });
+}
+
 export function getRegistryItemBadges(item: RegistryItem, limit = 5) {
   const badges = uniqueStrings([
     item.categories?.[0],

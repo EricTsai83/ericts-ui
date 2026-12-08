@@ -160,6 +160,15 @@
     inset 0 2px 0 var(--bevel-top, transparent);
 }
 
+@utility bevel-text {
+  text-shadow:
+    -1px -1px 0 var(--bevel-top, transparent),
+    1px 1px 0 var(--bevel-bottom, transparent),
+    0 2px 0 var(--bevel-ledge, transparent),
+    0 3px 0 var(--bevel-ledge, transparent),
+    0 4px 4px var(--bevel-cast, transparent);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -172,8 +181,11 @@
   --color-ericts-warning: var(--ericts-warning);
   --color-ericts-warning-foreground: var(--ericts-warning-foreground);
   --color-registry-surface: var(--registry-surface);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Geist is loaded by the layouts that use it (components/site-fonts.tsx),
+     so a page outside them, such as the root not-found, falls back to the
+     system faces rather than the browser default. */
+  --font-sans: var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif);
+  --font-mono: var(--font-geist-mono, ui-monospace, SFMono-Regular, monospace);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -329,7 +341,7 @@
   border-radius: 0.35em;
   background: var(--color-fd-muted);
   padding: 0.125em 0.3em;
-  font-family: var(--font-geist-mono);
+  font-family: var(--font-geist-mono, ui-monospace, SFMono-Regular, monospace);
   font-size: 0.85em;
   font-weight: 400;
 }

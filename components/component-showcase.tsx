@@ -68,6 +68,8 @@ type ComponentShowcaseProps = {
   style?: RegistryStyle;
   /** The item replaces shadcn's file at `targetPath`, so it installs over it. */
   replacesShadcnFile?: boolean;
+  /** Themes the install command names before the item, so their values apply. */
+  installWith?: string[];
 };
 
 export function ComponentShowcase({
@@ -84,6 +86,7 @@ export function ComponentShowcase({
   cssVariables,
   style = defaultRegistryStyle,
   replacesShadcnFile = false,
+  installWith = [],
 }: ComponentShowcaseProps) {
   const browseOrder = useRegistryBrowseOrder();
   const fullscreenHref = sourceFullscreenHref
@@ -117,6 +120,7 @@ export function ComponentShowcase({
           motionApiSnippets={motionApiSnippets}
           cssVariables={cssVariables}
           replacesShadcnFile={replacesShadcnFile}
+          installWith={installWith}
         />
       </div>
     );
@@ -145,6 +149,7 @@ export function ComponentShowcase({
         motionApiSnippets={motionApiSnippets}
         cssVariables={cssVariables}
         replacesShadcnFile={replacesShadcnFile}
+        installWith={installWith}
       />
     </div>
   );
@@ -695,6 +700,7 @@ function InstallationPanel({
   motionApiSnippets,
   cssVariables,
   replacesShadcnFile,
+  installWith,
 }: {
   name: string;
   targetPath: string;
@@ -706,6 +712,7 @@ function InstallationPanel({
   motionApiSnippets: ComponentCodeFile[];
   cssVariables?: ComponentCodeFile;
   replacesShadcnFile: boolean;
+  installWith: string[];
 }) {
   return (
     <section className="flex min-w-0 flex-col gap-5">
@@ -748,6 +755,7 @@ function InstallationPanel({
           <div className="flex min-w-0 flex-col gap-3">
             <RegistryInstallCommand
               name={name}
+              installWith={installWith}
               overwrite={replacesShadcnFile}
             />
             {hasCssOnlyVariant ? <CssOnlyCommandNote /> : null}

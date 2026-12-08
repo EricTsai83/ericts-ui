@@ -1900,11 +1900,15 @@
       "name": "facet-theme",
       "type": "registry:theme",
       "title": "Facet Theme",
-      "description": "The Facet theme: graphite surfaces, one crimson action, a cream focus ring and square corners, with bevel tokens and utilities that ring every raised surface with four facets. Every Facet component installs it.",
+      "description": "The Facet theme: graphite surfaces, one crimson action, a cream focus ring and square corners, Tektur and Kode Mono type, with bevel tokens and utilities that ring every raised surface with four facets. Every Facet component installs it.",
       "meta": {
         "tags": ["facet", "theme", "bevel", "tokens"]
       },
       "cssVars": {
+        "theme": {
+          "font-sans": "var(--font-tektur, \"Tektur\"), ui-sans-serif, system-ui, sans-serif",
+          "font-mono": "var(--font-kode-mono, \"Kode Mono\"), ui-monospace, SFMono-Regular, monospace"
+        },
         "light": {
           "radius": "0rem",
           "background": "oklch(0.94 0.006 90)",
@@ -2067,6 +2071,9 @@
         },
         "@utility bevel-tray": {
           "box-shadow": "inset 0 1px 0 var(--bevel-bottom, var(--border)), inset 0 2px 0 var(--bevel-top, transparent)"
+        },
+        "@utility bevel-text": {
+          "text-shadow": "-1px -1px 0 var(--bevel-top, transparent), 1px 1px 0 var(--bevel-bottom, transparent), 0 2px 0 var(--bevel-ledge, transparent), 0 3px 0 var(--bevel-ledge, transparent), 0 4px 4px var(--bevel-cast, transparent)"
         }
       }
     },
