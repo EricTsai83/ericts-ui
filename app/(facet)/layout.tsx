@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { Kode_Mono, Tektur } from "next/font/google";
 import Link from "next/link";
 
 import { getFacetNavGroups } from "@/lib/facet-site-nav.server";
-import { getFacetScopedCss } from "@/lib/facet-theme";
+import { facetFonts, getFacetScopedCss } from "@/lib/facet-theme";
 import { styleNavItems } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { FacetBodyScope } from "@/components/facet-body-scope";
@@ -30,7 +31,34 @@ const facetSiteRadiusCss = `.facet-theme { ${[
   .map((size) => `--radius-${size}: 0px;`)
   .join(" ")} }`;
 
-const facetScopedCss = `${getFacetScopedCss(".facet-theme")}\n${facetSiteRadiusCss}`;
+/**
+ * The theme's faces, loaded for this section only. The width axis is what
+ * lets a headline set Tektur condensed.
+ */
+const tektur = Tektur({ subsets: ["latin"], axes: ["wdth"] });
+const kodeMono = Kode_Mono({ subsets: ["latin"] });
+
+/**
+ * The site's `font-sans` and `font-mono` resolve to the Geist variables at
+ * build time (`@theme inline` in app/globals.css), so the section points
+ * those variables at the theme's stacks, and the stacks at the faces loaded
+ * above, rather than redefining `--font-sans`. The scope sets its own
+ * `font-family` too: inherited text would otherwise keep the face resolved
+ * at the root, and the body carries the scope for popups.
+ */
+const facetSiteFontCss = `.facet-theme {
+  --font-tektur: ${tektur.style.fontFamily};
+  --font-kode-mono: ${kodeMono.style.fontFamily};
+  --font-geist-sans: ${facetFonts["font-sans"]};
+  --font-geist-mono: ${facetFonts["font-mono"]};
+  font-family: var(--font-geist-sans);
+}`;
+
+const facetScopedCss = [
+  getFacetScopedCss(".facet-theme"),
+  facetSiteRadiusCss,
+  facetSiteFontCss,
+].join("\n");
 
 /**
  * The frame's width. With the sidebar's 16rem it leaves the content column

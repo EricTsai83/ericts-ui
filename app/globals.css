@@ -160,6 +160,15 @@
     inset 0 2px 0 var(--bevel-top, transparent);
 }
 
+@utility bevel-text {
+  text-shadow:
+    -1px -1px 0 var(--bevel-top, transparent),
+    1px 1px 0 var(--bevel-bottom, transparent),
+    0 2px 0 var(--bevel-ledge, transparent),
+    0 3px 0 var(--bevel-ledge, transparent),
+    0 4px 4px var(--bevel-cast, transparent);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

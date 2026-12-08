@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   bevelUtilities,
   bevelUtilitiesCss,
+  facetFonts,
   facetRamp,
   facetTheme,
   getFacetScopedCss,
@@ -163,6 +164,7 @@ describe("Facet theme", () => {
 
     expect(item?.type).toBe("registry:theme");
     expect(item?.cssVars).toEqual({
+      theme: facetFonts,
       light: facetTheme.light,
       dark: facetTheme.dark,
     });
@@ -184,6 +186,15 @@ describe("Facet theme", () => {
         component.name,
       ).toContain(bevelUtilitiesCss);
     }
+  });
+
+  it("names loaded faces first and a system face to fall back on", () => {
+    expect(facetFonts["font-sans"]).toMatch(
+      /^var\(--font-tektur, "Tektur"\), .*sans-serif$/,
+    );
+    expect(facetFonts["font-mono"]).toMatch(
+      /^var\(--font-kode-mono, "Kode Mono"\), .*monospace$/,
+    );
   });
 
   it("raises with the lit facets and sinks with the shaded ones", () => {
@@ -310,7 +321,11 @@ describe("Facet theme", () => {
         expect(scoped).toContain(`--${name}: ${value};`);
       }
     }
-    expect(pasted).toMatch(/^:root \{/);
+    for (const [name, value] of Object.entries(facetFonts)) {
+      expect(pasted).toContain(`--${name}: ${value};`);
+    }
+    expect(pasted).toMatch(/^@theme inline \{/);
+    expect(pasted).toContain("\n:root {");
     expect(pasted).toContain("\n.dark {");
     expect(scoped).toContain(".dark .facet-theme, .facet-theme .dark {");
   });

@@ -30,6 +30,28 @@ export const metadata: Metadata = {
 
 const themeCss = getFacetThemeCss();
 
+/** How a Next.js project loads the faces the theme names. */
+const fontLoadingSource = `// app/layout.tsx
+import { Kode_Mono, Tektur } from "next/font/google";
+
+const tektur = Tektur({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-tektur",
+});
+const kodeMono = Kode_Mono({
+  subsets: ["latin"],
+  variable: "--font-kode-mono",
+});
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" className={\`\${tektur.variable} \${kodeMono.variable}\`}>
+      <body>{children}</body>
+    </html>
+  );
+}`;
+
 const cellClassName = "gap-6 p-4 sm:p-8";
 const cellPreviewClassName = "flex h-40 items-center justify-center";
 
@@ -47,8 +69,11 @@ export default function FacetPage() {
       <CellGrid className="border-b" listClassName="md:grid-cols-2">
         <Cell className="gap-10 p-4 sm:p-8 md:col-span-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center lg:p-12">
           <div>
-            <h2 className="max-w-md text-3xl leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
-              Beveled edges, flat faces.
+            <h2 className="max-w-md text-4xl leading-[0.95] font-black tracking-[0.01em] text-balance uppercase font-stretch-condensed bevel-text sm:text-5xl">
+              Beveled edges,{" "}
+              <span className="text-primary [--bevel-ledge:var(--bevel-ledge-primary)] bevel-text">
+                flat faces.
+              </span>
             </h2>
             <p className="mt-4 max-w-md text-pretty text-muted-foreground">
               The facets catch the light; the text sits on one flat color, so it
@@ -144,6 +169,30 @@ export default function FacetPage() {
             description="A graphite ramp from well to highlight, one crimson for the action and a cream ring for focus."
           />
         </Cell>
+        <Cell className={cn(cellClassName, "md:col-span-2")}>
+          <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-end">
+            <div>
+              <p className="text-5xl leading-[0.9] font-black uppercase font-stretch-condensed bevel-text sm:text-6xl">
+                Tektur
+              </p>
+              <p className="mt-3 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                Headlines condensed · labels in caps
+              </p>
+            </div>
+            <div>
+              <p className="font-mono text-3xl tabular-nums sm:text-4xl">
+                −12.40 dB
+              </p>
+              <p className="mt-3 font-mono text-[0.6875rem] tracking-[0.2em] text-muted-foreground uppercase">
+                Kode Mono · labels, code, readings
+              </p>
+            </div>
+          </div>
+          <CellCaption
+            title="Type"
+            description="Tektur's corners are cut on the same diagonals as the facets, so the type and the tiles share one geometry. The theme names the faces; your project loads them."
+          />
+        </Cell>
       </CellGrid>
 
       <FramedSection
@@ -177,8 +226,10 @@ export default function FacetPage() {
             Every Facet component brings the theme with it. To set the theme up
             on its own first, add it directly: it writes the tokens into your{" "}
             <code className="font-mono text-sm">:root</code> and{" "}
-            <code className="font-mono text-sm">.dark</code> blocks and adds the
-            bevel utilities.
+            <code className="font-mono text-sm">.dark</code> blocks, points{" "}
+            <code className="font-mono text-sm">font-sans</code> and{" "}
+            <code className="font-mono text-sm">font-mono</code> at Tektur and
+            Kode Mono, and adds the bevel utilities.
           </>
         }
       >
@@ -190,6 +241,23 @@ export default function FacetPage() {
           exports, so every screen that imports it turns Facet without an edit.
           They are built on Base UI, so start from a Base UI shadcn style.
         </p>
+        <p className="mt-6 max-w-2xl text-pretty text-muted-foreground">
+          The theme names its faces but does not ship them. Load them in your
+          root layout under these variable names; until you do, text falls back
+          to the system sans and mono.
+        </p>
+        <Card className="mt-4 py-0">
+          <pre className="overflow-auto p-5 pe-14 font-mono text-xs leading-relaxed">
+            <code>{fontLoadingSource}</code>
+          </pre>
+          <CopyButton
+            value={fontLoadingSource}
+            variant="ghost"
+            className="absolute top-2 right-2"
+            aria-label="Copy the font setup"
+            title="Copy font setup"
+          />
+        </Card>
         <details className="group mt-6">
           <summary className="cursor-pointer text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
             Or paste the CSS yourself

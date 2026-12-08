@@ -8,7 +8,8 @@
  * UI's `alignItemWithTrigger`, `data-side="none"`) it only fades, so the
  * measured overlap never moves; placed beside the trigger it also grows from
  * it. The highlighted option takes the accent; the chosen one carries a
- * check in the text color, so it holds contrast on any row.
+ * check in the text color, so it holds contrast on any row. A group label is
+ * set in the theme's mono, in spaced caps, like a Dropdown Menu's.
  */
 import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
@@ -117,7 +118,10 @@ function SelectLabel({
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={cn("px-1.5 py-1 text-xs text-muted-foreground", className)}
+      className={cn(
+        "px-1.5 py-1 font-mono text-[0.6875rem] tracking-[0.2em] text-muted-foreground uppercase",
+        className,
+      )}
       {...props}
     />
   );
