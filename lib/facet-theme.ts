@@ -19,8 +19,10 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * reads as sunk on the darkest surfaces.
  *
  * A control stands on a ledge `--bevel-depth` tall, the distance a press
- * travels, and a panel lies flat on the page; both shed the same faint
- * layered shadow (`--bevel-crease`, `--bevel-near`, `--bevel-far`). The
+ * travels: 1.5px, enough to read as a drop at a glance without the tile
+ * hopping (a half pixel lands whole on 2x screens), and a panel lies flat
+ * on the page; both shed the same faint layered shadow (`--bevel-crease`,
+ * `--bevel-near`, `--bevel-far`). The
  * ledge is opaque and lighter than the shaded facet above it, so the facet,
  * the side and the crease read as three steps rather than one dark band.
  *
@@ -31,9 +33,9 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  *
  * Interaction steps are tokens too, so no component mixes its own: a tile's
  * hover (`--card-hover`, `--secondary-hover`) sits half way from its face to
- * `--accent`, which is kept for open and highlighted states; the action has
- * `--primary-hover` and `--primary-active`, and stands on its own
- * `--bevel-ledge-primary`.
+ * `--accent`, which is kept for highlighted menu items; the action has
+ * `--primary-hover` and stands on its own `--bevel-ledge-primary`. A press
+ * has no color step at all: it changes a control's height, never its face.
  *
  * This file is the only copy of the values. The /facet section applies them,
  * the install snippet is printed from them, and the contrast test reads them,
@@ -61,7 +63,6 @@ const dark = {
   "card-hover": "oklch(0.268 0.01 268)",
   "secondary-hover": "oklch(0.31 0.012 268)",
   "primary-hover": "oklch(0.539 0.204 17.6)",
-  "primary-active": "oklch(0.504 0.191 17.6)",
   destructive: "oklch(0.76 0.15 45)",
   border: "oklch(0.3 0.012 268)",
   input: "oklch(0.54 0.014 268)",
@@ -85,7 +86,7 @@ const dark = {
   "bevel-left": "oklch(1 0 0 / 0.12)",
   "bevel-right": "oklch(0 0 0 / 0.22)",
   "bevel-bottom": "oklch(0 0 0 / 0.42)",
-  "bevel-depth": "1px",
+  "bevel-depth": "1.5px",
   "bevel-ledge": "oklch(0.185 0.008 268)",
   "bevel-crease": "oklch(0 0 0 / 0.4)",
   "bevel-near": "oklch(0 0 0 / 0.18)",
@@ -114,7 +115,6 @@ const light = {
   "card-hover": "oklch(0.925 0.007 90)",
   "secondary-hover": "oklch(0.89 0.009 90)",
   "primary-hover": "oklch(0.506 0.202 17.6)",
-  "primary-active": "oklch(0.473 0.189 17.6)",
   destructive: "oklch(0.47 0.17 36)",
   border: "oklch(0.86 0.01 90)",
   input: "oklch(0.56 0.012 90)",
@@ -138,7 +138,7 @@ const light = {
   "bevel-left": "oklch(1 0 0 / 0.4)",
   "bevel-right": "oklch(0.2 0.02 268 / 0.11)",
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.22)",
-  "bevel-depth": "1px",
+  "bevel-depth": "1.5px",
   "bevel-ledge": "oklch(0.855 0.009 85)",
   "bevel-crease": "oklch(0.2 0.02 268 / 0.12)",
   "bevel-near": "oklch(0.2 0.02 268 / 0.045)",

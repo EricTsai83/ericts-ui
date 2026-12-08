@@ -103,7 +103,6 @@ const pairings = [
   ["muted-foreground", "secondary", 4.5],
   ["primary-foreground", "primary", 4.5],
   ["primary-foreground", "primary-hover", 4.5],
-  ["primary-foreground", "primary-active", 4.5],
   ["card-foreground", "card-hover", 7],
   ["secondary-foreground", "secondary-hover", 7],
   ["sidebar-primary-foreground", "sidebar-primary", 4.5],
@@ -232,7 +231,7 @@ describe("Facet theme", () => {
     for (const mode of modes) {
       const tokens: Record<string, string> = facetTheme[mode];
 
-      expect(tokens["bevel-depth"], mode).toMatch(/^\d+px$/);
+      expect(tokens["bevel-depth"], mode).toMatch(/^\d+(\.\d+)?px$/);
       // Opaque, so the shadows under it never show through the side.
       expect(() => parseOklch(tokens["bevel-ledge"]), mode).not.toThrow();
       expect(
@@ -310,9 +309,6 @@ describe("Facet theme", () => {
         expect(hover, face).toBeLessThan(high);
       }
       expect(lightness("primary-hover")).toBeLessThan(lightness("primary"));
-      expect(lightness("primary-active")).toBeLessThan(
-        lightness("primary-hover"),
-      );
     });
 
     it(`${mode}: every step of the ramp is its own shade`, () => {
