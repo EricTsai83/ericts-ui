@@ -15,8 +15,12 @@ export const framedGutterClassName = "px-4 sm:px-8 lg:px-12";
 const focusRingClassName =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid";
 
+/** A header's jump link, to a section further down the page. */
+export const framedPageLinkClassName =
+  "inline-flex items-center gap-1.5 text-foreground decoration-border underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid";
+
 export const framedEyebrowClassName =
-  "font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase";
+  "font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase";
 
 export function FramedPageHeader({
   eyebrow,
@@ -32,7 +36,7 @@ export function FramedPageHeader({
   return (
     <header
       className={cn(
-        "flex flex-col gap-4 border-b py-10 sm:py-14",
+        "flex flex-col gap-4 border-b py-8 sm:py-10",
         framedGutterClassName,
       )}
     >
@@ -41,7 +45,7 @@ export function FramedPageHeader({
         {title}
       </h1>
       {description ? (
-        <p className="max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
+        <p className="facet-prose max-w-2xl text-lg text-pretty text-muted-foreground">
           {description}
         </p>
       ) : null}
@@ -93,7 +97,7 @@ export function FramedSection({
           </a>
         </h2>
         {description ? (
-          <p className="mt-2 max-w-2xl text-pretty text-muted-foreground">
+          <p className="facet-prose mt-2 max-w-2xl text-pretty text-muted-foreground">
             {description}
           </p>
         ) : null}
@@ -163,9 +167,9 @@ export function CellCaption({
 }) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      <h3 className="text-base font-medium tracking-tight">{title}</h3>
+      <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
       {description ? (
-        <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+        <p className="facet-prose text-sm leading-relaxed text-pretty text-muted-foreground">
           {description}
         </p>
       ) : null}

@@ -1,7 +1,8 @@
+import type { ComponentType } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 
 import { getRegistryItem } from "@/lib/registry";
 import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
@@ -12,12 +13,20 @@ import {
   registryKindSegments,
   type RegistryKind,
 } from "@/lib/registry-kind";
+import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
+import { OpenDialog } from "@/components/facet-specimens/dialog";
+import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
+import { OpenPopover } from "@/components/facet-specimens/popover";
+import { OpenSelect } from "@/components/facet-specimens/select";
+import { OpenToasts } from "@/components/facet-specimens/sonner";
+import { OpenTooltip } from "@/components/facet-specimens/tooltip";
 import {
   Cell,
   CellGrid,
   framedEyebrowClassName,
   FramedPageHeader,
+  framedPageLinkClassName,
   PagePager,
 } from "@/components/framed-page";
 import { RegistryPreview } from "@/components/registry-preview";
@@ -35,10 +44,27 @@ const kindTitles = {
 } as const satisfies Record<RegistryKind, string>;
 
 /**
- * Items whose demo needs a full row. Keep the rest an even count, so no
- * half-width cell is left alone on the last row.
+ * Items whose look is the popup they open. A grid can't hold several open at
+ * once, and closed they read as a row of buttons, so their cells show the
+ * popup frozen open, from the same class recipe as the live one; the demo
+ * on their page is the live one.
  */
-const wideItems = new Set(["facet-button", "facet-card"]);
+const openSpecimens: Partial<Record<string, ComponentType>> = {
+  "facet-dialog": FilledOpenDialog,
+  "facet-dropdown-menu": OpenDropdownMenu,
+  "facet-popover": OpenPopover,
+  "facet-select": OpenSelect,
+  "facet-sonner": OpenToasts,
+  "facet-tooltip": OpenTooltip,
+};
+
+/** Frozen popups small enough for a control's compact stage. */
+const compactOpenSpecimens = new Set(["facet-tooltip"]);
+
+/** The dialog's scrim covers its whole cell, the way it covers a page. */
+function FilledOpenDialog() {
+  return <OpenDialog fill />;
+}
 
 export const dynamic = "error";
 export const dynamicParams = false;
@@ -78,18 +104,21 @@ export default async function FacetKindPage({ params }: PageProps) {
     notFound();
   }
 
-  // In taxonomy order, but as one grid: a style this size has a card or two
-  // per category, which would leave most of a grouped page empty.
-  const items = getStaticRegistryBrowseModel(kind, "facet").groups.flatMap(
-    (group) =>
-      group.items.flatMap((entry) => {
+  // One band per category, in taxonomy order, each heading named once so the
+  // cells under it don't repeat it.
+  const groups = getStaticRegistryBrowseModel(kind, "facet").groups.flatMap(
+    (group) => {
+      const items = group.items.flatMap((entry) => {
         const item = getRegistryItem(entry.name);
 
-        return item ? [{ item, categoryLabel: group.label }] : [];
-      }),
-  );
+        return item ? [item] : [];
+      });
 
-  const first = items[0]?.item;
+      return items.length > 0 ? [{ label: group.label, items }] : [];
+    },
+  );
+  const items = groups.flatMap((group) => group.items);
+  const first = items[0];
 
   return (
     <main className="flex flex-1 flex-col">
@@ -97,24 +126,67 @@ export default async function FacetKindPage({ params }: PageProps) {
         eyebrow={`Facet · ${items.length} ${kindTitles[kind].toLowerCase()}`}
         title={kindTitles[kind]}
         description="The shadcn components you know, cut as Facet tiles. Same props, same parts; each installs on its own and brings the Facet theme with it."
-      />
-
-      <CellGrid
-        className="border-b"
-        listClassName="grid-flow-row-dense md:grid-cols-2"
       >
-        {items.map(({ item, categoryLabel }) => (
-          <FacetItemCell
-            key={item.name}
-            name={item.name}
-            title={item.title ?? item.name}
-            description={item.description}
-            href={item.href}
-            categoryLabel={categoryLabel}
-            wide={wideItems.has(item.name)}
-          />
-        ))}
-      </CellGrid>
+        {/* One jump per category, so the index works as a lookup as well as
+            a gallery. */}
+        <nav aria-label="Categories" className="mt-1">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+            {groups.map((group) => (
+              <li key={group.label}>
+                <a
+                  href={`#${groupId(group.label)}`}
+                  className={framedPageLinkClassName}
+                >
+                  <ArrowDown className="size-3.5" aria-hidden="true" />
+                  {group.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </FramedPageHeader>
+
+      {groups.map((group) => {
+        const sectionId = groupId(group.label);
+        const headingId = `${sectionId}-heading`;
+
+        return (
+          <section
+            key={group.label}
+            id={sectionId}
+            aria-labelledby={headingId}
+            className="scroll-mt-14 border-b"
+          >
+            <h2
+              id={headingId}
+              className={cn(
+                framedEyebrowClassName,
+                "flex items-baseline gap-3 border-b bg-muted/60 px-4 py-3.5 text-sm font-medium text-foreground sm:px-8 lg:px-12",
+              )}
+            >
+              {group.label}
+              <span className="text-muted-foreground/60 tabular-nums">
+                {String(group.items.length).padStart(2, "0")}
+              </span>
+            </h2>
+            <CellGrid listClassName="md:grid-cols-2">
+              {group.items.map((item, index) => (
+                <FacetItemCell
+                  key={item.name}
+                  name={item.name}
+                  title={item.title ?? item.name}
+                  description={item.description}
+                  href={item.href}
+                  wide={
+                    group.items.length % 2 === 1 &&
+                    index === group.items.length - 1
+                  }
+                />
+              ))}
+            </CellGrid>
+          </section>
+        );
+      })}
 
       <PagePager
         label="Facet pages"
@@ -132,54 +204,86 @@ export default async function FacetKindPage({ params }: PageProps) {
   );
 }
 
+/** The anchor of a category's section, linked from the header. */
+function groupId(label: string) {
+  return `group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+}
+
 function stripStylePrefix(title: string) {
   return title.replace(/^Facet /, "");
 }
 
 /**
- * The demo sits straight on the page, the way it would in an app, with the
- * caption under it. Only the caption is the link: the demo stays usable, and
- * hovering the link lights the whole cell so the target still reads as one.
+ * Every cell has one anatomy: a stage on the same faint grid the item's own
+ * page draws its demo on, the demo centered 32px in from its edges, over the
+ * name and two lines of description held open so the captions across a row
+ * stay level. A stage is one height for controls and one taller for a popup
+ * frozen open, and stretches to its row, so the captions of a row share a
+ * line. Only the caption is the link: the demo stays usable, and hovering
+ * the link lights the whole cell so the target still reads as one.
+ *
+ * A category with an odd count ends on a `wide` cell spanning the row, laid
+ * on its side: the stage fills the left column and the caption the right, so
+ * the column rule runs on unbroken and no half row is left empty. The stage
+ * is half a pixel wider than half the row, which lands its edge on the rule
+ * the cells above draw rather than a pixel off it.
  */
 function FacetItemCell({
   name,
   title,
   description,
   href,
-  categoryLabel,
-  wide,
+  wide = false,
 }: {
   name: string;
   title: string;
   description?: string;
   href: string;
-  categoryLabel: string;
-  wide: boolean;
+  wide?: boolean;
 }) {
+  const OpenSpecimen = openSpecimens[name];
+
   return (
     <Cell
       className={cn(
         "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 has-[[data-cell-link]:hover]:duration-0 motion-reduce:transition-none",
-        wide && "md:col-span-2",
+        wide && "md:col-span-2 md:flex-row",
       )}
     >
-      <div className="flex h-60 items-center justify-center overflow-hidden p-4 sm:p-6">
-        <RegistryPreview name={name} />
+      <div
+        className={cn(
+          "relative flex flex-1 items-center justify-center overflow-hidden p-8",
+          wide && "md:w-[calc(50%+0.5px)] md:flex-none md:border-e",
+          OpenSpecimen && !compactOpenSpecimens.has(name)
+            ? "min-h-80"
+            : "min-h-64",
+          registryStyleSurfaces.facet.stage,
+        )}
+      >
+        {OpenSpecimen ? (
+          <div inert aria-hidden="true">
+            <OpenSpecimen />
+          </div>
+        ) : (
+          <RegistryPreview name={name} />
+        )}
       </div>
-      <div className="relative flex flex-1 flex-col gap-1.5 px-4 pb-6 sm:px-8 sm:pb-8">
-        <span className={cn(framedEyebrowClassName, "text-[0.65rem]")}>
-          {categoryLabel}
-        </span>
+      <div
+        className={cn(
+          "relative flex flex-col gap-1.5 border-t px-4 pt-5 pb-6 sm:px-8 lg:px-12",
+          wide && "md:flex-1 md:justify-center md:border-t-0",
+        )}
+      >
         <Link
           href={href}
           data-cell-link=""
-          className="inline-flex w-fit items-center gap-2 text-base font-medium tracking-tight outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          className="inline-flex w-fit items-center gap-2 text-lg font-semibold tracking-tight outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
         >
           {stripStylePrefix(title)}
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
         {description ? (
-          <p className="line-clamp-2 text-sm text-pretty text-muted-foreground">
+          <p className="facet-prose min-h-[2lh] max-w-[52ch] text-sm leading-relaxed text-pretty text-foreground/75">
             {description}
           </p>
         ) : null}
