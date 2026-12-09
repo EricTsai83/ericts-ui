@@ -18,18 +18,27 @@ const readTitles = () =>
 const readNoTitles = () => "";
 
 /**
- * Jump links under a component page's header: one per row of its specimen
- * sheet, then Installation, so every part of the page is a click from the
- * first screen. The sheet names its own rows, so the links follow it; before
- * hydration only Installation shows.
+ * Jump links under a component page's header, in the page's order: Usage,
+ * one per row of its specimen sheet, API, then Installation, so every part
+ * of the page is a click from the first screen. The sheet names its own
+ * rows, so the links follow it; before hydration only the rows are missing.
  */
-export function FacetPageLinks({ className }: { className?: string }) {
+export function FacetPageLinks({
+  docs = false,
+  className,
+}: {
+  /** The page has the Usage and API sections. */
+  docs?: boolean;
+  className?: string;
+}) {
   const titles = useSyncExternalStore(subscribe, readTitles, readNoTitles);
   const links = [
+    ...(docs ? [{ href: "#usage", label: "Usage" }] : []),
     ...(titles ? titles.split("\n") : []).map((title) => ({
       href: `#${specimenRowId(title)}`,
       label: title,
     })),
+    ...(docs ? [{ href: "#api", label: "API" }] : []),
     { href: "#installation", label: "Installation" },
   ];
 

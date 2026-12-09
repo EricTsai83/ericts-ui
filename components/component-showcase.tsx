@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Atom, Maximize2, Terminal } from "lucide-react";
 
+import { facetType } from "@/lib/facet-type";
 import { getRegistryBrowseHref } from "@/lib/registry-browse-order";
 import {
   DEFAULT_PACKAGE_MANAGER,
@@ -37,10 +38,6 @@ import {
   Button as FacetButton,
   buttonVariants as facetButtonVariants,
 } from "@/registry/facet/ui/button";
-import {
-  TabsList as FacetTabsList,
-  TabsTrigger as FacetTabsTrigger,
-} from "@/registry/facet/ui/tabs";
 
 export type ComponentCodeLanguage = "css" | "ts" | "tsx";
 
@@ -79,8 +76,12 @@ type ComponentShowcaseProps = {
   replacesShadcnFile?: boolean;
   /** Themes the install command names before the item, so their values apply. */
   installWith?: string[];
+  /** Set right under the preview: how the component is used, in code. */
+  usage?: ReactNode;
   /** Set between the preview and the installation, e.g. a specimen sheet. */
   specimens?: ReactNode;
+  /** Set after the specimens: the props the component adds. */
+  reference?: ReactNode;
   /** Extra classes for the demo's stage, for a demo that needs more room. */
   stageClassName?: string;
 };
@@ -100,7 +101,9 @@ export function ComponentShowcase({
   style = defaultRegistryStyle,
   replacesShadcnFile = false,
   installWith = [],
+  usage,
   specimens,
+  reference,
   stageClassName,
 }: ComponentShowcaseProps) {
   const browseOrder = useRegistryBrowseOrder();
@@ -152,7 +155,9 @@ export function ComponentShowcase({
         style={style}
         stageClassName={stageClassName}
       />
+      {usage}
       {specimens}
+      {reference}
       <RegistryGuide name={name} snippets={guideSnippets} />
       <InstallationPanel
         name={name}
@@ -846,12 +851,22 @@ function InstallationPanel({
         </h2>
         {replacesShadcnFile && style === "facet" ? (
           <>
-            <p className="facet-prose max-w-[68ch] text-sm leading-6 text-pretty text-muted-foreground">
+            <p
+              className={cn(
+                facetType.body,
+                "max-w-[68ch] text-muted-foreground",
+              )}
+            >
               Installs over <code className="font-mono">{targetPath}</code> and
               keeps its exports, so everything that imports it changes with no
               edits.
             </p>
-            <details className="group facet-prose mt-2 mb-2 max-w-[68ch] text-sm leading-6 text-muted-foreground">
+            <details
+              className={cn(
+                facetType.body,
+                "group mt-2 mb-2 max-w-[68ch] text-muted-foreground",
+              )}
+            >
               <FacetSummary>Before you run it</FacetSummary>
               <p className="mt-2 text-pretty">
                 It is built on Base UI, so the project needs a Base UI shadcn
@@ -883,21 +898,36 @@ function InstallationPanel({
           </p>
         ) : null}
       </div>
-      <Tabs defaultValue="command" className="min-w-0 gap-5">
-        {style === "facet" ? (
-          // Facet's own Tabs in the sunk track with the raised tile, so the
-          // page's controls are cut like the component it documents, and the
-          // choice reads as a level above the package-manager line tabs in
-          // the command well under it.
-          <FacetTabsList aria-label="Installation options">
-            <FacetTabsTrigger value="command" className="px-3">
-              Command
-            </FacetTabsTrigger>
-            <FacetTabsTrigger value="manual" className="px-3">
-              Manual
-            </FacetTabsTrigger>
-          </FacetTabsList>
-        ) : (
+      {style === "facet" ? (
+        // Facet: the command is the way in, so it stands alone, and copying
+        // the files by hand folds under it rather than sitting beside it as
+        // an equal tab; the package-manager tabs in the well are then the
+        // only tabs in the section.
+        <div className="flex min-w-0 flex-col gap-5">
+          <RegistryInstallCommand
+            name={name}
+            installWith={installWith}
+            overwrite={replacesShadcnFile}
+            appearance="facet"
+          />
+          <details className="group min-w-0">
+            <FacetSummary>Install by hand instead</FacetSummary>
+            <div className="mt-5">
+              <ManualInstall
+                targetPath={targetPath}
+                dependencies={dependencies}
+                registryDependencies={registryDependencies}
+                hasCssOnlyVariant={hasCssOnlyVariant}
+                cssOnlyFileNames={cssOnlyFileNames}
+                primaryFileNames={primaryFileNames}
+                cssVariables={cssVariables}
+                showHeading={false}
+              />
+            </div>
+          </details>
+        </div>
+      ) : (
+        <Tabs defaultValue="command" className="min-w-0 gap-5">
           <TabsList
             variant="line"
             aria-label="Installation options"
@@ -910,30 +940,29 @@ function InstallationPanel({
               Manual
             </TabsTrigger>
           </TabsList>
-        )}
-        <TabsContent value="command" className="min-w-0">
-          <div className="flex min-w-0 flex-col gap-3">
-            <RegistryInstallCommand
-              name={name}
-              installWith={installWith}
-              overwrite={replacesShadcnFile}
-              appearance={style === "facet" ? "facet" : "default"}
+          <TabsContent value="command" className="min-w-0">
+            <div className="flex min-w-0 flex-col gap-3">
+              <RegistryInstallCommand
+                name={name}
+                installWith={installWith}
+                overwrite={replacesShadcnFile}
+              />
+              {hasCssOnlyVariant ? <CssOnlyCommandNote /> : null}
+            </div>
+          </TabsContent>
+          <TabsContent value="manual" className="min-w-0">
+            <ManualInstall
+              targetPath={targetPath}
+              dependencies={dependencies}
+              registryDependencies={registryDependencies}
+              hasCssOnlyVariant={hasCssOnlyVariant}
+              cssOnlyFileNames={cssOnlyFileNames}
+              primaryFileNames={primaryFileNames}
+              cssVariables={cssVariables}
             />
-            {hasCssOnlyVariant ? <CssOnlyCommandNote /> : null}
-          </div>
-        </TabsContent>
-        <TabsContent value="manual" className="min-w-0">
-          <ManualInstall
-            targetPath={targetPath}
-            dependencies={dependencies}
-            registryDependencies={registryDependencies}
-            hasCssOnlyVariant={hasCssOnlyVariant}
-            cssOnlyFileNames={cssOnlyFileNames}
-            primaryFileNames={primaryFileNames}
-            cssVariables={cssVariables}
-          />
-        </TabsContent>
-      </Tabs>
+          </TabsContent>
+        </Tabs>
+      )}
       {name === "use-reduced-motion" ? (
         <UseReducedMotionInstallationNotes snippets={motionApiSnippets} />
       ) : null}
@@ -1009,6 +1038,7 @@ function ManualInstall({
   cssOnlyFileNames,
   primaryFileNames,
   cssVariables,
+  showHeading = true,
 }: {
   targetPath: string;
   dependencies: string[];
@@ -1017,6 +1047,8 @@ function ManualInstall({
   cssOnlyFileNames: string[];
   primaryFileNames: string[];
   cssVariables?: ComponentCodeFile;
+  /** Off under a disclosure, whose summary already names the section. */
+  showHeading?: boolean;
 }) {
   const [packageManager, setPackageManager, isPackageManagerReady] =
     usePackageManager(DEFAULT_PACKAGE_MANAGER);
@@ -1024,7 +1056,9 @@ function ManualInstall({
   return (
     <div className="flex max-w-3xl flex-col gap-6 text-sm">
       <div className="flex flex-col gap-2">
-        <h3 className="text-base font-semibold">Manual installation</h3>
+        {showHeading ? (
+          <h3 className="text-base font-semibold">Manual installation</h3>
+        ) : null}
         <p className="leading-6 text-foreground">
           Use this path when you want to review the source before adding it, or
           when the registry command is not available in your environment.

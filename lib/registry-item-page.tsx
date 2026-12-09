@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, TriangleAlert } from "lucide-react";
 
+import { facetDocs } from "@/lib/facet-docs";
 import {
   getRegistryItem,
   getRegistryItemBadges,
@@ -33,6 +34,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ComponentShowcase } from "@/components/component-showcase";
+import { FacetApiReference, FacetUsage } from "@/components/facet-item-docs";
 import { FacetPageLinks } from "@/components/facet-page-links";
 import { facetSpecimens } from "@/components/facet-specimens";
 import {
@@ -144,6 +146,7 @@ export async function RegistryItemPage({
   );
 
   const Specimens = style === "facet" ? facetSpecimens[item.name] : undefined;
+  const facetDoc = style === "facet" ? facetDocs[item.name] : undefined;
 
   const showcase = (
     <ComponentShowcase
@@ -164,6 +167,8 @@ export async function RegistryItemPage({
       stageClassName={
         style === "facet" ? facetOverlayStages[item.name] : undefined
       }
+      usage={facetDoc ? <FacetUsage doc={facetDoc} /> : undefined}
+      reference={facetDoc ? <FacetApiReference doc={facetDoc} /> : undefined}
       specimens={
         // The sheet is ruled edge to edge, so it steps out of the band's
         // gutter and draws its own.
@@ -189,7 +194,7 @@ export async function RegistryItemPage({
           description={item.description}
         >
           {details}
-          {Specimens ? <FacetPageLinks /> : null}
+          {Specimens ? <FacetPageLinks docs={Boolean(facetDoc)} /> : null}
         </FramedPageHeader>
         <div
           className={cn(
