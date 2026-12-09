@@ -224,10 +224,8 @@ function stripStylePrefix(title: string) {
  * the link lights the whole cell so the target still reads as one.
  *
  * A category with an odd count ends on a `wide` cell spanning the row, laid
- * on its side: the stage fills the left column and the caption the right, so
- * the column rule runs on unbroken and no half row is left empty. The stage
- * is half a pixel wider than half the row, which lands its edge on the rule
- * the cells above draw rather than a pixel off it.
+ * out like every other cell, stage over caption, so no half row is left
+ * empty and no cell reads as a text-only card.
  */
 function FacetItemCell({
   name,
@@ -248,13 +246,12 @@ function FacetItemCell({
     <Cell
       className={cn(
         "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 has-[[data-cell-link]:hover]:duration-0 motion-reduce:transition-none",
-        wide && "md:col-span-2 md:flex-row",
+        wide && "md:col-span-2",
       )}
     >
       <div
         className={cn(
           "relative flex flex-1 items-center justify-center overflow-hidden p-8",
-          wide && "md:w-[calc(50%+0.5px)] md:flex-none md:border-e",
           OpenSpecimen && !compactOpenSpecimens.has(name)
             ? "min-h-80"
             : "min-h-52",
@@ -269,12 +266,7 @@ function FacetItemCell({
           <RegistryPreview name={name} />
         )}
       </div>
-      <div
-        className={cn(
-          "relative flex flex-col gap-1.5 px-4 pt-5 pb-6 sm:px-8 lg:px-12",
-          wide && "md:flex-1 md:justify-center",
-        )}
-      >
+      <div className="relative flex flex-col gap-1.5 px-4 pt-5 pb-6 sm:px-8 lg:px-12">
         <Link
           href={href}
           data-cell-link=""

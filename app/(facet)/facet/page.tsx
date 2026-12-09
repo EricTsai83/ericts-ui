@@ -346,9 +346,9 @@ export default async function FacetPage() {
               />
               <Swatch
                 role="Danger"
-                token="destructive"
-                className="bevel bg-card text-destructive"
-                tokenClassName="text-destructive"
+                token="destructive-fill"
+                className="bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)]"
+                tokenClassName="text-(--destructive-fill-foreground)/80"
               />
             </div>
           </div>
@@ -477,8 +477,13 @@ export default async function FacetPage() {
  */
 function BevelAnatomy() {
   const label =
-    "absolute font-mono text-[0.625rem] leading-none tracking-[0.12em] whitespace-nowrap text-muted-foreground uppercase";
-  const leader = "absolute h-px bg-border";
+    "absolute font-mono text-[0.6875rem] leading-none tracking-[0.12em] whitespace-nowrap text-muted-foreground uppercase";
+  // A leader runs from its label to the part it names and ends on it in a
+  // 3px mark, drawn stronger than the stage's grid so it reads over it.
+  const leader =
+    "absolute h-px bg-muted-foreground/45 after:absolute after:top-1/2 after:size-[3px] after:-translate-y-1/2 after:bg-muted-foreground after:content-['']";
+  const fromLeft = cn(leader, "after:right-0");
+  const fromRight = cn(leader, "after:left-0");
 
   // The stage is 288 by 144; the tile is 96 square, centered, so its edges
   // fall at x 96 and 192 and y 24 and 120, its facets 14px inside them.
@@ -490,16 +495,20 @@ function BevelAnatomy() {
         <ArrowDownRight className="size-3" />
       </span>
       <span className={cn(label, "top-[3.75rem] left-0")}>lit facet</span>
-      <span className={cn(leader, "top-[4.03rem] left-[4rem] w-[2.4rem]")} />
+      <span
+        className={cn(fromLeft, "top-[4.06rem] left-[4.75rem] w-[1.75rem]")}
+      />
       <span className={cn(label, "top-[3.75rem] right-0")}>face</span>
       <span
-        className={cn(leader, "top-[4.03rem] right-[2.25rem] w-[6.25rem]")}
+        className={cn(fromRight, "top-[4.06rem] right-[2.5rem] w-[6rem]")}
       />
       <span className={cn(label, "top-[6.5rem] right-0")}>shaded</span>
-      <span className={cn(leader, "top-[6.78rem] right-[3.6rem] w-[2.9rem]")} />
+      <span
+        className={cn(fromRight, "top-[6.81rem] right-[3.75rem] w-[2.75rem]")}
+      />
       <span className={cn(label, "top-[7.25rem] left-0")}>ledge</span>
       <span
-        className={cn(leader, "top-[7.53rem] left-[2.65rem] w-[3.35rem]")}
+        className={cn(fromLeft, "top-[7.56rem] left-[3.1rem] w-[2.9rem]")}
       />
     </div>
   );

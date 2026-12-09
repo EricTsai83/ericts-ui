@@ -193,7 +193,8 @@ export type PagerLink = {
  * two halves of one ruled band, each a whole cell to click, cut like the
  * index grid's cells so the page ends on the same material it lists items
  * in. Only the neighbour's name is set loud; the direction is a mono
- * eyebrow, and the arrow sits by it on the side the link goes.
+ * eyebrow, and the arrow sits by it on the side the link goes. A link with
+ * no neighbour takes the whole band rather than leaving a dead half.
  */
 export function PagePager({
   label,
@@ -227,7 +228,12 @@ export function PagePager({
         <Link
           href={previous.href}
           rel="prev"
-          className={cn(linkClassName, "items-start border-e")}
+          className={cn(
+            linkClassName,
+            "items-start",
+            // The last page has nothing after it, so Previous takes the band.
+            next ? "border-e" : "col-span-2",
+          )}
         >
           <span className={eyebrowClassName}>
             <ChevronLeft className="size-3.5 shrink-0" aria-hidden="true" />
@@ -235,14 +241,16 @@ export function PagePager({
           </span>
           <span className={titleClassName}>{previous.label}</span>
         </Link>
-      ) : (
-        <span aria-hidden="true" className="border-e" />
-      )}
+      ) : null}
       {next ? (
         <Link
           href={next.href}
           rel="next"
-          className={cn(linkClassName, "items-end text-end")}
+          className={cn(
+            linkClassName,
+            "items-end text-end",
+            !previous && "col-span-2",
+          )}
         >
           <span className={eyebrowClassName}>
             Next
@@ -250,9 +258,7 @@ export function PagePager({
           </span>
           <span className={titleClassName}>{next.label}</span>
         </Link>
-      ) : (
-        <span aria-hidden="true" />
-      )}
+      ) : null}
     </nav>
   );
 }
