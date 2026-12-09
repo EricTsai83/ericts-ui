@@ -2,38 +2,16 @@ import type { ReactNode } from "react";
 import { Kode_Mono, Tektur } from "next/font/google";
 import Link from "next/link";
 
+import { getFacetSiteCss } from "@/lib/facet-site-css";
 import { getFacetNavGroups } from "@/lib/facet-site-nav.server";
-import {
-  facetFonts,
-  facetFontVariables,
-  getFacetScopedCss,
-} from "@/lib/facet-theme";
-import { styleNavItems } from "@/lib/navigation";
+import { docsNavItem, mobileNavGroups } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { FacetBodyScope } from "@/components/facet-body-scope";
 import { FacetSidebar } from "@/components/facet-sidebar";
 import { HeaderActions } from "@/components/header-actions";
-import { HeaderStylesMenu } from "@/components/header-styles-menu";
-import { LogoIcon } from "@/components/icons";
+import { HeaderNavMenu } from "@/components/header-nav-menu";
+import { FacetLogoIcon } from "@/components/icons";
 import { MobileHeaderMenu } from "@/components/mobile-header-menu";
-
-/**
- * The site's radius scale is resolved once at :root from the default
- * `--radius`, so scoping `--radius: 0` alone leaves the site chrome in this
- * section (code panels, install tabs, menus) with the default corners.
- * Zeroing the scale here squares them up like the components they frame.
- */
-const facetSiteRadiusCss = `.facet-theme { ${[
-  "sm",
-  "md",
-  "lg",
-  "xl",
-  "2xl",
-  "3xl",
-  "4xl",
-]
-  .map((size) => `--radius-${size}: 0px;`)
-  .join(" ")} }`;
 
 /**
  * The theme's faces, loaded for this section only. The width axis is what
@@ -42,27 +20,10 @@ const facetSiteRadiusCss = `.facet-theme { ${[
 const tektur = Tektur({ subsets: ["latin"], axes: ["wdth"] });
 const kodeMono = Kode_Mono({ subsets: ["latin"] });
 
-/**
- * The site's `font-sans` and `font-mono` resolve to the Geist variables at
- * build time (`@theme inline` in app/globals.css), so the section points
- * those variables at the theme's stacks, and the stacks at the faces loaded
- * above, rather than redefining `--font-sans`. The scope sets its own
- * `font-family` too: inherited text would otherwise keep the face resolved
- * at the root, and the body carries the scope for popups.
- */
-const facetSiteFontCss = `.facet-theme {
-  ${facetFontVariables.sans}: ${tektur.style.fontFamily};
-  ${facetFontVariables.mono}: ${kodeMono.style.fontFamily};
-  --font-geist-sans: ${facetFonts["font-sans"]};
-  --font-geist-mono: ${facetFonts["font-mono"]};
-  font-family: var(--font-geist-sans);
-}`;
-
-const facetScopedCss = [
-  getFacetScopedCss(".facet-theme"),
-  facetSiteRadiusCss,
-  facetSiteFontCss,
-].join("\n");
+const facetScopedCss = getFacetSiteCss(".facet-theme", {
+  sans: tektur.style.fontFamily,
+  mono: kodeMono.style.fontFamily,
+});
 
 /**
  * The frame's width. With the sidebar's 16rem it leaves the content column
@@ -92,36 +53,28 @@ export default function FacetLayout({ children }: { children: ReactNode }) {
         <div className={cn(frameClassName, "flex h-full items-center")}>
           <div className="flex h-full shrink-0 items-center gap-3 ps-4 sm:ps-6 lg:w-64 lg:px-7">
             <MobileHeaderMenu
-              items={[]}
-              styles={styleNavItems}
+              items={[docsNavItem]}
+              groups={mobileNavGroups}
               sections={groups}
             />
-            {/* The wordmark and the style label differ in face and size, so
-                centering their boxes leaves the small caps floating above the
-                wordmark. They share a baseline instead; the icon alone is
-                centered, since it has no baseline of its own. */}
-            <div className="flex items-baseline gap-3">
-              <Link
-                href="/"
-                className="hidden shrink-0 items-baseline gap-2 text-sm font-semibold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid lg:flex"
-              >
-                <LogoIcon
-                  className="size-5 shrink-0 self-center"
-                  aria-hidden="true"
-                />
-                <span className="text-base">ericts/ui</span>
-              </Link>
-              <Link
-                href="/facet"
-                className="ms-1 font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-              >
-                Facet
-              </Link>
-            </div>
+            {/* The mark and the wordmark are one unit, the site's own, and
+                lead home. The mark is redrawn in the section's geometry. */}
+            <Link
+              href="/"
+              className="hidden shrink-0 items-center gap-2.5 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid lg:flex"
+            >
+              <FacetLogoIcon className="size-6 shrink-0" aria-hidden="true" />
+              <span className="text-base leading-none font-semibold">
+                ericts/ui
+              </span>
+            </Link>
           </div>
           <div className="flex h-full min-w-0 flex-1 items-center gap-1 px-4 sm:px-6">
-            <nav className="hidden items-center text-sm font-medium lg:flex">
-              <HeaderStylesMenu />
+            {/* The site's navigation, as on every other page: the section
+                restyles the page, not the site, so the way back is where it
+                always is. Labels are set in caps, as Facet prints a control. */}
+            <nav className="hidden items-center lg:flex">
+              <HeaderNavMenu labelClassName="text-[0.8125rem] font-semibold tracking-[0.06em] uppercase" />
             </nav>
             <HeaderActions />
           </div>

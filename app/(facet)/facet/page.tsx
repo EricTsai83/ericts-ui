@@ -29,7 +29,7 @@ import { Card } from "@/registry/facet/ui/card";
 export const metadata: Metadata = {
   title: "Facet",
   description:
-    "Facet is a style for ericts/ui: the shadcn components cut as tiles, each a flat face ringed by four beveled facets, in graphite, crimson and cream.",
+    "Facet is a style for shadcn/ui from ericts/ui: the shadcn components cut as tiles, each a flat face ringed by four beveled facets, in graphite, crimson and cream.",
 };
 
 const themeCss = getFacetThemeCss();
@@ -66,7 +66,7 @@ export default function FacetPage() {
   return (
     <main className="flex flex-1 flex-col">
       <FramedPageHeader
-        eyebrow="A style for ericts/ui"
+        eyebrow="A style for shadcn/ui"
         title="Facet"
         description="The shadcn components cut as tiles, each a flat face ringed by four beveled facets, in graphite, crimson and cream."
       />
