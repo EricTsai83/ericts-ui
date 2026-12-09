@@ -1081,7 +1081,7 @@ function ManualInstall({
         ) : null}
         <p
           className={cn(
-            facet ? facetType.body : "leading-6",
+            facet ? [facetType.body, "max-w-[68ch]"] : "leading-6",
             "text-foreground",
           )}
         >
@@ -1136,6 +1136,7 @@ function ManualInstallSteps({
   onPackageManagerChange: (packageManager: PackageManager) => void;
   isPackageManagerReady: boolean;
 }) {
+  const isFacet = use(FacetManualInstallContext);
   const registryDependencyCommand =
     registryDependencies.length > 0
       ? (item: PackageManager) =>
@@ -1174,7 +1175,15 @@ function ManualInstallSteps({
     hasCssOnlyVariant && linkedRegistryDependencies.length > 0;
 
   return (
-    <ol className="relative flex flex-col gap-0 before:absolute before:top-8 before:bottom-8 before:left-3.5 before:w-px before:bg-border">
+    <ol
+      className={cn(
+        "relative flex flex-col gap-0",
+        // Facet numbers its steps the way its home page does, crimson mono
+        // numerals, so the rail that joins round marks is left out.
+        !isFacet &&
+          "before:absolute before:top-8 before:bottom-8 before:left-3.5 before:w-px before:bg-border",
+      )}
+    >
       <ManualInstallStep
         number={1}
         title="Install shadcn/ui dependencies"
@@ -1343,6 +1352,14 @@ function SourceCopyDescription({
   cssOnlyFileNames: string[];
   primaryFileNames: string[];
 }) {
+  const isFacet = use(FacetManualInstallContext);
+  // On Facet a path is a small sunk well, like every other field of code.
+  const pathChipClassName = cn(
+    "w-fit max-w-full px-1.5 py-0.5 font-mono break-all text-foreground",
+    isFacet
+      ? "bevel-field bg-muted [--input:var(--border)]"
+      : "rounded-md bg-muted",
+  );
   const primaryTargetPaths =
     primaryFileNames.length > 0
       ? primaryFileNames.map((fileName) =>
@@ -1365,9 +1382,7 @@ function SourceCopyDescription({
       <ul className="flex flex-col gap-1">
         {primaryTargetPaths.map((filePath) => (
           <li key={filePath}>
-            <code className="w-fit max-w-full rounded-md bg-muted px-1.5 py-0.5 font-mono break-all text-foreground">
-              {filePath}
-            </code>
+            <code className={pathChipClassName}>{filePath}</code>
           </li>
         ))}
       </ul>
@@ -1380,7 +1395,7 @@ function SourceCopyDescription({
           <ul className="flex flex-col gap-1">
             {cssOnlyFileNames.map((fileName) => (
               <li key={fileName}>
-                <code className="w-fit max-w-full rounded-md bg-muted px-1.5 py-0.5 font-mono break-all text-foreground">
+                <code className={pathChipClassName}>
                   {getSiblingTargetPath(targetPath, fileName)}
                 </code>
               </li>
@@ -1431,11 +1446,13 @@ function ManualInstallStep({
       <span
         aria-hidden="true"
         className={cn(
-          "relative z-10 flex size-7 items-center justify-center border bg-background font-mono text-xs font-medium text-muted-foreground",
-          !isFacet && "rounded-full",
+          "relative z-10 font-mono text-xs",
+          isFacet
+            ? "pt-0.5 tracking-[0.2em] text-primary"
+            : "flex size-7 items-center justify-center rounded-full border bg-background font-medium text-muted-foreground",
         )}
       >
-        {number}
+        {isFacet ? String(number).padStart(2, "0") : number}
       </span>
       <div className="min-w-0">
         <div className="font-medium">{title}</div>

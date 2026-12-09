@@ -28,8 +28,9 @@ export const facetCodeWell = {
  * A labelled well of code with a Copy button. `highlighted` is the source
  * already tokenized on the server, set without padding of its own; without
  * it the source is set as plain text. Lines keep their indentation and
- * scroll, and a phone, which hides the scrollbar until a drag, gets a fade
- * at the end edge to say more runs on.
+ * scroll: a fade at the end edge says a line runs on, since a phone hides
+ * the scrollbar until a drag, and a well capped by `maxHeightClassName`
+ * fades at its foot.
  */
 export function FacetCodePanel({
   label,
@@ -57,7 +58,7 @@ export function FacetCodePanel({
         {icon ?? <FileCode className="size-3.5 shrink-0" aria-hidden="true" />}
         <span className="truncate">{label}</span>
       </p>
-      <div className="relative after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-8 after:bg-linear-to-l after:from-muted after:content-[''] sm:after:hidden">
+      <div className="relative after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-8 after:bg-linear-to-l after:from-muted after:content-['']">
         {highlighted ? (
           <div
             className={cn(
@@ -78,6 +79,13 @@ export function FacetCodePanel({
             <code>{source}</code>
           </pre>
         )}
+        {maxHeightClassName ? (
+          // A capped well scrolls, so its foot fades to say more runs on.
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-muted"
+          />
+        ) : null}
       </div>
       <CopyButton
         value={source}
