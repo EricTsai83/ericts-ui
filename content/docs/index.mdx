@@ -1,18 +1,15 @@
 ---
 title: Introduction
-description: Polished, motion-focused components, hooks, and blocks for shadcn projects.
+description: Extensions for shadcn/ui, installed as source with the shadcn CLI.
 ---
 
-ericts/ui is a shadcn-compatible registry for interface details that should feel
-deliberate: motion primitives, interaction patterns, focused hooks, and polished
-components you can install as source.
+ericts/ui extends [shadcn/ui](https://ui.shadcn.com). Everything here installs
+with the shadcn CLI as source you own, into a project that already uses shadcn.
+It offers two independent lines; use either one, or both.
 
-Use this site to browse the available items, preview how they behave in real
-UI states, and add only the pieces you need to an existing shadcn project. Each
-registry item is designed to be readable, adaptable, and easy to own once it
-lands in your codebase.
+## Motion
 
-## What's in the Registry
+Animated pieces to add next to the shadcn components you already have.
 
 - **Components** are reusable interface units and motion primitives you can
   install and compose.
@@ -20,6 +17,15 @@ lands in your codebase.
   accessibility, and motion.
 - **Blocks** are composed, opinionated interface patterns built from multiple UI
   and behavior pieces.
+
+## Styles
+
+New looks for shadcn's own components. A style installs over the shadcn files
+you already have, keeping their names and props, so the code that imports them
+does not change.
+
+- **[Facet](/facet)** cuts each component as a beveled tile in graphite, crimson
+  and cream.
 
 ## Acknowledgments
 

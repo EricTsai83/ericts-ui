@@ -7,6 +7,7 @@ import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
 import { getRegistryDisplayItem } from "@/lib/registry-display";
 import { buttonVariants } from "@/components/ui/button";
 import { HomeHeroMark } from "@/components/home-hero-mark";
+import { HomeLineSwitch } from "@/components/home-line-switch";
 import {
   HomeRegistryIndex,
   type HomeRegistryIndexPart,
@@ -24,7 +25,7 @@ const builtOn = [
     iconClassName: "h-4 w-3",
   },
   {
-    label: "Motion",
+    label: "Motion (motion.dev)",
     icon: MotionIcon,
     iconClassName: "h-4 w-12",
   },
@@ -63,20 +64,21 @@ export default function Home() {
           <div className="relative z-10 flex max-w-xl flex-col gap-7">
             <div className="flex flex-col gap-5">
               <h1 className="max-w-[18ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-                Motion-First Components
+                Motion &amp; Style for shadcn/ui
               </h1>
               <p className="max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">
-                Components, hooks, and blocks for any shadcn/ui project. The
-                code goes into your repo, so you can change anything.
+                Animated components, hooks, and blocks, and new styles for the
+                shadcn components you already use. The code goes into your repo,
+                so you can change anything.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/components"
+                href="/docs/installation"
                 className={buttonVariants({ variant: "default", size: "lg" })}
               >
-                Browse components
+                Get started
                 <ArrowRight data-icon="inline-end" aria-hidden="true" />
               </Link>
               <Link
@@ -113,7 +115,7 @@ export default function Home() {
         </div>
 
         <div className="min-w-0">
-          <HomeRegistryIndex parts={indexParts} />
+          <HomeLineSwitch motion={<HomeRegistryIndex parts={indexParts} />} />
         </div>
       </section>
     </main>

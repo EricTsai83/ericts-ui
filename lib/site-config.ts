@@ -4,7 +4,7 @@ export const siteConfig = {
   name: "ericts/ui Registry",
   url: getSiteUrl(),
   description:
-    "A polished, motion-focused shadcn-compatible registry for components, hooks, and blocks.",
+    "Extensions for shadcn/ui: animated components, hooks, and blocks to add to your app, and new styles for the components you already have.",
   links: {
     github: "https://github.com/EricTsai83/ericts-ui",
   },

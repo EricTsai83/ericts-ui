@@ -13,23 +13,29 @@ import { NavLink, type NavLinkMatch } from "@/registry/base/ui/nav-link";
 
 type MobileHeaderMenuLink = { href: string; label: string };
 
+type MobileHeaderMenuGroup = {
+  label: string;
+  items: readonly MobileHeaderMenuLink[];
+};
+
 type MobileHeaderMenuProps = {
   items: readonly MobileHeaderMenuLink[];
-  styles: readonly MobileHeaderMenuLink[];
+  /**
+   * The site's lines, each under its own heading, after any section pages.
+   * A link stays current on its child routes.
+   */
+  groups: readonly MobileHeaderMenuGroup[];
   /**
    * A section's own page list, such as a style's sidebar, shown between the
    * site menu and the styles. Each link matches its page exactly.
    */
-  sections?: readonly {
-    label: string;
-    items: readonly MobileHeaderMenuLink[];
-  }[];
+  sections?: readonly MobileHeaderMenuGroup[];
   className?: string;
 };
 
 export function MobileHeaderMenu({
   items,
-  styles,
+  groups,
   sections = [],
   className,
 }: MobileHeaderMenuProps) {
@@ -125,23 +131,25 @@ export function MobileHeaderMenu({
               </div>
             </div>
           ))}
-          <div className="mt-8 flex flex-col gap-4">
-            <div className="text-sm font-medium text-muted-foreground">
-              Styles
+          {groups.map((group) => (
+            <div key={group.label} className="mt-8 flex flex-col gap-4">
+              <div className="text-sm font-medium text-muted-foreground">
+                {group.label}
+              </div>
+              <div className="flex flex-col gap-3">
+                {group.items.map((item) => (
+                  <MobileLink
+                    key={item.href}
+                    href={item.href}
+                    match="prefix"
+                    onOpenChange={setOpen}
+                  >
+                    {item.label}
+                  </MobileLink>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-col gap-3">
-              {styles.map((item) => (
-                <MobileLink
-                  key={item.href}
-                  href={item.href}
-                  match="prefix"
-                  onOpenChange={setOpen}
-                >
-                  {item.label}
-                </MobileLink>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
       </PopoverContent>
     </Popover>

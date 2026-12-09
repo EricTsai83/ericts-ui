@@ -8,16 +8,19 @@ const navigation = vi.hoisted(() => ({ pathname: "/" }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 
-const items = [
-  { href: "/docs", label: "Docs" },
-  { href: "/components", label: "Components" },
-] as const;
+const items = [{ href: "/docs", label: "Docs" }] as const;
 
-const styles = [{ href: "/facet", label: "Facet" }] as const;
+const groups = [
+  {
+    label: "Motion",
+    items: [{ href: "/components", label: "Components" }],
+  },
+  { label: "Styles", items: [{ href: "/facet", label: "Facet" }] },
+] as const;
 
 function openMenu(pathname: string) {
   navigation.pathname = pathname;
-  render(<MobileHeaderMenu items={items} styles={styles} />);
+  render(<MobileHeaderMenu items={items} groups={groups} />);
   fireEvent.click(screen.getByRole("button"));
 }
 
@@ -57,6 +60,13 @@ describe("MobileHeaderMenu", () => {
     ).toBe("location");
   });
 
+  it("lists each line under its own heading", () => {
+    openMenu("/hooks");
+
+    expect(screen.getByText("Motion")).toBeTruthy();
+    expect(screen.getByText("Styles")).toBeTruthy();
+  });
+
   it("lists the styles under their own heading, current on their routes", () => {
     openMenu("/facet/components");
 
@@ -71,7 +81,7 @@ describe("MobileHeaderMenu", () => {
     render(
       <MobileHeaderMenu
         items={[]}
-        styles={styles}
+        groups={groups.slice(1)}
         sections={[
           {
             label: "Getting started",

@@ -39,6 +39,27 @@ export const LogoIcon: IconComponent = (props) => (
   </svg>
 );
 
+/**
+ * The logo as Facet draws it: the same heart and two slashes, its curves cut
+ * into straight edges on the facets' diagonals, with square ends and mitred
+ * corners.
+ */
+export const FacetLogoIcon: IconComponent = (props) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" {...props}>
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="20"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+    >
+      <path d="M128 58 96 26H52L20 58v64l108 108 108-108V58L204 26h-44Z" />
+      <line x1="188" y1="122" x2="148" y2="162" />
+      <line x1="188" y1="74" x2="100" y2="162" />
+    </g>
+  </svg>
+);
+
 export const TwitterIcon: IconComponent = (props) => (
   <svg
     {...props}

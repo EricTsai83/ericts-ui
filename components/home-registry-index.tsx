@@ -1,25 +1,24 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { motionNav } from "@/lib/navigation";
 import {
   getRegistryKindGroupLabel,
   getRegistryKindSegment,
   type RegistryKind,
 } from "@/lib/registry-kind";
+import { cn } from "@/lib/utils";
+import {
+  homeIndexPaddingClassName,
+  HomeRegistryGroup,
+  type HomeRegistryIndexGroup,
+} from "@/components/home-registry-group";
 import { RegistryKindIcon } from "@/components/registry-kind-icon";
 
-export type HomeRegistryIndexItem = {
-  name: string;
-  title: string;
-  href: string;
-};
-
-export type HomeRegistryIndexGroup = {
-  /** A semantic category inside one registry kind. */
-  label: string;
-  description: string;
-  items: HomeRegistryIndexItem[];
-};
+export type {
+  HomeRegistryIndexGroup,
+  HomeRegistryIndexItem,
+} from "@/components/home-registry-group";
 
 export type HomeRegistryIndexPart = {
   kind: RegistryKind;
@@ -55,8 +54,10 @@ export type HomeRegistryIndexPart = {
  */
 export function HomeRegistryIndex({
   parts,
+  className,
 }: {
   parts: HomeRegistryIndexPart[];
+  className?: string;
 }) {
   if (parts.length === 0) {
     return null;
@@ -65,14 +66,17 @@ export function HomeRegistryIndex({
   return (
     <section
       aria-labelledby="registry-index-title"
-      className="surface-grain relative min-w-0 bg-registry-surface px-5 py-8 text-foreground sm:px-8 sm:py-10 lg:min-h-[calc(100vh-3.5rem)] lg:px-10 lg:py-10 xl:px-12"
+      className={cn(
+        "relative min-w-0 text-foreground",
+        homeIndexPaddingClassName,
+        className,
+      )}
     >
       {/*
-       * "Index" over "The Registry", not over "Contents". The eyebrow names what
-       * this panel *is* and the title names what it *indexes*; the previous pair
-       * spent both lines on synonyms, and the title then said less than the
-       * "Components" heading directly beneath it. Mirrors the hero column's
-       * "Built on" eyebrow, so both columns open the same way.
+       * The eyebrow names what this page *is* and the title names the line it
+       * indexes, the way the Styles page opens on the style's name. Mirrors
+       * the hero column's "Built on" eyebrow, so both columns open the same
+       * way.
        */}
       <header className="flex flex-col gap-2.5">
         <p className="font-mono text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
@@ -82,8 +86,11 @@ export function HomeRegistryIndex({
           id="registry-index-title"
           className="text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-4xl"
         >
-          The Registry
+          {motionNav.label}
         </h2>
+        <p className="max-w-md text-sm leading-6 text-muted-foreground">
+          {motionNav.description}
+        </p>
       </header>
 
       <div className="mt-12 flex flex-col gap-16">
@@ -137,81 +144,14 @@ function RegistryPart({ part }: { part: HomeRegistryIndexPart }) {
        */}
       <div className="columns-[15rem] gap-x-10">
         {part.groups.map((group, groupIndex) => (
-          <RegistryGroup
+          <HomeRegistryGroup
             key={group.label}
             group={group}
             groupIndex={groupIndex}
-            partKind={part.kind}
+            idPrefix={`registry-${part.kind}`}
           />
         ))}
       </div>
-    </section>
-  );
-}
-
-function RegistryGroup({
-  group,
-  groupIndex,
-  partKind,
-}: {
-  group: HomeRegistryIndexGroup;
-  groupIndex: number;
-  partKind: RegistryKind;
-}) {
-  const headingId = `registry-${partKind}-chapter-${groupIndex + 1}`;
-
-  return (
-    <section
-      aria-labelledby={headingId}
-      className="mb-9 break-inside-avoid last:mb-0"
-    >
-      {/*
-       * Uppercase and a step *smaller* than the items it labels. A category is
-       * signposting, not content, so sizing it above the titles — as a plain
-       * `text-base` heading did — made the eye read the taxonomy first and the
-       * registry second. Letterspacing carries the emphasis instead of size.
-       *
-       * Its rule is what gives each column a left-to-right edge to hang from,
-       * so the gutter beside a two-word title reads as margin rather than as
-       * space the layout failed to fill.
-       */}
-      <h4
-        id={headingId}
-        className="flex items-center gap-2.5 border-b border-border/60 pb-2 text-[13px] font-semibold tracking-[0.07em] uppercase"
-      >
-        <span className="font-mono text-[11px] font-normal text-muted-foreground tabular-nums">
-          {String(groupIndex + 1).padStart(2, "0")}
-        </span>
-        <span className="min-w-0 truncate">{group.label}</span>
-      </h4>
-
-      <p className="mt-2 mb-2.5 text-xs leading-5 text-muted-foreground">
-        {group.description}
-      </p>
-
-      <ol className="flex flex-col">
-        {group.items.map((item) => (
-          <li key={item.name} className="min-w-0">
-            <Link
-              href={item.href}
-              className="group -mx-2 flex min-h-8 items-center gap-3 rounded-md px-2 text-sm leading-5 text-foreground transition-colors duration-150 hover:bg-background/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              <span className="min-w-0 shrink truncate">{item.title}</span>
-              {/*
-               * `ml-auto` puts the arrow on the row's trailing edge, which the
-               * row's `-mx-2 px-2` lands exactly under the right terminus of the
-               * category heading's rule — so the whole column shares one right
-               * margin. It keeps its slot in flow at rest and only fades in,
-               * so revealing it cannot reflow the row.
-               */}
-              <ArrowRight
-                aria-hidden="true"
-                className="ml-auto size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100"
-              />
-            </Link>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }
