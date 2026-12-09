@@ -51,6 +51,11 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * label is bold caps, and `--destructive` stays the color for destructive
  * text on a surface (alerts, menu items, an invalid field's ring).
  *
+ * A colored tile (the crimson action, the vermilion warning, a solid badge)
+ * takes its lit facets from `--bevel-top-solid` and `--bevel-left-solid`,
+ * translucent white that lightens its own color. Light mode's page facets
+ * are opaque white, which on a colored face read as a white cap.
+ *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
  *
@@ -81,9 +86,9 @@ const dark = {
   "secondary-hover": "oklch(0.345 0.012 268)",
   "primary-hover": "oklch(0.47 0.19 17.6)",
   destructive: "oklch(0.76 0.15 45)",
-  "destructive-fill": "oklch(0.61 0.19 38)",
+  "destructive-fill": "oklch(0.6 0.19 38)",
   "destructive-fill-foreground": "oklch(1 0 0)",
-  "destructive-fill-hover": "oklch(0.56 0.19 38)",
+  "destructive-fill-hover": "oklch(0.55 0.19 38)",
   border: "oklch(0.3 0.012 268)",
   input: "oklch(0.54 0.014 268)",
   ring: "oklch(0.95 0.037 90.1)",
@@ -104,6 +109,8 @@ const dark = {
   "bevel-sm": "1px",
   "bevel-top": "oklch(1 0 0 / 0.3)",
   "bevel-left": "oklch(1 0 0 / 0.12)",
+  "bevel-top-solid": "oklch(1 0 0 / 0.3)",
+  "bevel-left-solid": "oklch(1 0 0 / 0.12)",
   "bevel-right": "oklch(0 0 0 / 0.38)",
   "bevel-bottom": "oklch(0 0 0 / 0.6)",
   "bevel-depth": "1.5px",
@@ -114,7 +121,7 @@ const dark = {
   "bevel-cast": "oklch(0 0 0 / 0.72)",
   "bevel-well-lit": "75%",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
-  "bevel-ledge-destructive": "oklch(0.47 0.16 38)",
+  "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -137,9 +144,9 @@ const light = {
   "secondary-hover": "oklch(0.865 0.01 90)",
   "primary-hover": "oklch(0.46 0.19 17.6)",
   destructive: "oklch(0.47 0.16 45)",
-  "destructive-fill": "oklch(0.61 0.19 38)",
+  "destructive-fill": "oklch(0.6 0.19 38)",
   "destructive-fill-foreground": "oklch(1 0 0)",
-  "destructive-fill-hover": "oklch(0.56 0.19 38)",
+  "destructive-fill-hover": "oklch(0.55 0.19 38)",
   border: "oklch(0.86 0.01 90)",
   input: "oklch(0.56 0.012 90)",
   ring: "oklch(0.36 0.03 268)",
@@ -160,6 +167,8 @@ const light = {
   "bevel-sm": "1px",
   "bevel-top": "oklch(1 0 0 / 1)",
   "bevel-left": "oklch(1 0 0 / 0.65)",
+  "bevel-top-solid": "oklch(1 0 0 / 0.38)",
+  "bevel-left-solid": "oklch(1 0 0 / 0.16)",
   "bevel-right": "oklch(0.2 0.02 268 / 0.15)",
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.34)",
   "bevel-depth": "1.5px",
@@ -170,7 +179,7 @@ const light = {
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
-  "bevel-ledge-destructive": "oklch(0.47 0.16 38)",
+  "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;
@@ -353,8 +362,8 @@ export const bevelUtilities = {
       "-1px -1px 0 var(--bevel-top, transparent)",
       "1px 1px 0 var(--bevel-bottom, transparent)",
       "0 2px 0 var(--bevel-ledge, transparent)",
-      "0 3px 0 var(--bevel-ledge, transparent)",
-      "0 4px 4px var(--bevel-cast, transparent)",
+      "0 3px 0 color-mix(in oklab, var(--bevel-ledge, transparent) 50%, transparent)",
+      "0 3px 4px color-mix(in oklab, var(--bevel-cast, transparent) 60%, transparent)",
     ].join(", "),
   },
 } satisfies CssRules;

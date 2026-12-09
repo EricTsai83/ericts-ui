@@ -229,6 +229,13 @@ describe("Facet theme", () => {
       }
       expect(alpha("bevel-top")).toBeGreaterThan(alpha("bevel-left"));
       expect(alpha("bevel-bottom")).toBeGreaterThan(alpha("bevel-right"));
+      // A colored tile's lit facets tint its own color, never cap it in
+      // white: the same light, translucent, and no stronger than the page's.
+      expect(alpha("bevel-top-solid")).toBeGreaterThan(
+        alpha("bevel-left-solid"),
+      );
+      expect(alpha("bevel-top-solid")).toBeLessThanOrEqual(0.5);
+      expect(alpha("bevel-top-solid")).toBeLessThanOrEqual(alpha("bevel-top"));
     }
   });
 
