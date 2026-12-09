@@ -45,7 +45,9 @@ export function specimenRowId(title: string) {
  * One axis of the sheet: a heading and a line on what the row shows, set
  * across the row above its plate of specimens, which sit on a shared column
  * rhythm (every specimen at least 7rem wide) so captions line up from row to
- * row.
+ * row. A specimen never shrinks below its own content, so a wide part (a
+ * 208px input, a dialog) wraps to the next line rather than sliding under
+ * its neighbour, and the 24px gap leaves room for a focus ring.
  */
 export function SpecimenRow({
   title,
@@ -85,7 +87,7 @@ export function SpecimenRow({
       </div>
       <div
         className={cn(
-          "flex flex-wrap items-stretch gap-x-6 gap-y-8 border p-6 sm:p-8 [&>figure]:min-w-28 [&>figure]:flex-[1_1_7rem]",
+          "flex flex-wrap items-stretch gap-x-6 gap-y-8 border p-6 sm:p-8 [&>figure]:min-w-min [&>figure]:flex-[1_1_7rem]",
           registryStyleSurfaces.facet.stage,
           align === "end" &&
             "[&>figure]:justify-end [&>figure>figcaption]:mt-0",
