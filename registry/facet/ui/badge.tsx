@@ -15,7 +15,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "bevel bg-primary text-primary-foreground [--bevel-left:var(--bevel-left-solid)] [--bevel-top:var(--bevel-top-solid)] [a]:hover:bg-(--primary-hover)",
+          "bevel bg-primary text-primary-foreground [a]:hover:bg-(--primary-hover)",
         secondary:
           "bevel bg-secondary text-secondary-foreground [a]:hover:bg-(--secondary-hover)",
         destructive:

@@ -51,10 +51,9 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * label is bold caps, and `--destructive` stays the color for destructive
  * text on a surface (alerts, menu items, an invalid field's ring).
  *
- * A colored tile (the crimson action, the vermilion warning, a solid badge)
- * takes its lit facets from `--bevel-top-solid` and `--bevel-left-solid`,
- * translucent white that lightens its own color. Light mode's page facets
- * are opaque white, which on a colored face read as a white cap.
+ * The lit facets are translucent white in both modes, so they lighten
+ * whatever face they ring. Opaque white read as a white cap on the crimson
+ * and vermilion tiles, and barely differed from translucent on the pale ones.
  *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
@@ -109,8 +108,6 @@ const dark = {
   "bevel-sm": "1px",
   "bevel-top": "oklch(1 0 0 / 0.3)",
   "bevel-left": "oklch(1 0 0 / 0.12)",
-  "bevel-top-solid": "oklch(1 0 0 / 0.3)",
-  "bevel-left-solid": "oklch(1 0 0 / 0.12)",
   "bevel-right": "oklch(0 0 0 / 0.38)",
   "bevel-bottom": "oklch(0 0 0 / 0.6)",
   "bevel-depth": "1.5px",
@@ -165,10 +162,8 @@ const light = {
   "sidebar-ring": "oklch(0.36 0.03 268)",
   bevel: "2px",
   "bevel-sm": "1px",
-  "bevel-top": "oklch(1 0 0 / 1)",
-  "bevel-left": "oklch(1 0 0 / 0.65)",
-  "bevel-top-solid": "oklch(1 0 0 / 0.38)",
-  "bevel-left-solid": "oklch(1 0 0 / 0.16)",
+  "bevel-top": "oklch(1 0 0 / 0.38)",
+  "bevel-left": "oklch(1 0 0 / 0.16)",
   "bevel-right": "oklch(0.2 0.02 268 / 0.15)",
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.34)",
   "bevel-depth": "1.5px",

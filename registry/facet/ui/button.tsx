@@ -31,11 +31,6 @@
  * A card face with only an ember label or rim read as an outline painted on
  * a raised key.
  *
- * The colored tiles, default and destructive, take their lit facets from
- * `--bevel-top-solid` and `--bevel-left-solid`: in light mode the page's
- * lit facets are opaque white, which on crimson or vermilion read as a
- * white cap rather than the face catching the light.
- *
  * An invalid tile rings itself in destructive and paints its ledge the same
  * color: the ledge is drawn over the ring's lower edge, so a ring alone read
  * as three-sided.
@@ -51,7 +46,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel-left:var(--bevel-left-solid)] [--bevel-top:var(--bevel-top-solid)] hover:bg-(--primary-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) disabled:bg-transparent aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) data-disabled:bg-transparent",
+          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] hover:bg-(--primary-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) disabled:bg-transparent aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) data-disabled:bg-transparent",
         outline:
           "bevel bg-card text-card-foreground [--bevel:var(--bevel-sm)] hover:bg-(--card-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) disabled:bg-transparent aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) data-disabled:bg-transparent",
         secondary:
@@ -59,7 +54,7 @@ const buttonVariants = cva(
         ghost:
           "before:pointer-events-none before:absolute before:inset-0 before:border-[length:var(--bevel,0px)] before:border-transparent before:content-[''] before:[transition:inherit] hover:bg-accent/50 active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-px aria-expanded:bevel-inset aria-expanded:translate-y-px",
         destructive:
-          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)] [--bevel-left:var(--bevel-left-solid)] [--bevel-top:var(--bevel-top-solid)] hover:bg-(--destructive-fill-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) disabled:bg-transparent aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) data-disabled:bg-transparent",
+          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)] hover:bg-(--destructive-fill-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) disabled:bg-transparent aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) data-disabled:bg-transparent",
         link: "text-sm font-medium tracking-normal text-foreground normal-case underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px",
       },
       size: {
