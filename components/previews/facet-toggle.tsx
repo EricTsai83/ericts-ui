@@ -1,25 +1,36 @@
 "use client";
 
-import { Bookmark, Mic, Repeat } from "lucide-react";
+import { Headphones, Metronome, Repeat } from "lucide-react";
 
 import { Toggle } from "@/registry/facet/ui/toggle";
 
 export default function Preview() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
-      <Toggle variant="outline" defaultPressed aria-label="Loop">
-        <Repeat aria-hidden="true" />
-      </Toggle>
-      <Toggle variant="outline" aria-label="Monitor input">
-        <Mic aria-hidden="true" />
-      </Toggle>
-      <Toggle>
-        <Bookmark data-icon="inline-start" aria-hidden="true" />
-        Saved
-      </Toggle>
-      <Toggle variant="outline" disabled>
-        Disabled
-      </Toggle>
+    <div className="bevel-panel relative flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 bg-card p-3 text-sm">
+      <div className="grid gap-0.5">
+        <span className="font-mono text-base tabular-nums">01:23.4</span>
+        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+          92 BPM · 4/4
+        </span>
+      </div>
+      <div
+        role="group"
+        aria-label="Transport"
+        className="ms-auto flex items-center gap-2"
+      >
+        <Toggle variant="outline" defaultPressed>
+          <Repeat data-icon="inline-start" aria-hidden="true" />
+          Loop
+        </Toggle>
+        <Toggle variant="outline">
+          <Metronome data-icon="inline-start" aria-hidden="true" />
+          Click
+        </Toggle>
+        <Toggle variant="outline">
+          <Headphones data-icon="inline-start" aria-hidden="true" />
+          Monitor
+        </Toggle>
+      </div>
     </div>
   );
 }

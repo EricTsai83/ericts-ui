@@ -1,0 +1,268 @@
+import type { ComponentProps, ReactNode } from "react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import {
+  AnnotatedRows,
+  Specimen,
+  SpecimenRow,
+  SpecimenSheet,
+} from "@/components/facet-specimens/specimen";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/facet/ui/select";
+
+const rates = [
+  { value: "44.1", label: "44.1 kHz" },
+  { value: "48", label: "48 kHz" },
+  { value: "96", label: "96 kHz" },
+];
+
+/*
+ * Facet Select's recipes, frozen in place: the classes of its trigger and
+ * list parts, with the popup's positioning and enter/exit motion left out.
+ * The parts' own data attributes (`data-popup-open`, `data-highlighted`,
+ * `data-disabled`) turn on their styles.
+ */
+const trigger =
+  "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition duration-100 ease-out outline-none select-none hover:bg-(--card-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-1 aria-invalid:outline-offset-0 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-placeholder:text-muted-foreground data-disabled:pointer-events-none data-disabled:bg-transparent data-disabled:text-muted-foreground data-disabled:outline-1 data-disabled:-outline-offset-1 data-disabled:outline-border data-disabled:outline-solid data-disabled:before:hidden data-popup-open:bevel-inset data-popup-open:translate-y-(--bevel-depth) data-[size=default]:h-8 data-[size=sm]:h-7 data-[size=sm]:[--bevel:var(--bevel-sm)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+const content =
+  "bevel-panel relative isolate min-w-36 overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md dark:shadow-lg";
+const group = "scroll-my-1 p-1";
+const label =
+  "px-1.5 py-1 font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase";
+const item =
+  "relative flex w-full cursor-default items-center gap-1.5 rounded-none py-1.5 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2";
+const separator = "pointer-events-none -mx-1 my-1 h-0.5 bevel-groove";
+
+function RateSelect({
+  defaultValue = "48",
+  disabled,
+  ...props
+}: ComponentProps<typeof SelectTrigger> & { defaultValue?: string | null }) {
+  return (
+    <Select items={rates} defaultValue={defaultValue} disabled={disabled}>
+      <SelectTrigger aria-label="Sample rate" {...props}>
+        <SelectValue placeholder="Sample rate" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          <SelectLabel>Sample rate</SelectLabel>
+          {rates.slice(0, 2).map((rate) => (
+            <SelectItem key={rate.value} value={rate.value}>
+              {rate.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+        <SelectSeparator />
+        <SelectGroup>
+          <SelectLabel>High resolution</SelectLabel>
+          <SelectItem value={rates[2].value}>{rates[2].label}</SelectItem>
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+
+/** A trigger frozen open: it sinks onto its ledge, like a pressed Button. */
+function OpenTrigger() {
+  return (
+    <div
+      data-slot="select-trigger"
+      data-size="default"
+      data-popup-open=""
+      className={cn(trigger, "w-44")}
+    >
+      <span data-slot="select-value" className="flex flex-1 text-left">
+        48 kHz
+      </span>
+      <ChevronDownIcon
+        aria-hidden="true"
+        className="pointer-events-none size-4 text-muted-foreground"
+      />
+    </div>
+  );
+}
+
+function List({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div data-slot="select-content" className={cn(content, className)}>
+      {children}
+    </div>
+  );
+}
+
+function Item({
+  selected = false,
+  highlighted = false,
+  disabled = false,
+  marksTrigger = false,
+  children,
+}: {
+  selected?: boolean;
+  highlighted?: boolean;
+  disabled?: boolean;
+  /** Outline where the hidden trigger sits, edge to edge of the list. */
+  marksTrigger?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      data-slot="select-item"
+      data-highlighted={highlighted ? "" : undefined}
+      data-disabled={disabled ? "" : undefined}
+      className={item}
+    >
+      <span className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
+        {children}
+      </span>
+      {marksTrigger ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-1 inset-y-0 outline-1 -outline-offset-1 outline-muted-foreground outline-dashed"
+        />
+      ) : null}
+      {selected ? (
+        <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center text-current">
+          <CheckIcon aria-hidden="true" strokeWidth={2.5} />
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The list as it opens: the chosen rate checked and highlighted. Opened
+ * over its trigger, `marksTrigger` draws a dashed box where the covered
+ * trigger sits, so the value's alignment shows.
+ */
+function RateList({ marksTrigger = false }: { marksTrigger?: boolean }) {
+  return (
+    <List className="w-44">
+      <div className={group}>
+        <div className={label}>Sample rate</div>
+        <Item>44.1 kHz</Item>
+        <Item selected highlighted marksTrigger={marksTrigger}>
+          48 kHz
+        </Item>
+      </div>
+      <div className={separator} />
+      <div className={group}>
+        <div className={label}>High resolution</div>
+        <Item>96 kHz</Item>
+      </div>
+    </List>
+  );
+}
+
+export default function SelectSpecimens() {
+  return (
+    <SpecimenSheet>
+      <SpecimenRow
+        title="Trigger"
+        description="A card-faced tile that sinks onto its ledge while its list is open."
+      >
+        <Specimen label="placeholder">
+          <RateSelect defaultValue={null} className="w-44" />
+        </Specimen>
+        <Specimen label="rest">
+          <RateSelect className="w-44" />
+        </Specimen>
+        <Specimen label="hover" forced>
+          <RateSelect className="w-44 bg-(--card-hover)" />
+        </Specimen>
+        <Specimen label="open" forced>
+          <OpenTrigger />
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="Focus & availability"
+        description="Focus rings the tile 2px off its edge; disabled lies flat; invalid repaints the edge and ledge in destructive."
+      >
+        <Specimen label="focus-visible" forced>
+          <RateSelect className="w-44 outline-2 outline-offset-2 outline-ring outline-solid" />
+        </Specimen>
+        <Specimen label="disabled">
+          <RateSelect disabled className="w-44" />
+        </Specimen>
+        <Specimen label="aria-invalid">
+          <RateSelect aria-invalid="true" className="w-44" />
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="Sizes"
+        align="end"
+        description="Small narrows the facets, as on Facet Button."
+      >
+        <Specimen label="sm · 28px">
+          <RateSelect size="sm" className="w-44" />
+        </Specimen>
+        <Specimen label="default · 32px">
+          <RateSelect className="w-44" />
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="List"
+        className="gap-x-12"
+        description="It opens over the trigger, the chosen option laid on the value; off that, it drops 4px below."
+      >
+        <Specimen
+          captionTop
+          label="over trigger · dashed: covered trigger"
+          forced
+        >
+          <RateList marksTrigger />
+        </Specimen>
+        <Specimen captionTop label="below trigger" forced>
+          <OpenSelect />
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="Items"
+        description="The highlighted option takes the accent; the chosen one carries a check."
+      >
+        <AnnotatedRows
+          tileClassName={content}
+          rowsClassName="w-44"
+          rows={[
+            { label: "rest", node: <Item>32 kHz</Item> },
+            { label: "highlighted", node: <Item highlighted>44.1 kHz</Item> },
+            { label: "selected", node: <Item selected>48 kHz</Item> },
+            {
+              label: "selected · highlighted",
+              node: (
+                <Item selected highlighted>
+                  88.2 kHz
+                </Item>
+              ),
+            },
+            { label: "disabled", node: <Item disabled>192 kHz</Item> },
+          ]}
+        />
+      </SpecimenRow>
+    </SpecimenSheet>
+  );
+}
+
+/** The rate select, frozen open with its list dropped below the trigger. */
+export function OpenSelect() {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <OpenTrigger />
+      <RateList />
+    </div>
+  );
+}

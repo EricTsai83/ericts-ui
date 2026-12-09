@@ -1,0 +1,131 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { Share2Icon } from "lucide-react";
+
+import {
+  Specimen,
+  SpecimenRow,
+  SpecimenSheet,
+} from "@/components/facet-specimens/specimen";
+import { Button } from "@/registry/facet/ui/button";
+import { Input } from "@/registry/facet/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/registry/facet/ui/popover";
+
+/**
+ * Facet Popover's popup recipe, frozen in place: the classes of
+ * `PopoverContent` without its positioning and enter/exit motion.
+ */
+const surface =
+  "bevel-panel relative flex w-72 flex-col gap-2.5 rounded-none bg-popover p-3 text-sm text-popover-foreground shadow-md dark:shadow-lg outline-hidden";
+
+function Surface({ children }: { children: ReactNode }) {
+  return (
+    <div data-slot="popover-content" className={surface}>
+      {children}
+    </div>
+  );
+}
+
+/** `PopoverHeader`, with the title and description its parts would render. */
+function Header() {
+  return (
+    <PopoverHeader>
+      <div className="font-medium">Share “Night drive”</div>
+      <div className="leading-normal text-muted-foreground">
+        Anyone with the link can listen.
+      </div>
+    </PopoverHeader>
+  );
+}
+
+function LinkField() {
+  return (
+    <div className="flex gap-2">
+      <Input
+        readOnly
+        defaultValue="studio.fm/t/night-drive"
+        aria-label="Share link"
+      />
+      <Button>Copy</Button>
+    </div>
+  );
+}
+
+function TriggerLabel() {
+  return (
+    <>
+      <Share2Icon data-icon="inline-start" aria-hidden="true" />
+      Share take
+    </>
+  );
+}
+
+export default function PopoverSpecimens() {
+  return (
+    <SpecimenSheet>
+      <SpecimenRow
+        title="States"
+        description="Open, the trigger stays pressed and the tile grows from it, 6px below."
+      >
+        <Specimen captionTop label="closed">
+          <Popover>
+            <PopoverTrigger render={<Button variant="outline" />}>
+              <TriggerLabel />
+            </PopoverTrigger>
+            <PopoverContent>
+              <PopoverHeader>
+                <PopoverTitle>Share “Night drive”</PopoverTitle>
+                <PopoverDescription>
+                  Anyone with the link can listen.
+                </PopoverDescription>
+              </PopoverHeader>
+              <LinkField />
+            </PopoverContent>
+          </Popover>
+        </Specimen>
+        <Specimen captionTop label="open" forced>
+          <OpenPopover />
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="Content"
+        description="A raised tile with a drop shadow; parts stack 10px apart."
+      >
+        <Specimen label="popover-header" forced>
+          <Surface>
+            <Header />
+          </Surface>
+        </Specimen>
+        <Specimen label="header · field" forced>
+          <Surface>
+            <Header />
+            <LinkField />
+          </Surface>
+        </Specimen>
+      </SpecimenRow>
+    </SpecimenSheet>
+  );
+}
+
+/** The demo's popover, frozen open under its pressed trigger. */
+export function OpenPopover() {
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <Button variant="outline" aria-expanded="true">
+        <TriggerLabel />
+      </Button>
+      <Surface>
+        <Header />
+        <LinkField />
+      </Surface>
+    </div>
+  );
+}

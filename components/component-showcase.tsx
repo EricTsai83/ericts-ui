@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Atom, Maximize2, Terminal } from "lucide-react";
 
@@ -20,6 +20,7 @@ import { useRegistryBrowseOrder } from "@/lib/use-registry-browse-order";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FacetSummary } from "@/components/facet-summary";
 import {
   PreviewViewportFrame,
   type PreviewDeviceId,
@@ -32,6 +33,14 @@ import {
 } from "@/components/registry-preview";
 import { CodeSnippet, InlineCode } from "@/components/registry-prose";
 import { CopyButton } from "@/registry/base/ui/copy-button";
+import {
+  Button as FacetButton,
+  buttonVariants as facetButtonVariants,
+} from "@/registry/facet/ui/button";
+import {
+  TabsList as FacetTabsList,
+  TabsTrigger as FacetTabsTrigger,
+} from "@/registry/facet/ui/tabs";
 
 export type ComponentCodeLanguage = "css" | "ts" | "tsx";
 
@@ -70,6 +79,10 @@ type ComponentShowcaseProps = {
   replacesShadcnFile?: boolean;
   /** Themes the install command names before the item, so their values apply. */
   installWith?: string[];
+  /** Set between the preview and the installation, e.g. a specimen sheet. */
+  specimens?: ReactNode;
+  /** Extra classes for the demo's stage, for a demo that needs more room. */
+  stageClassName?: string;
 };
 
 export function ComponentShowcase({
@@ -87,6 +100,8 @@ export function ComponentShowcase({
   style = defaultRegistryStyle,
   replacesShadcnFile = false,
   installWith = [],
+  specimens,
+  stageClassName,
 }: ComponentShowcaseProps) {
   const browseOrder = useRegistryBrowseOrder();
   const fullscreenHref = sourceFullscreenHref
@@ -121,6 +136,7 @@ export function ComponentShowcase({
           cssVariables={cssVariables}
           replacesShadcnFile={replacesShadcnFile}
           installWith={installWith}
+          style={style}
         />
       </div>
     );
@@ -134,7 +150,9 @@ export function ComponentShowcase({
         fullscreenHref={fullscreenHref}
         previewDevice={previewDevice}
         style={style}
+        stageClassName={stageClassName}
       />
+      {specimens}
       <RegistryGuide name={name} snippets={guideSnippets} />
       <InstallationPanel
         name={name}
@@ -150,6 +168,7 @@ export function ComponentShowcase({
         cssVariables={cssVariables}
         replacesShadcnFile={replacesShadcnFile}
         installWith={installWith}
+        style={style}
       />
     </div>
   );
@@ -351,12 +370,14 @@ function ComponentPreviewCard({
   fullscreenHref,
   previewDevice,
   style,
+  stageClassName,
 }: {
   name: string;
   codeVariants: ComponentCodeVariant[];
   fullscreenHref?: string;
   previewDevice?: PreviewDeviceId;
   style: RegistryStyle;
+  stageClassName?: string;
 }) {
   const surfaces = registryStyleSurfaces[style];
   const variants: ComponentCodeVariant[] =
@@ -415,7 +436,8 @@ function ComponentPreviewCard({
               // A framed preview brings its own canvas — surface, height and
               // padding — so the card hands it the full width and stays out of
               // the way. Anything else keeps the card's own centered well.
-              previewDevice ? "" : "min-h-[288px] p-4 sm:p-10",
+              previewDevice ? "" : surfaces.stageSize,
+              stageClassName,
             )}
           >
             <PreviewCornerSlotProvider
@@ -462,7 +484,7 @@ function ComponentPreviewCard({
                 value={variant.value}
                 className="min-w-0"
               >
-                <CodeFileTabs files={variant.files} />
+                <CodeFileTabs files={variant.files} style={style} />
               </TabsContent>
             ))}
           </div>
@@ -528,7 +550,14 @@ function PreviewFullscreenAction({ href }: { href?: string }) {
   );
 }
 
-function CodeFileTabs({ files }: { files: ComponentCodeFile[] }) {
+function CodeFileTabs({
+  files,
+  style = defaultRegistryStyle,
+}: {
+  files: ComponentCodeFile[];
+  style?: RegistryStyle;
+}) {
+  const surfaces = registryStyleSurfaces[style];
   const resolvedFiles = useMemo<ComponentCodeFile[]>(
     () =>
       files.length > 0
@@ -537,9 +566,68 @@ function CodeFileTabs({ files }: { files: ComponentCodeFile[] }) {
     [files],
   );
   const [activeFile, setActiveFile] = useState(resolvedFiles[0].name);
+  const [isBarOpen, setIsBarOpen] = useState(false);
+  // Opening the bar replaces the button that was pressed, so focus moves to
+  // the file tab that stands in its place rather than falling to the body.
+  const shouldFocusTabRef = useRef(false);
+  const focusOpenedTab = (node: HTMLDivElement | null) => {
+    if (node && shouldFocusTabRef.current) {
+      shouldFocusTabRef.current = false;
+      node
+        .querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+        ?.focus();
+    }
+  };
   const activeFileValue = resolvedFiles.some((file) => file.name === activeFile)
     ? activeFile
     : resolvedFiles[0].name;
+
+  // Folded to one bar, the source shows only what opening it would show:
+  // the files and their length. Opened, it is the tabs and the full source.
+  if (surfaces.collapsedCode === "bar" && !isBarOpen) {
+    const lineCount = resolvedFiles.reduce(
+      (total, file) => total + file.source.trimEnd().split("\n").length,
+      0,
+    );
+
+    return (
+      <div className="flex min-h-14 items-center justify-between gap-4 px-4">
+        <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+          <FileTypeIcon
+            language={resolvedFiles[0].language}
+            className={surfaces.fileIcon}
+          />
+          <span className="truncate font-medium text-foreground">
+            {resolvedFiles.map((file) => file.name).join(", ")}
+          </span>
+          <span className="shrink-0 font-mono">{lineCount} lines</span>
+        </p>
+        {/* Install sits beside View code, so the way from the demo to the
+            component in a project is one step from the preview rather than
+            past the whole specimen sheet. A plain anchor, so the jump lands
+            in the same task as the click. */}
+        <div className="flex shrink-0 items-center gap-2">
+          <a
+            href="#installation"
+            className={facetButtonVariants({ variant: "ghost", size: "sm" })}
+          >
+            Install
+          </a>
+          <FacetButton
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              shouldFocusTabRef.current = true;
+              setIsBarOpen(true);
+            }}
+          >
+            View code
+          </FacetButton>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <Tabs
@@ -551,7 +639,10 @@ function CodeFileTabs({ files }: { files: ComponentCodeFile[] }) {
       }}
       className="min-w-0 gap-0"
     >
-      <div className="flex min-h-10 max-w-full min-w-0 items-end border-b bg-muted/60">
+      <div
+        ref={focusOpenedTab}
+        className="flex min-h-10 max-w-full min-w-0 items-end border-b bg-muted/60"
+      >
         <TabsList
           aria-label={
             resolvedFiles.length > 1 ? "Code files" : "Current code file"
@@ -574,7 +665,10 @@ function CodeFileTabs({ files }: { files: ComponentCodeFile[] }) {
                 {isActive && hasPreviousFile ? (
                   <FileTabSeparator side="left" />
                 ) : null}
-                <FileTypeIcon language={file.language} />
+                <FileTypeIcon
+                  language={file.language}
+                  className={surfaces.fileIcon}
+                />
                 <span className="min-w-0 flex-1 truncate text-left">
                   {file.name}
                 </span>
@@ -588,7 +682,10 @@ function CodeFileTabs({ files }: { files: ComponentCodeFile[] }) {
       </div>
       {resolvedFiles.map((file) => (
         <TabsContent key={file.name} value={file.name} className="min-w-0">
-          <CodeFileBlock file={file} />
+          <CodeFileBlock
+            file={file}
+            defaultVisible={surfaces.collapsedCode === "bar"}
+          />
         </TabsContent>
       ))}
     </Tabs>
@@ -608,13 +705,22 @@ function FileTabSeparator({ side }: { side: "left" | "right" }) {
   );
 }
 
-function FileTypeIcon({ language }: { language: ComponentCodeLanguage }) {
+function FileTypeIcon({
+  language,
+  className,
+}: {
+  language: ComponentCodeLanguage;
+  className: string;
+}) {
   if (language === "css") {
     return (
       <span
         data-icon="inline-start"
         aria-hidden="true"
-        className="w-4 shrink-0 text-center font-mono text-sm leading-none font-semibold text-sky-500"
+        className={cn(
+          "w-4 shrink-0 text-center font-mono text-sm leading-none font-semibold",
+          className,
+        )}
       >
         #
       </span>
@@ -623,11 +729,7 @@ function FileTypeIcon({ language }: { language: ComponentCodeLanguage }) {
 
   if (language === "tsx") {
     return (
-      <Atom
-        data-icon="inline-start"
-        aria-hidden="true"
-        className="text-sky-500"
-      />
+      <Atom data-icon="inline-start" aria-hidden="true" className={className} />
     );
   }
 
@@ -636,7 +738,10 @@ function FileTypeIcon({ language }: { language: ComponentCodeLanguage }) {
       <span
         data-icon="inline-start"
         aria-hidden="true"
-        className="w-4 shrink-0 text-center font-mono text-sm leading-none font-semibold text-sky-500"
+        className={cn(
+          "w-4 shrink-0 text-center font-mono text-sm leading-none font-semibold",
+          className,
+        )}
       >
         ts
       </span>
@@ -646,8 +751,15 @@ function FileTypeIcon({ language }: { language: ComponentCodeLanguage }) {
   return null;
 }
 
-function CodeFileBlock({ file }: { file: ComponentCodeFile }) {
-  const [isCodeVisible, setIsCodeVisible] = useState(false);
+function CodeFileBlock({
+  file,
+  defaultVisible = false,
+}: {
+  file: ComponentCodeFile;
+  /** Open from the start, for source already opened from a folded bar. */
+  defaultVisible?: boolean;
+}) {
+  const [isCodeVisible, setIsCodeVisible] = useState(defaultVisible);
   const code = useMemo(() => file.source.trimEnd(), [file.source]);
 
   return (
@@ -701,6 +813,7 @@ function InstallationPanel({
   cssVariables,
   replacesShadcnFile,
   installWith,
+  style = defaultRegistryStyle,
 }: {
   name: string;
   targetPath: string;
@@ -713,12 +826,44 @@ function InstallationPanel({
   cssVariables?: ComponentCodeFile;
   replacesShadcnFile: boolean;
   installWith: string[];
+  style?: RegistryStyle;
 }) {
   return (
-    <section className="flex min-w-0 flex-col gap-5">
+    <section
+      id="installation"
+      className="flex min-w-0 scroll-mt-14 flex-col gap-5"
+    >
       <div className="flex max-w-3xl flex-col gap-2">
-        <h2 className="text-2xl font-semibold tracking-tight">Installation</h2>
-        {replacesShadcnFile ? (
+        {/* On a Facet page it is one more section of the sheet above it,
+            so it takes the sheet's heading size rather than a louder one. */}
+        <h2
+          className={cn(
+            "font-semibold tracking-tight",
+            style === "facet" ? "text-xl" : "text-2xl",
+          )}
+        >
+          Installation
+        </h2>
+        {replacesShadcnFile && style === "facet" ? (
+          <>
+            <p className="facet-prose max-w-[68ch] text-sm leading-6 text-pretty text-muted-foreground">
+              Installs over <code className="font-mono">{targetPath}</code> and
+              keeps its exports, so everything that imports it changes with no
+              edits.
+            </p>
+            <details className="group facet-prose mt-2 mb-2 max-w-[68ch] text-sm leading-6 text-muted-foreground">
+              <FacetSummary>Before you run it</FacetSummary>
+              <p className="mt-2 text-pretty">
+                It is built on Base UI, so the project needs a Base UI shadcn
+                style, one whose name starts with{" "}
+                <code className="font-mono">base-</code>. Edits made to the
+                replaced files are lost, so commit first; add{" "}
+                <code className="font-mono">--dry-run</code> to list the files
+                it will replace.
+              </p>
+            </details>
+          </>
+        ) : replacesShadcnFile ? (
           <p className="text-sm leading-6 text-foreground">
             The command replaces shadcn&apos;s{" "}
             <code className="font-mono">{targetPath}</code> and keeps its
@@ -739,24 +884,40 @@ function InstallationPanel({
         ) : null}
       </div>
       <Tabs defaultValue="command" className="min-w-0 gap-5">
-        <TabsList
-          variant="line"
-          aria-label="Installation options"
-          className="h-10 w-full justify-start gap-6 rounded-none border-b bg-transparent p-0 group-data-horizontal/tabs:h-10"
-        >
-          <TabsTrigger value="command" className="h-10 flex-none px-0 py-0">
-            Command
-          </TabsTrigger>
-          <TabsTrigger value="manual" className="h-10 flex-none px-0 py-0">
-            Manual
-          </TabsTrigger>
-        </TabsList>
+        {style === "facet" ? (
+          // Facet's own Tabs in the sunk track with the raised tile, so the
+          // page's controls are cut like the component it documents, and the
+          // choice reads as a level above the package-manager line tabs in
+          // the command well under it.
+          <FacetTabsList aria-label="Installation options">
+            <FacetTabsTrigger value="command" className="px-3">
+              Command
+            </FacetTabsTrigger>
+            <FacetTabsTrigger value="manual" className="px-3">
+              Manual
+            </FacetTabsTrigger>
+          </FacetTabsList>
+        ) : (
+          <TabsList
+            variant="line"
+            aria-label="Installation options"
+            className="h-10 w-full justify-start gap-6 rounded-none border-b bg-transparent p-0 group-data-horizontal/tabs:h-10"
+          >
+            <TabsTrigger value="command" className="h-10 flex-none px-0 py-0">
+              Command
+            </TabsTrigger>
+            <TabsTrigger value="manual" className="h-10 flex-none px-0 py-0">
+              Manual
+            </TabsTrigger>
+          </TabsList>
+        )}
         <TabsContent value="command" className="min-w-0">
           <div className="flex min-w-0 flex-col gap-3">
             <RegistryInstallCommand
               name={name}
               installWith={installWith}
               overwrite={replacesShadcnFile}
+              appearance={style === "facet" ? "facet" : "default"}
             />
             {hasCssOnlyVariant ? <CssOnlyCommandNote /> : null}
           </div>

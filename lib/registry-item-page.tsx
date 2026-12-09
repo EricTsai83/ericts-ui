@@ -33,11 +33,25 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ComponentShowcase } from "@/components/component-showcase";
+import { FacetPageLinks } from "@/components/facet-page-links";
+import { facetSpecimens } from "@/components/facet-specimens";
 import {
   framedGutterClassName,
   FramedPageHeader,
   PagePager,
 } from "@/components/framed-page";
+
+/**
+ * Facet stages whose live popup opens downward. A demo set beside its popup
+ * frozen open hangs from the top of the stage, so the live popup opens into
+ * the room the frozen one already takes; the popover, shown alone, hangs from
+ * the top of a stage tall enough to hold it open clear of the code bar.
+ */
+const facetOverlayStages: Partial<Record<string, string>> = {
+  "facet-dropdown-menu": "items-start",
+  "facet-popover": "min-h-80 items-start",
+  "facet-select": "items-start",
+};
 
 type RegistryItemPageOptions = {
   name: string;
@@ -129,6 +143,8 @@ export async function RegistryItemPage({
     </>
   );
 
+  const Specimens = style === "facet" ? facetSpecimens[item.name] : undefined;
+
   const showcase = (
     <ComponentShowcase
       name={item.name}
@@ -145,6 +161,18 @@ export async function RegistryItemPage({
       fullscreenHref={displayItem?.viewHref || undefined}
       previewDevice={displayItem?.resizable}
       style={style}
+      stageClassName={
+        style === "facet" ? facetOverlayStages[item.name] : undefined
+      }
+      specimens={
+        // The sheet is ruled edge to edge, so it steps out of the band's
+        // gutter and draws its own.
+        Specimens ? (
+          <div className="-mx-4 border-t sm:-mx-8 lg:-mx-12 [&>section]:border-b">
+            <Specimens />
+          </div>
+        ) : undefined
+      }
     />
   );
 
@@ -161,6 +189,7 @@ export async function RegistryItemPage({
           description={item.description}
         >
           {details}
+          {Specimens ? <FacetPageLinks /> : null}
         </FramedPageHeader>
         <div
           className={cn(

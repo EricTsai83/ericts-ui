@@ -1,0 +1,99 @@
+import { ArrowRight, Download, Plus } from "lucide-react";
+
+import {
+  Specimen,
+  SpecimenRow,
+  SpecimenSheet,
+} from "@/components/facet-specimens/specimen";
+import { Button } from "@/registry/facet/ui/button";
+
+const variants = [
+  "default",
+  "secondary",
+  "outline",
+  "ghost",
+  "destructive",
+  "link",
+] as const;
+
+export default function ButtonSpecimens() {
+  return (
+    <SpecimenSheet>
+      <SpecimenRow
+        title="Variants"
+        description="Solid variants stand on a ledge, outline on narrower facets; ghost and link stay flat until pressed."
+      >
+        {variants.map((variant) => (
+          <Specimen key={variant} label={variant}>
+            <Button variant={variant}>
+              {variant === "link" ? "Read more" : "Export"}
+            </Button>
+          </Specimen>
+        ))}
+      </SpecimenRow>
+      <SpecimenRow
+        title="Sizes"
+        align="end"
+        description="Small sizes narrow the facets so a short tile is not all frame."
+      >
+        <Specimen label="xs · 24px">
+          <Button size="xs" variant="outline">
+            Export
+          </Button>
+        </Specimen>
+        <Specimen label="sm · 28px">
+          <Button size="sm" variant="outline">
+            Export
+          </Button>
+        </Specimen>
+        <Specimen label="default · 32px">
+          <Button variant="outline">Export</Button>
+        </Specimen>
+        <Specimen label="lg · 36px">
+          <Button size="lg" variant="outline">
+            Export
+          </Button>
+        </Specimen>
+        <Specimen label="icon">
+          <Button size="icon" variant="outline" aria-label="Add">
+            <Plus aria-hidden="true" />
+          </Button>
+        </Specimen>
+        <Specimen label="with icons">
+          <Button>
+            <Download data-icon="inline-start" aria-hidden="true" />
+            Export
+            <ArrowRight data-icon="inline-end" aria-hidden="true" />
+          </Button>
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="States"
+        description="A press is a change of height, never of color."
+      >
+        <Specimen label="rest">
+          <Button>Export</Button>
+        </Specimen>
+        <Specimen label="hover" forced>
+          <Button className="bg-(--primary-hover)">Export</Button>
+        </Specimen>
+        <Specimen label="pressed" forced>
+          <Button aria-expanded="true">Export</Button>
+        </Specimen>
+        <Specimen label="focus-visible" forced>
+          <Button className="outline-2 outline-offset-2 outline-ring outline-solid">
+            Export
+          </Button>
+        </Specimen>
+        <Specimen label="disabled">
+          <Button disabled>Export</Button>
+        </Specimen>
+        <Specimen label="invalid · outline">
+          <Button variant="outline" aria-invalid="true">
+            Export
+          </Button>
+        </Specimen>
+      </SpecimenRow>
+    </SpecimenSheet>
+  );
+}

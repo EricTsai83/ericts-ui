@@ -1,38 +1,25 @@
-import { ArrowRight, Download, Plus, Trash2 } from "lucide-react";
+import { Download } from "lucide-react";
 
 import { Button } from "@/registry/facet/ui/button";
 
 export default function Preview() {
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="bevel-panel relative grid w-full max-w-sm gap-4 bg-card p-4 text-sm">
+      <div className="grid gap-1">
+        <p className="font-medium">Bounce “Night drive”</p>
+        <p className="font-mono text-muted-foreground tabular-nums">
+          WAV · 48 kHz · 24-bit · 41.2 MB
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="ghost">Discard</Button>
+        <Button variant="outline" className="ms-auto">
+          Preview
+        </Button>
         <Button>
           <Download data-icon="inline-start" aria-hidden="true" />
           Export
         </Button>
-        <Button variant="secondary">Settings</Button>
-        <Button variant="outline">Share</Button>
-        <Button variant="ghost">Cancel</Button>
-        <Button variant="destructive">
-          <Trash2 data-icon="inline-start" aria-hidden="true" />
-          Delete
-        </Button>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <Button size="xs" variant="outline">
-          Extra small
-        </Button>
-        <Button size="sm" variant="outline">
-          Small
-        </Button>
-        <Button size="lg">
-          Continue
-          <ArrowRight data-icon="inline-end" aria-hidden="true" />
-        </Button>
-        <Button size="icon" variant="outline" aria-label="Add">
-          <Plus aria-hidden="true" />
-        </Button>
-        <Button disabled>Disabled</Button>
       </div>
     </div>
   );

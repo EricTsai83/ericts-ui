@@ -1,8 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDownIcon, CopyIcon, PencilIcon, TrashIcon } from "lucide-react";
+import {
+  CopyIcon,
+  DownloadIcon,
+  EllipsisIcon,
+  PencilIcon,
+  RepeatIcon,
+  TrashIcon,
+} from "lucide-react";
 
+import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
+import { LeadPair } from "@/components/facet-specimens/lead-pair";
 import { Button } from "@/registry/facet/ui/button";
 import {
   DropdownMenu,
@@ -21,19 +30,32 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/facet/ui/dropdown-menu";
 
-export default function Preview() {
-  const [loop, setLoop] = useState(true);
+const takes = [
+  { name: "Take 7", length: "3:42", rate: "48 kHz" },
+  { name: "Take 6", length: "3:39", rate: "48 kHz" },
+  { name: "Take 5", length: "0:48", rate: "44.1 kHz" },
+];
+
+function TakeMenu({ name }: { name: string }) {
+  const [loop, setLoop] = useState(false);
   const [format, setFormat] = useState("flac");
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Take options
-        <ChevronDownIcon data-icon="inline-end" aria-hidden="true" />
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Options for ${name}`}
+          />
+        }
+      >
+        <EllipsisIcon aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-52">
+      <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Night drive</DropdownMenuLabel>
+          <DropdownMenuLabel>{name}</DropdownMenuLabel>
           <DropdownMenuItem>
             <PencilIcon aria-hidden="true" />
             Rename
@@ -45,7 +67,10 @@ export default function Preview() {
             <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger>Export as</DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger>
+              <DownloadIcon aria-hidden="true" />
+              Export as
+            </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuRadioGroup value={format} onValueChange={setFormat}>
                 <DropdownMenuRadioItem value="wav">WAV</DropdownMenuRadioItem>
@@ -57,6 +82,7 @@ export default function Preview() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuCheckboxItem checked={loop} onCheckedChange={setLoop}>
+          <RepeatIcon aria-hidden="true" />
           Loop playback
         </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
@@ -68,4 +94,26 @@ export default function Preview() {
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+function Scene() {
+  return (
+    <ul className="bevel-panel relative grid w-full max-w-sm bg-card p-2 text-sm">
+      {takes.map((take) => (
+        <li key={take.name} className="flex items-center gap-3 py-1 ps-2">
+          <span className="font-medium">{take.name}</span>
+          <span className="font-mono text-muted-foreground tabular-nums">
+            {take.length} · {take.rate}
+          </span>
+          <span className="ms-auto">
+            <TakeMenu name={take.name} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Preview() {
+  return <LeadPair live={<Scene />} open={<OpenDropdownMenu />} />;
 }

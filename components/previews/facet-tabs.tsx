@@ -7,40 +7,54 @@ import {
   TabsTrigger,
 } from "@/registry/facet/ui/tabs";
 
-const ranges = [
-  { value: "day", label: "Day", summary: "Twelve takes recorded today." },
-  { value: "week", label: "Week", summary: "Forty-one takes this week." },
-  { value: "month", label: "Month", summary: "A hundred and six this month." },
+const takes = [
+  { name: "Take 7", length: "3:42" },
+  { name: "Take 6", length: "3:39" },
+  { name: "Take 5", length: "0:48" },
+];
+
+const mix = [
+  ["Loudness", "-14 LUFS"],
+  ["Peak", "-1.0 dBTP"],
+  ["Bounced", "2h ago"],
 ];
 
 export default function Preview() {
   return (
-    <div className="flex flex-col items-center gap-6">
-      <Tabs defaultValue="day" className="items-center">
-        <TabsList aria-label="Range">
-          {ranges.map((range) => (
-            <TabsTrigger key={range.value} value={range.value}>
-              {range.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {ranges.map((range) => (
-          <TabsContent
-            key={range.value}
-            value={range.value}
-            className="text-sm text-muted-foreground"
-          >
-            {range.summary}
-          </TabsContent>
-        ))}
-      </Tabs>
-      <Tabs defaultValue="mix">
-        <TabsList variant="line" aria-label="Session view">
-          <TabsTrigger value="mix">Mix</TabsTrigger>
-          <TabsTrigger value="edit">Edit</TabsTrigger>
-          <TabsTrigger value="notes">Notes</TabsTrigger>
-        </TabsList>
-      </Tabs>
-    </div>
+    <Tabs defaultValue="takes" className="w-full max-w-xs gap-3">
+      <TabsList aria-label="Night drive" className="w-full">
+        <TabsTrigger value="takes">Takes</TabsTrigger>
+        <TabsTrigger value="mix">Mix</TabsTrigger>
+        <TabsTrigger value="notes">Notes</TabsTrigger>
+      </TabsList>
+      <div className="h-24">
+        <TabsContent value="takes">
+          <ul className="grid gap-2">
+            {takes.map((take) => (
+              <li key={take.name} className="flex justify-between gap-4">
+                <span className="font-medium">{take.name}</span>
+                <span className="font-mono text-muted-foreground tabular-nums">
+                  {take.length}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </TabsContent>
+        <TabsContent value="mix">
+          <dl className="grid gap-2">
+            {mix.map(([term, value]) => (
+              <div key={term} className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">{term}</dt>
+                <dd className="font-mono tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </TabsContent>
+        <TabsContent value="notes" className="text-muted-foreground">
+          Bring the vocal up in the second chorus and leave the room mics dry. —
+          Maya
+        </TabsContent>
+      </div>
+    </Tabs>
   );
 }

@@ -1,0 +1,137 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { BookmarkIcon } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import {
+  Specimen,
+  SpecimenRow,
+  SpecimenSheet,
+} from "@/components/facet-specimens/specimen";
+import { Button } from "@/registry/facet/ui/button";
+import { Kbd } from "@/registry/facet/ui/kbd";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/registry/facet/ui/tooltip";
+
+/**
+ * Facet Tooltip's popup recipe, frozen in place: the classes of
+ * `TooltipContent` without its positioning and enter/exit motion. Its
+ * `data-slot` lets a Kbd inside take its inverted face.
+ */
+const surface =
+  "bevel-panel relative w-fit rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden [--bevel:var(--bevel-sm)]";
+
+function Surface({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div data-slot="tooltip-content" className={cn(surface, className)}>
+      {children}
+    </div>
+  );
+}
+
+/** The trigger under the pointer, in its hover face, as it is while open. */
+function HoveredTrigger() {
+  return (
+    <Button variant="outline" size="icon" className="bg-(--card-hover)">
+      <BookmarkIcon aria-hidden="true" />
+    </Button>
+  );
+}
+
+/**
+ * A frozen tooltip on one side of its trigger, 6px off it (`sideOffset`).
+ * Each sits in the same 176×112 box with the trigger at its center and its
+ * caption centered under it, so the four triggers line up in four equal
+ * columns and only the tooltip moves.
+ */
+const sides = [
+  {
+    side: "top",
+    position: "bottom-[calc(50%+22px)] left-1/2 -translate-x-1/2",
+  },
+  { side: "right", position: "left-[calc(50%+22px)] top-1/2 -translate-y-1/2" },
+  {
+    side: "bottom",
+    position: "top-[calc(50%+22px)] left-1/2 -translate-x-1/2",
+  },
+  { side: "left", position: "right-[calc(50%+22px)] top-1/2 -translate-y-1/2" },
+] as const;
+
+export default function TooltipSpecimens() {
+  return (
+    <SpecimenSheet>
+      <SpecimenRow
+        title="Content"
+        description="A small inverted tile on the narrow facets; a keycap inside inverts with it."
+      >
+        <Specimen label="trigger">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label="Save take"
+                  />
+                }
+              >
+                <BookmarkIcon aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent>Save take</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </Specimen>
+        <Specimen label="label" forced>
+          <Surface>Save take</Surface>
+        </Specimen>
+        <Specimen label="with kbd" forced>
+          <Surface className="flex items-center gap-2">
+            Save take
+            <Kbd>S</Kbd>
+          </Surface>
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="Sides"
+        description="It opens on top by default and eases in from the side it opens on."
+        className="grid grid-cols-2 xl:grid-cols-4"
+      >
+        {sides.map(({ side, position }) => (
+          <Specimen key={side} label={side} forced className="items-center">
+            <div className="relative grid h-28 w-full min-w-44 place-items-center">
+              <HoveredTrigger />
+              <Surface className={cn("absolute whitespace-nowrap", position)}>
+                Save take
+              </Surface>
+            </div>
+          </Specimen>
+        ))}
+      </SpecimenRow>
+    </SpecimenSheet>
+  );
+}
+
+/** The tooltip, frozen open above its hovered trigger, with its keycap. */
+export function OpenTooltip() {
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <Surface className="flex items-center gap-2">
+        Save take
+        <Kbd>S</Kbd>
+      </Surface>
+      <HoveredTrigger />
+    </div>
+  );
+}
