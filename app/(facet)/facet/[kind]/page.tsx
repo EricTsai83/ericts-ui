@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowRight } from "lucide-react";
 
+import { facetType } from "@/lib/facet-type";
 import { getRegistryItem } from "@/lib/registry";
 import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
 import { getRegistryDisplayItems } from "@/lib/registry-display";
@@ -283,7 +284,12 @@ function FacetItemCell({
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
         {description ? (
-          <p className="facet-prose min-h-[2lh] max-w-[52ch] text-sm leading-relaxed text-pretty text-foreground/75">
+          <p
+            className={cn(
+              facetType.caption,
+              "min-h-[2lh] max-w-[52ch] text-foreground/75",
+            )}
+          >
             {description}
           </p>
         ) : null}

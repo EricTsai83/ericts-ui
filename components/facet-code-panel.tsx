@@ -1,0 +1,88 @@
+import type { ReactNode } from "react";
+import { FileCode } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import { CopyButton } from "@/registry/base/ui/copy-button";
+
+/**
+ * The one code well Facet's section draws, wherever code sits on a page: the
+ * install command, a usage snippet, a file to copy. One sunk well, a label on
+ * its top lip beside Copy, the code at 13.5px in the mono. It takes no input,
+ * so its edge is the hairline rather than a field's 3:1 edge, and a well this
+ * long takes the narrow facets so its cast stays a lip, not a slab. The parts
+ * are exported for a well whose top lip holds controls of its own.
+ */
+export const facetCodeWell = {
+  root: "relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-sm)] [--input:var(--border)]",
+  /** 44px, so the 28px Copy sits 8px from its top and bottom. */
+  header:
+    "flex h-11 items-center gap-2 border-b ps-4 pe-12 font-mono text-xs text-muted-foreground",
+  body: "px-4 py-3.5 font-mono text-[0.84375rem]/[1.6]",
+  copy: "absolute top-2 right-3 z-10 size-7",
+} as const;
+
+/**
+ * A labelled well of code with a Copy button. `highlighted` is the source
+ * already tokenized on the server, set without padding of its own; without
+ * it the source is set as plain text. Lines keep their indentation and
+ * scroll, and a phone, which hides the scrollbar until a drag, gets a fade
+ * at the end edge to say more runs on.
+ */
+export function FacetCodePanel({
+  label,
+  icon,
+  source,
+  highlighted,
+  copyLabel,
+  copyTitle = "Copy code",
+  maxHeightClassName,
+  className,
+}: {
+  label: ReactNode;
+  /** Before the label; a file icon unless given. */
+  icon?: ReactNode;
+  source: string;
+  highlighted?: ReactNode;
+  copyLabel: string;
+  copyTitle?: string;
+  maxHeightClassName?: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn(facetCodeWell.root, className)}>
+      <p className={facetCodeWell.header}>
+        {icon ?? <FileCode className="size-3.5 shrink-0" aria-hidden="true" />}
+        <span className="truncate">{label}</span>
+      </p>
+      <div className="relative after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-8 after:bg-linear-to-l after:from-muted after:content-[''] sm:after:hidden">
+        {highlighted ? (
+          <div
+            className={cn(
+              "[scrollbar-width:thin] overflow-auto",
+              maxHeightClassName,
+            )}
+          >
+            {highlighted}
+          </div>
+        ) : (
+          <pre
+            className={cn(
+              "[scrollbar-width:thin] overflow-auto",
+              facetCodeWell.body,
+              maxHeightClassName,
+            )}
+          >
+            <code>{source}</code>
+          </pre>
+        )}
+      </div>
+      <CopyButton
+        value={source}
+        variant="ghost"
+        className={facetCodeWell.copy}
+        aria-label={copyLabel}
+        title={copyTitle}
+      />
+    </div>
+  );
+}

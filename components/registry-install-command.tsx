@@ -17,6 +17,7 @@ import {
 import { usePackageManager } from "@/lib/use-package-manager";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { facetCodeWell } from "@/components/facet-code-panel";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 import {
   TabsList as FacetTabsList,
@@ -66,14 +67,10 @@ export function RegistryInstallCommand({
       aria-busy={isPackageManagerReady ? undefined : true}
       className={cn(
         "relative max-w-full min-w-0 overflow-hidden text-sm",
-        // Facet: one sunk well, its tabs along the top lip and the command
-        // under them, rather than a framed card holding a second framed well.
-        // A well this long takes the narrow facets, so its cast stays a lip,
-        // and the hairline rather than a field's 3:1 edge: it takes no input,
-        // and a field's edge this long would out-shout the controls.
-        isFacet
-          ? "bevel-field bg-muted [--bevel:var(--bevel-sm)] [--input:var(--border)]"
-          : "rounded-xl bg-muted/50",
+        // Facet: the section's one code well, its tabs along the top lip and
+        // the command under them, rather than a framed card holding a second
+        // framed well.
+        isFacet ? facetCodeWell.root : "rounded-xl bg-muted/50",
         className,
       )}
     >
@@ -87,7 +84,7 @@ export function RegistryInstallCommand({
         }}
       >
         {isFacet ? (
-          <div className="flex h-11 items-center gap-3 border-b ps-3 pe-12">
+          <div className={cn(facetCodeWell.header, "gap-3")}>
             <Terminal
               className="size-4 shrink-0 text-muted-foreground"
               aria-hidden="true"
@@ -138,15 +135,19 @@ export function RegistryInstallCommand({
                 key={item}
                 value={item}
                 className={cn(
-                  "mt-0 px-4 py-3.5",
-                  isFacet ? "px-3 py-3" : "min-w-max",
+                  "mt-0",
+                  isFacet ? "p-0" : "min-w-max px-4 py-3.5",
                 )}
               >
-                <pre className={cn(isFacet && "whitespace-pre-wrap")}>
+                <pre
+                  className={cn(
+                    isFacet && ["whitespace-pre-wrap", facetCodeWell.body],
+                  )}
+                >
                   <code
                     className={cn(
-                      "relative border-0 bg-transparent p-0 font-mono text-sm",
-                      isFacet ? "leading-relaxed" : "leading-none",
+                      "relative border-0 bg-transparent p-0 font-mono",
+                      !isFacet && "text-sm leading-none",
                     )}
                     data-language="bash"
                   >
@@ -173,7 +174,8 @@ export function RegistryInstallCommand({
         value={command}
         variant="ghost"
         className={cn(
-          "absolute top-2 right-2 z-10 size-7 opacity-70 hover:opacity-100 focus-visible:opacity-100",
+          isFacet ? facetCodeWell.copy : "absolute top-2 right-2 z-10 size-7",
+          "opacity-70 hover:opacity-100 focus-visible:opacity-100",
           !isPackageManagerReady && "invisible",
         )}
         aria-label="Copy installation command"

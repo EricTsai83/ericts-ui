@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
-import { ArrowDownRight, ArrowRight, FileCode, Repeat } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Repeat } from "lucide-react";
 
 import { getFacetComponentEntries } from "@/lib/facet-site-nav.server";
 import {
@@ -8,7 +8,9 @@ import {
   facetRamp,
   getFacetThemeCss,
 } from "@/lib/facet-theme";
+import { facetType } from "@/lib/facet-type";
 import { cn } from "@/lib/utils";
+import { FacetCodePanel } from "@/components/facet-code-panel";
 import { FacetExportDemo } from "@/components/facet-export-demo";
 import { FacetLinkButton } from "@/components/facet-link-button";
 import { FacetSummary } from "@/components/facet-summary";
@@ -20,7 +22,6 @@ import {
   PagePager,
 } from "@/components/framed-page";
 import { RegistryInstallCommand } from "@/components/registry-install-command";
-import { CopyButton } from "@/registry/base/ui/copy-button";
 import { buttonVariants } from "@/registry/facet/ui/button";
 import { Toggle } from "@/registry/facet/ui/toggle";
 
@@ -138,7 +139,12 @@ export default function FacetPage() {
               flat faces.
             </span>
           </h1>
-          <p className="facet-prose mt-5 max-w-[34rem] text-lg text-pretty text-muted-foreground">
+          <p
+            className={cn(
+              facetType.lede,
+              "mt-5 max-w-[34rem] text-muted-foreground",
+            )}
+          >
             Facet cuts the shadcn components as tiles: a flat face ringed by
             four beveled facets, in graphite, crimson and cream. Same props and
             parts as the components you know; one theme decides where the light
@@ -361,7 +367,12 @@ export default function FacetPage() {
               Install
             </a>
           </h2>
-          <p className="facet-prose mt-2 max-w-2xl text-pretty text-muted-foreground">
+          <p
+            className={cn(
+              facetType.body,
+              "mt-2 max-w-2xl text-muted-foreground",
+            )}
+          >
             Three steps on a Base UI shadcn project: the theme, the components
             you want, and the two faces.
           </p>
@@ -384,9 +395,9 @@ export default function FacetPage() {
             <RegistryInstallCommand name="facet-theme" appearance="facet" />
             <details className="group mt-4">
               <FacetSummary>Or paste the CSS yourself</FacetSummary>
-              <CodePanel
+              <FacetCodePanel
                 className="mt-4"
-                fileName="app/globals.css"
+                label="app/globals.css"
                 source={themeCss}
                 maxHeightClassName="max-h-[28rem]"
                 copyLabel="Copy the Facet theme"
@@ -419,17 +430,17 @@ export default function FacetPage() {
             title="Fonts"
             description="The theme names Tektur and Kode Mono but does not ship them. Load them under these variable names; until you do, text falls back to the system faces."
           >
-            <CodePanel
-              fileName="app/layout.tsx"
+            <FacetCodePanel
+              label="app/layout.tsx"
               source={fontLoadingExcerpt}
               copyLabel="Copy the font setup"
               copyTitle="Copy font setup"
             />
             <details className="group mt-4">
               <FacetSummary>The whole layout file</FacetSummary>
-              <CodePanel
+              <FacetCodePanel
                 className="mt-4"
-                fileName="app/layout.tsx"
+                label="app/layout.tsx"
                 source={fontLoadingSource}
                 copyLabel="Copy the whole layout file"
                 copyTitle="Copy layout file"
@@ -517,65 +528,17 @@ function InstallStep({
         <h3 className="text-base font-semibold">{title}</h3>
       </div>
       <div className="min-w-0">
-        <p className="facet-prose mb-4 max-w-[62ch] text-sm leading-relaxed text-pretty text-muted-foreground">
+        <p
+          className={cn(
+            facetType.body,
+            "mb-4 max-w-[62ch] text-muted-foreground",
+          )}
+        >
           {description}
         </p>
         {children}
       </div>
     </li>
-  );
-}
-
-function CodePanel({
-  fileName,
-  source,
-  copyLabel,
-  copyTitle,
-  maxHeightClassName,
-  className,
-}: {
-  /** Named in the panel's top lip, beside Copy, rather than in the code. */
-  fileName: string;
-  source: string;
-  copyLabel: string;
-  copyTitle: string;
-  maxHeightClassName?: string;
-  className?: string;
-}) {
-  // One sunk well, the file named on its top lip beside Copy, on the narrow
-  // facets so a long well's cast stays a lip rather than a slab. Lines keep
-  // their indentation and scroll. A phone hides the scrollbar
-  // until a drag, so there a fade at the well's end edge says more runs on.
-  // It takes no input, so its edge is the hairline, not a field's 3:1 edge.
-  return (
-    <div
-      className={cn(
-        "relative bevel-field bg-muted [--bevel:var(--bevel-sm)] [--input:var(--border)]",
-        className,
-      )}
-    >
-      <p className="flex h-11 items-center gap-2 border-b px-3 font-mono text-xs text-muted-foreground">
-        <FileCode className="size-3.5" aria-hidden="true" />
-        {fileName}
-      </p>
-      <div className="relative after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-8 after:bg-linear-to-l after:from-muted after:content-[''] sm:after:hidden">
-        <pre
-          className={cn(
-            "[scrollbar-width:thin] overflow-auto p-4 font-mono text-xs leading-relaxed",
-            maxHeightClassName,
-          )}
-        >
-          <code>{source}</code>
-        </pre>
-      </div>
-      <CopyButton
-        value={source}
-        variant="ghost"
-        className="absolute top-2 right-2"
-        aria-label={copyLabel}
-        title={copyTitle}
-      />
-    </div>
   );
 }
 
