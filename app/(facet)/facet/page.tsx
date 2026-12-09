@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { ArrowDownRight, ArrowRight, Repeat } from "lucide-react";
 
@@ -337,19 +337,20 @@ export default async function FacetPage() {
                 </div>
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-2 self-start">
-              <Swatch
-                role="Action"
-                token="primary"
-                className="bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)]"
-                tokenClassName="text-primary-foreground/80"
-              />
-              <Swatch
-                role="Danger"
-                token="destructive-fill"
-                className="bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)]"
-                tokenClassName="text-(--destructive-fill-foreground)/80"
-              />
+            <div className="flex min-w-0 flex-col gap-2 self-start">
+              <p className={specimenCaptionClassName}>signal</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Swatch
+                  role="Action"
+                  token="primary"
+                  className="bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)]"
+                />
+                <Swatch
+                  role="Danger"
+                  token="destructive-fill"
+                  className="bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)]"
+                />
+              </div>
             </div>
           </div>
           <CellCaption
@@ -584,32 +585,27 @@ function Swatch({
   role,
   token,
   className,
-  tokenClassName,
-  style,
 }: {
   role: string;
   token: string;
   className?: string;
-  tokenClassName?: string;
-  style?: CSSProperties;
 }) {
   return (
-    <div
-      className={cn(
-        "relative flex h-16 min-w-0 flex-col justify-end gap-0.5 p-2 text-xs sm:h-20",
-        className,
-      )}
-      style={style}
-    >
-      <span className="truncate font-medium">{role}</span>
-      <code
+    <div className="flex min-w-0 flex-col gap-2">
+      <div
         className={cn(
-          "truncate font-mono text-[0.65rem] text-muted-foreground",
-          tokenClassName,
+          "relative flex h-16 items-end p-2 font-mono text-xs sm:h-20",
+          className,
         )}
       >
-        --{token}
-      </code>
+        Aa
+      </div>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-xs font-medium">{role}</span>
+        <code className="font-mono text-[0.65rem] wrap-break-word text-muted-foreground">
+          --{token}
+        </code>
+      </div>
     </div>
   );
 }
