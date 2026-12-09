@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import { ArrowDownRight, ArrowRight, Repeat } from "lucide-react";
 
+import { highlightFacetCode } from "@/lib/facet-code";
 import { getFacetComponentEntries } from "@/lib/facet-site-nav.server";
 import {
   facetFontVariables,
@@ -121,7 +122,15 @@ const cellPreviewClassName = "flex h-32 items-center justify-center sm:h-44";
 const specimenCaptionClassName =
   "font-mono text-xs tracking-[0.02em] text-muted-foreground lowercase";
 
-export default function FacetPage() {
+export default async function FacetPage() {
+  // Tokenized once on the server, for the install section's code wells.
+  const [themeCssCode, fontLoadingExcerptCode, fontLoadingSourceCode] =
+    await Promise.all([
+      highlightFacetCode(themeCss, "css"),
+      highlightFacetCode(fontLoadingExcerpt, "tsx"),
+      highlightFacetCode(fontLoadingSource, "tsx"),
+    ]);
+
   const components = getFacetComponentEntries();
 
   return (
@@ -399,6 +408,7 @@ export default function FacetPage() {
                 className="mt-4"
                 label="app/globals.css"
                 source={themeCss}
+                highlighted={themeCssCode}
                 maxHeightClassName="max-h-[28rem]"
                 copyLabel="Copy the Facet theme"
                 copyTitle="Copy theme"
@@ -433,6 +443,7 @@ export default function FacetPage() {
             <FacetCodePanel
               label="app/layout.tsx"
               source={fontLoadingExcerpt}
+              highlighted={fontLoadingExcerptCode}
               copyLabel="Copy the font setup"
               copyTitle="Copy font setup"
             />
@@ -442,6 +453,7 @@ export default function FacetPage() {
                 className="mt-4"
                 label="app/layout.tsx"
                 source={fontLoadingSource}
+                highlighted={fontLoadingSourceCode}
                 copyLabel="Copy the whole layout file"
                 copyTitle="Copy layout file"
               />

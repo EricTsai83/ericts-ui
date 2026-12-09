@@ -1,6 +1,13 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { Atom, Maximize2, Terminal } from "lucide-react";
 
@@ -21,6 +28,8 @@ import { useRegistryBrowseOrder } from "@/lib/use-registry-browse-order";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FacetCodePanel } from "@/components/facet-code-panel";
+import { FacetCommandWell } from "@/components/facet-command-well";
 import { FacetSummary } from "@/components/facet-summary";
 import {
   PreviewViewportFrame,
@@ -55,6 +64,13 @@ export type ComponentCodeVariant = {
 };
 
 type ManualInstallCommandFactory = (packageManager: PackageManager) => string;
+
+/**
+ * The manual steps are drawn in Facet's material on a Facet page: its code
+ * wells and square step marks. Read by the steps' leaves, so the flag is not
+ * threaded through every step.
+ */
+const FacetManualInstallContext = createContext(false);
 
 type ComponentShowcaseProps = {
   name: string;
@@ -922,6 +938,7 @@ function InstallationPanel({
                 primaryFileNames={primaryFileNames}
                 cssVariables={cssVariables}
                 showHeading={false}
+                facet
               />
             </div>
           </details>
@@ -1039,6 +1056,7 @@ function ManualInstall({
   primaryFileNames,
   cssVariables,
   showHeading = true,
+  facet = false,
 }: {
   targetPath: string;
   dependencies: string[];
@@ -1049,6 +1067,8 @@ function ManualInstall({
   cssVariables?: ComponentCodeFile;
   /** Off under a disclosure, whose summary already names the section. */
   showHeading?: boolean;
+  /** Draw the steps in Facet's material. */
+  facet?: boolean;
 }) {
   const [packageManager, setPackageManager, isPackageManagerReady] =
     usePackageManager(DEFAULT_PACKAGE_MANAGER);
@@ -1059,7 +1079,12 @@ function ManualInstall({
         {showHeading ? (
           <h3 className="text-base font-semibold">Manual installation</h3>
         ) : null}
-        <p className="leading-6 text-foreground">
+        <p
+          className={cn(
+            facet ? facetType.body : "leading-6",
+            "text-foreground",
+          )}
+        >
           Use this path when you want to review the source before adding it, or
           when the registry command is not available in your environment.
         </p>
@@ -1070,18 +1095,20 @@ function ManualInstall({
           </p>
         ) : null}
       </div>
-      <ManualInstallSteps
-        targetPath={targetPath}
-        dependencies={dependencies}
-        registryDependencies={registryDependencies}
-        hasCssOnlyVariant={hasCssOnlyVariant}
-        cssOnlyFileNames={cssOnlyFileNames}
-        primaryFileNames={primaryFileNames}
-        cssVariables={cssVariables}
-        packageManager={packageManager}
-        onPackageManagerChange={setPackageManager}
-        isPackageManagerReady={isPackageManagerReady}
-      />
+      <FacetManualInstallContext value={facet}>
+        <ManualInstallSteps
+          targetPath={targetPath}
+          dependencies={dependencies}
+          registryDependencies={registryDependencies}
+          hasCssOnlyVariant={hasCssOnlyVariant}
+          cssOnlyFileNames={cssOnlyFileNames}
+          primaryFileNames={primaryFileNames}
+          cssVariables={cssVariables}
+          packageManager={packageManager}
+          onPackageManagerChange={setPackageManager}
+          isPackageManagerReady={isPackageManagerReady}
+        />
+      </FacetManualInstallContext>
     </div>
   );
 }
@@ -1227,7 +1254,7 @@ function ManualInstallSteps({
           isPackageManagerReady={isPackageManagerReady}
         >
           <div className="mt-3 min-w-0">
-            <CodeSnippet snippet={cssVariables} />
+            <ManualCssVariables snippet={cssVariables} />
           </div>
         </ManualInstallStep>
       ) : null}
@@ -1397,17 +1424,29 @@ function ManualInstallStep({
   isPackageManagerReady: boolean;
   children?: ReactNode;
 }) {
+  const isFacet = use(FacetManualInstallContext);
+
   return (
     <li className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-3 py-5">
       <span
         aria-hidden="true"
-        className="relative z-10 flex size-7 items-center justify-center rounded-full border bg-background font-mono text-xs font-medium text-muted-foreground"
+        className={cn(
+          "relative z-10 flex size-7 items-center justify-center border bg-background font-mono text-xs font-medium text-muted-foreground",
+          !isFacet && "rounded-full",
+        )}
       >
         {number}
       </span>
       <div className="min-w-0">
         <div className="font-medium">{title}</div>
-        <div className="mt-1 leading-6 text-foreground">{description}</div>
+        <div
+          className={cn(
+            isFacet ? facetType.body : "leading-6",
+            "mt-1 text-foreground",
+          )}
+        >
+          {description}
+        </div>
         {command ? (
           <ManualInstallCommand
             command={command}
@@ -1433,7 +1472,22 @@ function ManualInstallCommand({
   onPackageManagerChange: (packageManager: PackageManager) => void;
   isPackageManagerReady: boolean;
 }) {
+  const isFacet = use(FacetManualInstallContext);
   const selectedCommand = command(packageManager);
+
+  if (isFacet) {
+    return (
+      <FacetCommandWell
+        className="mt-3"
+        commandFor={command}
+        packageManager={packageManager}
+        onPackageManagerChange={onPackageManagerChange}
+        isPackageManagerReady={isPackageManagerReady}
+        tabsLabel="Manual install package manager"
+        copyLabel="Copy manual installation command"
+      />
+    );
+  }
 
   return (
     <div
@@ -1498,5 +1552,24 @@ function ManualInstallCommand({
         title="Copy command"
       />
     </div>
+  );
+}
+
+/** The theme variables to paste, in Facet's code well on a Facet page. */
+function ManualCssVariables({ snippet }: { snippet: ComponentCodeFile }) {
+  const isFacet = use(FacetManualInstallContext);
+
+  if (!isFacet) {
+    return <CodeSnippet snippet={snippet} />;
+  }
+
+  return (
+    <FacetCodePanel
+      label={snippet.name}
+      source={snippet.source}
+      highlighted={snippet.highlighted}
+      maxHeightClassName="max-h-[28rem]"
+      copyLabel={`Copy ${snippet.name}`}
+    />
   );
 }

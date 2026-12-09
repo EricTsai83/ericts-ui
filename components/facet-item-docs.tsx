@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { highlight } from "fumadocs-core/highlight";
 import { ArrowUpRight } from "lucide-react";
 
+import { highlightFacetCode } from "@/lib/facet-code";
 import type { FacetApiPart, FacetDoc } from "@/lib/facet-docs";
 import { facetType } from "@/lib/facet-type";
 import { cn } from "@/lib/utils";
@@ -59,21 +59,7 @@ function getUsageFileName(source: string) {
  */
 export async function FacetUsage({ doc }: { doc: FacetDoc }) {
   const source = doc.usage.trimEnd();
-  const highlighted = await highlight(source, {
-    lang: "tsx",
-    defaultColor: false,
-    components: {
-      pre: ({ className, ...props }) => (
-        <pre
-          {...props}
-          className={cn(
-            className,
-            "w-max min-w-full py-3.5 font-mono text-[0.84375rem]/[1.6]",
-          )}
-        />
-      ),
-    },
-  });
+  const highlighted = await highlightFacetCode(source, "tsx");
 
   return (
     <FacetDocSection

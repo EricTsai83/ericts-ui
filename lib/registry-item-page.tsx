@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, TriangleAlert } from "lucide-react";
 
+import { highlightFacetCode } from "@/lib/facet-code";
 import { facetDocs } from "@/lib/facet-docs";
 import {
   getRegistryItem,
@@ -104,6 +105,18 @@ export async function RegistryItemPage({
   const badges = getRegistryItemBadges(item);
   const guideSnippets = await getRegistryGuideSnippets(item.name);
   const motionApiSnippets = await getRegistryMotionApiSnippets(item.name);
+  // A Facet page sets the stylesheet in its own code well, so the variables
+  // are tokenized for that well rather than in the default code block.
+  const cssVariables =
+    style === "facet" && codeModel.cssVariables
+      ? {
+          ...codeModel.cssVariables,
+          highlighted: await highlightFacetCode(
+            codeModel.cssVariables.source,
+            "css",
+          ),
+        }
+      : codeModel.cssVariables;
   const displayItem = getRegistryDisplayItem(item.name);
   const segment = getRegistryKindSegment(kind);
   const isNextJsOnly = item.meta?.tags?.includes("nextjs-only") ?? false;
@@ -156,7 +169,7 @@ export async function RegistryItemPage({
       targetPath={codeModel.targetPath}
       dependencies={codeModel.dependencies}
       registryDependencies={item.registryDependencies}
-      cssVariables={codeModel.cssVariables}
+      cssVariables={cssVariables}
       replacesShadcnFile={codeModel.replacesShadcnFile}
       installWith={codeModel.installWith}
       guideSnippets={guideSnippets}
