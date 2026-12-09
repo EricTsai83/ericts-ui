@@ -3,7 +3,10 @@
 /**
  * The shadcn Tabs on Facet: the track is a well sunk into the page and the
  * active tab sits on a card-faced tile raised out of it, its facets the only
- * edge. The line variant stays flat and marks the active tab with a bar. The
+ * edge. The line variant stays flat on a 1px rail and marks the active tab
+ * with a crimson bar laid on the rail, the color every Facet selection takes;
+ * vertical, the rail runs down the leading edge, where the raised tile's
+ * lamp sits too. The
  * tile or bar is one Base UI indicator that slides to the chosen tab, so the
  * selection travels instead of jumping. Tab labels are set like a Button's,
  * in caps with a little tracking.
@@ -49,7 +52,7 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default: "bevel-inset gap-0.5 bg-muted p-0.5",
-        line: "gap-1 bg-transparent",
+        line: "gap-1 bg-transparent group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-s",
       },
     },
     defaultVariants: {
@@ -58,13 +61,19 @@ const tabsListVariants = cva(
   },
 );
 
+// The raised tile takes the card face; in the dark a card sits too close to
+// the sunk track's floor, so it takes the lighter secondary face to read as
+// lifted at a glance. It carries Facet Toggle's crimson lamp, under the label
+// (beside it, vertical), so the choice reads as latched, apart from hover's
+// brighter label and focus's ring.
 const tabsIndicatorVariants = cva(
   "absolute top-0 left-0 -z-10 translate-x-(--active-tab-left) translate-y-(--active-tab-top) transition-[translate,width,height] duration-200 ease-out motion-reduce:transition-none",
   {
     variants: {
       variant: {
-        default: "bevel h-(--active-tab-height) w-(--active-tab-width) bg-card",
-        line: "bg-foreground group-data-horizontal/tabs:top-auto group-data-horizontal/tabs:-bottom-1 group-data-horizontal/tabs:h-0.5 group-data-horizontal/tabs:w-(--active-tab-width) group-data-horizontal/tabs:translate-y-0 group-data-vertical/tabs:-right-1 group-data-vertical/tabs:left-auto group-data-vertical/tabs:h-(--active-tab-height) group-data-vertical/tabs:w-0.5 group-data-vertical/tabs:translate-x-0",
+        default:
+          "bevel h-(--active-tab-height) w-(--active-tab-width) bg-card after:absolute after:bottom-[3px] after:left-1/2 after:h-0.5 after:w-6 after:-translate-x-1/2 after:bg-primary after:content-[''] group-data-vertical/tabs:after:top-1/2 group-data-vertical/tabs:after:bottom-auto group-data-vertical/tabs:after:left-[3px] group-data-vertical/tabs:after:h-4 group-data-vertical/tabs:after:w-0.5 group-data-vertical/tabs:after:translate-x-0 group-data-vertical/tabs:after:-translate-y-1/2 dark:bg-secondary",
+        line: "bg-primary group-data-horizontal/tabs:top-auto group-data-horizontal/tabs:-bottom-px group-data-horizontal/tabs:h-0.5 group-data-horizontal/tabs:w-(--active-tab-width) group-data-horizontal/tabs:translate-y-0 group-data-vertical/tabs:-left-px group-data-vertical/tabs:h-(--active-tab-height) group-data-vertical/tabs:w-0.5 group-data-vertical/tabs:translate-x-0",
       },
     },
     defaultVariants: {

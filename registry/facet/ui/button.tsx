@@ -11,6 +11,25 @@
  * has, so no variant paints a border, and focus is a square ring set off
  * from the tile. Labels are printed on the tile in the theme's sans, in caps
  * with a little tracking; link reads as running text, so it keeps its case.
+ *
+ * Outline is cut on the narrow facets, so beside secondary it reads by its
+ * lighter edge as well as its card face, the way shadcn's outline is the
+ * lighter of the two.
+ *
+ * Disabled, a tile is taken out rather than faded: its facets, ledge and
+ * face go, leaving it flat on the page inside a hairline, its label in muted
+ * text. Fading kept the tile's color, which on crimson read as a second, pink
+ * variant; a flat well-colored face read as pressed.
+ *
+ * Destructive is a solid tile like the default one, in vermilion with a
+ * white label on its own ledge. It leans orange, away from the crimson
+ * action, so a Delete beside a Save reads as a warning, not a second primary.
+ * A card face with only an ember label or rim read as an outline painted on
+ * a raised key.
+ *
+ * An invalid tile rings itself in destructive and paints its ledge the same
+ * color: the ledge is drawn over the ring's lower edge, so a ring alone read
+ * as three-sided.
  */
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -18,20 +37,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none disabled:opacity-50 disabled:before:hidden aria-invalid:outline-1 aria-invalid:outline-offset-0 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none data-disabled:opacity-50 data-disabled:before:hidden motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none disabled:text-muted-foreground disabled:outline-1 disabled:-outline-offset-1 disabled:outline-border disabled:outline-solid disabled:before:hidden aria-invalid:outline-1 aria-invalid:outline-offset-0 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none data-disabled:text-muted-foreground data-disabled:outline-1 data-disabled:-outline-offset-1 data-disabled:outline-border data-disabled:outline-solid data-disabled:before:hidden motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] hover:bg-(--primary-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth)",
+          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] hover:bg-(--primary-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) disabled:bg-transparent aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) data-disabled:bg-transparent",
         outline:
-          "bevel bg-card text-card-foreground hover:bg-(--card-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth)",
+          "bevel bg-card text-card-foreground [--bevel:var(--bevel-sm)] hover:bg-(--card-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) disabled:bg-transparent aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) data-disabled:bg-transparent",
         secondary:
-          "bevel bg-secondary text-secondary-foreground hover:bg-(--secondary-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth)",
+          "bevel bg-secondary text-secondary-foreground hover:bg-(--secondary-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) disabled:bg-transparent aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) data-disabled:bg-transparent",
         ghost:
           "before:pointer-events-none before:absolute before:inset-0 before:border-[length:var(--bevel,0px)] before:border-transparent before:content-[''] before:[transition:inherit] hover:bg-accent/50 active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-px aria-expanded:bevel-inset aria-expanded:translate-y-px",
         destructive:
-          "bevel bg-destructive/8 text-destructive hover:bg-destructive/14 focus-visible:outline-destructive active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) dark:bg-destructive/12 dark:hover:bg-destructive/18",
+          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)] hover:bg-(--destructive-fill-hover) active:not-aria-[haspopup]:bevel-inset active:not-aria-[haspopup]:translate-y-(--bevel-depth) disabled:bg-transparent aria-expanded:bevel-inset aria-expanded:translate-y-(--bevel-depth) data-disabled:bg-transparent",
         link: "text-sm font-medium tracking-normal text-foreground normal-case underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px",
       },
       size: {

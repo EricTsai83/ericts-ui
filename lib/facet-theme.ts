@@ -28,14 +28,31 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  *
  * A well's lit walls catch `--bevel-well-lit` of what a raised tile's facets
  * do. Light mode keeps them at full strength, a crisp lower lip on a pale
- * floor; dark mode halves them, since a bright lip on a near-black floor
- * reads as a ledge and the well as a slab laid on the surface.
+ * floor; dark mode takes three quarters, since a bright lip reads as a ledge
+ * and the well as a slab laid on the surface. Dark mode also sets the well's
+ * floor a step above the page rather than below it: on a floor near black
+ * the shaded facets and the cast under the lip had nothing to darken, and a
+ * field read as a black box in an outline. The shading, not the floor, says
+ * it is sunk.
  *
  * Interaction steps are tokens too, so no component mixes its own: a tile's
- * hover (`--card-hover`, `--secondary-hover`) sits half way from its face to
- * `--accent`, which is kept for highlighted menu items; the action has
+ * hover (`--card-hover`, `--secondary-hover`) sits more than half way from
+ * its face to `--accent`, which is kept for highlighted menu items, so a
+ * hovered tile reads as lit at a glance; the action has
  * `--primary-hover` and stands on its own `--bevel-ledge-primary`. A press
  * has no color step at all: it changes a control's height, never its face.
+ *
+ * The destructive button is a solid vermilion tile, `--destructive-fill` with
+ * `--destructive-fill-hover` on `--bevel-ledge-destructive`, the same in both
+ * modes. It turns toward orange, away from the crimson action, so a Delete
+ * beside a Save never reads as a second primary. Its white label holds 4:1
+ * at rest and 4.5:1 on hover: a deliberate trade, short of 4.5:1 at rest, for
+ * a face bright enough to read as a warning rather than a darker crimson. The
+ * label is bold caps, and `--destructive` stays the color for destructive
+ * text on a surface (alerts, menu items, an invalid field's ring).
+ *
+ * The sidebar takes the page's color in both modes, set off by its rule, so
+ * the shell is one plane with the same structure in light and dark.
  *
  * This file is the only copy of the values. The /facet section applies them,
  * the install snippet is printed from them, and the contrast test reads them,
@@ -46,24 +63,27 @@ export type FacetThemeTokens = Record<string, string>;
 
 const dark = {
   radius: "0rem",
-  background: "oklch(0.155 0.006 265)",
+  background: "oklch(0.168 0.006 265)",
   foreground: "oklch(0.97 0.004 95)",
-  card: "oklch(0.205 0.008 268)",
+  card: "oklch(0.225 0.008 268)",
   "card-foreground": "oklch(0.97 0.004 95)",
-  popover: "oklch(0.225 0.009 268)",
+  popover: "oklch(0.258 0.009 268)",
   "popover-foreground": "oklch(0.97 0.004 95)",
   primary: "oklch(0.586 0.222 17.6)",
   "primary-foreground": "oklch(1 0 0)",
-  secondary: "oklch(0.29 0.011 268)",
+  secondary: "oklch(0.3 0.011 268)",
   "secondary-foreground": "oklch(0.97 0.004 95)",
-  muted: "oklch(0.13 0.006 265)",
+  muted: "oklch(0.19 0.007 266)",
   "muted-foreground": "oklch(0.72 0.008 95)",
-  accent: "oklch(0.33 0.012 268)",
+  accent: "oklch(0.36 0.013 268)",
   "accent-foreground": "oklch(0.97 0.004 95)",
-  "card-hover": "oklch(0.268 0.01 268)",
-  "secondary-hover": "oklch(0.31 0.012 268)",
-  "primary-hover": "oklch(0.539 0.204 17.6)",
+  "card-hover": "oklch(0.3 0.01 268)",
+  "secondary-hover": "oklch(0.345 0.012 268)",
+  "primary-hover": "oklch(0.47 0.19 17.6)",
   destructive: "oklch(0.76 0.15 45)",
+  "destructive-fill": "oklch(0.61 0.19 38)",
+  "destructive-fill-foreground": "oklch(1 0 0)",
+  "destructive-fill-hover": "oklch(0.56 0.19 38)",
   border: "oklch(0.3 0.012 268)",
   input: "oklch(0.54 0.014 268)",
   ring: "oklch(0.95 0.037 90.1)",
@@ -72,28 +92,29 @@ const dark = {
   "chart-3": "oklch(0.62 0.07 250)",
   "chart-4": "oklch(0.72 0.16 45)",
   "chart-5": "oklch(0.5 0.012 268)",
-  sidebar: "oklch(0.205 0.008 268)",
+  sidebar: "oklch(0.168 0.006 265)",
   "sidebar-foreground": "oklch(0.97 0.004 95)",
   "sidebar-primary": "oklch(0.586 0.222 17.6)",
   "sidebar-primary-foreground": "oklch(1 0 0)",
-  "sidebar-accent": "oklch(0.33 0.012 268)",
+  "sidebar-accent": "oklch(0.36 0.013 268)",
   "sidebar-accent-foreground": "oklch(0.97 0.004 95)",
   "sidebar-border": "oklch(0.3 0.012 268)",
   "sidebar-ring": "oklch(0.95 0.037 90.1)",
   bevel: "2px",
   "bevel-sm": "1px",
-  "bevel-top": "oklch(1 0 0 / 0.26)",
+  "bevel-top": "oklch(1 0 0 / 0.3)",
   "bevel-left": "oklch(1 0 0 / 0.12)",
-  "bevel-right": "oklch(0 0 0 / 0.22)",
-  "bevel-bottom": "oklch(0 0 0 / 0.42)",
+  "bevel-right": "oklch(0 0 0 / 0.38)",
+  "bevel-bottom": "oklch(0 0 0 / 0.6)",
   "bevel-depth": "1.5px",
-  "bevel-ledge": "oklch(0.185 0.008 268)",
+  "bevel-ledge": "oklch(0.205 0.008 268)",
   "bevel-crease": "oklch(0 0 0 / 0.4)",
   "bevel-near": "oklch(0 0 0 / 0.18)",
   "bevel-far": "oklch(0 0 0 / 0.1)",
-  "bevel-cast": "oklch(0 0 0 / 0.4)",
-  "bevel-well-lit": "50%",
+  "bevel-cast": "oklch(0 0 0 / 0.72)",
+  "bevel-well-lit": "75%",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
+  "bevel-ledge-destructive": "oklch(0.47 0.16 38)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -110,12 +131,15 @@ const light = {
   "secondary-foreground": "oklch(0.2 0.012 268)",
   muted: "oklch(0.915 0.007 90)",
   "muted-foreground": "oklch(0.46 0.012 268)",
-  accent: "oklch(0.875 0.009 90)",
+  accent: "oklch(0.85 0.01 90)",
   "accent-foreground": "oklch(0.2 0.012 268)",
-  "card-hover": "oklch(0.925 0.007 90)",
-  "secondary-hover": "oklch(0.89 0.009 90)",
-  "primary-hover": "oklch(0.506 0.202 17.6)",
-  destructive: "oklch(0.47 0.17 36)",
+  "card-hover": "oklch(0.905 0.008 90)",
+  "secondary-hover": "oklch(0.865 0.01 90)",
+  "primary-hover": "oklch(0.46 0.19 17.6)",
+  destructive: "oklch(0.47 0.16 45)",
+  "destructive-fill": "oklch(0.61 0.19 38)",
+  "destructive-fill-foreground": "oklch(1 0 0)",
+  "destructive-fill-hover": "oklch(0.56 0.19 38)",
   border: "oklch(0.86 0.01 90)",
   input: "oklch(0.56 0.012 90)",
   ring: "oklch(0.36 0.03 268)",
@@ -124,28 +148,29 @@ const light = {
   "chart-3": "oklch(0.55 0.08 250)",
   "chart-4": "oklch(0.53 0.17 40)",
   "chart-5": "oklch(0.7 0.012 268)",
-  sidebar: "oklch(0.975 0.004 90)",
+  sidebar: "oklch(0.94 0.006 90)",
   "sidebar-foreground": "oklch(0.2 0.012 268)",
   "sidebar-primary": "oklch(0.55 0.22 17.6)",
   "sidebar-primary-foreground": "oklch(1 0 0)",
-  "sidebar-accent": "oklch(0.875 0.009 90)",
+  "sidebar-accent": "oklch(0.85 0.01 90)",
   "sidebar-accent-foreground": "oklch(0.2 0.012 268)",
   "sidebar-border": "oklch(0.86 0.01 90)",
   "sidebar-ring": "oklch(0.36 0.03 268)",
   bevel: "2px",
   "bevel-sm": "1px",
-  "bevel-top": "oklch(1 0 0 / 0.75)",
-  "bevel-left": "oklch(1 0 0 / 0.4)",
-  "bevel-right": "oklch(0.2 0.02 268 / 0.11)",
-  "bevel-bottom": "oklch(0.2 0.02 268 / 0.22)",
+  "bevel-top": "oklch(1 0 0 / 1)",
+  "bevel-left": "oklch(1 0 0 / 0.65)",
+  "bevel-right": "oklch(0.2 0.02 268 / 0.15)",
+  "bevel-bottom": "oklch(0.2 0.02 268 / 0.34)",
   "bevel-depth": "1.5px",
-  "bevel-ledge": "oklch(0.855 0.009 85)",
+  "bevel-ledge": "oklch(0.79 0.012 85)",
   "bevel-crease": "oklch(0.2 0.02 268 / 0.12)",
   "bevel-near": "oklch(0.2 0.02 268 / 0.045)",
   "bevel-far": "oklch(0.2 0.02 268 / 0.02)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
+  "bevel-ledge-destructive": "oklch(0.47 0.16 38)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;
@@ -154,7 +179,8 @@ export const facetTheme = { light, dark } as const;
  * The type: Tektur, whose corners are cut on the same diagonals as the
  * facets, and Kode Mono for labels, code and readings. Controls set their
  * labels in Tektur caps with a little tracking, as a panel is printed; the
- * condensed width (`font-stretch-condensed`) is for headlines.
+ * condensed width (`font-stretch-condensed`) is for headlines only; running
+ * text inside a component keeps the normal width with a looser leading.
  *
  * The theme names the faces but never ships them: a project loads them, with
  * `next/font` under these variable names or any other way under these family
@@ -180,16 +206,19 @@ export function isFacetColorToken(name: string) {
 }
 
 /**
- * The ramp, in order, with what each step is for. The page draws its swatches
- * from this list.
+ * The graphite surfaces, with what each is for, in four groups by where it
+ * sits: sunk, the page, raised, and the faces a pointer lights. They are not
+ * one lightness ramp: dark mode sets the well's floor a step above the page
+ * (see the well note above), and in light the interactive faces step down
+ * from the cream tiles. The page draws its swatches from this list.
  */
 export const facetRamp = [
-  { token: "muted", role: "Well" },
-  { token: "background", role: "Page" },
-  { token: "card", role: "Card" },
-  { token: "popover", role: "Overlay" },
-  { token: "secondary", role: "Control" },
-  { token: "accent", role: "Highlight" },
+  { token: "muted", role: "Well", group: "sunk" },
+  { token: "background", role: "Page", group: "base" },
+  { token: "card", role: "Card", group: "raised" },
+  { token: "popover", role: "Overlay", group: "raised" },
+  { token: "secondary", role: "Control", group: "interactive" },
+  { token: "accent", role: "Highlight", group: "interactive" },
 ] as const;
 
 const facetColor = (side: string) => `var(--bevel-${side}, transparent)`;

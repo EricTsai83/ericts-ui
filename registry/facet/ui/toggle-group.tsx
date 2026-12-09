@@ -178,8 +178,8 @@ function ToggleGroupItem({
         // Popped by a press on a sibling: look released while still pressed.
         // The doubled attribute outranks the pressed styles it undoes.
         variantKey === "outline"
-          ? "data-pressed:data-releasing:bevel data-pressed:data-releasing:translate-y-0"
-          : "data-pressed:data-releasing:before:border-transparent data-pressed:data-releasing:before:[box-shadow:none]",
+          ? "data-pressed:data-releasing:bevel data-pressed:data-releasing:translate-y-0 data-pressed:data-releasing:after:opacity-0"
+          : "data-pressed:data-releasing:before:border-transparent data-pressed:data-releasing:before:[box-shadow:none] data-pressed:data-releasing:after:opacity-0",
         flush && "px-2",
         className,
       )}

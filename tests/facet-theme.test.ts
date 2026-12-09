@@ -109,6 +109,11 @@ const pairings = [
   ["primary", "background", 3],
   ["destructive", "background", 4.5],
   ["destructive", "card", 4.5],
+  // Facet Button's destructive tile: a deliberate 4:1 at rest for a face
+  // bright enough to read as a warning (see lib/facet-theme.ts), full AA on
+  // hover.
+  ["destructive-fill-foreground", "destructive-fill", 4],
+  ["destructive-fill-foreground", "destructive-fill-hover", 4.5],
   ["ring", "background", 3],
   ["ring", "card", 3],
   ["ring", "popover", 3],
@@ -123,7 +128,7 @@ const pairings = [
  * The tinted faces the components paint: [label, light alpha, dark alpha].
  * Destructive text sits on its own tint, at rest and on hover, over the page,
  * a card, and the sunk wells previews and trays sit in. Keep these in step with the `bg-destructive/N` classes in
- * facet-button and facet-badge.
+ * facet-badge.
  */
 const destructiveTints = [
   ["rest", 0.08, 0.12],
@@ -238,6 +243,10 @@ describe("Facet theme", () => {
         () => parseOklch(tokens["bevel-ledge-primary"]),
         mode,
       ).not.toThrow();
+      expect(
+        () => parseOklch(tokens["bevel-ledge-destructive"]),
+        mode,
+      ).not.toThrow();
       for (const token of ["crease", "near", "far"]) {
         expect(tokens[`bevel-${token}`], `${mode} ${token}`).toMatch(
           /\/ [\d.]+\)$/,
@@ -309,6 +318,9 @@ describe("Facet theme", () => {
         expect(hover, face).toBeLessThan(high);
       }
       expect(lightness("primary-hover")).toBeLessThan(lightness("primary"));
+      expect(lightness("destructive-fill-hover")).toBeLessThan(
+        lightness("destructive-fill"),
+      );
     });
 
     it(`${mode}: every step of the ramp is its own shade`, () => {
