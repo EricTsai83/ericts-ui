@@ -8,7 +8,15 @@ import { buttonVariants } from "@/components/ui/button";
 import { GitHubIcon } from "@/components/icons";
 import { ThemeModeToggle } from "@/components/theme-mode-toggle";
 
-export function HeaderActions() {
+export function HeaderActions({
+  searchClassName,
+  keyClassName,
+}: {
+  /** Classes for the search button, for a section cut in its own style. */
+  searchClassName?: string;
+  /** Classes for each key of the search shortcut. */
+  keyClassName?: string;
+} = {}) {
   const { enabled, hotKey, setOpenSearch } = useSearchContext();
 
   return (
@@ -17,7 +25,10 @@ export function HeaderActions() {
         <button
           type="button"
           data-search-full=""
-          className="relative hidden h-8 w-full items-center justify-start gap-2 rounded-lg border-none bg-muted px-3 text-left text-sm font-normal text-foreground shadow-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:inline-flex md:w-48 lg:w-40 xl:w-64 dark:bg-card"
+          className={cn(
+            "relative hidden h-8 w-full items-center justify-start gap-2 rounded-lg border-none bg-muted px-3 text-left text-sm font-normal text-foreground shadow-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:inline-flex md:w-48 lg:w-40 xl:w-64 dark:bg-card",
+            searchClassName,
+          )}
           onClick={() => setOpenSearch(true)}
         >
           <Search
@@ -33,6 +44,7 @@ export function HeaderActions() {
                   className={cn(
                     "min-w-4 rounded border bg-background px-1 text-center font-mono leading-4 shadow-sm",
                     index > 0 && "-ml-0.5",
+                    keyClassName,
                   )}
                 >
                   {key.display}
@@ -43,6 +55,22 @@ export function HeaderActions() {
         </button>
       ) : null}
       {enabled ? <HeaderActionSeparator className="hidden md:block" /> : null}
+      {/* Below md the full field has no room, so the same search opens
+          from an icon key beside GitHub. */}
+      {enabled ? (
+        <button
+          type="button"
+          aria-label="Search"
+          title="Search"
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "icon" }),
+            "md:hidden",
+          )}
+          onClick={() => setOpenSearch(true)}
+        >
+          <Search aria-hidden="true" />
+        </button>
+      ) : null}
       <a
         href="https://github.com/EricTsai83/ericts-ui"
         target="_blank"

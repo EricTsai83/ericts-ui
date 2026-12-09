@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Kode_Mono, Tektur } from "next/font/google";
+import { Geist, Kode_Mono, Tektur } from "next/font/google";
 import Link from "next/link";
 
 import { getFacetSiteCss } from "@/lib/facet-site-css";
@@ -19,11 +19,37 @@ import { MobileHeaderMenu } from "@/components/mobile-header-menu";
  */
 const tektur = Tektur({ subsets: ["latin"], axes: ["wdth"] });
 const kodeMono = Kode_Mono({ subsets: ["latin"] });
+const geist = Geist({ subsets: ["latin"] });
 
-const facetScopedCss = getFacetSiteCss(".facet-theme", {
-  sans: tektur.style.fontFamily,
-  mono: kodeMono.style.fontFamily,
-});
+/**
+ * What the section adds to the site's Facet scope. Preflight names its own
+ * mono stack on `code`, `kbd`, `samp` and `pre`, which the font variables
+ * never reach, so the scope names the theme's mono there, in the base layer
+ * so a utility on the element still wins.
+ *
+ * Running prose on these pages (ledes, captions, notes) is set in Geist
+ * through `facet-prose`: Tektur's cut corners carry headings, labels and
+ * controls, and over a paragraph they tire the eye. Geist is loaded rather
+ * than left to the system's sans, so the prose reads the same on every OS.
+ * That is the site's choice for its docs, not the theme's; the theme sets
+ * Tektur for all text.
+ */
+const facetSectionCss = `@layer base {
+  .facet-theme :where(code, kbd, samp, pre) {
+    font-family: var(--font-geist-mono);
+  }
+}
+.facet-theme .facet-prose {
+  font-family: ${geist.style.fontFamily}, ui-sans-serif, system-ui, sans-serif;
+}`;
+
+const facetScopedCss = [
+  getFacetSiteCss(".facet-theme", {
+    sans: tektur.style.fontFamily,
+    mono: kodeMono.style.fontFamily,
+  }),
+  facetSectionCss,
+].join("\n");
 
 /**
  * The frame's width. With the sidebar's 16rem it leaves the content column
@@ -76,12 +102,17 @@ export default function FacetLayout({ children }: { children: ReactNode }) {
             <nav className="hidden items-center lg:flex">
               <HeaderNavMenu labelClassName="text-[0.8125rem] font-semibold tracking-[0.06em] uppercase" />
             </nav>
-            <HeaderActions />
+            {/* The search opens a field, so it is cut as one: a sunk well
+                with the shortcut on Facet keycaps. */}
+            <HeaderActions
+              searchClassName="border-solid bevel-field bg-muted text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid dark:bg-muted"
+              keyClassName="bevel relative ml-0 h-5 min-w-5 border-0 bg-secondary px-1 font-sans text-[0.625rem] leading-5 font-semibold text-secondary-foreground uppercase shadow-none [--bevel:var(--bevel-sm)]"
+            />
           </div>
         </div>
       </header>
       <div className={cn(frameClassName, "flex flex-1")}>
-        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 [scrollbar-width:thin] overflow-y-auto overscroll-contain border-e bg-card lg:block">
+        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 [scrollbar-width:thin] overflow-y-auto overscroll-contain border-e bg-sidebar lg:block">
           <FacetSidebar groups={groups} />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>

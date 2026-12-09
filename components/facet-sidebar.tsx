@@ -10,16 +10,16 @@ import { isPathActive, NavLink } from "@/registry/base/ui/nav-link";
  * The Facet section's sidebar: a group per category, every link matched
  * exactly so only the page being read is marked.
  *
- * Each group is a Facet TabsList stood upright: a sunk track, with the page
- * being read as the raised card tile a Tabs indicator is. Built from the
- * components' own language, the well has a raised tile to read against, so
- * it never looks deeper than a pressed Toggle does, and the sidebar doubles
- * as a demo of Facet Tabs.
+ * The list lies flat on the sidebar. In Facet, a sunk surface is something
+ * you put a value into, a field or a track, so the navigation spends no
+ * material on its groups, and none on the page being read either: its row
+ * takes a flat highlight tint with a crimson notch on its leading edge, the
+ * one place the sidebar says "here". Raised tiles stay for things that press.
  *
  * Rows are a fixed height, so the tile is placed by its row's index alone,
  * in CSS, with nothing to measure: it renders with the page and slides to
  * another row of its group over 200ms. Moving to another group, the tile
- * leaves the old track and appears in the new one at once.
+ * leaves the old group and appears in the new one at once.
  *
  * Hover lands at once and fades out over 100ms, and a press shades the row
  * a step further; the tile moves on release, when the click fires. The page
@@ -32,21 +32,23 @@ export function FacetSidebar({ groups }: { groups: FacetNavGroup[] }) {
   const currentPathname = latchedHref ?? pathname;
 
   return (
-    <nav aria-label="Facet" className="flex flex-col gap-6 px-4 py-6">
+    <nav aria-label="Facet" className="flex flex-col gap-7 px-4 py-7">
       {groups.map((group) => {
         const activeIndex = group.items.findIndex((item) =>
           isPathActive(currentPathname, item.href),
         );
 
         return (
-          <div key={group.label} className="flex flex-col gap-1.5">
-            <p className="px-1 text-sm font-medium">{group.label}</p>
-            <ul className="bevel-inset relative isolate flex flex-col gap-0.5 bg-muted p-0.5">
+          <div key={group.label} className="flex flex-col gap-2">
+            <p className="px-3 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+              {group.label}
+            </p>
+            <ul className="relative isolate flex flex-col gap-0.5">
               {activeIndex >= 0 && (
                 <li
                   aria-hidden="true"
                   style={{ "--active-index": activeIndex } as CSSProperties}
-                  className="bevel absolute inset-x-0.5 top-0.5 -z-10 h-8 translate-y-[calc(var(--active-index)*2.125rem)] bg-card transition-[translate] duration-200 ease-out motion-reduce:transition-none"
+                  className="absolute inset-x-0 top-0 -z-10 h-8 translate-y-[calc(var(--active-index)*2.125rem)] bg-accent/60 transition-[translate] duration-200 ease-out after:absolute after:inset-y-2 after:start-0 after:w-0.5 after:bg-primary after:content-[''] motion-reduce:transition-none"
                 />
               )}
               {group.items.map((item) => (
@@ -55,7 +57,7 @@ export function FacetSidebar({ groups }: { groups: FacetNavGroup[] }) {
                     href={item.href}
                     currentPathname={currentPathname}
                     onClick={(event) => latchOnClick(event, item.href)}
-                    className="relative flex h-8 items-center px-2.5 text-sm text-muted-foreground transition duration-100 ease-out outline-none select-none hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/50 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid not-data-active:active:bg-accent/70 not-data-active:active:duration-0 data-active:font-medium data-active:text-foreground motion-reduce:transition-none"
+                    className="relative flex h-8 items-center px-3 text-sm text-muted-foreground transition duration-100 ease-out outline-none select-none hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/50 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid not-data-active:active:bg-accent/70 not-data-active:active:duration-0 data-active:font-medium data-active:text-foreground motion-reduce:transition-none"
                   >
                     {item.label}
                   </NavLink>
