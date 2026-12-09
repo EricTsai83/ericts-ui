@@ -100,52 +100,52 @@ export function FacetExportDemo() {
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <div className="grid grid-cols-[1fr_auto] items-end gap-3">
-          <div className="grid gap-1.5">
-            <span id={`${id}-format`} className="text-sm font-medium">
-              Format
-            </span>
-            <ToggleGroup
-              variant="outline"
-              spacing={0}
-              value={[format]}
-              onValueChange={(value) => {
-                const next = value[0];
-                if (next) setFormat(next as Format);
-              }}
-              aria-labelledby={`${id}-format`}
-              className="w-full"
-            >
-              {formats.map((entry) => (
-                <ToggleGroupItem
-                  key={entry.value}
-                  value={entry.value}
-                  className="flex-1"
-                >
-                  {entry.label}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
-          <div className="grid gap-1.5">
-            <span id={`${id}-rate`} className="text-sm font-medium">
-              Rate
-            </span>
-            <Select items={rates} defaultValue="48">
-              <SelectTrigger className="w-36" aria-labelledby={`${id}-rate`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {rates.map((rate) => (
-                    <SelectItem key={rate.value} value={rate.value}>
-                      {rate.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+        {/* The joined toggles sit in a tray, taller than the Select, so the
+            labels share a row of their own and the controls center on one
+            line below them; aligning each column's bottom set the labels on
+            two heights. */}
+        <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5">
+          <span id={`${id}-format`} className="text-sm font-medium">
+            Format
+          </span>
+          <span id={`${id}-rate`} className="text-sm font-medium">
+            Rate
+          </span>
+          <ToggleGroup
+            variant="outline"
+            spacing={0}
+            value={[format]}
+            onValueChange={(value) => {
+              const next = value[0];
+              if (next) setFormat(next as Format);
+            }}
+            aria-labelledby={`${id}-format`}
+            className="w-full"
+          >
+            {formats.map((entry) => (
+              <ToggleGroupItem
+                key={entry.value}
+                value={entry.value}
+                className="flex-1"
+              >
+                {entry.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <Select items={rates} defaultValue="48">
+            <SelectTrigger className="w-36" aria-labelledby={`${id}-rate`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {rates.map((rate) => (
+                  <SelectItem key={rate.value} value={rate.value}>
+                    {rate.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </div>
         <Separator />
         <div className="grid gap-3 text-sm">

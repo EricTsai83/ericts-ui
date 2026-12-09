@@ -5,6 +5,10 @@
  * card-faced thumb raised out of it that slides across. Checked fills the
  * track with the action color and lights the thumb, so it stays a raised
  * tile on the crimson instead of reading as a hole in it.
+ *
+ * Off, the thumb takes the card face in light mode and the control face
+ * (`--secondary`) in dark mode: a card face is barely a step above the
+ * near-black well there, and the thumb all but vanished into its track.
  */
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 
@@ -29,7 +33,7 @@ function Switch({
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="bevel pointer-events-none relative block rounded-none bg-card transition-[translate,background-color] duration-150 ease-out group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-2.5 group-data-[size=sm]/switch:[--bevel:var(--bevel-sm)] data-checked:bg-primary-foreground group-data-[size=default]/switch:data-checked:translate-x-4 group-data-[size=sm]/switch:data-checked:translate-x-3 data-unchecked:translate-x-0 motion-reduce:transition-none"
+        className="bevel pointer-events-none relative block rounded-none transition-[translate,background-color] duration-150 ease-out group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-2.5 group-data-[size=sm]/switch:[--bevel:var(--bevel-sm)] data-checked:bg-primary-foreground group-data-[size=default]/switch:data-checked:translate-x-4 group-data-[size=sm]/switch:data-checked:translate-x-3 data-unchecked:translate-x-0 data-unchecked:bg-card motion-reduce:transition-none dark:data-unchecked:bg-secondary"
       />
     </SwitchPrimitive.Root>
   );

@@ -6,6 +6,10 @@
  * an error marks only its icon, like Facet Alert. Sonner keeps doing the
  * stacking, swiping and timing, and stills its motion when reduced motion is
  * asked for. Call `toast()` from `sonner` as usual.
+ *
+ * Sonner's stylesheet sets a system font stack on its toaster, which wins
+ * over the inherited face even with `unstyled`, so each toast names the
+ * theme's sans (`font-sans`) itself; its buttons inherit it from there.
  */
 import {
   CircleCheckIcon,
@@ -33,7 +37,7 @@ function Toaster({ toastOptions, ...props }: ToasterProps) {
         ...toastOptions,
         classNames: {
           toast:
-            "bevel-panel flex w-(--width) items-start gap-2.5 rounded-none bg-popover p-3.5 text-sm text-popover-foreground shadow-lg",
+            "bevel-panel flex w-(--width) items-start gap-2.5 rounded-none bg-popover p-3.5 font-sans text-sm text-popover-foreground shadow-lg",
           content: "flex flex-1 flex-col gap-0.5",
           title: "font-medium",
           description: "text-muted-foreground",

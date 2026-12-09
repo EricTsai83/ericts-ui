@@ -101,13 +101,19 @@ export default function FacetPage() {
                 Install the theme
               </a>
             </div>
-            <dl className="mt-10 grid max-w-sm grid-cols-3 gap-6 text-sm">
+            {/* Each figure reads above its label, so the column is reversed;
+                `justify-end` packs it from the top, so a label that wraps
+                grows downward and the figures stay on one line. */}
+            <dl className="mt-10 grid max-w-md grid-cols-3 gap-6 text-sm">
               {[
                 [String(components.length), "components"],
                 ["1", "theme to install"],
                 ["AA", "tested contrast"],
               ].map(([value, label]) => (
-                <div key={label} className="flex flex-col-reverse gap-1">
+                <div
+                  key={label}
+                  className="flex flex-col-reverse justify-end gap-1"
+                >
                   <dt className="text-muted-foreground">{label}</dt>
                   <dd className="text-2xl font-semibold tracking-tight tabular-nums">
                     {value}
