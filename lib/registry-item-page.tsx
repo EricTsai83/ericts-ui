@@ -183,10 +183,11 @@ export async function RegistryItemPage({
       usage={facetDoc ? <FacetUsage doc={facetDoc} /> : undefined}
       reference={facetDoc ? <FacetApiReference doc={facetDoc} /> : undefined}
       specimens={
-        // The sheet is ruled edge to edge, so it steps out of the band's
-        // gutter and draws its own.
+        // The sheet's rows draw their own gutter, so it steps out of the
+        // band's. It is set apart by space like Usage and API around it: a
+        // rule 48px under the Usage well read as an empty band.
         Specimens ? (
-          <div className="-mx-4 border-t sm:-mx-8 lg:-mx-12 [&>section]:border-b">
+          <div className="-mx-4 sm:-mx-8 lg:-mx-12">
             <Specimens />
           </div>
         ) : undefined

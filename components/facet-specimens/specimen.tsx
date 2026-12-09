@@ -22,7 +22,7 @@ export function SpecimenSheet({ children }: { children: ReactNode }) {
     <section
       id="specimens"
       aria-labelledby="specimens-heading"
-      className="scroll-mt-14 border-b"
+      className="scroll-mt-14"
       data-slot="specimen-sheet"
     >
       <h2 id="specimens-heading" className="sr-only">

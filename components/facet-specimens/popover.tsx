@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Share2Icon } from "lucide-react";
 
+import { cn } from "@/lib/utils";
 import {
   Specimen,
   SpecimenRow,
@@ -92,7 +93,7 @@ export default function PopoverSpecimens() {
           </Popover>
         </Specimen>
         <Specimen captionTop label="open" forced>
-          <OpenPopover />
+          <OpenPopover align="start" />
         </Specimen>
       </SpecimenRow>
       <SpecimenRow
@@ -115,10 +116,23 @@ export default function PopoverSpecimens() {
   );
 }
 
-/** The demo's popover, frozen open under its pressed trigger. */
-export function OpenPopover() {
+/**
+ * The demo's popover, frozen open under its pressed trigger. On the sheet it
+ * starts at the trigger's edge, so trigger, popup and caption share the
+ * left edge the closed specimen beside it hangs from.
+ */
+export function OpenPopover({
+  align = "center",
+}: {
+  align?: "center" | "start";
+}) {
   return (
-    <div className="flex flex-col items-center gap-1.5">
+    <div
+      className={cn(
+        "flex flex-col gap-1.5",
+        align === "start" ? "items-start" : "items-center",
+      )}
+    >
       <Button variant="outline" aria-expanded="true">
         <TriggerLabel />
       </Button>
