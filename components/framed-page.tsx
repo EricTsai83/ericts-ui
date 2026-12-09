@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { facetType } from "@/lib/facet-type";
 import { cn } from "@/lib/utils";
 
 /**
@@ -45,7 +46,7 @@ export function FramedPageHeader({
         {title}
       </h1>
       {description ? (
-        <p className="facet-prose max-w-2xl text-lg text-pretty text-muted-foreground">
+        <p className={cn(facetType.lede, "max-w-2xl text-muted-foreground")}>
           {description}
         </p>
       ) : null}
@@ -97,7 +98,12 @@ export function FramedSection({
           </a>
         </h2>
         {description ? (
-          <p className="facet-prose mt-2 max-w-2xl text-pretty text-muted-foreground">
+          <p
+            className={cn(
+              facetType.body,
+              "mt-2 max-w-2xl text-muted-foreground",
+            )}
+          >
             {description}
           </p>
         ) : null}
@@ -169,7 +175,7 @@ export function CellCaption({
     <div className={cn("flex flex-col gap-1", className)}>
       <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
       {description ? (
-        <p className="facet-prose text-sm leading-relaxed text-pretty text-muted-foreground">
+        <p className={cn(facetType.caption, "text-muted-foreground")}>
           {description}
         </p>
       ) : null}
@@ -182,7 +188,13 @@ export type PagerLink = {
   label: string;
 };
 
-/** Previous and next in the section's reading order, at the foot of a page. */
+/**
+ * Previous and next in the section's reading order, at the foot of a page:
+ * two halves of one ruled band, each a whole cell to click, cut like the
+ * index grid's cells so the page ends on the same material it lists items
+ * in. Only the neighbour's name is set loud; the direction is a mono
+ * eyebrow, and the arrow sits by it on the side the link goes.
+ */
 export function PagePager({
   label,
   previous,
@@ -197,48 +209,50 @@ export function PagePager({
   }
 
   const linkClassName = cn(
-    "group flex min-w-0 flex-col gap-1 py-2",
+    "group flex min-h-22 min-w-0 flex-col justify-center gap-1.5 py-5 transition-colors duration-100 ease-out hover:bg-muted/60 hover:duration-0 motion-reduce:transition-none",
+    framedGutterClassName,
     focusRingClassName,
+    "focus-visible:-outline-offset-2",
+  );
+  const eyebrowClassName = cn(
+    framedEyebrowClassName,
+    "inline-flex items-center gap-1 group-hover:text-foreground",
   );
   const titleClassName =
-    "inline-flex max-w-full items-center gap-1 text-base font-medium transition-colors duration-100 ease-out group-hover:text-muted-foreground group-hover:duration-0 motion-reduce:transition-none";
+    "max-w-full truncate text-xl font-semibold tracking-tight";
 
   return (
-    <nav
-      aria-label={label}
-      className={cn(
-        "grid grid-cols-2 gap-4 py-8 sm:py-10",
-        framedGutterClassName,
-      )}
-    >
+    <nav aria-label={label} className="grid grid-cols-2">
       {previous ? (
         <Link
           href={previous.href}
           rel="prev"
-          className={cn(linkClassName, "items-start")}
+          className={cn(linkClassName, "items-start border-e")}
         >
-          <span className="text-xs text-muted-foreground">Previous</span>
-          <span className={titleClassName}>
-            <ChevronLeft className="size-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{previous.label}</span>
+          <span className={eyebrowClassName}>
+            <ChevronLeft className="size-3.5 shrink-0" aria-hidden="true" />
+            Previous
           </span>
+          <span className={titleClassName}>{previous.label}</span>
         </Link>
       ) : (
-        <span aria-hidden="true" />
+        <span aria-hidden="true" className="border-e" />
       )}
       {next ? (
         <Link
           href={next.href}
           rel="next"
-          className={cn(linkClassName, "col-start-2 items-end text-end")}
+          className={cn(linkClassName, "items-end text-end")}
         >
-          <span className="text-xs text-muted-foreground">Next</span>
-          <span className={titleClassName}>
-            <span className="truncate">{next.label}</span>
-            <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+          <span className={eyebrowClassName}>
+            Next
+            <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
           </span>
+          <span className={titleClassName}>{next.label}</span>
         </Link>
-      ) : null}
+      ) : (
+        <span aria-hidden="true" />
+      )}
     </nav>
   );
 }
