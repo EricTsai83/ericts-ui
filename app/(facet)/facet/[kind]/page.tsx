@@ -256,7 +256,7 @@ function FacetItemCell({
           wide && "md:w-[calc(50%+0.5px)] md:flex-none md:border-e",
           OpenSpecimen && !compactOpenSpecimens.has(name)
             ? "min-h-80"
-            : "min-h-64",
+            : "min-h-52",
           registryStyleSurfaces.facet.stage,
         )}
       >
@@ -270,8 +270,8 @@ function FacetItemCell({
       </div>
       <div
         className={cn(
-          "relative flex flex-col gap-1.5 border-t px-4 pt-5 pb-6 sm:px-8 lg:px-12",
-          wide && "md:flex-1 md:justify-center md:border-t-0",
+          "relative flex flex-col gap-1.5 px-4 pt-5 pb-6 sm:px-8 lg:px-12",
+          wide && "md:flex-1 md:justify-center",
         )}
       >
         <Link

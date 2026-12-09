@@ -182,7 +182,7 @@ export default function FacetPage() {
             [String(components.length), "", "components"],
             ["0", "", "import changes"],
             ["2", " modes", "light + dark"],
-            ["AA", " 4.5:1", "contrast, tested"],
+            ["7", ":1", "body text contrast"],
           ] as const
         ).map(([figure, unit, label], index) => (
           <div

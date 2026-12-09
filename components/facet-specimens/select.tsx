@@ -37,7 +37,7 @@ const content =
   "bevel-panel relative isolate min-w-36 overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md dark:shadow-lg";
 const group = "scroll-my-1 p-1";
 const label =
-  "px-1.5 py-1 font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase";
+  "px-1.5 py-1 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase";
 const item =
   "relative flex w-full cursor-default items-center gap-1.5 rounded-none py-1.5 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2";
 const separator = "pointer-events-none -mx-1 my-1 h-0.5 bevel-groove";

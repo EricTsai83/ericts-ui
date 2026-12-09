@@ -72,7 +72,7 @@ export default function ToggleSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="States"
-        description="A press is a change of height, never of color."
+        description="Shown on the outline variant. A press changes the tile's height, not its color; only hover shifts the face."
       >
         <Specimen label="off">
           <Toggle variant="outline">
@@ -102,7 +102,7 @@ export default function ToggleSpecimens() {
             <Label />
           </Toggle>
         </Specimen>
-        <Specimen label="invalid · outline">
+        <Specimen label="invalid">
           <Toggle variant="outline" aria-invalid="true">
             <Label />
           </Toggle>

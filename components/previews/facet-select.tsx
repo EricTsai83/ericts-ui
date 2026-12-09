@@ -35,12 +35,45 @@ function Scene() {
 
   return (
     <div className="flex w-full max-w-sm flex-col items-start gap-1.5 text-sm">
-      {/* The readout shares the label's row, over the trigger, so the list
-          opening below never covers it. */}
-      <div className="flex w-full items-baseline justify-between gap-4">
-        <span id={`${id}-label`} className="font-medium">
-          Sample rate
-        </span>
+      <span id={`${id}-label`} className="font-medium">
+        Sample rate
+      </span>
+      {/* The readout sits beside the trigger, on its line, so it reads as
+          the trigger's result and the list opening below never covers it. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <Select
+          items={rates}
+          value={rate}
+          onValueChange={(value) => {
+            if (value) setRate(value);
+          }}
+        >
+          <SelectTrigger className="w-44" aria-labelledby={`${id}-label`}>
+            <SelectValue />
+          </SelectTrigger>
+          {/* Below the trigger, so the label and the pressed trigger stay
+            in view while the list is open. The same groups as the frozen
+            list beside it, so the two differ only in being live. */}
+          <SelectContent alignItemWithTrigger={false}>
+            <SelectGroup>
+              <SelectLabel>Sample rate</SelectLabel>
+              {standardRates.map((entry) => (
+                <SelectItem key={entry.value} value={entry.value}>
+                  {entry.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+            <SelectSeparator />
+            <SelectGroup>
+              <SelectLabel>High resolution</SelectLabel>
+              {highRates.map((entry) => (
+                <SelectItem key={entry.value} value={entry.value}>
+                  {entry.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
         <p
           aria-live="polite"
           className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums"
@@ -48,39 +81,6 @@ function Scene() {
           3:42 · 24-bit · {megabytes.toFixed(1)} MB
         </p>
       </div>
-      <Select
-        items={rates}
-        value={rate}
-        onValueChange={(value) => {
-          if (value) setRate(value);
-        }}
-      >
-        <SelectTrigger className="w-44" aria-labelledby={`${id}-label`}>
-          <SelectValue />
-        </SelectTrigger>
-        {/* Below the trigger, so the label and the pressed trigger stay
-            in view while the list is open. The same groups as the frozen
-            list beside it, so the two differ only in being live. */}
-        <SelectContent alignItemWithTrigger={false}>
-          <SelectGroup>
-            <SelectLabel>Sample rate</SelectLabel>
-            {standardRates.map((entry) => (
-              <SelectItem key={entry.value} value={entry.value}>
-                {entry.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-          <SelectSeparator />
-          <SelectGroup>
-            <SelectLabel>High resolution</SelectLabel>
-            {highRates.map((entry) => (
-              <SelectItem key={entry.value} value={entry.value}>
-                {entry.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
     </div>
   );
 }

@@ -47,7 +47,7 @@ import {
 const content =
   "bevel-panel relative min-w-32 overflow-x-hidden overflow-y-auto rounded-none bg-popover p-1 text-popover-foreground shadow-md dark:shadow-lg outline-none";
 const label =
-  "px-1.5 py-1 font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase data-inset:pl-7";
+  "px-1.5 py-1 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase data-inset:pl-7";
 const item =
   "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-none px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/14 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/18 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive";
 const highlightedDefault =

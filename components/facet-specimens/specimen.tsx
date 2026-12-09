@@ -84,7 +84,7 @@ export function SpecimenRow({
       </div>
       <div
         className={cn(
-          "flex flex-wrap items-stretch gap-x-6 gap-y-8 border p-6 sm:p-8 [&>figure]:min-w-28",
+          "flex flex-wrap items-stretch gap-x-6 gap-y-8 border p-6 sm:p-8 [&>figure]:min-w-28 [&>figure]:flex-[1_1_7rem]",
           registryStyleSurfaces.facet.stage,
           align === "end" &&
             "[&>figure]:justify-end [&>figure>figcaption]:mt-0",
