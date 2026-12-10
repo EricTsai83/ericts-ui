@@ -51,7 +51,15 @@ function Scene() {
           <Share2Icon data-icon="inline-start" aria-hidden="true" />
           Share
         </PopoverTrigger>
-        <PopoverContent align="end" initialFocus={copyRef}>
+        {/* Out past the card's 16px padding on both axes, so the tile
+            clears the card's lower edge and lines up with its end rather
+            than overlapping it in a stepped double edge. */}
+        <PopoverContent
+          align="end"
+          sideOffset={22}
+          alignOffset={-16}
+          initialFocus={copyRef}
+        >
           <PopoverHeader>
             <PopoverTitle>Share “Night drive”</PopoverTitle>
             <PopoverDescription>
