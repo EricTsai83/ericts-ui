@@ -46,19 +46,46 @@ const sideOffset = (fallback: string): FacetApiProp => ({
   description: "Gap between the trigger and the popup, in px.",
 });
 
+// A part's own facet width: one step of the scale, or "per size" for a
+// part whose sizes each cut their own.
+const bevel = (fallback: string): FacetApiProp => ({
+  name: "bevel",
+  type: '"none" | "xs" | "sm" | "md" | "lg"',
+  default: fallback === "per size" ? fallback : `"${fallback}"`,
+  description:
+    "Facet width from the theme's 2 to 5px scale; any other width goes in [--bevel:…].",
+});
+
+const pressProps: FacetApiProp[] = [
+  {
+    name: "ledge",
+    type: "number | string",
+    default: "0",
+    description:
+      "Height of the side the tile stands on, in px or any CSS length; the theme's --bevel-depth.",
+  },
+  {
+    name: "pressScale",
+    type: "number",
+    default: "0.96",
+    description:
+      "How far a press takes the tile back; 1 keeps it in place. The theme's --bevel-press-scale.",
+  },
+];
+
 const toggleVariant: FacetApiProp = {
   name: "variant",
   type: '"default" | "outline"',
   default: '"default"',
   description:
-    "Default lies flat until pressed; outline stands as a raised tile.",
+    "Default lies flat until pressed; outline stands as a raised key.",
 };
 
 const toggleSize: FacetApiProp = {
   name: "size",
   type: '"default" | "sm" | "lg"',
   default: '"default"',
-  description: "28, 32 or 36px tall; sm narrows the facets.",
+  description: "28, 32 or 36px tall; facets about an eighth of that.",
 };
 
 export const facetDocs: Record<string, FacetDoc> = {
@@ -90,13 +117,17 @@ export function BounceActions() {
             name: "size",
             type: '"default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg"',
             default: '"default"',
-            description: "24 to 36px tall; xs and sm narrow the facets.",
+            description:
+              "24 to 36px tall; facets about an eighth of that, 2 to 5px.",
           },
           {
             name: "aria-invalid",
             type: "boolean",
-            description: "Rings the tile and paints its ledge in destructive.",
+            description:
+              "Rings the tile in destructive, and any ledge it stands on.",
           },
+          bevel("per size"),
+          ...pressProps,
         ],
       },
     ],
@@ -133,6 +164,7 @@ export function StemToggle() {
             type: "boolean",
             description: "Rings the well in destructive.",
           },
+          bevel("xs"),
         ],
       },
     ],
@@ -163,6 +195,7 @@ export function TakeName() {
             type: "boolean",
             description: "Rings the well in destructive.",
           },
+          bevel("sm"),
         ],
       },
     ],
@@ -203,6 +236,7 @@ export function FormatChoice() {
             type: "string",
             description: "The value the group takes when this is chosen.",
           },
+          bevel("xs"),
         ],
       },
     ],
@@ -240,6 +274,8 @@ export function SampleRate() {
             default: '"default"',
             description: "32 or 28px tall.",
           },
+          bevel("per size"),
+          ...pressProps,
         ],
       },
       {
@@ -256,6 +292,7 @@ export function SampleRate() {
           side('"bottom"'),
           sideOffset("4"),
           align('"center"'),
+          bevel("sm"),
         ],
       },
     ],
@@ -287,6 +324,7 @@ export function MonitorSwitch() {
             type: "boolean",
             description: "Controlled state; pair with onCheckedChange.",
           },
+          bevel("xs"),
         ],
       },
     ],
@@ -311,6 +349,7 @@ export function MixNote() {
             type: "boolean",
             description: "Rings the well in destructive.",
           },
+          bevel("sm"),
         ],
       },
     ],
@@ -340,6 +379,8 @@ export function LoopToggle() {
             type: "boolean",
             description: "Controlled state; pair with onPressedChange.",
           },
+          bevel("per size"),
+          ...pressProps,
         ],
       },
     ],
@@ -382,6 +423,7 @@ export function GridSnap() {
             default: "false",
             description: "Lets more than one item stay pressed.",
           },
+          bevel("xs"),
         ],
       },
       {
@@ -393,6 +435,8 @@ export function GridSnap() {
             type: "string",
             description: "The value the group holds while this is pressed.",
           },
+          bevel("per size"),
+          ...pressProps,
         ],
       },
     ],
@@ -442,6 +486,7 @@ export function SessionTabs() {
             default: "true",
             description: "Arrow keys select a tab as they move to it.",
           },
+          bevel("xs"),
         ],
       },
     ],
@@ -485,6 +530,7 @@ export function RenameTake() {
             default: "true",
             description: "Sets a ghost close button in the corner.",
           },
+          bevel("md"),
         ],
       },
       {
@@ -528,7 +574,12 @@ export function TakeMenu() {
       {
         part: "DropdownMenuContent",
         primitive: "Menu.Popup",
-        props: [align('"start"'), side('"bottom"'), sideOffset("4")],
+        props: [
+          align('"start"'),
+          side('"bottom"'),
+          sideOffset("4"),
+          bevel("sm"),
+        ],
       },
       {
         part: "DropdownMenuItem",
@@ -571,7 +622,12 @@ export function ShareTake() {
       {
         part: "PopoverContent",
         primitive: "Popover.Popup",
-        props: [align('"center"'), side('"bottom"'), sideOffset("6")],
+        props: [
+          align('"center"'),
+          side('"bottom"'),
+          sideOffset("6"),
+          bevel("sm"),
+        ],
       },
     ],
   },
@@ -596,6 +652,7 @@ toast.success("Night drive.flac exported", {
             description:
               "Merged over Facet's classNames, so a part can be restyled alone.",
           },
+          bevel("sm"),
         ],
       },
     ],
@@ -634,7 +691,7 @@ export function SaveHint() {
       {
         part: "TooltipContent",
         primitive: "Tooltip.Popup",
-        props: [side('"top"'), sideOffset("6"), align('"center"')],
+        props: [side('"top"'), sideOffset("6"), align('"center"'), bevel("xs")],
       },
     ],
   },
@@ -663,6 +720,7 @@ export function ExportFailed() {
             description:
               "Destructive colors the title and icon, never the body text.",
           },
+          bevel("sm"),
         ],
       },
     ],
@@ -695,6 +753,7 @@ export function TakeStatus() {
             type: "ReactElement",
             description: "Renders as another element, such as a link.",
           },
+          bevel("xs"),
         ],
       },
     ],
@@ -719,6 +778,7 @@ export function UndoShortcut() {
             type: "ReactNode",
             description: "A key name, a symbol or an icon.",
           },
+          bevel("xs"),
         ],
       },
       {
@@ -763,6 +823,7 @@ export function SessionCard() {
             default: '"default"',
             description: "Sm tightens the gaps and padding.",
           },
+          bevel("sm"),
         ],
       },
     ],

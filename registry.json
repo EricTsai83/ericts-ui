@@ -2096,7 +2096,7 @@
       "name": "facet-button",
       "type": "registry:ui",
       "title": "Facet Button",
-      "description": "Raised tiles on four facets that sink while pressed, in every shadcn variant and size.",
+      "description": "Keycaps on four facets that a press pushes back into the page, in every shadcn variant and size.",
       "categories": ["action"],
       "meta": {
         "tags": ["facet", "button", "bevel", "tile"]
@@ -2190,7 +2190,7 @@
       "name": "facet-toggle",
       "type": "registry:ui",
       "title": "Facet Toggle",
-      "description": "Sinks into a well when pressed, and its label lifts from muted to full color.",
+      "description": "Pushed back into the page while pressed, with a crimson bar under its label.",
       "categories": ["form"],
       "meta": {
         "tags": ["facet", "toggle", "pressed", "bevel"]
@@ -2324,7 +2324,7 @@
       "name": "facet-select",
       "type": "registry:ui",
       "title": "Facet Select",
-      "description": "A raised trigger that sinks while open, over a popover tile of options.",
+      "description": "A raised trigger that stays pressed back while open, over a popover tile of options.",
       "categories": ["form"],
       "meta": {
         "tags": ["facet", "select", "dropdown", "bevel"]

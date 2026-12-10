@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "facet-button",
   "title": "Facet Button",
-  "description": "Raised tiles on four facets that sink while pressed, in every shadcn variant and size.",
+  "description": "Keycaps on four facets that a press pushes back into the page, in every shadcn variant and size.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority"

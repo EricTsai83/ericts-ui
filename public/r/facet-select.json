@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "facet-select",
   "title": "Facet Select",
-  "description": "A raised trigger that sinks while open, over a popover tile of options.",
+  "description": "A raised trigger that stays pressed back while open, over a popover tile of options.",
   "dependencies": [
     "@base-ui/react",
     "lucide-react"

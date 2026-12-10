@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "facet-toggle",
   "title": "Facet Toggle",
-  "description": "Sinks into a well when pressed, and its label lifts from muted to full color.",
+  "description": "Pushed back into the page while pressed, with a crimson bar under its label.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority"
