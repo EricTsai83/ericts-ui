@@ -224,9 +224,11 @@ function stripStylePrefix(title: string) {
  * line. Only the caption is the link: the demo stays usable, and hovering
  * the link lights the whole cell so the target still reads as one.
  *
- * A category with an odd count ends on a `wide` cell spanning the row, laid
- * out like every other cell, stage over caption, so no half row is left
- * empty and no cell reads as a text-only card.
+ * A category with an odd count ends on a `wide` cell spanning the row, so
+ * no half row is left empty. Where the row is two cells wide it sets its
+ * stage beside its caption, three fifths to two, rather than over it: a
+ * stage the width of the row left its few controls adrift in it and its
+ * caption far below them. On one column it is a cell like any other.
  */
 function FacetItemCell({
   name,
@@ -247,7 +249,7 @@ function FacetItemCell({
     <Cell
       className={cn(
         "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 has-[[data-cell-link]:hover]:duration-0 motion-reduce:transition-none",
-        wide && "md:col-span-2",
+        wide && "md:col-span-2 md:grid md:grid-cols-[3fr_2fr]",
       )}
     >
       <div
@@ -267,7 +269,12 @@ function FacetItemCell({
           <RegistryPreview name={name} />
         )}
       </div>
-      <div className="relative flex flex-col gap-1.5 px-4 pt-5 pb-6 sm:px-8 lg:px-12">
+      <div
+        className={cn(
+          "relative flex flex-col gap-1.5 px-4 pt-5 pb-6 sm:px-8 lg:px-12",
+          wide && "md:self-center md:py-8",
+        )}
+      >
         <Link
           href={href}
           data-cell-link=""
