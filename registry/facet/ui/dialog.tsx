@@ -2,6 +2,7 @@
 
 /**
  * The shadcn Dialog on Facet: a popover tile raised on the theme's facets
+ * (`--bevel-md`, as wide as a default control's; `bevel` picks another)
  * above a scrim, with a drop shadow to lift it off the page. The footer is a
  * tray below a groove, like Facet Card's, and the close button is a ghost
  * Facet Button. The scrim is the theme's own ink at a quarter in light mode
@@ -48,13 +49,26 @@ function DialogOverlay({
   );
 }
 
+// The facet widths a `bevel` prop picks, from the theme's scale. It is
+// applied after the component's own width, so it wins.
+const bevelWidths = {
+  none: "[--bevel:0px]",
+  xs: "[--bevel:var(--bevel-xs)]",
+  sm: "[--bevel:var(--bevel-sm)]",
+  md: "[--bevel:var(--bevel-md)]",
+  lg: "[--bevel:var(--bevel-lg)]",
+} as const;
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  bevel,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  /** Facet width from the theme's scale, in place of the component's own. */
+  bevel?: keyof typeof bevelWidths;
 }) {
   return (
     <DialogPortal>
@@ -62,7 +76,8 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "bevel-panel fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-none bg-popover p-5 text-sm text-popover-foreground shadow-xl duration-150 outline-none data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 motion-reduce:animate-none sm:max-w-md dark:shadow-2xl",
+          "bevel-panel fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-none bg-popover p-5 text-sm text-popover-foreground shadow-xl duration-150 outline-none [--bevel:var(--bevel-md)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 motion-reduce:animate-none sm:max-w-md dark:shadow-2xl",
+          bevel && bevelWidths[bevel],
           className,
         )}
         {...props}

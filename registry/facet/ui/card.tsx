@@ -2,25 +2,41 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+// The facet widths a `bevel` prop picks, from the theme's scale. It is
+// applied after the component's own width, so it wins.
+const bevelWidths = {
+  none: "[--bevel:0px]",
+  xs: "[--bevel:var(--bevel-xs)]",
+  sm: "[--bevel:var(--bevel-sm)]",
+  md: "[--bevel:var(--bevel-md)]",
+  lg: "[--bevel:var(--bevel-lg)]",
+} as const;
+
 /**
  * The shadcn Card on Facet: one flat face for its content, ringed by the
- * theme's four beveled facets, with square corners. It is never pressed, so
- * it is a panel (`bevel-panel`): no ledge under it like a Button's, just a
- * soft shadow, lying flat on the page. The footer is a tray
+ * theme's four beveled facets (`--bevel-sm`), with square corners. It is
+ * never pressed, so it is a panel (`bevel-panel`): just a soft shadow, lying
+ * flat on the page. `bevel` picks another facet width. The footer is a tray
  * below a groove (`bevel-tray`), so its actions sit apart from the content
  * without a second border.
  */
 function Card({
   className,
   size = "default",
+  bevel,
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: React.ComponentProps<"div"> & {
+  size?: "default" | "sm";
+  /** Facet width from the theme's scale, in place of the component's own. */
+  bevel?: keyof typeof bevelWidths;
+}) {
   return (
     <div
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card bevel-panel relative flex flex-col gap-4 rounded-none bg-card py-4 text-sm text-card-foreground has-[>[data-slot=card-footer]]:pb-0 data-[size=sm]:gap-3 data-[size=sm]:py-3",
+        "group/card bevel-panel relative flex flex-col gap-4 rounded-none bg-card py-4 text-sm text-card-foreground [--bevel:var(--bevel-sm)] has-[>[data-slot=card-footer]]:pb-0 data-[size=sm]:gap-3 data-[size=sm]:py-3",
+        bevel && bevelWidths[bevel],
         className,
       )}
       {...props}

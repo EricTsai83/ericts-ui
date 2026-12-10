@@ -2,7 +2,8 @@
 
 /**
  * The shadcn Dropdown Menu on Facet: the same parts and props, on a popover
- * tile raised on the theme's facets with a drop shadow, like Facet Select's
+ * tile raised on the theme's facets (`--bevel-sm`; `bevel` on the content
+ * picks another width) with a drop shadow, like Facet Select's
  * list. The highlighted row takes the accent, a destructive row its own
  * tint, and separators are grooves cut into the tile. A group label is set
  * in the theme's mono, in spaced caps, like a label printed on a panel. It grows from its
@@ -26,18 +27,32 @@ function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
+// The facet widths a `bevel` prop picks, from the theme's scale. It is
+// applied after the component's own width, so it wins.
+const bevelWidths = {
+  none: "[--bevel:0px]",
+  xs: "[--bevel:var(--bevel-xs)]",
+  sm: "[--bevel:var(--bevel-sm)]",
+  md: "[--bevel:var(--bevel-md)]",
+  lg: "[--bevel:var(--bevel-lg)]",
+} as const;
+
 function DropdownMenuContent({
   align = "start",
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
   className,
+  bevel,
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<
     MenuPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
-  >) {
+  > & {
+    /** Facet width from the theme's scale, in place of the component's own. */
+    bevel?: keyof typeof bevelWidths;
+  }) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
@@ -50,7 +65,8 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "bevel-panel relative z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-none bg-popover p-1 text-popover-foreground shadow-md duration-100 ease-out outline-none data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none dark:shadow-lg",
+            "bevel-panel relative z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-none bg-popover p-1 text-popover-foreground shadow-md duration-100 ease-out outline-none [--bevel:var(--bevel-sm)] data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none dark:shadow-lg",
+            bevel && bevelWidths[bevel],
             className,
           )}
           {...props}

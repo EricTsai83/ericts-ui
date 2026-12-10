@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * The shadcn Tooltip on Facet: a small inverted tile on the narrow facets,
+ * The shadcn Tooltip on Facet: a small inverted tile on the narrowest facets
+ * (`--bevel-xs`; `bevel` picks another width),
  * square like every Facet surface. It eases in from the side it opens on and
  * fades out, and drops the motion when reduced motion is asked for.
  */
@@ -31,6 +32,16 @@ function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
 }
 
+// The facet widths a `bevel` prop picks, from the theme's scale. It is
+// applied after the component's own width, so it wins.
+const bevelWidths = {
+  none: "[--bevel:0px]",
+  xs: "[--bevel:var(--bevel-xs)]",
+  sm: "[--bevel:var(--bevel-sm)]",
+  md: "[--bevel:var(--bevel-md)]",
+  lg: "[--bevel:var(--bevel-lg)]",
+} as const;
+
 type TooltipContentProps = TooltipPrimitive.Popup.Props &
   Pick<
     TooltipPrimitive.Positioner.Props,
@@ -44,6 +55,8 @@ type TooltipContentProps = TooltipPrimitive.Popup.Props &
     | "sticky"
   > & {
     positionerClassName?: string;
+    /** Facet width from the theme's scale, in place of the component's own. */
+    bevel?: keyof typeof bevelWidths;
   };
 
 function TooltipContent({
@@ -57,6 +70,7 @@ function TooltipContent({
   side = "top",
   sideOffset = 6,
   sticky,
+  bevel,
   ...props
 }: TooltipContentProps) {
   return (
@@ -75,7 +89,8 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "bevel-panel relative z-50 w-fit origin-(--transform-origin) rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden duration-100 ease-out [--bevel:var(--bevel-sm)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 motion-reduce:animate-none",
+            "bevel-panel relative z-50 w-fit origin-(--transform-origin) rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden duration-100 ease-out [--bevel:var(--bevel-xs)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 motion-reduce:animate-none",
+            bevel && bevelWidths[bevel],
             className,
           )}
           {...props}

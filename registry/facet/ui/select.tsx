@@ -1,10 +1,13 @@
 "use client";
 
 /**
- * The shadcn Select on Facet: the trigger is a card-faced tile that sinks
- * onto its ledge while its list is open, like a pressed Button, and the list
- * is a popover tile raised on the theme's facets, with a drop shadow to lift
- * it off. The list always eases in: when it opens over the trigger (Base
+ * The shadcn Select on Facet: the trigger is a card-faced keycap that stays
+ * pressed back into the page while its list is open, like a pressed Button,
+ * and the list is a popover tile raised on the theme's facets
+ * (`--bevel-sm`), with a drop shadow to lift it off. The trigger's facets
+ * are one step thinner than a Button its height, as outline's are, and it
+ * has no hover color; `bevel`, `ledge` and `pressScale` change one trigger,
+ * and `bevel` one list. The list always eases in: when it opens over the trigger (Base
  * UI's `alignItemWithTrigger`, `data-side="none"`) it only fades, so the
  * measured overlap never moves; placed beside the trigger it also grows from
  * it. The highlighted option takes the accent; the chosen one carries a
@@ -40,26 +43,75 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 }
 
 /**
- * A raised card-faced tile that sinks onto its ledge while the list is open.
+ * A raised card-faced keycap that stays pressed while the list is open.
  * Disabled, it lies flat inside a hairline like a disabled Facet Button, so
  * no raised silhouette suggests it can be pressed.
  */
+// The facet widths a `bevel` prop picks, from the theme's scale. It is
+// applied after the component's own width, so it wins.
+const bevelWidths = {
+  none: "[--bevel:0px]",
+  xs: "[--bevel:var(--bevel-xs)]",
+  sm: "[--bevel:var(--bevel-sm)]",
+  md: "[--bevel:var(--bevel-md)]",
+  lg: "[--bevel:var(--bevel-lg)]",
+} as const;
+
+type StyleProp<State> =
+  | React.CSSProperties
+  | ((state: State) => React.CSSProperties | undefined)
+  | undefined;
+
+// Sets a control's own ledge and press depth as the custom properties the
+// bevel utilities read, under any style it was given.
+function withPress<State>(
+  style: StyleProp<State>,
+  ledge: number | string | undefined,
+  pressScale: number | undefined,
+): StyleProp<State> {
+  if (ledge === undefined && pressScale === undefined) return style;
+  const press = {
+    ...(ledge !== undefined && {
+      "--bevel-depth": typeof ledge === "number" ? `${ledge}px` : ledge,
+    }),
+    ...(pressScale !== undefined && { "--bevel-press-scale": pressScale }),
+  } as React.CSSProperties;
+  return typeof style === "function"
+    ? (state) => ({ ...press, ...style(state) })
+    : { ...press, ...style };
+}
+
 function SelectTrigger({
   className,
   size = "default",
+  bevel,
+  ledge,
+  pressScale,
+  style,
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
   size?: "sm" | "default";
+  /** Facet width from the theme's scale, in place of the size's own. */
+  bevel?: keyof typeof bevelWidths;
+  /** Height of the side the tile stands on, in px or any CSS length. */
+  ledge?: number | string;
+  /** Scale a press takes the tile to; 1 keeps it in place. */
+  pressScale?: number;
 }) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition duration-100 ease-out outline-none select-none hover:bg-(--card-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-1 aria-invalid:outline-offset-0 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none data-disabled:bg-transparent data-disabled:text-muted-foreground data-disabled:outline-1 data-disabled:-outline-offset-1 data-disabled:outline-border data-disabled:outline-solid data-disabled:before:hidden data-placeholder:text-muted-foreground data-popup-open:bevel-inset data-popup-open:translate-y-(--bevel-depth) data-[size=default]:h-8 data-[size=sm]:h-7 data-[size=sm]:[--bevel:var(--bevel-sm)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-1 aria-invalid:outline-offset-0 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none data-disabled:bg-transparent data-disabled:text-muted-foreground data-disabled:outline-1 data-disabled:-outline-offset-1 data-disabled:outline-border data-disabled:outline-solid data-disabled:before:hidden data-placeholder:text-muted-foreground data-popup-open:bevel-pressed data-[size=default]:h-8 data-[size=sm]:h-7 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        size === "sm"
+          ? "[--bevel:var(--bevel-xs)]"
+          : "[--bevel:var(--bevel-sm)]",
+        bevel && bevelWidths[bevel],
         className,
       )}
+      style={withPress(style, ledge, pressScale)}
       {...props}
     >
       {children}
@@ -83,12 +135,16 @@ function SelectContent({
   align = "center",
   alignOffset = 0,
   alignItemWithTrigger = true,
+  bevel,
   ...props
 }: SelectPrimitive.Popup.Props &
   Pick<
     SelectPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
-  >) {
+  > & {
+    /** Facet width from the theme's scale, in place of the component's own. */
+    bevel?: keyof typeof bevelWidths;
+  }) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
@@ -102,7 +158,8 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "bevel-panel relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md duration-100 ease-out data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=none]:zoom-in-100 data-[side=none]:zoom-out-100 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none dark:shadow-lg",
+            "bevel-panel relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md duration-100 ease-out [--bevel:var(--bevel-sm)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=none]:zoom-in-100 data-[side=none]:zoom-out-100 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none dark:shadow-lg",
+            bevel && bevelWidths[bevel],
             className,
           )}
           {...props}

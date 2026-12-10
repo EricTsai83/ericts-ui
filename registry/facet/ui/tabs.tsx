@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * The shadcn Tabs on Facet: the track is a well sunk into the page and the
- * active tab sits on a card-faced tile raised out of it, its facets the only
- * edge. The line variant stays flat on a 1px rail and marks the active tab
+ * The shadcn Tabs on Facet: the track is a well sunk into the page
+ * (`--bevel-xs`) and the active tab sits on a card-faced tile raised out of
+ * it (`--bevel-sm`), its facets the only edge. `bevel` on the list sets the
+ * track's facet width. The line variant stays flat on a 1px rail and marks the active tab
  * with a crimson bar laid on the rail, the color every Facet selection takes;
  * vertical, the rail runs down the leading edge, where the raised tile's
  * lamp sits too. The
@@ -51,7 +52,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "bevel-inset gap-0.5 bg-muted p-0.5",
+        default: "bevel-inset gap-0.5 bg-muted p-0.5 [--bevel:var(--bevel-xs)]",
         line: "gap-1 bg-transparent group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-s",
       },
     },
@@ -72,7 +73,7 @@ const tabsIndicatorVariants = cva(
     variants: {
       variant: {
         default:
-          "bevel h-(--active-tab-height) w-(--active-tab-width) bg-card after:absolute after:bottom-[3px] after:left-1/2 after:h-0.5 after:w-6 after:-translate-x-1/2 after:bg-primary after:content-[''] group-data-vertical/tabs:after:top-1/2 group-data-vertical/tabs:after:bottom-auto group-data-vertical/tabs:after:left-[3px] group-data-vertical/tabs:after:h-4 group-data-vertical/tabs:after:w-0.5 group-data-vertical/tabs:after:translate-x-0 group-data-vertical/tabs:after:-translate-y-1/2 dark:bg-secondary",
+          "bevel h-(--active-tab-height) w-(--active-tab-width) bg-card [--bevel:var(--bevel-sm)] after:absolute after:bottom-[3px] after:left-1/2 after:h-0.5 after:w-6 after:-translate-x-1/2 after:bg-primary after:content-[''] group-data-vertical/tabs:after:top-1/2 group-data-vertical/tabs:after:bottom-auto group-data-vertical/tabs:after:left-[3px] group-data-vertical/tabs:after:h-4 group-data-vertical/tabs:after:w-0.5 group-data-vertical/tabs:after:translate-x-0 group-data-vertical/tabs:after:-translate-y-1/2 dark:bg-secondary",
         line: "bg-primary group-data-horizontal/tabs:top-auto group-data-horizontal/tabs:-bottom-px group-data-horizontal/tabs:h-0.5 group-data-horizontal/tabs:w-(--active-tab-width) group-data-horizontal/tabs:translate-y-0 group-data-vertical/tabs:-left-px group-data-vertical/tabs:h-(--active-tab-height) group-data-vertical/tabs:w-0.5 group-data-vertical/tabs:translate-x-0",
       },
     },
@@ -82,19 +83,38 @@ const tabsIndicatorVariants = cva(
   },
 );
 
+// The facet widths a `bevel` prop picks, from the theme's scale. It is
+// applied after the component's own width, so it wins.
+const bevelWidths = {
+  none: "[--bevel:0px]",
+  xs: "[--bevel:var(--bevel-xs)]",
+  sm: "[--bevel:var(--bevel-sm)]",
+  md: "[--bevel:var(--bevel-md)]",
+  lg: "[--bevel:var(--bevel-lg)]",
+} as const;
+
 function TabsList({
   className,
   variant = "default",
   activateOnFocus = true,
+  bevel,
   children,
   ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
+}: TabsPrimitive.List.Props &
+  VariantProps<typeof tabsListVariants> & {
+    /** Facet width from the theme's scale, in place of the component's own. */
+    bevel?: keyof typeof bevelWidths;
+  }) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
       activateOnFocus={activateOnFocus}
-      className={cn(tabsListVariants({ variant }), className)}
+      className={cn(
+        tabsListVariants({ variant }),
+        bevel && bevelWidths[bevel],
+        className,
+      )}
       {...props}
     >
       {children}
