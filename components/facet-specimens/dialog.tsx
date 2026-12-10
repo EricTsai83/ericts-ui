@@ -145,30 +145,30 @@ export default function DialogSpecimens() {
  * The demo's dialog, frozen open over its scrim (the scrim recipe of
  * `DialogOverlay`, dimmed a cool graphite rather than warm grey in the
  * light, to match the dark mode's dim). With
- * `fill`, the scrim covers the nearest positioned box edge to edge, as the
- * real one covers the viewport; otherwise it is a dim feathered out around
- * the tile, so it reads as light falling off rather than a grey box.
+ * `fill`, the scrim covers the nearest positioned box, as the real one
+ * covers the viewport, thinned in the light so the page's grid still shows
+ * through and faded over its outer 24px so it reads as a dim, not a grey
+ * panel; otherwise it is a dim feathered out around the tile, so it reads
+ * as light falling off rather than a grey box.
  */
 export function OpenDialog({ fill = false }: { fill?: boolean }) {
-  const scrim = "bg-[oklch(0.2_0.01_268/0.16)] dark:bg-black/50";
-
   return (
     <div
       className={
         fill
-          ? cn("absolute inset-0 flex items-center justify-center p-4", scrim)
+          ? "absolute inset-0 isolate flex items-center justify-center p-4"
           : "relative isolate p-10"
       }
     >
-      {fill ? null : (
-        <div
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-0 -z-10 [mask-image:radial-gradient(closest-side,#000_75%,transparent)]",
-            scrim,
-          )}
-        />
-      )}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 -z-10",
+          fill
+            ? "bg-[oklch(0.2_0.01_268/0.1)] [mask-image:linear-gradient(to_right,transparent,#000_24px,#000_calc(100%-24px),transparent),linear-gradient(to_bottom,transparent,#000_24px,#000_calc(100%-24px),transparent)] [mask-composite:intersect] dark:bg-black/50"
+            : "bg-[oklch(0.2_0.01_268/0.16)] [mask-image:radial-gradient(closest-side,#000_75%,transparent)] dark:bg-black/50",
+        )}
+      />
       <Surface>
         <Header />
         <NameField />
