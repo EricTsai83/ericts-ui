@@ -300,7 +300,14 @@ export default async function FacetPage() {
           {/* The graphite surfaces in four groups by where they sit, each
               group a stepped strip under its name, so the swatches read as
               roles rather than one ramp; the two signal colors stand apart
-              from them as tiles. */}
+              from them as tiles. Unlike the cells above, the caption leads:
+              the swatches are sorted into groups, and the groups mean
+              nothing until it says what they sort. */}
+          <CellCaption
+            className="max-w-[62ch]"
+            title="Colors"
+            description="Graphite surfaces by where they sit, sunk, page, raised and lit by the pointer; one crimson for the action and one ember for danger, kept apart from them in both modes."
+          />
           <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] lg:gap-8">
             <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[1fr_1fr_2fr_2fr]">
               {rampGroups.map(({ group, steps }) => (
@@ -354,10 +361,6 @@ export default async function FacetPage() {
               </div>
             </div>
           </div>
-          <CellCaption
-            title="Colors"
-            description="Graphite surfaces by where they sit, sunk, page, raised and lit by the pointer; one crimson for the action and one ember for danger, kept apart from them in both modes."
-          />
         </Cell>
       </CellGrid>
 

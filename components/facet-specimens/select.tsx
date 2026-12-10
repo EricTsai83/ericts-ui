@@ -132,7 +132,7 @@ function Item({
       {marksTrigger ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-1 inset-y-0 outline-1 -outline-offset-1 outline-muted-foreground outline-dashed"
+          className="pointer-events-none absolute -inset-x-1 inset-y-0 outline-1 -outline-offset-1 outline-muted-foreground/60 outline-dashed"
         />
       ) : null}
       {selected ? (
@@ -254,12 +254,23 @@ export default function SelectSpecimens() {
   );
 }
 
-/** The rate select, frozen open with its list dropped below the trigger. */
-export function OpenSelect() {
-  return (
+/**
+ * The rate select, frozen open with its list dropped below the trigger.
+ * `label` sets the field label over it, as the live select beside it on the
+ * page has, so the two triggers and lists start on one line.
+ */
+export function OpenSelect({ label }: { label?: string }) {
+  const select = (
     <div className="flex flex-col items-start gap-1">
       <OpenTrigger />
       <RateList />
+    </div>
+  );
+  if (!label) return select;
+  return (
+    <div className="flex flex-col items-start gap-1.5 text-sm">
+      <span className="font-medium">{label}</span>
+      {select}
     </div>
   );
 }

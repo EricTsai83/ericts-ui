@@ -228,7 +228,9 @@ function stripStylePrefix(title: string) {
  * no half row is left empty. Where the row is two cells wide it sets its
  * stage beside its caption, three fifths to two, rather than over it: a
  * stage the width of the row left its few controls adrift in it and its
- * caption far below them. On one column it is a cell like any other.
+ * caption far below them; a rule ends the stage, so its grid meets an edge
+ * rather than stopping in the open. On one column it is a cell like any
+ * other.
  */
 function FacetItemCell({
   name,
@@ -259,6 +261,7 @@ function FacetItemCell({
             ? "min-h-80"
             : "min-h-52",
           registryStyleSurfaces.facet.stage,
+          wide && "md:border-e",
         )}
       >
         {OpenSpecimen ? (

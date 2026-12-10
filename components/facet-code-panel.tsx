@@ -10,14 +10,16 @@ import { CopyButton } from "@/registry/base/ui/copy-button";
  * install command, a usage snippet, a file to copy. One sunk well, a label on
  * its top lip beside Copy, the code at 13.5px in the mono. It takes no input,
  * so its edge is the hairline rather than a field's 3:1 edge, and a well this
- * long takes the narrow facets so its cast stays a lip, not a slab. The parts
+ * long takes the narrow facets so its cast stays a lip, not a slab, and in
+ * the light a paler shaded wall: at full strength the wall ran the length of
+ * an 860px block as a grey bracket heavier than what it documents. The parts
  * are exported for a well whose top lip holds controls of its own.
  */
 /** The code's own type in a well: 13.5px in the mono. */
 export const facetCodeType = "font-mono text-[0.84375rem]/[1.6]";
 
 export const facetCodeWell = {
-  root: "relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] [--input:var(--border)]",
+  root: "relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] [--input:var(--border)] not-dark:[--bevel-bottom:oklch(0.2_0.02_268/0.24)]",
   /** 44px, so the 28px Copy sits 8px from its top and bottom. */
   header:
     "flex h-11 items-center gap-2 border-b ps-4 pe-12 font-mono text-xs text-muted-foreground",
@@ -59,7 +61,7 @@ export function FacetCodePanel({
         {icon ?? <FileCode className="size-3.5 shrink-0" aria-hidden="true" />}
         <span className="truncate">{label}</span>
       </p>
-      <div className="relative after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-8 after:bg-linear-to-l after:from-muted after:content-['']">
+      <div className="relative after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-12 after:bg-linear-to-l after:from-muted after:content-['']">
         {maxHeightClassName ? (
           <FacetCappedCode
             lineCount={source.trimEnd().split("\n").length}

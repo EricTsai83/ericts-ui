@@ -32,13 +32,15 @@ const surface =
 
 function Surface({
   closeButton = true,
+  className,
   children,
 }: {
   closeButton?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <div data-slot="dialog-content" className={surface}>
+    <div data-slot="dialog-content" className={cn(surface, className)}>
       {children}
       {closeButton ? (
         <Button
@@ -111,9 +113,10 @@ export default function DialogSpecimens() {
       <SpecimenRow
         title="Close button"
         description="showCloseButton sets a ghost button in the corner; on the footer, a Close in the tray."
+        className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]"
       >
         <Specimen label="corner" forced>
-          <Surface>
+          <Surface className="w-60">
             <Header />
             <DialogFooter>
               <Button>Save</Button>
@@ -121,15 +124,16 @@ export default function DialogSpecimens() {
           </Surface>
         </Specimen>
         <Specimen label="footer" forced>
-          <Surface closeButton={false}>
+          <Surface closeButton={false} className="w-60">
             <Header />
             <DialogFooter>
               <Button variant="outline">Close</Button>
+              <Button>Save</Button>
             </DialogFooter>
           </Surface>
         </Specimen>
         <Specimen label="none" forced>
-          <Surface closeButton={false}>
+          <Surface closeButton={false} className="w-60">
             <Header />
             <DialogFooter>
               <Button>Save</Button>
@@ -144,29 +148,26 @@ export default function DialogSpecimens() {
 /**
  * The demo's dialog, frozen open over its scrim (the scrim recipe of
  * `DialogOverlay`, dimmed a cool graphite rather than warm grey in the
- * light, to match the dark mode's dim). With
- * `fill`, the scrim covers the nearest positioned box, as the real one
- * covers the viewport, thinned in the light so the page's grid still shows
- * through and faded over its outer 24px so it reads as a dim, not a grey
- * panel; otherwise it is a dim feathered out around the tile, so it reads
- * as light falling off rather than a grey box.
+ * light, to match the dark mode's dim). The scrim is a hard-edged
+ * rectangle, a miniature of the viewport the real one covers, with the tile
+ * centred on it: a feathered dim was the one soft, out-of-focus shape in a
+ * system of hard edges and read as a smudge. With `fill` it is inset 24px
+ * from the nearest positioned box; otherwise it frames the tile 40px out.
  */
 export function OpenDialog({ fill = false }: { fill?: boolean }) {
   return (
     <div
       className={
         fill
-          ? "absolute inset-0 isolate flex items-center justify-center p-4"
+          ? "absolute inset-0 isolate flex items-center justify-center p-10"
           : "relative isolate p-10"
       }
     >
       <div
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 -z-10",
-          fill
-            ? "bg-[oklch(0.2_0.01_268/0.1)] [mask-image:linear-gradient(to_right,transparent,#000_24px,#000_calc(100%-24px),transparent),linear-gradient(to_bottom,transparent,#000_24px,#000_calc(100%-24px),transparent)] [mask-composite:intersect] dark:bg-black/50"
-            : "bg-[oklch(0.2_0.01_268/0.16)] [mask-image:radial-gradient(closest-side,#000_75%,transparent)] dark:bg-black/50",
+          "absolute -z-10 bg-[oklch(0.2_0.01_268/0.22)] dark:bg-black/55",
+          fill ? "inset-6" : "inset-0",
         )}
       />
       <Surface>

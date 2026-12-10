@@ -86,5 +86,7 @@ function Scene() {
 }
 
 export default function Preview() {
-  return <LeadPair live={<Scene />} open={<OpenSelect />} />;
+  return (
+    <LeadPair live={<Scene />} open={<OpenSelect label="Sample rate" />} />
+  );
 }
