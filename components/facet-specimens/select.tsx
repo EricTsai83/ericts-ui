@@ -32,9 +32,9 @@ const rates = [
  * `data-disabled`) turn on their styles.
  */
 const trigger =
-  "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition duration-100 ease-out outline-none select-none hover:bg-(--card-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-1 aria-invalid:outline-offset-0 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-placeholder:text-muted-foreground data-disabled:pointer-events-none data-disabled:bg-transparent data-disabled:text-muted-foreground data-disabled:outline-1 data-disabled:-outline-offset-1 data-disabled:outline-border data-disabled:outline-solid data-disabled:before:hidden data-popup-open:bevel-inset data-popup-open:translate-y-(--bevel-depth) data-[size=default]:h-8 data-[size=sm]:h-7 data-[size=sm]:[--bevel:var(--bevel-sm)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-1 aria-invalid:outline-offset-0 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-placeholder:text-muted-foreground data-disabled:pointer-events-none data-disabled:bg-transparent data-disabled:text-muted-foreground data-disabled:outline-1 data-disabled:-outline-offset-1 data-disabled:outline-border data-disabled:outline-solid data-disabled:before:hidden data-popup-open:bevel-pressed data-[size=default]:h-8 data-[size=default]:[--bevel:var(--bevel-sm)] data-[size=sm]:h-7 data-[size=sm]:[--bevel:var(--bevel-xs)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 const content =
-  "bevel-panel relative isolate min-w-36 overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md dark:shadow-lg";
+  "bevel-panel relative isolate min-w-36 [--bevel:var(--bevel-sm)] overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md dark:shadow-lg";
 const group = "scroll-my-1 p-1";
 const label =
   "px-1.5 py-1 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase";
@@ -71,7 +71,7 @@ function RateSelect({
   );
 }
 
-/** A trigger frozen open: it sinks onto its ledge, like a pressed Button. */
+/** A trigger frozen open: it stays pressed back, like a pressed Button. */
 function OpenTrigger() {
   return (
     <div
@@ -173,7 +173,7 @@ export default function SelectSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Trigger"
-        description="A card-faced tile that sinks onto its ledge while its list is open."
+        description="A card-faced keycap that stays pressed back while its list is open."
       >
         <Specimen label="placeholder">
           <RateSelect defaultValue={null} className="w-44" />
@@ -181,16 +181,13 @@ export default function SelectSpecimens() {
         <Specimen label="rest">
           <RateSelect className="w-44" />
         </Specimen>
-        <Specimen label="hover" forced>
-          <RateSelect className="w-44 bg-(--card-hover)" />
-        </Specimen>
         <Specimen label="open" forced>
           <OpenTrigger />
         </Specimen>
       </SpecimenRow>
       <SpecimenRow
         title="Focus & availability"
-        description="Focus rings the tile 2px off its edge; disabled lies flat; invalid repaints the edge and ledge in destructive."
+        description="Focus rings the tile 2px off its edge; disabled lies flat; invalid rings it in destructive."
       >
         <Specimen label="focus-visible" forced>
           <RateSelect className="w-44 outline-2 outline-offset-2 outline-ring outline-solid" />
@@ -205,7 +202,7 @@ export default function SelectSpecimens() {
       <SpecimenRow
         title="Sizes"
         align="end"
-        description="Small narrows the facets, as on Facet Button."
+        description="Small takes the narrowest facets, one step thinner than a Button its height."
       >
         <Specimen label="sm · 28px">
           <RateSelect size="sm" className="w-44" />

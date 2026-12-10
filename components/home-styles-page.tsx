@@ -140,7 +140,7 @@ export function HomeStylesPage() {
         </SampleCell>
         <SampleCell
           title="Raised or sunk"
-          description="Controls stand on a ledge and a press sinks them onto it. Fields and wells sink into the page."
+          description="Controls are keycaps, and a press pushes them back into the page. Fields and wells sink into it."
         >
           <div className="flex items-center gap-4">
             <div className="bevel relative size-16 bg-card [--bevel:8px]" />

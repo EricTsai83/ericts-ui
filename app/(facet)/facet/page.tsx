@@ -92,8 +92,9 @@ const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
 
 /**
  * Each swatch is cut as the surface it names sits: a well sunk, the page
- * flat in a hairline, tiles raised, and the faces a pointer lights raised on
- * a ledge, so the swatches read apart by depth as well as by tone.
+ * flat in a hairline, tiles raised as panels, and the faces a pointer
+ * presses raised as keys, so the swatches read apart by depth as well as by
+ * tone.
  */
 const rampSurfaceClassName = {
   sunk: "bevel-inset",
@@ -231,16 +232,16 @@ export default async function FacetPage() {
         </MaterialCell>
         <MaterialCell
           title="Raised or sunk"
-          description="Controls stand on a ledge and a press sinks them onto it, turning the tile inside out. Cards lie flat on the page; fields, tracks and wells sink into it."
+          description="Controls are keycaps: a press pushes one back into the page, smaller and dimmer, its facets still lit. Cards lie flat on the page; fields, tracks and wells sink into it."
         >
           <div className="flex items-end gap-6">
-            {/* Raised and pressed share a control's face, so only height
-                changes between them; sunk takes the well's darker floor. */}
+            {/* Raised and pressed are one control, as a Button draws it at
+                rest and held down, magnified; sunk takes the well's floor. */}
             <MaterialSpecimen label="raised">
               <div className="bevel relative size-20 bg-secondary [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="pressed">
-              <div className="bevel-inset relative size-20 translate-y-[3px] bg-secondary [--bevel:10px] sm:size-24" />
+              <div className="bevel relative size-20 bevel-pressed bg-secondary [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="sunk">
               <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] sm:size-24" />
@@ -473,7 +474,8 @@ export default async function FacetPage() {
 
 /**
  * The tile the theme is named for, taken apart: the light, the lit and
- * shaded facets, the face, and the ledge it stands on, each labelled in mono
+ * shaded facets, the face, and the shadow it lifts off the page on, each
+ * labelled in mono
  * on a leader line. The tile is a real `bevel` at a display width.
  */
 function BevelAnatomy() {
@@ -507,7 +509,7 @@ function BevelAnatomy() {
       <span
         className={cn(fromRight, "top-[6.81rem] right-[3.75rem] w-[2.75rem]")}
       />
-      <span className={cn(label, "top-[7.25rem] left-0")}>ledge</span>
+      <span className={cn(label, "top-[7.25rem] left-0")}>shadow</span>
       <span
         className={cn(fromLeft, "top-[7.56rem] left-[3.1rem] w-[2.9rem]")}
       />

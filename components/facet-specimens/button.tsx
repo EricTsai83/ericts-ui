@@ -22,7 +22,7 @@ export default function ButtonSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="Solid variants stand on a ledge, outline on narrower facets; ghost and link stay flat until pressed, their hit area dashed."
+        description="Solid variants are keycaps, outline cut one facet width thinner; ghost and link stay flat, their hit area dashed."
       >
         {variants.map((variant) => (
           <Specimen key={variant} label={variant}>
@@ -41,7 +41,7 @@ export default function ButtonSpecimens() {
       <SpecimenRow
         title="Sizes"
         align="end"
-        description="Small sizes narrow the facets so a short tile is not all frame."
+        description="Facets are about an eighth of the height, 2 to 5px, so a short tile is not all frame."
       >
         <Specimen label="xs · 24px">
           <Button size="xs" variant="outline">
@@ -76,13 +76,10 @@ export default function ButtonSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="States"
-        description="A press changes the tile's height, not its color; only hover shifts the face. Invalid is shown on outline."
+        description="A press pushes the tile back into the page; a raised tile has no hover color. Invalid is shown on outline."
       >
         <Specimen label="rest">
           <Button>Export</Button>
-        </Specimen>
-        <Specimen label="hover" forced>
-          <Button className="bg-(--primary-hover)">Export</Button>
         </Specimen>
         <Specimen label="pressed" forced>
           <Button aria-expanded="true">Export</Button>

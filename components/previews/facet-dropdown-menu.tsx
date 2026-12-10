@@ -98,7 +98,7 @@ function TakeMenu({ name }: { name: string }) {
 
 function Scene() {
   return (
-    <ul className="bevel-panel relative grid w-full max-w-sm bg-card p-2 text-sm">
+    <ul className="bevel-panel relative grid w-full max-w-sm bg-card p-2 text-sm [--bevel:var(--bevel-sm)]">
       {takes.map((take) => (
         <li key={take.name} className="flex items-center gap-3 py-1 ps-2">
           <span className="font-medium">{take.name}</span>

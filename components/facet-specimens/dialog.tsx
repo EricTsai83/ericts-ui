@@ -28,7 +28,7 @@ import { Input } from "@/registry/facet/ui/input";
  * motion.
  */
 const surface =
-  "bevel-panel relative grid w-80 gap-4 rounded-none bg-popover p-5 text-sm text-popover-foreground shadow-xl dark:shadow-2xl outline-none";
+  "bevel-panel relative grid w-80 [--bevel:var(--bevel-md)] gap-4 rounded-none bg-popover p-5 text-sm text-popover-foreground shadow-xl dark:shadow-2xl outline-none";
 
 function Surface({
   closeButton = true,

@@ -24,7 +24,7 @@ import {
  * `data-slot` lets a Kbd inside take its inverted face.
  */
 const surface =
-  "bevel-panel relative w-fit rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden [--bevel:var(--bevel-sm)]";
+  "bevel-panel relative w-fit rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden [--bevel:var(--bevel-xs)]";
 
 function Surface({
   className,
@@ -40,10 +40,10 @@ function Surface({
   );
 }
 
-/** The trigger under the pointer, in its hover face, as it is while open. */
+/** The trigger under the pointer, as it is while open: a raised tile has no hover face. */
 function HoveredTrigger() {
   return (
-    <Button variant="outline" size="icon" className="bg-(--card-hover)">
+    <Button variant="outline" size="icon">
       <BookmarkIcon aria-hidden="true" />
     </Button>
   );
@@ -73,7 +73,7 @@ export default function TooltipSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Content"
-        description="A small inverted tile on the narrow facets; a keycap inside inverts with it."
+        description="A small inverted tile on the narrowest facets; a keycap inside inverts with it."
       >
         <Specimen label="trigger">
           <TooltipProvider>

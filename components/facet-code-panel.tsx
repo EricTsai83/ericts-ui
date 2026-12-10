@@ -17,7 +17,7 @@ import { CopyButton } from "@/registry/base/ui/copy-button";
 export const facetCodeType = "font-mono text-[0.84375rem]/[1.6]";
 
 export const facetCodeWell = {
-  root: "relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-sm)] [--input:var(--border)]",
+  root: "relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] [--input:var(--border)]",
   /** 44px, so the 28px Copy sits 8px from its top and bottom. */
   header:
     "flex h-11 items-center gap-2 border-b ps-4 pe-12 font-mono text-xs text-muted-foreground",

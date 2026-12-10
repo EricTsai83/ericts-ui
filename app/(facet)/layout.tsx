@@ -105,8 +105,8 @@ export default function FacetLayout({ children }: { children: ReactNode }) {
             {/* The search opens a field, so it is cut as one: a sunk well
                 with the shortcut on Facet keycaps. */}
             <HeaderActions
-              searchClassName="border-solid bevel-field bg-muted text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid dark:bg-muted"
-              keyClassName="bevel relative ml-0 h-5 min-w-5 border-0 bg-secondary px-1 font-sans text-[0.625rem] leading-5 font-semibold text-secondary-foreground uppercase shadow-none [--bevel:var(--bevel-sm)]"
+              searchClassName="border-solid bevel-field bg-muted [--bevel:var(--bevel-sm)] text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid dark:bg-muted"
+              keyClassName="bevel relative ml-0 h-5 min-w-5 border-0 bg-secondary px-1 font-sans text-[0.625rem] leading-5 font-semibold text-secondary-foreground uppercase shadow-none [--bevel:var(--bevel-xs)]"
             />
           </div>
         </div>

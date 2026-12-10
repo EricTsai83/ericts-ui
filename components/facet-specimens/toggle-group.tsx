@@ -51,7 +51,7 @@ export default function ToggleGroupSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="Facet Toggles in a row; the pressed one sinks into a well."
+        description="Facet Toggles in a row; the pressed one goes back into the page."
       >
         <Specimen label="default">
           <Formats />
@@ -77,7 +77,7 @@ export default function ToggleGroupSpecimens() {
       <SpecimenRow
         title="Sizes"
         align="end"
-        description="Small narrows the facets and the tray around them."
+        description="Small keys take the narrowest facets, in the same tray."
       >
         <Specimen label="sm · 28px">
           <Formats variant="outline" spacing={0} size="sm" />
@@ -122,13 +122,6 @@ export default function ToggleGroupSpecimens() {
       >
         <Specimen label="rest">
           <Formats variant="outline" spacing={0} />
-        </Specimen>
-        <Specimen label="hover" forced>
-          <Formats
-            variant="outline"
-            spacing={0}
-            itemClassNames={{ wav: "bg-(--card-hover)" }}
-          />
         </Specimen>
         <Specimen label="focus-visible" forced>
           <Formats

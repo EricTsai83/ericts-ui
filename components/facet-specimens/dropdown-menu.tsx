@@ -45,7 +45,7 @@ import {
  * focus a pointer or arrow key gives a row.
  */
 const content =
-  "bevel-panel relative min-w-32 overflow-x-hidden overflow-y-auto rounded-none bg-popover p-1 text-popover-foreground shadow-md dark:shadow-lg outline-none";
+  "bevel-panel relative min-w-32 [--bevel:var(--bevel-sm)] overflow-x-hidden overflow-y-auto rounded-none bg-popover p-1 text-popover-foreground shadow-md dark:shadow-lg outline-none";
 const label =
   "px-1.5 py-1 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase data-inset:pl-7";
 const item =

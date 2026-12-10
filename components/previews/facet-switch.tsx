@@ -12,7 +12,7 @@ const settings = [
 
 export default function Preview() {
   return (
-    <div className="bevel-panel relative grid w-full max-w-xs gap-3 bg-card p-4 text-sm">
+    <div className="bevel-panel relative grid w-full max-w-xs gap-3 bg-card p-4 text-sm [--bevel:var(--bevel-sm)]">
       <p className="flex items-center gap-2 font-medium">
         <Mic className="size-4 text-muted-foreground" aria-hidden="true" />
         Vocal mic

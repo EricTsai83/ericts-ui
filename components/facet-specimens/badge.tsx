@@ -21,7 +21,7 @@ export default function BadgeSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="Tiles on the narrow facets; ghost and link stay flat."
+        description="Tiles on the narrowest facets; ghost and link stay flat."
       >
         {variants.map((variant) => (
           <Specimen key={variant} label={variant}>
@@ -57,13 +57,10 @@ export default function BadgeSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="States"
-        description="Rendered as a link, a badge takes its variant's hover face."
+        description="Rendered as a link, a badge presses like a Button and has no hover color."
       >
         <Specimen label="rest">
           <Badge>Draft</Badge>
-        </Specimen>
-        <Specimen label="hover" forced>
-          <Badge className="bg-(--primary-hover)">Draft</Badge>
         </Specimen>
         <Specimen label="focus-visible" forced>
           <Badge className="outline-2 outline-offset-2 outline-ring outline-solid">

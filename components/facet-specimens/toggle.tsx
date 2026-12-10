@@ -22,7 +22,7 @@ export default function ToggleSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="Pressed sinks the tile into a well; outline stands on a ledge until then. Each variant off, then pressed; the dashed box marks the flat default's hit area."
+        description="Pressed goes back into the page and lights the lamp; the flat default fills with the accent. Each variant off, then pressed; the dashed box marks the flat default's hit area."
       >
         <Specimen label="default">
           <HitArea>
@@ -50,7 +50,7 @@ export default function ToggleSpecimens() {
       <SpecimenRow
         title="Sizes"
         align="end"
-        description="Small narrows the facets, as on Facet Button."
+        description="Facets are one step thinner than a Button its height, as on outline."
       >
         <Specimen label="sm · 28px">
           <Toggle size="sm" variant="outline">
@@ -75,15 +75,10 @@ export default function ToggleSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="States"
-        description="Shown on the outline variant. A press changes the tile's height, not its color; only hover shifts the face."
+        description="Shown on the outline variant. A press pushes the tile back into the page; a raised tile has no hover color."
       >
         <Specimen label="off">
           <Toggle variant="outline">
-            <Label />
-          </Toggle>
-        </Specimen>
-        <Specimen label="hover" forced>
-          <Toggle variant="outline" className="bg-(--card-hover)">
             <Label />
           </Toggle>
         </Specimen>

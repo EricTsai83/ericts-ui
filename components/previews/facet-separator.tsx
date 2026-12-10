@@ -4,7 +4,7 @@ const details = ["92 BPM", "F minor", "48 kHz"];
 
 export default function Preview() {
   return (
-    <div className="bevel-panel relative grid w-full max-w-xs gap-4 bg-card p-4 text-sm">
+    <div className="bevel-panel relative grid w-full max-w-xs gap-4 bg-card p-4 text-sm [--bevel:var(--bevel-sm)]">
       <div className="grid gap-1">
         <p className="font-medium">Night drive</p>
         <p className="text-muted-foreground">Take 7 · recorded by Maya</p>
