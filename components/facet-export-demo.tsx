@@ -103,15 +103,16 @@ export function FacetExportDemo() {
         {/* The joined toggles sit in a tray, taller than the Select, so the
             labels share a row of their own and the controls center on one
             line below them; aligning each column's bottom set the labels on
-            two heights. Under 480px the tray takes the full width and Rate
-            drops below it, label and all, at the same full width. */}
-        <div className="grid items-center gap-x-3 gap-y-1.5 min-[480px]:grid-cols-[1fr_auto]">
+            two heights. Under 480px the row splits two to one, so a phone
+            keeps both on one line and the export stays near the first
+            screen; under 360px Rate drops below the tray at full width. */}
+        <div className="grid items-center gap-x-2 gap-y-1.5 min-[360px]:grid-cols-[2fr_1fr] min-[480px]:grid-cols-[1fr_auto] min-[480px]:gap-x-3">
           <span id={`${id}-format`} className="text-sm font-medium">
             Format
           </span>
           <span
             id={`${id}-rate`}
-            className="text-sm font-medium max-[479px]:order-1 max-[479px]:mt-2.5"
+            className="text-sm font-medium max-[359px]:order-1 max-[359px]:mt-2.5"
           >
             Rate
           </span>
@@ -138,7 +139,7 @@ export function FacetExportDemo() {
           </ToggleGroup>
           <Select items={rates} defaultValue="48">
             <SelectTrigger
-              className="w-36 max-[479px]:order-1 max-[479px]:w-full"
+              className="w-36 max-[479px]:w-full max-[359px]:order-1"
               aria-labelledby={`${id}-rate`}
             >
               <SelectValue />
