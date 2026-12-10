@@ -866,34 +866,26 @@ function InstallationPanel({
           Installation
         </h2>
         {replacesShadcnFile && style === "facet" ? (
-          <>
-            <p
-              className={cn(
-                facetType.body,
-                "max-w-[68ch] text-muted-foreground",
-              )}
-            >
+          // What the command needs and what it overwrites, read before the
+          // command rather than folded away under it.
+          <div
+            className={cn(
+              facetType.body,
+              "flex max-w-[68ch] flex-col gap-2 text-muted-foreground",
+            )}
+          >
+            <p>
               Installs over <code className="font-mono">{targetPath}</code> and
               keeps its exports, so everything that imports it changes with no
               edits.
             </p>
-            <details
-              className={cn(
-                facetType.body,
-                "group mt-2 mb-2 max-w-[68ch] text-muted-foreground",
-              )}
-            >
-              <FacetSummary>Before you run it</FacetSummary>
-              <p className="mt-2 text-pretty">
-                It is built on Base UI, so the project needs a Base UI shadcn
-                style, one whose name starts with{" "}
-                <code className="font-mono">base-</code>. Edits made to the
-                replaced files are lost, so commit first; add{" "}
-                <code className="font-mono">--dry-run</code> to list the files
-                it will replace.
-              </p>
-            </details>
-          </>
+            <p>
+              Needs a Base UI shadcn style (one named{" "}
+              <code className="font-mono">base-*</code>). Edits to the replaced
+              files are lost, so commit first, or add{" "}
+              <code className="font-mono">--dry-run</code> to list them.
+            </p>
+          </div>
         ) : replacesShadcnFile ? (
           <p className="text-sm leading-6 text-foreground">
             The command replaces shadcn&apos;s{" "}
@@ -927,7 +919,11 @@ function InstallationPanel({
             appearance="facet"
           />
           <details className="group min-w-0">
-            <FacetSummary>Install by hand instead</FacetSummary>
+            {/* A full-width row the width of the command well above, so the
+                way in by hand is as easy to hit as the command. */}
+            <FacetSummary className="min-h-11 w-full border px-4 transition-colors duration-100 hover:bg-muted/60 focus-visible:outline-offset-0 motion-reduce:transition-none">
+              Install by hand instead
+            </FacetSummary>
             <div className="mt-5">
               <ManualInstall
                 targetPath={targetPath}
