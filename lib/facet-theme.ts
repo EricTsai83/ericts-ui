@@ -11,20 +11,33 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * catches the light. The facets sit at the
  * surface's edge; the face the text sits on stays one flat color.
  *
- * `--bevel` is the facet width for controls and panels; `--bevel-sm` is the
- * width small parts (badges, keycaps, the xs and sm buttons) switch to with
- * `[--bevel:var(--bevel-sm)]`, so a 20px chip is not a third frame. Fields
- * sink with a 1px `--input` edge, which holds 3:1 against every surface, the
- * shaded facets as an inner shadow, and a lit lower lip, so a well still
- * reads as sunk on the darkest surfaces.
+ * `--bevel` is the facet width a surface draws, and every component sets it
+ * from a four-step scale sized to its height, about an eighth of it:
+ * `--bevel-xs` (2px) for 20 to 24px parts (badges, keycaps, checkboxes,
+ * switches, trays, the xs button), `--bevel-sm` (3px) for 28px controls,
+ * fields, panels and overlays, `--bevel-md` (4px) for the default 32px
+ * control and dialogs, `--bevel-lg` (5px) for the 36px one. A small part is
+ * then not all frame, and a large one does not look thin. Outline steps one
+ * width thinner than a solid tile its size. A component sets its own width
+ * rather than inheriting one, so a button in a card keeps a button's facets;
+ * its `bevel` prop picks another step or `none`, and any other width goes
+ * in `[--bevel:…]`. Fields sink with a 1px `--input` edge, which holds 3:1
+ * against every surface, the shaded facets as an inner shadow, and a lit
+ * lower lip, so a well still reads as sunk on the darkest surfaces.
  *
- * A control stands on a ledge `--bevel-depth` tall, the distance a press
- * travels: 1.5px, enough to read as a drop at a glance without the tile
- * hopping (a half pixel lands whole on 2x screens), and a panel lies flat
- * on the page; both shed the same faint layered shadow (`--bevel-crease`,
- * `--bevel-near`, `--bevel-far`). The
- * ledge is opaque and lighter than the shaded facet above it, so the facet,
- * the side and the crease read as three steps rather than one dark band.
+ * A control is a keycap seen from straight above. At rest it lifts off the
+ * page on a faint layered shadow (`--bevel-crease`, `--bevel-near`,
+ * `--bevel-far`), tighter than a panel's. A press pushes it back into the
+ * page: it shrinks to `--bevel-press-scale` about its center, dims to
+ * `--bevel-press-dim`, and its shadow goes, while its facets keep their
+ * light, as a key's do. A latched control (a pressed toggle, an open menu's
+ * trigger) holds that pose. Going back rather than down keeps the tile in
+ * its place, so nothing beside it shifts. Seen from above a tile shows no
+ * side, so the ledge, an opaque side `--bevel-depth` tall under the lower
+ * facet, is 0px; on the crimson tile it read as a second dark band under
+ * the facet. A theme or one control (`ledge`) can raise it again, painted in
+ * `--bevel-ledge`, lighter than the facet above it so the facet, the side
+ * and the crease read as three steps.
  *
  * A well's lit walls catch `--bevel-well-lit` of what a raised tile's facets
  * do. Light mode keeps them at full strength, a crisp lower lip on a pale
@@ -35,19 +48,18 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * field read as a black box in an outline. The shading, not the floor, says
  * it is sunk.
  *
- * Interaction steps are tokens too, so no component mixes its own: a tile's
- * hover (`--card-hover`, `--secondary-hover`) sits more than half way from
- * its face to `--accent`, which is kept for highlighted menu items, so a
- * hovered tile reads as lit at a glance; the action has
- * `--primary-hover` and stands on its own `--bevel-ledge-primary`. A press
- * has no color step at all: it changes a control's height, never its face.
+ * A raised control has no hover color: its facets already say it can be
+ * pressed, and the press answers at once, so a tint on hover only repeated
+ * them. Flat things a pointer lands on (a ghost button, a menu item, a
+ * tab's label) have no facets to say so, and still light on hover toward
+ * `--accent`, which is kept for them.
  *
- * The destructive button is a solid vermilion tile, `--destructive-fill` with
- * `--destructive-fill-hover` on `--bevel-ledge-destructive`, the same in both
- * modes. It turns toward orange, away from the crimson action, so a Delete
- * beside a Save never reads as a second primary. Its white label holds 4:1
- * at rest and 4.5:1 on hover: a deliberate trade, short of 4.5:1 at rest, for
- * a face bright enough to read as a warning rather than a darker crimson. The
+ * The destructive button is a solid vermilion tile, `--destructive-fill` on
+ * `--bevel-ledge-destructive`, the same in both modes. It turns toward
+ * orange, away from the crimson action, so a Delete beside a Save never
+ * reads as a second primary. Its white label holds 4:1, more once a press
+ * dims the face: a deliberate trade, short of 4.5:1, for a face bright
+ * enough to read as a warning rather than a darker crimson. The
  * label is bold caps, and `--destructive` stays the color for destructive
  * text on a surface (alerts, menu items, an invalid field's ring).
  *
@@ -81,13 +93,9 @@ const dark = {
   "muted-foreground": "oklch(0.72 0.008 95)",
   accent: "oklch(0.36 0.013 268)",
   "accent-foreground": "oklch(0.97 0.004 95)",
-  "card-hover": "oklch(0.3 0.01 268)",
-  "secondary-hover": "oklch(0.345 0.012 268)",
-  "primary-hover": "oklch(0.47 0.19 17.6)",
   destructive: "oklch(0.76 0.15 45)",
   "destructive-fill": "oklch(0.6 0.19 38)",
   "destructive-fill-foreground": "oklch(1 0 0)",
-  "destructive-fill-hover": "oklch(0.55 0.19 38)",
   border: "oklch(0.3 0.012 268)",
   input: "oklch(0.54 0.014 268)",
   ring: "oklch(0.95 0.037 90.1)",
@@ -104,13 +112,18 @@ const dark = {
   "sidebar-accent-foreground": "oklch(0.97 0.004 95)",
   "sidebar-border": "oklch(0.3 0.012 268)",
   "sidebar-ring": "oklch(0.95 0.037 90.1)",
-  bevel: "2px",
-  "bevel-sm": "1px",
+  bevel: "var(--bevel-md)",
+  "bevel-xs": "2px",
+  "bevel-sm": "3px",
+  "bevel-md": "4px",
+  "bevel-lg": "5px",
   "bevel-top": "oklch(1 0 0 / 0.3)",
   "bevel-left": "oklch(1 0 0 / 0.12)",
   "bevel-right": "oklch(0 0 0 / 0.38)",
   "bevel-bottom": "oklch(0 0 0 / 0.6)",
-  "bevel-depth": "1.5px",
+  "bevel-depth": "0px",
+  "bevel-press-scale": "0.96",
+  "bevel-press-dim": "0.9",
   "bevel-ledge": "oklch(0.205 0.008 268)",
   "bevel-crease": "oklch(0 0 0 / 0.4)",
   "bevel-near": "oklch(0 0 0 / 0.18)",
@@ -137,13 +150,9 @@ const light = {
   "muted-foreground": "oklch(0.46 0.012 268)",
   accent: "oklch(0.85 0.01 90)",
   "accent-foreground": "oklch(0.2 0.012 268)",
-  "card-hover": "oklch(0.905 0.008 90)",
-  "secondary-hover": "oklch(0.865 0.01 90)",
-  "primary-hover": "oklch(0.46 0.19 17.6)",
   destructive: "oklch(0.47 0.16 45)",
   "destructive-fill": "oklch(0.6 0.19 38)",
   "destructive-fill-foreground": "oklch(1 0 0)",
-  "destructive-fill-hover": "oklch(0.55 0.19 38)",
   border: "oklch(0.86 0.01 90)",
   input: "oklch(0.56 0.012 90)",
   ring: "oklch(0.36 0.03 268)",
@@ -160,13 +169,18 @@ const light = {
   "sidebar-accent-foreground": "oklch(0.2 0.012 268)",
   "sidebar-border": "oklch(0.86 0.01 90)",
   "sidebar-ring": "oklch(0.36 0.03 268)",
-  bevel: "2px",
-  "bevel-sm": "1px",
+  bevel: "var(--bevel-md)",
+  "bevel-xs": "2px",
+  "bevel-sm": "3px",
+  "bevel-md": "4px",
+  "bevel-lg": "5px",
   "bevel-top": "oklch(1 0 0 / 0.38)",
   "bevel-left": "oklch(1 0 0 / 0.16)",
   "bevel-right": "oklch(0.2 0.02 268 / 0.2)",
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.42)",
-  "bevel-depth": "1.5px",
+  "bevel-depth": "0px",
+  "bevel-press-scale": "0.96",
+  "bevel-press-dim": "0.9",
   "bevel-ledge": "oklch(0.75 0.013 85)",
   "bevel-crease": "oklch(0.2 0.02 268 / 0.12)",
   "bevel-near": "oklch(0.2 0.02 268 / 0.07)",
@@ -252,18 +266,18 @@ function facetOverlay(
   };
 }
 
-// Depth beyond the facets. A control (`bevel`) stands on a ledge
-// `--bevel-depth` tall: its side, opaque and lit by light bounced off the
-// page, so it reads apart from the shaded lower facet above it and the
-// `--bevel-crease` where it meets the page below. Under that, a tight
-// `--bevel-near` shadow on every edge and a wider one as wide as the tile,
-// then a faint `--bevel-far` one, so the tile sits on the page rather than
-// on a strip. A press sinks the face by the same depth, onto its ledge. A
-// panel (`bevel-panel`) cannot be pressed, so it has no ledge: it lies on the
-// page, seen from straight above, with the crease and a softer, longer
-// shadow. A sunk surface holds `--bevel-cast` under its upper lip. Every list
-// has the same six layers, five outer and one inset, so a tile that sinks
-// interpolates: its ledge and shadows shrink to nothing as the face drops.
+// Depth beyond the facets. A control (`bevel`) lifts off the page on the
+// `--bevel-crease` where it meets it, a tight `--bevel-near` shadow on every
+// edge and a wider one as wide as the tile, then a faint `--bevel-far` one,
+// so the tile sits on the page rather than on a strip. Under its lower facet
+// it can stand on a ledge `--bevel-depth` tall (0px in the theme): its side,
+// opaque and lit by light bounced off the page. A press (`bevel-pressed`)
+// takes every layer away as the tile goes back into the page. A panel
+// (`bevel-panel`) cannot be pressed, so it has no ledge: it lies on the
+// page with the crease and a softer, longer shadow. A sunk surface holds
+// `--bevel-cast` under its upper lip, as deep as its facets are wide. Every
+// list has the same six layers, five outer and one inset, so a tile that
+// changes from one to another interpolates rather than snaps.
 const bevelWidth = "var(--bevel, 0px)";
 const depth = "var(--bevel-depth, 0px)";
 const noShadow = "0 0 0 0 transparent";
@@ -272,16 +286,24 @@ const raisedShadow = [
   `0 ${depth} 0 var(--bevel-ledge, transparent)`,
   `0 calc(${depth} + 1px) 1px 0 var(--bevel-crease, transparent)`,
   nearShadow,
-  `0 calc(${depth} * 2) calc(${depth} * 4) 0 var(--bevel-near, transparent)`,
-  `0 calc(${depth} * 5) calc(${depth} * 8) calc(${depth} * -1) var(--bevel-far, transparent)`,
+  `0 3px 6px 0 var(--bevel-near, transparent)`,
+  `0 7.5px 12px -1.5px var(--bevel-far, transparent)`,
   `inset ${noShadow}`,
 ].join(", ");
 const panelShadow = [
   noShadow,
   `0 1px 1px 0 var(--bevel-crease, transparent)`,
   nearShadow,
-  `0 calc(${depth} * 4) calc(${depth} * 8) 0 var(--bevel-near, transparent)`,
-  `0 calc(${depth} * 10) calc(${depth} * 16) calc(${depth} * -2) var(--bevel-far, transparent)`,
+  `0 6px 12px 0 var(--bevel-near, transparent)`,
+  `0 15px 24px -3px var(--bevel-far, transparent)`,
+  `inset ${noShadow}`,
+].join(", ");
+const pressedShadow = [
+  noShadow,
+  noShadow,
+  noShadow,
+  noShadow,
+  noShadow,
   `inset ${noShadow}`,
 ].join(", ");
 const sunkOverlayShadow = [
@@ -290,7 +312,7 @@ const sunkOverlayShadow = [
   noShadow,
   noShadow,
   noShadow,
-  `inset 0 ${depth} calc(${depth} * 2) var(--bevel-cast, transparent)`,
+  `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) var(--bevel-cast, transparent)`,
 ].join(", ");
 const fieldShadow = `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) var(--bevel-cast, transparent)`;
 
@@ -308,6 +330,17 @@ export const bevelUtilities = {
     ["top", "right", "bottom", "left"],
     panelShadow,
   ),
+  // A keycap pressed back into the page, set on a `bevel` tile while it is
+  // pressed or latched: smaller about its center, dimmer, its shadow gone,
+  // its facets as they were. `scale` and `filter` are their own properties,
+  // so a tile's own translate or transform still applies.
+  "@utility bevel-pressed": {
+    scale: "var(--bevel-press-scale, 1)",
+    filter: "brightness(var(--bevel-press-dim, 1))",
+    "&::before": {
+      "box-shadow": pressedShadow,
+    },
+  },
   "@utility bevel-inset": facetOverlay(
     ["bottom", "left", "top", "right"],
     sunkOverlayShadow,

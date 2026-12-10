@@ -102,18 +102,13 @@ const pairings = [
   ["muted-foreground", "popover", 4.5],
   ["muted-foreground", "secondary", 4.5],
   ["primary-foreground", "primary", 4.5],
-  ["primary-foreground", "primary-hover", 4.5],
-  ["card-foreground", "card-hover", 7],
-  ["secondary-foreground", "secondary-hover", 7],
   ["sidebar-primary-foreground", "sidebar-primary", 4.5],
   ["primary", "background", 3],
   ["destructive", "background", 4.5],
   ["destructive", "card", 4.5],
-  // Facet Button's destructive tile: a deliberate 4:1 at rest for a face
-  // bright enough to read as a warning (see lib/facet-theme.ts), full AA on
-  // hover.
+  // Facet Button's destructive tile: a deliberate 4:1 for a face bright
+  // enough to read as a warning (see lib/facet-theme.ts).
   ["destructive-fill-foreground", "destructive-fill", 4],
-  ["destructive-fill-foreground", "destructive-fill-hover", 4.5],
   ["ring", "background", 3],
   ["ring", "card", 3],
   ["ring", "popover", 3],
@@ -126,14 +121,11 @@ const pairings = [
 
 /**
  * The tinted faces the components paint: [label, light alpha, dark alpha].
- * Destructive text sits on its own tint, at rest and on hover, over the page,
- * a card, and the sunk wells previews and trays sit in. Keep these in step with the `bg-destructive/N` classes in
+ * Destructive text sits on its own tint over the page, a card, and the sunk
+ * wells previews and trays sit in. Keep these in step with the `bg-destructive/N` classes in
  * facet-badge.
  */
-const destructiveTints = [
-  ["rest", 0.08, 0.12],
-  ["hover", 0.14, 0.18],
-] as const;
+const destructiveTints = [["rest", 0.08, 0.12]] as const;
 
 const modes = Object.keys(facetTheme) as FacetThemeMode[];
 
@@ -223,7 +215,17 @@ describe("Facet theme", () => {
       const alpha = (token: string) =>
         Number(/\/ ([\d.]+)\)$/.exec(tokens[token])?.[1]);
 
-      expect(tokens.bevel).toMatch(/^\d+px$/);
+      // Four widths, each a whole pixel wider than the last, so a step is
+      // always visible; the default width is the middle one.
+      const widths = ["xs", "sm", "md", "lg"].map((step) =>
+        Number(/^(\d+)px$/.exec(tokens[`bevel-${step}`])?.[1]),
+      );
+      for (const [index, width] of widths.entries()) {
+        expect(width, `${mode} ${index}`).toBeGreaterThan(
+          index ? widths[index - 1] : 0,
+        );
+      }
+      expect(tokens.bevel).toBe("var(--bevel-md)");
       for (const token of ["top", "left", "right", "bottom"]) {
         expect(alpha(`bevel-${token}`), `${mode} ${token}`).toBeGreaterThan(0);
       }
@@ -235,11 +237,17 @@ describe("Facet theme", () => {
     }
   });
 
-  it("stands a control on an opaque ledge as deep as its press", () => {
+  it("presses a control back into the page, on an opaque ledge if any", () => {
     for (const mode of modes) {
       const tokens: Record<string, string> = facetTheme[mode];
 
       expect(tokens["bevel-depth"], mode).toMatch(/^\d+(\.\d+)?px$/);
+      // Smaller and dimmer, but never gone: a press is a few pixels back.
+      for (const token of ["bevel-press-scale", "bevel-press-dim"]) {
+        const value = Number(tokens[token]);
+        expect(value, `${mode} ${token}`).toBeGreaterThan(0.8);
+        expect(value, `${mode} ${token}`).toBeLessThan(1);
+      }
       // Opaque, so the shadows under it never show through the side.
       expect(() => parseOklch(tokens["bevel-ledge"]), mode).not.toThrow();
       expect(
@@ -259,8 +267,9 @@ describe("Facet theme", () => {
   });
 
   it("gives every raised and sunk overlay the same shadow layers", () => {
-    // A press swaps `bevel` for `bevel-inset`; box-shadow only interpolates
-    // between lists of the same length, so a mismatch would snap.
+    // A press lays `bevel-pressed` over `bevel`, and a tile can change
+    // between raised, panel and sunk; box-shadow only interpolates between
+    // lists of the same length, so a mismatch would snap.
     const layers = (utility: string) => {
       const rules = bevelUtilities[utility as keyof typeof bevelUtilities];
       const overlay = (rules as Record<string, Record<string, string>>)[
@@ -278,6 +287,7 @@ describe("Facet theme", () => {
 
     expect(layers("@utility bevel-panel")).toBe(layers("@utility bevel"));
     expect(layers("@utility bevel-inset")).toBe(layers("@utility bevel"));
+    expect(layers("@utility bevel-pressed")).toBe(layers("@utility bevel"));
   });
 
   for (const mode of modes) {
@@ -307,24 +317,6 @@ describe("Facet theme", () => {
         }
       },
     );
-
-    it(`${mode}: each hover sits between its face and the accent`, () => {
-      const tokens: Record<string, string> = facetTheme[mode];
-      const lightness = (token: string) => parseOklch(tokens[token])[0];
-      const accent = lightness("accent");
-
-      for (const face of ["card", "secondary"]) {
-        const [low, high] = [lightness(face), accent].sort((a, b) => a - b);
-        const hover = lightness(`${face}-hover`);
-
-        expect(hover, face).toBeGreaterThan(low);
-        expect(hover, face).toBeLessThan(high);
-      }
-      expect(lightness("primary-hover")).toBeLessThan(lightness("primary"));
-      expect(lightness("destructive-fill-hover")).toBeLessThan(
-        lightness("destructive-fill"),
-      );
-    });
 
     it(`${mode}: every step of the ramp is its own shade`, () => {
       const tokens: Record<string, string> = facetTheme[mode];

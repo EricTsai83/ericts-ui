@@ -31,22 +31,24 @@
  * colors meet on true diagonals in every browser. With the tokens unset,
  * `bevel`, `bevel-panel` and `bevel-inset` draw nothing and `bevel-field` is
  * a plain 1px border in --input, so a theme without bevels looks exactly as
- * before. A small part narrows its facets with `[--bevel:var(--bevel-sm)]`.
+ * before. A part sets its own width from the theme's scale, such as
+ * `[--bevel:var(--bevel-xs)]` on a 20px chip.
  *
  * `bevel` raises a control, `bevel-panel` raises a surface that is never
  * pressed (a card, an overlay), and `bevel-inset` sinks one. All three draw
- * on a ::before overlay, so the host needs `relative`. `bevel-field` sinks a
- * replaced element (an input or textarea), which cannot host ::before, with
- * a 1px --input border, the shaded facets as an inner shadow, and a lit
- * lower lip.
+ * on a ::before overlay, so the host needs `relative`. `bevel-pressed`, laid
+ * over `bevel`, pushes a control back into the page like a keycap: it scales
+ * to --bevel-press-scale, dims to --bevel-press-dim and drops its shadow.
+ * `bevel-field` sinks a replaced element (an input or textarea), which
+ * cannot host ::before, with a 1px --input border, the shaded facets as an
+ * inner shadow, and a lit lower lip.
  *
- * Depth comes from more tokens. A control stands on a --bevel-ledge (its
- * side) --bevel-depth tall, which is how far a press sinks it; a panel has
- * no ledge and lies flat. Under both, a --bevel-crease where the tile meets
- * the page and two soft shadows, --bevel-near and --bevel-far, thin out. A
- * sunk surface holds --bevel-cast under its upper lip. Unset, all of it draws
- * nothing. The overlay inherits its host's transition, so the facets and
- * ledge move with the host's color and lift.
+ * Depth comes from more tokens. A control can stand on a --bevel-ledge (its
+ * side) --bevel-depth tall; a panel has no ledge and lies flat. Under both,
+ * a --bevel-crease where the tile meets the page and two soft shadows,
+ * --bevel-near and --bevel-far, thin out. A sunk surface holds --bevel-cast
+ * under its upper lip. Unset, all of it draws nothing. The overlay inherits
+ * its host's transition, so the facets and shadow move with the host.
  */
 @utility bevel {
   &::before {
@@ -63,10 +65,8 @@
       0 calc(var(--bevel-depth, 0px) + 1px) 1px 0
         var(--bevel-crease, transparent),
       0 1px 3px 0 var(--bevel-near, transparent),
-      0 calc(var(--bevel-depth, 0px) * 2) calc(var(--bevel-depth, 0px) * 4) 0
-        var(--bevel-near, transparent),
-      0 calc(var(--bevel-depth, 0px) * 5) calc(var(--bevel-depth, 0px) * 8)
-        calc(var(--bevel-depth, 0px) * -1) var(--bevel-far, transparent),
+      0 3px 6px 0 var(--bevel-near, transparent),
+      0 7.5px 12px -1.5px var(--bevel-far, transparent),
       inset 0 0 0 0 transparent;
     pointer-events: none;
     transition: inherit;
@@ -87,13 +87,25 @@
       0 0 0 0 transparent,
       0 1px 1px 0 var(--bevel-crease, transparent),
       0 1px 3px 0 var(--bevel-near, transparent),
-      0 calc(var(--bevel-depth, 0px) * 4) calc(var(--bevel-depth, 0px) * 8) 0
-        var(--bevel-near, transparent),
-      0 calc(var(--bevel-depth, 0px) * 10) calc(var(--bevel-depth, 0px) * 16)
-        calc(var(--bevel-depth, 0px) * -2) var(--bevel-far, transparent),
+      0 6px 12px 0 var(--bevel-near, transparent),
+      0 15px 24px -3px var(--bevel-far, transparent),
       inset 0 0 0 0 transparent;
     pointer-events: none;
     transition: inherit;
+  }
+}
+
+@utility bevel-pressed {
+  scale: var(--bevel-press-scale, 1);
+  filter: brightness(var(--bevel-press-dim, 1));
+  &::before {
+    box-shadow:
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      inset 0 0 0 0 transparent;
   }
 }
 
@@ -123,7 +135,7 @@
       0 0 0 0 transparent,
       0 0 0 0 transparent,
       0 0 0 0 transparent,
-      inset 0 var(--bevel-depth, 0px) calc(var(--bevel-depth, 0px) * 2)
+      inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2)
         var(--bevel-cast, transparent);
     pointer-events: none;
     transition: inherit;
