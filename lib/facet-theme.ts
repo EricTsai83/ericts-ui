@@ -31,7 +31,9 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * page: it shrinks to `--bevel-press-scale` about its center, dims to
  * `--bevel-press-dim`, and its shadow goes, while its facets keep their
  * light, as a key's do. A latched control (a pressed toggle, an open menu's
- * trigger) holds that pose. Going back rather than down keeps the tile in
+ * trigger) holds that pose. Dark mode casts a harder rest shadow and dims a
+ * press further: on a near-black page a faint shadow's going showed nothing,
+ * and a tenth off a dark face was a step the eye barely took. Going back rather than down keeps the tile in
  * its place, so nothing beside it shifts. Seen from above a tile shows no
  * side, so the ledge, an opaque side `--bevel-depth` tall under the lower
  * facet, is 0px; on the crimson tile it read as a second dark band under
@@ -82,9 +84,9 @@ const dark = {
   radius: "0rem",
   background: "oklch(0.168 0.006 265)",
   foreground: "oklch(0.97 0.004 95)",
-  card: "oklch(0.225 0.008 268)",
+  card: "oklch(0.215 0.008 268)",
   "card-foreground": "oklch(0.97 0.004 95)",
-  popover: "oklch(0.258 0.009 268)",
+  popover: "oklch(0.272 0.009 268)",
   "popover-foreground": "oklch(0.97 0.004 95)",
   primary: "oklch(0.586 0.222 17.6)",
   "primary-foreground": "oklch(1 0 0)",
@@ -98,7 +100,7 @@ const dark = {
   "destructive-fill": "oklch(0.6 0.19 38)",
   "destructive-fill-foreground": "oklch(1 0 0)",
   border: "oklch(0.3 0.012 268)",
-  input: "oklch(0.54 0.014 268)",
+  input: "oklch(0.565 0.014 268)",
   ring: "oklch(0.95 0.037 90.1)",
   "chart-1": "oklch(0.586 0.222 17.6)",
   "chart-2": "oklch(0.95 0.037 90.1)",
@@ -118,18 +120,18 @@ const dark = {
   "bevel-sm": "3px",
   "bevel-md": "4px",
   "bevel-lg": "5px",
-  "bevel-top": "oklch(1 0 0 / 0.3)",
+  "bevel-top": "oklch(1 0 0 / 0.34)",
   "bevel-left": "oklch(1 0 0 / 0.12)",
-  "bevel-right": "oklch(0 0 0 / 0.38)",
+  "bevel-right": "oklch(0 0 0 / 0.48)",
   "bevel-bottom": "oklch(0 0 0 / 0.6)",
   "bevel-depth": "0px",
   "bevel-press-scale": "0.96",
-  "bevel-press-dim": "0.9",
+  "bevel-press-dim": "0.84",
   "bevel-ledge": "oklch(0.205 0.008 268)",
-  "bevel-crease": "oklch(0 0 0 / 0.4)",
-  "bevel-near": "oklch(0 0 0 / 0.18)",
+  "bevel-crease": "oklch(0 0 0 / 0.75)",
+  "bevel-near": "oklch(0 0 0 / 0.42)",
   "bevel-far": "oklch(0 0 0 / 0.1)",
-  "bevel-cast": "oklch(0 0 0 / 0.72)",
+  "bevel-cast": "oklch(0 0 0 / 0.85)",
   "bevel-well-lit": "100%",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
