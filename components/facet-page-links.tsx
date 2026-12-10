@@ -5,7 +5,10 @@ import { ArrowDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { specimenRowId } from "@/components/facet-specimens/specimen";
-import { framedPageLinkClassName } from "@/components/framed-page";
+import {
+  framedJumpListClassName,
+  framedPageLinkClassName,
+} from "@/components/framed-page";
 
 // The sheet is server-rendered and never changes on the page, so its row
 // titles are read once from the DOM; nothing needs a subscription.
@@ -43,11 +46,14 @@ export function FacetPageLinks({
   ];
 
   return (
-    <nav aria-label="On this page" className={cn("mt-1", className)}>
-      <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+    <nav aria-label="On this page" className={className}>
+      <ul className={framedJumpListClassName}>
         {links.map((link) => (
           <li key={link.href}>
-            <a href={link.href} className={framedPageLinkClassName}>
+            <a
+              href={link.href}
+              className={cn(framedPageLinkClassName, "min-h-8")}
+            >
               <ArrowDown className="size-3.5" aria-hidden="true" />
               {link.label}
             </a>

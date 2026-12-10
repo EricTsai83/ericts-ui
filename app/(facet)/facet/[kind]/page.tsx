@@ -26,6 +26,7 @@ import {
   Cell,
   CellGrid,
   framedEyebrowClassName,
+  framedJumpListClassName,
   FramedPageHeader,
   framedPageLinkClassName,
   PagePager,
@@ -130,13 +131,13 @@ export default async function FacetKindPage({ params }: PageProps) {
       >
         {/* One jump per category, so the index works as a lookup as well as
             a gallery. */}
-        <nav aria-label="Categories" className="mt-1">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+        <nav aria-label="Categories">
+          <ul className={framedJumpListClassName}>
             {groups.map((group) => (
               <li key={group.label}>
                 <a
                   href={`#${groupId(group.label)}`}
-                  className={framedPageLinkClassName}
+                  className={cn(framedPageLinkClassName, "min-h-8")}
                 >
                   <ArrowDown className="size-3.5" aria-hidden="true" />
                   {group.label}
