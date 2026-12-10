@@ -1,6 +1,7 @@
 import { Repeat } from "lucide-react";
 
 import {
+  HitArea,
   Specimen,
   SpecimenRow,
   SpecimenSheet,
@@ -21,12 +22,14 @@ export default function ToggleSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="Pressed sinks the tile into a well; outline stands on a ledge until then. Each variant off, then pressed."
+        description="Pressed sinks the tile into a well; outline stands on a ledge until then. Each variant off, then pressed; the dashed box marks the flat default's hit area."
       >
         <Specimen label="default">
-          <Toggle>
-            <Label />
-          </Toggle>
+          <HitArea>
+            <Toggle>
+              <Label />
+            </Toggle>
+          </HitArea>
         </Specimen>
         <Specimen label="default · pressed">
           <Toggle defaultPressed>

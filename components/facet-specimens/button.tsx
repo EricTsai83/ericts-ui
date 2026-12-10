@@ -1,6 +1,7 @@
 import { ArrowRight, Download, Plus } from "lucide-react";
 
 import {
+  HitArea,
   Specimen,
   SpecimenRow,
   SpecimenSheet,
@@ -21,13 +22,19 @@ export default function ButtonSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="Solid variants stand on a ledge, outline on narrower facets; ghost and link stay flat until pressed."
+        description="Solid variants stand on a ledge, outline on narrower facets; ghost and link stay flat until pressed, their hit area dashed."
       >
         {variants.map((variant) => (
           <Specimen key={variant} label={variant}>
-            <Button variant={variant}>
-              {variant === "link" ? "Read more" : "Export"}
-            </Button>
+            {variant === "ghost" || variant === "link" ? (
+              <HitArea>
+                <Button variant={variant}>
+                  {variant === "link" ? "Read more" : "Export"}
+                </Button>
+              </HitArea>
+            ) : (
+              <Button variant={variant}>Export</Button>
+            )}
           </Specimen>
         ))}
       </SpecimenRow>

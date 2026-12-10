@@ -13,9 +13,10 @@ import { cn } from "@/lib/utils";
  *
  * A row is a heading over a plate: the same faint grid the demo's stage is
  * drawn on, so every part has a surface for its facets and cast to land on.
- * Specimens hang from the plate's top line and their captions share one
- * baseline at the foot of each line, the measuring line of the sheet; a sizes
- * row seats its parts on one floor instead, so the step reads as height.
+ * Specimens hang from the plate's top line, each captioned just under its
+ * own box, so a short part never sits a tall neighbour's height above its
+ * name; a sizes row seats its parts on one floor instead, so the step reads
+ * as height. Rows sit 48px apart, the gap between every section of the page.
  */
 export function SpecimenSheet({ children }: { children: ReactNode }) {
   return (
@@ -28,7 +29,7 @@ export function SpecimenSheet({ children }: { children: ReactNode }) {
       <h2 id="specimens-heading" className="sr-only">
         Specimens
       </h2>
-      <div className="py-4">{children}</div>
+      <div className="flex flex-col gap-12">{children}</div>
     </section>
   );
 }
@@ -70,7 +71,7 @@ export function SpecimenRow({
   return (
     <div
       id={specimenRowId(title)}
-      className="scroll-mt-14 px-4 py-6 sm:px-8 lg:px-12"
+      className="scroll-mt-14 px-4 sm:px-8 lg:px-12"
     >
       <div className="mb-5 flex flex-col gap-1">
         <h3
@@ -89,8 +90,7 @@ export function SpecimenRow({
         className={cn(
           "flex flex-wrap items-stretch gap-x-6 gap-y-8 border p-6 sm:p-8 [&>figure]:min-w-min [&>figure]:flex-[1_1_7rem]",
           registryStyleSurfaces.facet.stage,
-          align === "end" &&
-            "[&>figure]:justify-end [&>figure>figcaption]:mt-0",
+          align === "end" && "[&>figure]:justify-end",
           className,
         )}
       >
@@ -101,8 +101,8 @@ export function SpecimenRow({
 }
 
 /**
- * One part hung from the row's top line, its caption at the foot of the line
- * so captions share a baseline (in a sizes row the part sits down on it). `forced` marks a state set by hand
+ * One part hung from the row's top line, captioned 12px under its own box (in
+ * a sizes row the part and its caption sit down on the row's floor). `forced` marks a state set by hand
  * (a pressed or focused look shown at rest): the part is taken out of the
  * tab order and the accessibility tree, since it only looks like the state,
  * and the caption says which state it is.
@@ -141,13 +141,30 @@ export function Specimen({
       )}
       <figcaption
         className={cn(
-          captionTop ? "order-first" : "mt-auto",
+          captionTop && "order-first",
           "font-mono text-[0.8125rem] tracking-[0.01em] text-muted-foreground lowercase",
         )}
       >
         {label}
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * A dashed box over a frameless part (a ghost or link button, a toggle at
+ * rest), drawn where its hit area is, so the part has an edge its caption
+ * aligns to; the same mark the select sheet uses for a covered trigger.
+ */
+export function HitArea({ children }: { children: ReactNode }) {
+  return (
+    <span className="relative inline-flex">
+      {children}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 outline-1 -outline-offset-1 outline-muted-foreground/60 outline-dashed"
+      />
+    </span>
   );
 }
 
