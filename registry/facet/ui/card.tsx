@@ -108,7 +108,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center bg-muted/60 p-4 bevel-tray group-data-[size=sm]/card:p-3",
+        "flex items-center bg-muted/60 p-4 bevel-tray group-data-[size=sm]/card:p-3 dark:bg-muted",
         className,
       )}
       {...props}

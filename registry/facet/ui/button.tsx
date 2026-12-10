@@ -17,8 +17,11 @@
  *
  * Each size cuts its facets about an eighth of its height, from the theme's
  * `--bevel-xs` to `--bevel-lg`, and outline one step thinner, so beside
- * secondary it reads by its lighter edge as well as its card face, the way
- * shadcn's outline is the lighter of the two. Three props change one button
+ * secondary it reads by its lighter edge as well as its face, the way
+ * shadcn's outline is the lighter of the two. In light its face is the
+ * surface it stands on, ringed by a hairline of the field edge's color: a
+ * cream face beside secondary's read as a second secondary. Dark keeps a
+ * card face, a clear step from secondary. Three props change one button
  * without touching the theme: `bevel` picks another facet width (or `none`),
  * `ledge` stands it on a side that many pixels tall (the theme's
  * `--bevel-depth`, 0), and `pressScale` sets how far a press takes it back
@@ -52,7 +55,7 @@ const buttonVariants = cva(
         default:
           "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
         outline:
-          "bevel bg-card text-card-foreground active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
+          "bevel bg-transparent text-card-foreground outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--input)_55%,transparent)] outline-solid active:not-aria-[haspopup]:bevel-pressed aria-expanded:bevel-pressed dark:bg-card dark:outline-0 dark:disabled:bg-transparent dark:data-disabled:bg-transparent",
         secondary:
           "bevel bg-secondary text-secondary-foreground active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
         ghost:
