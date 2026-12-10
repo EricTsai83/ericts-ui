@@ -40,9 +40,10 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * and the crease read as three steps.
  *
  * A well's lit walls catch `--bevel-well-lit` of what a raised tile's facets
- * do. Light mode keeps them at full strength, a crisp lower lip on a pale
- * floor; dark mode takes three quarters, since a bright lip reads as a ledge
- * and the well as a slab laid on the surface. Dark mode also sets the well's
+ * do: full strength in both modes, a crisp lower lip that says the floor is
+ * below the page. At three quarters the dark wells read as barely sunk once
+ * controls stopped standing on a ledge, so the lip is the strongest cue
+ * left. A theme that finds the lip too bright lowers it. Dark mode also sets the well's
  * floor a step above the page rather than below it: on a floor near black
  * the shaded facets and the cast under the lip had nothing to darken, and a
  * field read as a black box in an outline. The shading, not the floor, says
@@ -129,7 +130,7 @@ const dark = {
   "bevel-near": "oklch(0 0 0 / 0.18)",
   "bevel-far": "oklch(0 0 0 / 0.1)",
   "bevel-cast": "oklch(0 0 0 / 0.72)",
-  "bevel-well-lit": "75%",
+  "bevel-well-lit": "100%",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
 } satisfies FacetThemeTokens;

@@ -116,7 +116,7 @@
       "bevel-near": "oklch(0 0 0 / 0.18)",
       "bevel-far": "oklch(0 0 0 / 0.1)",
       "bevel-cast": "oklch(0 0 0 / 0.72)",
-      "bevel-well-lit": "75%",
+      "bevel-well-lit": "100%",
       "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
       "bevel-ledge-destructive": "oklch(0.46 0.16 38)"
     }
