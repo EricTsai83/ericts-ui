@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { FileCode } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { FacetCappedCode } from "@/components/facet-capped-code";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 
 /**
@@ -30,7 +31,7 @@ export const facetCodeWell = {
  * it the source is set as plain text. Lines keep their indentation and
  * scroll: a fade at the end edge says a line runs on, since a phone hides
  * the scrollbar until a drag, and a well capped by `maxHeightClassName`
- * fades at its foot.
+ * fades at its foot under a button that shows every line.
  */
 export function FacetCodePanel({
   label,
@@ -59,13 +60,19 @@ export function FacetCodePanel({
         <span className="truncate">{label}</span>
       </p>
       <div className="relative after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-8 after:bg-linear-to-l after:from-muted after:content-['']">
-        {highlighted ? (
-          <div
-            className={cn(
-              "[scrollbar-width:thin] overflow-auto",
-              maxHeightClassName,
-            )}
+        {maxHeightClassName ? (
+          <FacetCappedCode
+            lineCount={source.trimEnd().split("\n").length}
+            maxHeightClassName={maxHeightClassName}
           >
+            {highlighted ?? (
+              <pre className={facetCodeWell.body}>
+                <code>{source}</code>
+              </pre>
+            )}
+          </FacetCappedCode>
+        ) : highlighted ? (
+          <div className="[scrollbar-width:thin] overflow-auto">
             {highlighted}
           </div>
         ) : (
@@ -73,19 +80,11 @@ export function FacetCodePanel({
             className={cn(
               "[scrollbar-width:thin] overflow-auto",
               facetCodeWell.body,
-              maxHeightClassName,
             )}
           >
             <code>{source}</code>
           </pre>
         )}
-        {maxHeightClassName ? (
-          // A capped well scrolls, so its foot fades to say more runs on.
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-muted"
-          />
-        ) : null}
       </div>
       <CopyButton
         value={source}

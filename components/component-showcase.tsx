@@ -1353,12 +1353,11 @@ function SourceCopyDescription({
   primaryFileNames: string[];
 }) {
   const isFacet = use(FacetManualInstallContext);
-  // On Facet a path is a small sunk well, like every other field of code.
+  // On Facet a path is plain inline code on the well's color: a sunk bevel
+  // here would be louder than any other inline code on the page.
   const pathChipClassName = cn(
     "w-fit max-w-full px-1.5 py-0.5 font-mono break-all text-foreground",
-    isFacet
-      ? "bevel-field bg-muted [--input:var(--border)]"
-      : "rounded-md bg-muted",
+    isFacet ? "bg-muted" : "rounded-md bg-muted",
   );
   const primaryTargetPaths =
     primaryFileNames.length > 0
