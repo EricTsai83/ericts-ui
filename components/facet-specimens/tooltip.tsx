@@ -51,22 +51,13 @@ function HoveredTrigger() {
 
 /**
  * A frozen tooltip on one side of its trigger, 6px off it (`sideOffset`).
- * Each sits in the same 176×112 box with the trigger at its center and its
- * caption at the column's start like every other caption, so the four
- * triggers line up in four equal columns and only the tooltip moves.
+ * Each pair sits at its column's start, over its caption like every other
+ * part, the trigger on the middle row of the same 112px-tall box so the four
+ * triggers share a line and only the tooltip moves: above or below, the two
+ * are centered on each other; beside, the tooltip takes its room in the
+ * column rather than hanging into the column before it.
  */
-const sides = [
-  {
-    side: "top",
-    position: "bottom-[calc(50%+22px)] left-1/2 -translate-x-1/2",
-  },
-  { side: "right", position: "left-[calc(50%+22px)] top-1/2 -translate-y-1/2" },
-  {
-    side: "bottom",
-    position: "top-[calc(50%+22px)] left-1/2 -translate-x-1/2",
-  },
-  { side: "left", position: "right-[calc(50%+22px)] top-1/2 -translate-y-1/2" },
-] as const;
+const sides = ["top", "right", "bottom", "left"] as const;
 
 export default function TooltipSpecimens() {
   return (
@@ -108,13 +99,32 @@ export default function TooltipSpecimens() {
         description="It opens on top by default and eases in from the side it opens on."
         className="grid grid-cols-2 xl:grid-cols-4 [&>figure]:max-w-none"
       >
-        {sides.map(({ side, position }) => (
+        {sides.map((side) => (
           <Specimen key={side} label={side} forced>
-            <div className="relative grid h-28 w-full min-w-44 place-items-center">
-              <HoveredTrigger />
-              <Surface className={cn("absolute whitespace-nowrap", position)}>
-                Save take
-              </Surface>
+            <div className="grid h-28 w-fit grid-rows-[1fr_auto_1fr] justify-items-center">
+              {side === "top" ? (
+                <Surface className="mb-1.5 self-end whitespace-nowrap">
+                  Save take
+                </Surface>
+              ) : (
+                <span />
+              )}
+              <div
+                className={cn(
+                  "flex items-center gap-1.5",
+                  side === "left" && "flex-row-reverse",
+                )}
+              >
+                <HoveredTrigger />
+                {side === "right" || side === "left" ? (
+                  <Surface className="whitespace-nowrap">Save take</Surface>
+                ) : null}
+              </div>
+              {side === "bottom" ? (
+                <Surface className="mt-1.5 self-start whitespace-nowrap">
+                  Save take
+                </Surface>
+              ) : null}
             </div>
           </Specimen>
         ))}
