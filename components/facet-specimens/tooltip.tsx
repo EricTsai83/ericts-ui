@@ -24,7 +24,7 @@ import {
  * `data-slot` lets a Kbd inside take its inverted face.
  */
 const surface =
-  "bevel-panel relative w-fit rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden [--bevel:var(--bevel-xs)]";
+  "bevel-popup relative w-fit rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden [--bevel:var(--bevel-xs)]";
 
 function Surface({
   className,

@@ -14,7 +14,7 @@ import { Kbd, KbdGroup } from "@/registry/facet/ui/kbd";
  * `data-slot` is what Kbd keys its inverted face on.
  */
 const tooltipSurface =
-  "bevel-panel relative w-fit rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden [--bevel:var(--bevel-xs)]";
+  "bevel-popup relative w-fit rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden [--bevel:var(--bevel-xs)]";
 
 export default function KbdSpecimens() {
   return (

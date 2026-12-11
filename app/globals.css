@@ -37,7 +37,9 @@
  * --bevel-lift-top and --bevel-lift-left, instead of the white tints.
  *
  * `bevel` raises a control, `bevel-panel` raises a surface that is never
- * pressed (a card, an overlay), and `bevel-inset` sinks one. All three draw
+ * pressed (a card, a dialog), `bevel-popup` raises one anchored to a control
+ * on a tighter cast (a menu, a popover, a toast), and `bevel-inset` sinks
+ * one. All four draw
  * on a ::before overlay, so the host needs `relative`. `bevel-pressed`, laid
  * over `bevel`, pushes a control back into the page like a keycap: it scales
  * to --bevel-press-scale, dims to --bevel-press-dim and drops its shadow.
@@ -100,6 +102,28 @@
       0 1px 3px 0 var(--bevel-near, transparent),
       0 6px 12px 0 var(--bevel-near, transparent),
       0 15px 24px -3px var(--bevel-far, transparent),
+      inset 0 0 0 0 transparent;
+    pointer-events: none;
+    transition: inherit;
+  }
+}
+
+@utility bevel-popup {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border-style: solid;
+    border-width: var(--bevel, 0px);
+    border-color: var(--bevel-top, transparent) var(--bevel-right, transparent)
+      var(--bevel-bottom, transparent) var(--bevel-left, transparent);
+    box-shadow:
+      0 0 0 0 transparent,
+      0 1px 1px 0 var(--bevel-crease, transparent),
+      0 1px 3px 0 var(--bevel-near, transparent),
+      0 2px 6px 0 var(--bevel-near, transparent),
+      0 3px 8px -1px var(--bevel-far, transparent),
       inset 0 0 0 0 transparent;
     pointer-events: none;
     transition: inherit;

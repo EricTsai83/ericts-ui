@@ -25,7 +25,7 @@ import {
  * `PopoverContent` without its positioning and enter/exit motion.
  */
 const surface =
-  "bevel-panel relative flex w-72 [--bevel:var(--bevel-sm)] flex-col gap-2.5 rounded-none bg-popover p-3 text-sm text-popover-foreground shadow-md dark:shadow-lg outline-hidden";
+  "bevel-popup relative flex w-72 [--bevel:var(--bevel-sm)] flex-col gap-2.5 rounded-none bg-popover p-3 text-sm text-popover-foreground shadow-md dark:shadow-lg outline-hidden";
 
 function Surface({ children }: { children: ReactNode }) {
   return (

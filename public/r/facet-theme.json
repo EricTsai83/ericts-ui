@@ -158,6 +158,20 @@
         "transition": "inherit"
       }
     },
+    "@utility bevel-popup": {
+      "&::before": {
+        "content": "\"\"",
+        "position": "absolute",
+        "inset": "0",
+        "border-radius": "inherit",
+        "border-style": "solid",
+        "border-width": "var(--bevel, 0px)",
+        "border-color": "var(--bevel-top, transparent) var(--bevel-right, transparent) var(--bevel-bottom, transparent) var(--bevel-left, transparent)",
+        "box-shadow": "0 0 0 0 transparent, 0 1px 1px 0 var(--bevel-crease, transparent), 0 1px 3px 0 var(--bevel-near, transparent), 0 2px 6px 0 var(--bevel-near, transparent), 0 3px 8px -1px var(--bevel-far, transparent), inset 0 0 0 0 transparent",
+        "pointer-events": "none",
+        "transition": "inherit"
+      }
+    },
     "@utility bevel-pressed": {
       "scale": "var(--bevel-press-scale, 1)",
       "filter": "brightness(var(--bevel-press-dim, 1))",

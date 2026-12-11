@@ -23,7 +23,7 @@ import { buttonVariants } from "@/registry/facet/ui/button";
  */
 const classNames = {
   toast:
-    "bevel-panel relative flex w-88 [--bevel:var(--bevel-sm)] items-start gap-2.5 rounded-none bg-popover p-3.5 font-sans text-sm text-popover-foreground shadow-md dark:shadow-lg",
+    "bevel-popup relative flex w-88 [--bevel:var(--bevel-sm)] items-start gap-2.5 rounded-none bg-popover p-3.5 font-sans text-sm text-popover-foreground shadow-md dark:shadow-lg",
   content: "flex flex-1 flex-col gap-0.5",
   title: "font-medium",
   description: "leading-normal text-muted-foreground",

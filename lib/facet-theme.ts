@@ -311,7 +311,10 @@ function facetOverlay(
 // opaque and lit by light bounced off the page. A press (`bevel-pressed`)
 // takes every layer away as the tile goes back into the page. A panel
 // (`bevel-panel`) cannot be pressed, so it has no ledge: it lies on the
-// page with the crease and a softer, longer shadow. A sunk surface holds
+// page with the crease and a softer, longer shadow. A popup anchored to a
+// control (`bevel-popup`: a menu, a popover, a toast, a tooltip) is a panel
+// with a tight cast, 3px down and 8px wide, since it floats just off what it
+// grew from; the longer shadow is kept for a dialog over the page. A sunk surface holds
 // `--bevel-cast` under its upper lip, as deep as its facets are wide. Every
 // list has the same six layers, five outer and one inset, so a tile that
 // changes from one to another interpolates rather than snaps.
@@ -333,6 +336,14 @@ const panelShadow = [
   nearShadow,
   `0 6px 12px 0 var(--bevel-near, transparent)`,
   `0 15px 24px -3px var(--bevel-far, transparent)`,
+  `inset ${noShadow}`,
+].join(", ");
+const popupShadow = [
+  noShadow,
+  `0 1px 1px 0 var(--bevel-crease, transparent)`,
+  nearShadow,
+  `0 2px 6px 0 var(--bevel-near, transparent)`,
+  `0 3px 8px -1px var(--bevel-far, transparent)`,
   `inset ${noShadow}`,
 ].join(", ");
 const pressedShadow = [
@@ -368,6 +379,10 @@ export const bevelUtilities = {
   "@utility bevel-panel": facetOverlay(
     ["top", "right", "bottom", "left"],
     panelShadow,
+  ),
+  "@utility bevel-popup": facetOverlay(
+    ["top", "right", "bottom", "left"],
+    popupShadow,
   ),
   // A keycap pressed back into the page, set on a `bevel` tile while it is
   // pressed or latched: smaller about its center, dimmer, its shadow gone,
