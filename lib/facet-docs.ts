@@ -10,6 +10,7 @@ export type FacetApiProp = {
   name: string;
   type: string;
   default?: string;
+  /** Prose; a prop, value or variable inside it goes in backticks, set as code. */
   description: string;
 };
 
@@ -53,7 +54,7 @@ const bevel = (fallback: string): FacetApiProp => ({
   type: '"none" | "xs" | "sm" | "md" | "lg"',
   default: fallback === "per size" ? fallback : `"${fallback}"`,
   description:
-    "Facet width from the theme's 2 to 5px scale; any other width goes in [--bevel:…].",
+    "Facet width from the theme's 2 to 5px scale; any other width goes in `[--bevel:…]`.",
 });
 
 const pressProps: FacetApiProp[] = [
@@ -62,14 +63,14 @@ const pressProps: FacetApiProp[] = [
     type: "number | string",
     default: "0",
     description:
-      "Height of the side the tile stands on, in px or any CSS length; the theme's --bevel-depth.",
+      "Height of the side the tile stands on, in px or any CSS length; the theme's `--bevel-depth`.",
   },
   {
     name: "pressScale",
     type: "number",
     default: "0.96",
     description:
-      "How far a press takes the tile back; 1 keeps it in place. The theme's --bevel-press-scale.",
+      "How far a press takes the tile back; 1 keeps it in place. The theme's `--bevel-press-scale`.",
   },
 ];
 
@@ -151,7 +152,7 @@ export function StemToggle() {
           {
             name: "checked",
             type: "boolean",
-            description: "Controlled state; pair with onCheckedChange.",
+            description: "Controlled state; pair with `onCheckedChange`.",
           },
           {
             name: "indeterminate",
@@ -223,7 +224,7 @@ export function FormatChoice() {
           {
             name: "value",
             type: "string",
-            description: "Controlled value; pair with onValueChange.",
+            description: "Controlled value; pair with `onValueChange`.",
           },
         ],
       },
@@ -287,7 +288,7 @@ export function SampleRate() {
             type: "boolean",
             default: "true",
             description:
-              "Opens over the trigger with the chosen item on it; false opens below.",
+              "Opens over the trigger with the chosen item on it; `false` opens below.",
           },
           side('"bottom"'),
           sideOffset("4"),
@@ -317,12 +318,12 @@ export function MonitorSwitch() {
             name: "size",
             type: '"default" | "sm"',
             default: '"default"',
-            description: "The track's size; sm for dense rows.",
+            description: "The track's size; `sm` for dense rows.",
           },
           {
             name: "checked",
             type: "boolean",
-            description: "Controlled state; pair with onCheckedChange.",
+            description: "Controlled state; pair with `onCheckedChange`.",
           },
           bevel("xs"),
         ],
@@ -377,7 +378,7 @@ export function LoopToggle() {
           {
             name: "pressed",
             type: "boolean",
-            description: "Controlled state; pair with onPressedChange.",
+            description: "Controlled state; pair with `onPressedChange`.",
           },
           bevel("per size"),
           ...pressProps,
@@ -594,7 +595,8 @@ export function TakeMenu() {
             name: "variant",
             type: '"default" | "destructive"',
             default: '"default"',
-            description: "Destructive sets the label and icon in destructive.",
+            description:
+              "`destructive` sets the label and icon in destructive.",
           },
           {
             name: "inset",
@@ -666,7 +668,7 @@ toast.success("Night drive.flac exported", {
             name: "toastOptions",
             type: "ToasterProps['toastOptions']",
             description:
-              "Merged over Facet's classNames, so a part can be restyled alone.",
+              "Merged over Facet's `classNames`, so a part can be restyled alone.",
           },
           bevel("sm"),
         ],
@@ -837,7 +839,7 @@ export function SessionCard() {
             name: "size",
             type: '"default" | "sm"',
             default: '"default"',
-            description: "Sm tightens the gaps and padding.",
+            description: "`sm` tightens the gaps and padding.",
           },
           bevel("sm"),
         ],

@@ -93,6 +93,22 @@ function getPrimitiveHref(primitive: string) {
 }
 
 /**
+ * A description with its backticked props, values and variables set as
+ * inline code, in the mono the Installation paragraphs set them in.
+ */
+function withInlineCode(text: string) {
+  return text.split(/`([^`]+)`/).map((part, index) =>
+    index % 2 === 1 ? (
+      <code key={index} className="font-mono text-[0.92em]">
+        {part}
+      </code>
+    ) : (
+      part
+    ),
+  );
+}
+
+/**
  * One part's props, a row each in two lines: the name, its type and its
  * default on the first, the default held to the right edge so a column of
  * them can be scanned, and the description under them. A long type union
@@ -134,7 +150,7 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
               ) : null}
             </dt>
             <dd className={cn(facetType.body, "text-foreground/80")}>
-              {prop.description}
+              {withInlineCode(prop.description)}
             </dd>
           </div>
         ))}
