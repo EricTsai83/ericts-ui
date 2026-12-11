@@ -160,7 +160,7 @@ describe("ComponentShowcase manual installation", () => {
     // registry dependency files.
     expect(
       screen.getByText(
-        "For the Motion version, create these files and paste in the Motion source from the code panel.",
+        "For the Motion version, create these files and paste in the Motion source.",
       ),
     ).toBeTruthy();
     expect(screen.getByText("components/ui/icon-swap.tsx")).toBeTruthy();
@@ -169,9 +169,15 @@ describe("ComponentShowcase manual installation", () => {
     );
     expect(screen.getByText("components/ui/example-item.css")).toBeTruthy();
     expect(
-      screen.getByText(
-        "For CSS-only, select the CSS only variant above, then create all listed files.",
-      ),
+      screen.getByText("For CSS-only, create these files instead."),
+    ).toBeTruthy();
+    // Every destination copies its own variant's source, so a file both
+    // variants name gets one action in each list.
+    expect(
+      screen.getAllByRole("button", { name: "Copy example-item.tsx source" }),
+    ).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: "Copy example-item.css source" }),
     ).toBeTruthy();
     expect(screen.getByText("pnpm add motion lucide-react")).toBeTruthy();
     expect(screen.getByText("pnpm add lucide-react")).toBeTruthy();

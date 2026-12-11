@@ -57,6 +57,9 @@ export type ComponentCodeFile = {
   highlighted?: ReactNode;
 };
 
+/** A file the manual install has the reader create: where, and what to paste. */
+type ManualSourceFile = Pick<ComponentCodeFile, "name" | "source">;
+
 export type ComponentCodeVariant = {
   value: string;
   label: string;
@@ -126,14 +129,10 @@ export function ComponentShowcase({
   const fullscreenHref = sourceFullscreenHref
     ? getRegistryBrowseHref(sourceFullscreenHref, browseOrder)
     : undefined;
-  const cssOnlyFileNames =
-    codeVariants
-      .find((variant) => variant.value === "css-only")
-      ?.files.map((file) => file.name) ?? [];
-  const primaryFileNames =
-    codeVariants
-      .find((variant) => variant.value === "motion")
-      ?.files.map((file) => file.name) ?? [];
+  const cssOnlyFiles =
+    codeVariants.find((variant) => variant.value === "css-only")?.files ?? [];
+  const primaryFiles =
+    codeVariants.find((variant) => variant.value === "motion")?.files ?? [];
 
   if (type === "registry:hook") {
     return (
@@ -149,8 +148,8 @@ export function ComponentShowcase({
           dependencies={dependencies}
           registryDependencies={registryDependencies}
           hasCssOnlyVariant={false}
-          cssOnlyFileNames={[]}
-          primaryFileNames={primaryFileNames}
+          cssOnlyFiles={[]}
+          primaryFiles={primaryFiles}
           motionApiSnippets={motionApiSnippets}
           cssVariables={cssVariables}
           replacesShadcnFile={replacesShadcnFile}
@@ -183,8 +182,8 @@ export function ComponentShowcase({
         hasCssOnlyVariant={codeVariants.some(
           (variant) => variant.value === "css-only",
         )}
-        cssOnlyFileNames={cssOnlyFileNames}
-        primaryFileNames={primaryFileNames}
+        cssOnlyFiles={cssOnlyFiles}
+        primaryFiles={primaryFiles}
         motionApiSnippets={motionApiSnippets}
         cssVariables={cssVariables}
         replacesShadcnFile={replacesShadcnFile}
@@ -828,8 +827,8 @@ function InstallationPanel({
   dependencies,
   registryDependencies,
   hasCssOnlyVariant,
-  cssOnlyFileNames,
-  primaryFileNames,
+  cssOnlyFiles,
+  primaryFiles,
   motionApiSnippets,
   cssVariables,
   replacesShadcnFile,
@@ -841,8 +840,8 @@ function InstallationPanel({
   dependencies: string[];
   registryDependencies: string[];
   hasCssOnlyVariant: boolean;
-  cssOnlyFileNames: string[];
-  primaryFileNames: string[];
+  cssOnlyFiles: ManualSourceFile[];
+  primaryFiles: ManualSourceFile[];
   motionApiSnippets: ComponentCodeFile[];
   cssVariables?: ComponentCodeFile;
   replacesShadcnFile: boolean;
@@ -925,8 +924,8 @@ function InstallationPanel({
                 dependencies={dependencies}
                 registryDependencies={registryDependencies}
                 hasCssOnlyVariant={hasCssOnlyVariant}
-                cssOnlyFileNames={cssOnlyFileNames}
-                primaryFileNames={primaryFileNames}
+                cssOnlyFiles={cssOnlyFiles}
+                primaryFiles={primaryFiles}
                 cssVariables={cssVariables}
                 showHeading={false}
                 facet
@@ -964,8 +963,8 @@ function InstallationPanel({
               dependencies={dependencies}
               registryDependencies={registryDependencies}
               hasCssOnlyVariant={hasCssOnlyVariant}
-              cssOnlyFileNames={cssOnlyFileNames}
-              primaryFileNames={primaryFileNames}
+              cssOnlyFiles={cssOnlyFiles}
+              primaryFiles={primaryFiles}
               cssVariables={cssVariables}
             />
           </TabsContent>
@@ -1043,8 +1042,8 @@ function ManualInstall({
   dependencies,
   registryDependencies,
   hasCssOnlyVariant,
-  cssOnlyFileNames,
-  primaryFileNames,
+  cssOnlyFiles,
+  primaryFiles,
   cssVariables,
   showHeading = true,
   facet = false,
@@ -1053,8 +1052,8 @@ function ManualInstall({
   dependencies: string[];
   registryDependencies: string[];
   hasCssOnlyVariant: boolean;
-  cssOnlyFileNames: string[];
-  primaryFileNames: string[];
+  cssOnlyFiles: ManualSourceFile[];
+  primaryFiles: ManualSourceFile[];
   cssVariables?: ComponentCodeFile;
   /** Off under a disclosure, whose summary already names the section. */
   showHeading?: boolean;
@@ -1093,8 +1092,8 @@ function ManualInstall({
           dependencies={dependencies}
           registryDependencies={registryDependencies}
           hasCssOnlyVariant={hasCssOnlyVariant}
-          cssOnlyFileNames={cssOnlyFileNames}
-          primaryFileNames={primaryFileNames}
+          cssOnlyFiles={cssOnlyFiles}
+          primaryFiles={primaryFiles}
           cssVariables={cssVariables}
           packageManager={packageManager}
           onPackageManagerChange={setPackageManager}
@@ -1110,8 +1109,8 @@ function ManualInstallSteps({
   dependencies,
   registryDependencies,
   hasCssOnlyVariant,
-  cssOnlyFileNames,
-  primaryFileNames,
+  cssOnlyFiles,
+  primaryFiles,
   cssVariables,
   packageManager,
   onPackageManagerChange,
@@ -1121,8 +1120,8 @@ function ManualInstallSteps({
   dependencies: string[];
   registryDependencies: string[];
   hasCssOnlyVariant: boolean;
-  cssOnlyFileNames: string[];
-  primaryFileNames: string[];
+  cssOnlyFiles: ManualSourceFile[];
+  primaryFiles: ManualSourceFile[];
   cssVariables?: ComponentCodeFile;
   packageManager: PackageManager;
   onPackageManagerChange: (packageManager: PackageManager) => void;
@@ -1227,7 +1226,7 @@ function ManualInstallSteps({
       <ManualInstallStep
         number={3}
         title={
-          hasCssOnlyVariant || primaryFileNames.length > 1
+          hasCssOnlyVariant || primaryFiles.length > 1
             ? "Copy the source files"
             : "Copy the source file"
         }
@@ -1235,8 +1234,8 @@ function ManualInstallSteps({
           <SourceCopyDescription
             targetPath={targetPath}
             hasCssOnlyVariant={hasCssOnlyVariant}
-            cssOnlyFileNames={cssOnlyFileNames}
-            primaryFileNames={primaryFileNames}
+            cssOnlyFiles={cssOnlyFiles}
+            primaryFiles={primaryFiles}
           />
         }
         packageManager={packageManager}
@@ -1336,13 +1335,13 @@ function CssOnlyPackageDependencyNote({
 function SourceCopyDescription({
   targetPath,
   hasCssOnlyVariant,
-  cssOnlyFileNames,
-  primaryFileNames,
+  cssOnlyFiles,
+  primaryFiles,
 }: {
   targetPath: string;
   hasCssOnlyVariant: boolean;
-  cssOnlyFileNames: string[];
-  primaryFileNames: string[];
+  cssOnlyFiles: ManualSourceFile[];
+  primaryFiles: ManualSourceFile[];
 }) {
   const isFacet = use(FacetManualInstallContext);
   // On Facet a path is plain inline code on the well's color: a sunk bevel
@@ -1351,47 +1350,44 @@ function SourceCopyDescription({
     "w-fit max-w-full px-1.5 py-0.5 font-mono break-all text-foreground",
     isFacet ? "bg-muted" : "rounded-md bg-muted",
   );
-  const primaryTargetPaths =
-    primaryFileNames.length > 0
-      ? primaryFileNames.map((fileName) =>
-          getSiblingTargetPath(targetPath, fileName),
-        )
-      : [targetPath];
-  const hasMultiplePrimaryFiles = primaryTargetPaths.length > 1;
+  // Each destination carries its own copy action, so the source goes from
+  // this step straight into the new file without a trip to the code panel.
+  // Without a known source (no Motion variant) the bare path stands alone.
+  const primaryTargets: ManualSourceTarget[] =
+    primaryFiles.length > 0
+      ? primaryFiles.map((file) => ({
+          path: getSiblingTargetPath(targetPath, file.name),
+          file,
+        }))
+      : [{ path: targetPath }];
+  const hasMultiplePrimaryFiles = primaryTargets.length > 1;
+  const cssOnlyTargets: ManualSourceTarget[] = cssOnlyFiles.map((file) => ({
+    path: getSiblingTargetPath(targetPath, file.name),
+    file,
+  }));
 
   return (
     <div className="flex flex-col gap-2">
       <span>
         {hasCssOnlyVariant
           ? hasMultiplePrimaryFiles
-            ? "For the Motion version, create these files and paste in the Motion source from the code panel."
-            : "For the Motion version, create this file and paste in the Motion source from the code panel."
+            ? "For the Motion version, create these files and paste in the Motion source."
+            : "For the Motion version, create this file and paste in the Motion source."
           : hasMultiplePrimaryFiles
-            ? "Create these files and paste in the source from the code panel."
-            : "Create this file and paste in the source from the code panel."}
+            ? "Create these files and paste in their source."
+            : "Create this file and paste in the source."}
       </span>
-      <ul className="flex flex-col gap-1">
-        {primaryTargetPaths.map((filePath) => (
-          <li key={filePath}>
-            <code className={pathChipClassName}>{filePath}</code>
-          </li>
-        ))}
-      </ul>
+      <SourceTargetList
+        targets={primaryTargets}
+        chipClassName={pathChipClassName}
+      />
       {hasCssOnlyVariant ? (
         <>
-          <span>
-            For CSS-only, select the CSS only variant above, then create all
-            listed files.
-          </span>
-          <ul className="flex flex-col gap-1">
-            {cssOnlyFileNames.map((fileName) => (
-              <li key={fileName}>
-                <code className={pathChipClassName}>
-                  {getSiblingTargetPath(targetPath, fileName)}
-                </code>
-              </li>
-            ))}
-          </ul>
+          <span>For CSS-only, create these files instead.</span>
+          <SourceTargetList
+            targets={cssOnlyTargets}
+            chipClassName={pathChipClassName}
+          />
           <span>
             Keep the local CSS import if the files stay together. If you move
             the CSS into your global stylesheet, remove or update that import.
@@ -1402,6 +1398,36 @@ function SourceCopyDescription({
         Keep destinations aligned with the aliases in components.json.
       </span>
     </div>
+  );
+}
+
+type ManualSourceTarget = { path: string; file?: ManualSourceFile };
+
+function SourceTargetList({
+  targets,
+  chipClassName,
+}: {
+  targets: ManualSourceTarget[];
+  chipClassName: string;
+}) {
+  return (
+    <ul className="flex flex-col gap-1">
+      {targets.map(({ path, file }) => (
+        <li key={path} className="flex min-w-0 items-center gap-1">
+          <code className={chipClassName}>{path}</code>
+          {file ? (
+            <CopyButton
+              value={file.source.trimEnd()}
+              variant="ghost"
+              size="icon-sm"
+              className="shrink-0 text-muted-foreground hover:text-foreground"
+              aria-label={`Copy ${file.name} source`}
+              title="Copy source"
+            />
+          ) : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 
