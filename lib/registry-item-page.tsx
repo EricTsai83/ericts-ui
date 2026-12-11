@@ -5,6 +5,7 @@ import { ArrowLeft, TriangleAlert } from "lucide-react";
 
 import { highlightFacetCode } from "@/lib/facet-code";
 import { facetDocs } from "@/lib/facet-docs";
+import { styleNavItems } from "@/lib/navigation";
 import {
   getRegistryItem,
   getRegistryItemBadges,
@@ -206,7 +207,12 @@ export async function RegistryItemPage({
     return (
       <main className="flex w-full min-w-0 flex-1 flex-col">
         <FramedPageHeader
-          eyebrow={categoryLabel}
+          eyebrow={[
+            styleNavItems.find((entry) => entry.style === style)?.label,
+            categoryLabel,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           title={(item.title ?? item.name).replace(/^Facet /, "")}
           description={item.description}
           className="pb-6 sm:pb-6"

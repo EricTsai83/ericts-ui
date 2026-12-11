@@ -33,6 +33,9 @@ function isCurrent(pathname: string, href: string) {
  * then the site's two lines side by side. Each panel opens with one sentence
  * on what the line is, so Motion and Styles read as two kinds of thing rather
  * than two lists of the same kind, and the page being browsed is checked.
+ * Inside a style's own section, Styles carries a short tick under its label,
+ * as the sidebar marks its page, so a page whose components share their
+ * names with the Motion line still says which line it belongs to.
  */
 export function HeaderNavMenu({
   className,
@@ -58,7 +61,18 @@ export function HeaderNavMenu({
         </NavigationMenuItem>
         {[motionNav, stylesNav].map((line) => (
           <NavigationMenuItem key={line.label} value={line.label}>
-            <NavigationMenuTrigger className={labelClassName}>
+            <NavigationMenuTrigger
+              data-current={
+                line === stylesNav &&
+                line.items.some((item) => isCurrent(pathname, item.href))
+                  ? ""
+                  : undefined
+              }
+              className={cn(
+                "relative data-current:after:absolute data-current:after:bottom-0.5 data-current:after:left-3 data-current:after:h-0.5 data-current:after:w-3 data-current:after:bg-primary",
+                labelClassName,
+              )}
+            >
               {line.label}
             </NavigationMenuTrigger>
             <NavigationMenuContent>
