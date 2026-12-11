@@ -22,7 +22,7 @@ export default function ToggleSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="Pressed goes back into the page and lights the lamp; the flat default fills with the accent. Each variant off, then pressed; the dashed box marks the flat default's hit area."
+        description="On, the outline key locks into the panel as a well; the flat default fills with the accent. Each variant off, then pressed; the dashed box marks the flat default's hit area."
       >
         <Specimen label="default">
           <HitArea>
@@ -75,7 +75,7 @@ export default function ToggleSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="States"
-        description="Shown on the outline variant. A press pushes the tile back into the page; a raised tile has no hover color."
+        description="Shown on the outline variant. Held, it goes back into the page; on, it locks into the panel as a well. A raised tile has no hover color."
       >
         <Specimen label="off">
           <Toggle variant="outline">

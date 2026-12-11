@@ -145,7 +145,7 @@ export function OpenTooltip() {
  */
 export function OpenTooltipBar() {
   return (
-    <div className="bevel-panel relative mt-9 flex w-full max-w-sm items-center gap-x-4 bg-card p-3 text-sm [--bevel:var(--bevel-sm)]">
+    <div className="bevel-panel relative mt-9 flex w-full max-w-sm items-center gap-x-4 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
       <div className="grid gap-0.5">
         <span className="font-mono text-base tabular-nums">00:00.0</span>
         <span className="font-mono text-xs text-muted-foreground tabular-nums">

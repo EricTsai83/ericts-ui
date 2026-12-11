@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import { ArrowDownRight, ArrowRight, Repeat } from "lucide-react";
 
@@ -99,8 +99,8 @@ const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
 const rampSurfaceClassName = {
   sunk: "bevel-inset",
   base: "border",
-  raised: "bevel-panel",
-  interactive: "bevel",
+  raised: "bevel-panel not-dark:[--bevel-panel-face:var(--swatch)]",
+  interactive: "bevel not-dark:[--bevel-face:var(--swatch)]",
 } as const satisfies Record<(typeof facetRamp)[number]["group"], string>;
 
 /** The surfaces grouped in the order they are listed. */
@@ -328,7 +328,12 @@ export default async function FacetPage() {
                         "relative flex h-16 min-w-0 flex-1 items-end p-2 font-mono text-xs text-foreground sm:h-20",
                         rampSurfaceClassName[step.group],
                       )}
-                      style={{ background: `var(--${step.token})` }}
+                      style={
+                        {
+                          background: `var(--${step.token})`,
+                          "--swatch": `var(--${step.token})`,
+                        } as CSSProperties
+                      }
                     >
                       Aa
                     </div>

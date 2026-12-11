@@ -4,7 +4,7 @@ import { Button } from "@/registry/facet/ui/button";
 
 export default function Preview() {
   return (
-    <div className="bevel-panel relative grid w-full max-w-sm gap-4 bg-card p-4 text-sm [--bevel:var(--bevel-sm)]">
+    <div className="bevel-panel relative grid w-full max-w-sm gap-4 bg-card p-4 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
       <div className="grid gap-1">
         <p className="font-medium">Bounce “Night drive”</p>
         <p className="font-mono text-muted-foreground tabular-nums">
