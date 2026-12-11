@@ -15,7 +15,8 @@ const captionClassName =
  * copy is taken out of the tab order and the accessibility tree; it only
  * looks open, and a rule sets it apart from the live one. Each column's head
  * sits on its demo's left edge on one line, so the two heads, triggers and
- * popups start level; `note`, a prop both are shown with, is one muted line
+ * popups start level, and both columns give their demo the same width, so
+ * a scene that fills its column fills it on both sides; `note`, a prop both are shown with, is one muted line
  * under the pair rather than a second line on one head.
  */
 export function LeadPair({
@@ -36,7 +37,7 @@ export function LeadPair({
         </figure>
         <figure className="flex min-w-0 flex-col items-start gap-3 max-md:border-t max-md:pt-8 md:border-s md:ps-10">
           <figcaption className={captionClassName}>reference · open</figcaption>
-          <div inert aria-hidden="true">
+          <div inert aria-hidden="true" className="w-full">
             {open}
           </div>
         </figure>
