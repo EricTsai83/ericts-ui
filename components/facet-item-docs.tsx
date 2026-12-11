@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import { highlightFacetCode } from "@/lib/facet-code";
@@ -109,11 +109,41 @@ function withInlineCode(text: string) {
 }
 
 /**
+ * A type's top-level union members, so a long union breaks only after a
+ * `|`; pipes inside brackets, parentheses or quotes stay with their member.
+ */
+function splitUnion(type: string) {
+  const members: string[] = [];
+  let depth = 0;
+  let quote: string | null = null;
+  let start = 0;
+
+  for (let index = 0; index < type.length; index += 1) {
+    const char = type[index];
+    if (quote) {
+      if (char === quote) quote = null;
+    } else if (char === '"' || char === "'" || char === "`") {
+      quote = char;
+    } else if ("([{<".includes(char)) {
+      depth += 1;
+    } else if (")]}>".includes(char) && type[index - 1] !== "=") {
+      depth -= 1;
+    } else if (char === "|" && depth === 0) {
+      members.push(type.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  members.push(type.slice(start).trim());
+
+  return members.filter(Boolean);
+}
+
+/**
  * One part's props, a row each in two lines: the name, its type and its
- * default on the first, the default held to the right edge so a column of
- * them can be scanned, and the description under them. A long type union
- * wraps in its own space; where the line runs out of room the type and then
- * the default drop to the next line.
+ * default on the first, the default held in a cell at the right edge on the
+ * first line so a column of them can be scanned, and the description under
+ * them. A long type union wraps in its own space, and only after a `|`, so
+ * no line starts with a separator; the default never leaves its cell.
  */
 function FacetApiTable({ part }: { part: FacetApiPart }) {
   return (
@@ -135,15 +165,29 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
       <dl className="divide-y">
         {part.props.map((prop) => (
           <div key={prop.name} className="flex flex-col gap-1 px-4 py-2.5">
-            <dt className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <code className="shrink-0 font-mono text-[0.84375rem] font-medium text-foreground">
-                {prop.name}
-              </code>
-              <code className="min-w-0 flex-[1_1_10rem] font-mono text-xs/5 break-words text-muted-foreground">
-                {prop.type}
-              </code>
+            <dt className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4">
+              <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                <code className="shrink-0 font-mono text-[0.84375rem] font-medium text-foreground">
+                  {prop.name}
+                </code>
+                <code className="min-w-0 flex-[1_1_auto] font-mono text-xs/5 break-words text-muted-foreground">
+                  {splitUnion(prop.type).map((member, index, members) => (
+                    <Fragment key={index}>
+                      {index > 0 ? " " : null}
+                      <span
+                        className={cn(
+                          member.length <= 40 && "whitespace-nowrap",
+                        )}
+                      >
+                        {member}
+                        {index < members.length - 1 ? " |" : null}
+                      </span>
+                    </Fragment>
+                  ))}
+                </code>
+              </span>
               {prop.default ? (
-                <span className="ms-auto shrink-0 font-mono text-xs text-muted-foreground">
+                <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">
                   default{" "}
                   <code className="text-foreground">{prop.default}</code>
                 </span>
