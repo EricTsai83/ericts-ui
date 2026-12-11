@@ -919,12 +919,14 @@ function InstallationPanel({
             appearance="facet"
           />
           <details className="group min-w-0">
-            {/* A full-width row the width of the command well above, so the
-                way in by hand is as easy to hit as the command. */}
-            <FacetSummary className="min-h-11 w-full border px-4 transition-colors duration-100 hover:bg-muted/60 focus-visible:outline-offset-0 motion-reduce:transition-none">
+            {/* The site's one disclosure: a borderless mono summary, as on
+                the Facet home page, on a 44px row so it is easy to hit.
+                Opened, the steps sit in one bordered panel, so they read as
+                the summary's body rather than spilling under it. */}
+            <FacetSummary className="min-h-11">
               Install by hand instead
             </FacetSummary>
-            <div className="mt-5">
+            <div className="mt-2 border px-5 py-6 sm:px-6">
               <ManualInstall
                 targetPath={targetPath}
                 dependencies={dependencies}
@@ -1070,15 +1072,16 @@ function ManualInstall({
     usePackageManager(DEFAULT_PACKAGE_MANAGER);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6 text-sm">
+    <div className={cn("flex flex-col gap-6 text-sm", !facet && "max-w-3xl")}>
       <div className="flex flex-col gap-2">
         {showHeading ? (
           <h3 className="text-base font-semibold">Manual installation</h3>
         ) : null}
         <p
           className={cn(
-            facet ? [facetType.body, "max-w-[68ch]"] : "leading-6",
-            "text-foreground",
+            facet
+              ? [facetType.body, "max-w-[68ch] text-muted-foreground"]
+              : "leading-6 text-foreground",
           )}
         >
           Use this path when you want to review the source before adding it, or
@@ -1437,7 +1440,16 @@ function ManualInstallStep({
   const isFacet = use(FacetManualInstallContext);
 
   return (
-    <li className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-3 py-5">
+    <li
+      className={cn(
+        "relative grid py-5",
+        // Facet hangs its numerals in a 44px gutter, so each step's code
+        // runs the full width of the panel beside them.
+        isFacet
+          ? "grid-cols-[2.75rem_minmax(0,1fr)]"
+          : "grid-cols-[2rem_minmax(0,1fr)] gap-3",
+      )}
+    >
       <span
         aria-hidden="true"
         className={cn(
@@ -1453,8 +1465,10 @@ function ManualInstallStep({
         <div className="font-medium">{title}</div>
         <div
           className={cn(
-            isFacet ? facetType.body : "leading-6",
-            "mt-1 text-foreground",
+            isFacet
+              ? [facetType.body, "text-muted-foreground"]
+              : "leading-6 text-foreground",
+            "mt-1",
           )}
         >
           {description}
