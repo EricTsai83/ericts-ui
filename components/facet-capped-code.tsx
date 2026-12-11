@@ -31,6 +31,7 @@ export function FacetCappedCode({
       <div className="relative">
         <div
           id={id}
+          data-code-scroll=""
           className={cn(
             "[scrollbar-width:thin] overflow-auto",
             !expanded && maxHeightClassName,

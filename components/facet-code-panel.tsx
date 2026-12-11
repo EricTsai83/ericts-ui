@@ -3,6 +3,7 @@ import { FileCode } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { FacetCappedCode } from "@/components/facet-capped-code";
+import { FacetCodeEdges } from "@/components/facet-code-edges";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 
 /**
@@ -33,8 +34,8 @@ export const facetCodeWell = {
  * A labelled well of code with a Copy button. `highlighted` is the source
  * already tokenized on the server, set without padding of its own; without
  * it the source is set as plain text. Lines keep their indentation and
- * scroll: a fade at the end edge says a line runs on, since a phone hides
- * the scrollbar until a drag, and a well capped by `maxHeightClassName`
+ * scroll: a 20px fade on an edge while code is hidden past it says a line
+ * runs on, since a phone hides the scrollbar until a drag, and a well capped by `maxHeightClassName`
  * fades at its foot above a grooved footer tray whose button shows every
  * line.
  */
@@ -64,7 +65,7 @@ export function FacetCodePanel({
         {icon ?? <FileCode className="size-3.5 shrink-0" aria-hidden="true" />}
         <span className="truncate">{label}</span>
       </p>
-      <div className="relative after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-12 after:bg-linear-to-l after:from-muted after:content-['']">
+      <FacetCodeEdges>
         {maxHeightClassName ? (
           <FacetCappedCode
             lineCount={source.trimEnd().split("\n").length}
@@ -77,11 +78,15 @@ export function FacetCodePanel({
             )}
           </FacetCappedCode>
         ) : highlighted ? (
-          <div className="[scrollbar-width:thin] overflow-auto">
+          <div
+            data-code-scroll=""
+            className="[scrollbar-width:thin] overflow-auto"
+          >
             {highlighted}
           </div>
         ) : (
           <pre
+            data-code-scroll=""
             className={cn(
               "[scrollbar-width:thin] overflow-auto",
               facetCodeWell.body,
@@ -90,7 +95,7 @@ export function FacetCodePanel({
             <code>{source}</code>
           </pre>
         )}
-      </div>
+      </FacetCodeEdges>
       <CopyButton
         value={source}
         variant="ghost"

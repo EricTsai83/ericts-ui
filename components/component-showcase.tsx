@@ -3,13 +3,14 @@
 import {
   createContext,
   use,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { Atom, Maximize2, Terminal } from "lucide-react";
+import { Atom, Check, Copy, Maximize2, Terminal } from "lucide-react";
 
 import { facetType } from "@/lib/facet-type";
 import { getRegistryBrowseHref } from "@/lib/registry-browse-order";
@@ -620,7 +621,11 @@ function CodeFileTabs({
           <span className="truncate font-medium text-foreground">
             {resolvedFiles.map((file) => file.name).join(", ")}
           </span>
-          <span className="shrink-0 font-mono">{lineCount} lines</span>
+          {/* The length is the first thing to go on a narrow bar: the file
+              name it describes keeps the room. */}
+          <span className="hidden shrink-0 font-mono sm:inline">
+            {lineCount} lines
+          </span>
         </p>
         {/* Install sits beside View code, so the way from the demo to the
             component in a project is one step from the preview rather than
@@ -913,12 +918,13 @@ function InstallationPanel({
           <details className="group min-w-0">
             {/* The site's one disclosure: a borderless mono summary, as on
                 the Facet home page, on a 44px row so it is easy to hit.
-                Opened, the steps sit in one bordered panel, so they read as
-                the summary's body rather than spilling under it. */}
+                Opened, the steps sit on the page with their crimson numerals
+                as the only marker: a frame around them nested a frame
+                around every code well. */}
             <FacetSummary className="min-h-11">
               Install by hand instead
             </FacetSummary>
-            <div className="mt-2 border px-5 py-6 sm:px-6">
+            <div className="mt-2">
               <ManualInstall
                 targetPath={targetPath}
                 dependencies={dependencies}
@@ -1344,11 +1350,12 @@ function SourceCopyDescription({
   primaryFiles: ManualSourceFile[];
 }) {
   const isFacet = use(FacetManualInstallContext);
-  // On Facet a path is plain inline code on the well's color: a sunk bevel
-  // here would be louder than any other inline code on the page.
+  // On Facet a destination is a one-line well, sunk like the code wells
+  // around it on the narrowest facets, with its copy action inside it; a
+  // flat grey chip read as nothing else in the system.
   const pathChipClassName = cn(
-    "w-fit max-w-full px-1.5 py-0.5 font-mono break-all text-foreground",
-    isFacet ? "bg-muted" : "rounded-md bg-muted",
+    "max-w-full font-mono break-all text-foreground",
+    isFacet ? "min-w-0 flex-1" : "w-fit rounded-md bg-muted px-1.5 py-0.5",
   );
   // Each destination carries its own copy action, so the source goes from
   // this step straight into the new file without a trip to the code panel.
@@ -1410,24 +1417,85 @@ function SourceTargetList({
   targets: ManualSourceTarget[];
   chipClassName: string;
 }) {
+  const isFacet = use(FacetManualInstallContext);
+
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="flex flex-col gap-1.5">
       {targets.map(({ path, file }) => (
-        <li key={path} className="flex min-w-0 items-center gap-1">
+        <li
+          key={path}
+          className={cn(
+            "flex min-w-0 items-center gap-1",
+            isFacet &&
+              "bevel-inset relative max-w-xl bg-muted py-1 pr-1 pl-2.5 [--bevel:var(--bevel-xs)]",
+          )}
+        >
           <code className={chipClassName}>{path}</code>
           {file ? (
-            <CopyButton
-              value={file.source.trimEnd()}
-              variant="ghost"
-              size="icon-sm"
-              className="shrink-0 text-muted-foreground hover:text-foreground"
-              aria-label={`Copy ${file.name} source`}
-              title="Copy source"
-            />
+            isFacet ? (
+              <SourceCopyAction file={file} />
+            ) : (
+              <CopyButton
+                value={file.source.trimEnd()}
+                variant="ghost"
+                size="icon-sm"
+                className="shrink-0 text-muted-foreground hover:text-foreground"
+                aria-label={`Copy ${file.name} source`}
+                title="Copy source"
+              />
+            )
           ) : null}
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * A destination's copy action on Facet, labelled in words: an unlabelled
+ * copy icon beside a path read as copying the path, not the file's source.
+ */
+function SourceCopyAction({ file }: { file: ManualSourceFile }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  return (
+    <FacetButton
+      type="button"
+      variant="ghost"
+      size="xs"
+      className="shrink-0"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(file.source.trimEnd());
+        } catch {
+          return;
+        }
+        setCopied(true);
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(() => setCopied(false), 1000);
+      }}
+    >
+      {copied ? (
+        <Check data-icon="inline-start" aria-hidden="true" />
+      ) : (
+        <Copy data-icon="inline-start" aria-hidden="true" />
+      )}
+      {copied ? "Copied" : "Copy source"}
+      {/* The file goes in the name, not the label, so the name still
+          starts with the words on the button. */}
+      <span className="sr-only"> of {file.name}</span>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? "Copied to clipboard" : ""}
+      </span>
+    </FacetButton>
   );
 }
 
