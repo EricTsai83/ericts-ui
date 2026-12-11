@@ -1,9 +1,4 @@
-import {
-  Children,
-  isValidElement,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { Children, type CSSProperties, type ReactNode } from "react";
 
 import { facetType } from "@/lib/facet-type";
 import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
@@ -24,22 +19,22 @@ import { cn } from "@/lib/utils";
  * captions over the part instead and hangs from the top line. Rows sit 48px
  * apart, the gap between every section of the page.
  *
- * Every row of a sheet shares one set of column lines: as many equal
- * columns as its fullest row has specimens (or `columns`), so a part in a
- * shorter row stands under the part in the same column above it, and the
- * columns past a short row's end stay empty.
+ * Each plate splits into as many equal columns as it has specimens, so no
+ * plate is left with an empty column at its end; `columns` caps that count
+ * for a sheet whose parts are too wide to stand more to a line.
  */
 export function SpecimenSheet({
   columns,
   children,
 }: {
-  /** Column count for every row; by default the fullest row's count. */
+  /** The most columns any plate splits into; by default its own count. */
   columns?: number;
   children: ReactNode;
 }) {
-  const style = {
-    "--specimen-columns": columns ?? fullestRow(children),
-  } as CSSProperties;
+  const style =
+    columns === undefined
+      ? undefined
+      : ({ "--specimen-max-columns": columns } as CSSProperties);
 
   return (
     <section
@@ -57,25 +52,6 @@ export function SpecimenSheet({
   );
 }
 
-/**
- * The most specimens any row of the sheet lays out in its columns. A row
- * with its own grid, or a compact plate, keeps its own layout and is not
- * counted.
- */
-function fullestRow(children: ReactNode) {
-  let fullest = 1;
-
-  Children.forEach(children, (child) => {
-    if (!isValidElement<SpecimenRowProps>(child) || child.type !== SpecimenRow)
-      return;
-    const { className, compact, children: specimens } = child.props;
-    if (compact || /\bgrid\b/.test(className ?? "")) return;
-    fullest = Math.max(fullest, Children.toArray(specimens).length);
-  });
-
-  return fullest;
-}
-
 /** The anchor a row's heading is linked by from the page header. */
 export function specimenRowId(title: string) {
   return `specimen-${title
@@ -87,8 +63,8 @@ export function specimenRowId(title: string) {
 /**
  * One axis of the sheet: a heading and a line on what the row shows, set
  * across the row above its plate of specimens. Every page uses this one
- * plate: the specimens stand in the sheet's equal columns, one per column
- * from the left, so a row lines up with the rows above and below it. A
+ * plate: the specimens share its width in equal columns, one per specimen
+ * up to the sheet's `columns` cap. A
  * column never shrinks below its part or its caption, which stays on one
  * line, so a wide part (a 208px input, a dialog) or a long caption takes
  * the room it needs and the rest wrap to the next line rather than sliding
@@ -126,10 +102,16 @@ export function SpecimenRow({
   className,
   children,
 }: SpecimenRowProps) {
+  const count = Children.toArray(children).length;
+  const style = {
+    "--specimen-columns": `min(${Math.max(count, 1)}, var(--specimen-max-columns, ${Math.max(count, 1)}))`,
+  } as CSSProperties;
+
   return (
     <div
       id={specimenRowId(title)}
       className="scroll-mt-14 px-4 sm:px-8 lg:px-12"
+      style={style}
     >
       <div className="mb-5 flex flex-col gap-1">
         <h3
@@ -149,7 +131,7 @@ export function SpecimenRow({
           "flex flex-wrap items-stretch gap-x-(--specimen-gap) gap-y-8 border p-6 [--specimen-gap:1.5rem] [&>figure]:max-w-[calc((100%-(var(--specimen-columns,1)-1)*var(--specimen-gap))/var(--specimen-columns,1))] [&>figure]:min-w-min [&>figure]:flex-[1_1_0]",
           "sm:p-8",
           !compact &&
-            Children.count(children) >= 5 &&
+            count >= 5 &&
             "max-[30rem]:grid max-[30rem]:grid-cols-2 max-[30rem]:[&>figure]:max-w-none",
           registryStyleSurfaces.facet.stage,
           align === "end" && "[&>figure:not([data-caption-top])]:justify-end",

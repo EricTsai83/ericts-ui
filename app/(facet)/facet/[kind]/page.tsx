@@ -186,7 +186,7 @@ export default async function FacetKindPage({ params }: PageProps) {
               id={headingId}
               className={cn(
                 framedEyebrowClassName,
-                "flex items-baseline gap-3 border-b bg-muted/60 px-4 py-3.5 text-sm font-medium text-foreground sm:px-8 lg:px-12",
+                "flex items-baseline gap-3 border-b bg-muted/60 px-4 py-3.5 text-sm font-medium text-foreground sm:px-8",
               )}
             >
               {group.label}
@@ -242,7 +242,9 @@ function stripStylePrefix(title: string) {
  * Every cell has one anatomy: a stage on the same faint grid the item's own
  * page draws its demo on, the demo centered 32px in from its edges, over the
  * name and two lines of description held open so the captions across a row
- * stay level. A stage is at least one height for controls; a popup frozen
+ * stay level. The name, at 20px, is the strongest type in the cell, so a
+ * scan down the page reads names before demos; caption and stage share the
+ * stage's 32px inset. A stage is at least one height for controls; a popup frozen
  * open sets its own, 40px above and below it (the air a control has over
  * it), and the frozen dialog, which
  * fills its stage, a fixed taller one. Each stretches to its row, so the
@@ -287,7 +289,7 @@ function FacetItemCell({
         className={cn(
           "relative flex flex-1 items-center justify-center overflow-hidden",
           openStage ? "px-8 py-10" : "p-8",
-          fillStage ? "min-h-80" : "min-h-52",
+          fillStage ? "min-h-80" : "min-h-44",
           registryStyleSurfaces.facet.stage,
           wide && "md:border-e",
         )}
@@ -306,14 +308,14 @@ function FacetItemCell({
       </div>
       <div
         className={cn(
-          "relative flex flex-col gap-1.5 px-4 pt-5 pb-6 sm:px-8 lg:px-12",
+          "relative flex flex-col gap-1.5 px-4 pt-5 pb-6 sm:px-8",
           wide && "md:self-center md:py-8",
         )}
       >
         <Link
           href={href}
           data-cell-link=""
-          className="inline-flex w-fit items-center gap-2 text-lg font-semibold tracking-tight outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          className="inline-flex w-fit items-center gap-2 text-xl font-semibold tracking-tight outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
         >
           {stripStylePrefix(title)}
           <ArrowRight className="size-4" aria-hidden="true" />
