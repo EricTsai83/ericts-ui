@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { CompactCodeBlock } from "@/lib/compact-code-block";
 import { collectCssOnlyGraph } from "@/lib/css-only-graph.mjs";
+import { facetWellColorReplacements } from "@/lib/facet-code-colors";
 import {
   getLocalRegistryDependencyName,
   getRegistryItem,
@@ -41,6 +42,9 @@ export async function getRegistryCodeModel(
   const primaryFiles = await getRegistryItemCodeFiles(item);
   const cssOnlyFiles = await getCssOnlyFiles(item);
   const cssVariablesSource = getRegistryCssVariablesSource(item);
+  // A Facet item's source is shown in a Facet code well.
+  const colorReplacements =
+    item.style === "facet" ? facetWellColorReplacements : undefined;
   const variants: ComponentCodeVariant[] = [
     {
       value: "motion",
@@ -48,6 +52,7 @@ export async function getRegistryCodeModel(
       files: await highlightCodeFiles(
         primaryFiles,
         item.type === "registry:hook",
+        colorReplacements,
       ),
     },
   ];
@@ -58,7 +63,7 @@ export async function getRegistryCodeModel(
     variants.push({
       value: "usage",
       label: "Usage",
-      files: await highlightCodeFiles(hookUsageFiles, true),
+      files: await highlightCodeFiles(hookUsageFiles, true, colorReplacements),
     });
   }
 
@@ -66,7 +71,7 @@ export async function getRegistryCodeModel(
     variants.push({
       value: "css-only",
       label: "CSS only",
-      files: await highlightCodeFiles(cssOnlyFiles),
+      files: await highlightCodeFiles(cssOnlyFiles, false, colorReplacements),
     });
   }
 
@@ -223,6 +228,7 @@ async function getCssOnlyFiles(
 async function highlightCodeFiles(
   files: ComponentCodeFile[],
   keepCodeBlockStyle = false,
+  colorReplacements?: typeof facetWellColorReplacements,
 ): Promise<ComponentCodeFile[]> {
   return Promise.all(
     files.map(async (file) => ({
@@ -230,6 +236,7 @@ async function highlightCodeFiles(
       highlighted: await CompactCodeBlock({
         code: file.source.trimEnd(),
         lang: file.language,
+        colorReplacements,
         codeblock: keepCodeBlockStyle
           ? {
               title: file.name,
