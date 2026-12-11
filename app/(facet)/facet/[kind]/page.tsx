@@ -78,7 +78,7 @@ const wideSpecimens: Partial<Record<string, ComponentType>> = {
 /**
  * Frozen popups that fill their stage edge to edge and so have no height of
  * their own: their stage holds a fixed height. Every other frozen popup
- * sizes its stage, 24px above and below it, so a row with one beside a
+ * sizes its stage, 40px above and below it, so a row with one beside a
  * control keeps the control's name close under it.
  */
 const fillOpenSpecimens = { "facet-dialog": true } as const;
@@ -243,7 +243,8 @@ function stripStylePrefix(title: string) {
  * page draws its demo on, the demo centered 32px in from its edges, over the
  * name and two lines of description held open so the captions across a row
  * stay level. A stage is at least one height for controls; a popup frozen
- * open sets its own, 24px above and below it, and the frozen dialog, which
+ * open sets its own, 40px above and below it (the air a control has over
+ * it), and the frozen dialog, which
  * fills its stage, a fixed taller one. Each stretches to its row, so the
  * captions of a row share a line. Only the caption is the link: the demo stays usable, and hovering
  * the link lights the whole cell so the target still reads as one.
@@ -285,7 +286,7 @@ function FacetItemCell({
       <div
         className={cn(
           "relative flex flex-1 items-center justify-center overflow-hidden",
-          openStage ? "px-8 py-6" : "p-8",
+          openStage ? "px-8 py-10" : "p-8",
           fillStage ? "min-h-80" : "min-h-52",
           registryStyleSurfaces.facet.stage,
           wide && "md:border-e",
