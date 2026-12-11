@@ -5,9 +5,9 @@
  * (`--bevel-md`, as wide as a default control's; `bevel` picks another)
  * above a scrim, with a drop shadow to lift it off the page. The footer is a
  * tray below a groove, like Facet Card's, and the close button is a ghost
- * Facet Button. The scrim is the theme's own ink at a quarter in light mode
- * and black at 60% in dark: one black wash turned a cream page to mud and
- * barely touched a graphite one.
+ * Facet Button. The scrim is the theme's own ink at 18% in light mode and
+ * black at 60% in dark: one black wash turned a cream page to mud and barely
+ * touched a graphite one, and ink at a quarter still left a grey slab.
  */
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
@@ -41,7 +41,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-foreground/25 duration-150 data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0 motion-reduce:animate-none dark:bg-black/60",
+        "fixed inset-0 isolate z-50 bg-foreground/18 duration-150 data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0 motion-reduce:animate-none dark:bg-black/60",
         className,
       )}
       {...props}

@@ -162,11 +162,11 @@ export default function DialogSpecimens() {
 }
 
 /**
- * The scrim recipe of `DialogOverlay` (`bg-foreground/25`, black at 60% in
+ * The scrim recipe of `DialogOverlay` (`bg-foreground/18`, black at 60% in
  * dark), translucent so the stage's grid shows through it the way a page
  * shows through the real one.
  */
-const scrimClassName = "absolute -z-10 bg-foreground/25 dark:bg-black/60";
+const scrimClassName = "absolute -z-10 bg-foreground/18 dark:bg-black/60";
 
 /**
  * The demo's dialog, frozen open over its scrim. With `fill` the scrim
