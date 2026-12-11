@@ -33,7 +33,8 @@ export const facetCodeWell = {
  * it the source is set as plain text. Lines keep their indentation and
  * scroll: a fade at the end edge says a line runs on, since a phone hides
  * the scrollbar until a drag, and a well capped by `maxHeightClassName`
- * fades at its foot under a button that shows every line.
+ * fades at its foot above a grooved footer tray whose button shows every
+ * line.
  */
 export function FacetCodePanel({
   label,

@@ -8,9 +8,11 @@ import { Button as FacetButton } from "@/registry/facet/ui/button";
 
 /**
  * The scrolling body of a code well capped at `maxHeightClassName`: its foot
- * fades and a "Show all N lines" button sits on the fade, so the cut reads as
- * more to come rather than a clipped file. Expanded, the cap, the fade and
- * the button's label turn over; the well scrolls sideways either way.
+ * fades, and a grooved footer tray under the code, cut like a card's footer,
+ * holds a "Show all N lines" button, so the cut reads as more to come rather
+ * than a clipped file and the button never sits on the code it hides.
+ * Expanded, the cap and the fade go and the button's label turns over; the
+ * well scrolls sideways either way.
  */
 export function FacetCappedCode({
   lineCount,
@@ -26,29 +28,30 @@ export function FacetCappedCode({
 
   return (
     <>
-      <div
-        id={id}
-        className={cn(
-          "[scrollbar-width:thin] overflow-auto",
-          !expanded && maxHeightClassName,
+      <div className="relative">
+        <div
+          id={id}
+          className={cn(
+            "[scrollbar-width:thin] overflow-auto",
+            !expanded && maxHeightClassName,
+          )}
+        >
+          {children}
+        </div>
+        {expanded ? null : (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-muted"
+          />
         )}
-      >
-        {children}
       </div>
-      <div
-        className={cn(
-          "pointer-events-none flex justify-center",
-          expanded
-            ? "pt-1 pb-3"
-            : "absolute inset-x-0 bottom-0 h-16 items-end bg-linear-to-t from-muted from-35% pb-3",
-        )}
-      >
+      <div className="flex h-10 items-center justify-center bevel-groove">
         <FacetButton
           variant="outline"
           size="xs"
           aria-expanded={expanded}
           aria-controls={id}
-          className="pointer-events-auto bg-card"
+          className="bg-card"
           onClick={() => setExpanded((value) => !value)}
         >
           {expanded ? "Show less" : `Show all ${lineCount} lines`}
