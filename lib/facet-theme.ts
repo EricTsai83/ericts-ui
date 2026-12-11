@@ -71,7 +71,10 @@ import {
  * floor a step above the page rather than below it: on a floor near black
  * the shaded facets and the cast under the lip had nothing to darken, and a
  * field read as a black box in an outline. The shading, not the floor, says
- * it is sunk.
+ * it is sunk. A field's cast is short and light, at 40% of `--bevel-cast`
+ * and as soft as its walls are wide, so its shaded top and left walls keep
+ * a hard edge against the floor; a long dark cast smeared them into a
+ * gradient and left only the outline and the lip to read in dark.
  *
  * A raised control has no hover color: its facets already say it can be
  * pressed, and the press answers at once, so a tint on hover only repeated
@@ -388,7 +391,7 @@ const sunkOverlayShadow = [
   noShadow,
   `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) var(--bevel-cast, transparent)`,
 ].join(", ");
-const fieldShadow = `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) var(--bevel-cast, transparent)`;
+const fieldShadow = `inset 0 ${bevelWidth} ${bevelWidth} color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent)`;
 
 /**
  * The bevel utilities, in the shape of a registry item's `css` field. The

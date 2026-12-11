@@ -233,8 +233,8 @@
     inset 0 var(--bevel, 0px) 0 var(--bevel-bottom, transparent),
     inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent),
     inset 0 -1px 0 var(--bevel-top, transparent),
-    inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2)
-      var(--bevel-cast, transparent);
+    inset 0 var(--bevel, 0px) var(--bevel, 0px)
+      color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent);
 }
 
 @utility bevel-groove {
