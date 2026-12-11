@@ -198,7 +198,10 @@ export async function RegistryItemPage({
   // A style's own section frames its pages: a ruled header band, the
   // showcase, and a pager, inside the column its layout draws beside the
   // sidebar. The sidebar is the way back, so there is no back link, and the
-  // category its sidebar files the item under heads the page.
+  // category its sidebar files the item under heads the page. The header's
+  // foot and the showcase's head are tighter than the page's other breaks,
+  // so the demo sits about 64px under the jump links: the first thing a
+  // reader came to try is not held back by a blank band.
   if (style !== defaultRegistryStyle) {
     return (
       <main className="flex w-full min-w-0 flex-1 flex-col">
@@ -206,13 +209,14 @@ export async function RegistryItemPage({
           eyebrow={categoryLabel}
           title={(item.title ?? item.name).replace(/^Facet /, "")}
           description={item.description}
+          className="pb-6 sm:pb-6"
         >
           {details}
           {Specimens ? <FacetPageLinks docs={Boolean(facetDoc)} /> : null}
         </FramedPageHeader>
         <div
           className={cn(
-            "flex min-w-0 flex-col gap-8 border-b py-8 sm:py-10",
+            "flex min-w-0 flex-col gap-8 border-b pt-6 pb-8 sm:pt-7 sm:pb-10",
             framedGutterClassName,
           )}
         >

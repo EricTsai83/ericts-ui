@@ -35,11 +35,14 @@ export function FramedPageHeader({
   eyebrow,
   title,
   description,
+  className,
   children,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
+  /** Classes for the band, e.g. a tighter foot over a demo. */
+  className?: string;
   children?: ReactNode;
 }) {
   return (
@@ -47,6 +50,7 @@ export function FramedPageHeader({
       className={cn(
         "flex flex-col gap-4 border-b py-8 sm:py-10",
         framedGutterClassName,
+        className,
       )}
     >
       {eyebrow ? <p className={framedEyebrowClassName}>{eyebrow}</p> : null}
