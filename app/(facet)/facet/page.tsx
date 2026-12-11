@@ -308,56 +308,59 @@ export default async function FacetPage() {
             title="Colors"
             description="Graphite surfaces by where they sit, sunk, page, raised and lit by the pointer; one crimson for the action and one ember for danger, kept apart from them in both modes."
           />
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(max-content,1fr)] lg:gap-8">
-            <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[1fr_1fr_2fr_2fr]">
-              {rampGroups.map(({ group, steps }) => (
-                <div key={group} className="flex min-w-0 flex-col gap-2">
-                  <p className={specimenCaptionClassName}>{group}</p>
-                  <div className="flex gap-2">
-                    {steps.map((step) => (
-                      <div
-                        key={step.token}
-                        className={cn(
-                          "relative flex h-16 min-w-0 flex-1 items-end p-2 font-mono text-xs text-foreground sm:h-20",
-                          rampSurfaceClassName[step.group],
-                        )}
-                        style={{ background: `var(--${step.token})` }}
-                      >
-                        Aa
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    {steps.map((step) => (
-                      <div
-                        key={step.token}
-                        className="flex min-w-0 flex-1 flex-col gap-0.5"
-                      >
-                        <span className="truncate text-xs font-medium">
-                          {step.role}
-                        </span>
-                        <code className="truncate font-mono text-[0.65rem] text-muted-foreground">
-                          --{step.token}
-                        </code>
-                      </div>
-                    ))}
-                  </div>
+          {/* At lg the groups share one row and every swatch one width:
+              each group grows by its swatch count from a basis of its own
+              8px inner gaps, so a lone swatch and a pair's two are the same
+              module, and the groups stand 24px apart. */}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[1fr_1fr_2fr_2fr] lg:flex lg:gap-6">
+            {rampGroups.map(({ group, steps }) => (
+              <div
+                key={group}
+                className="flex min-w-0 flex-col gap-2"
+                style={swatchGroupFlex(steps.length)}
+              >
+                <p className={specimenCaptionClassName}>{group}</p>
+                <div className="flex gap-2">
+                  {steps.map((step) => (
+                    <div
+                      key={step.token}
+                      className={cn(
+                        "relative flex h-16 min-w-0 flex-1 items-end p-2 font-mono text-xs text-foreground sm:h-20",
+                        rampSurfaceClassName[step.group],
+                      )}
+                      style={{ background: `var(--${step.token})` }}
+                    >
+                      Aa
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <div className="flex min-w-0 flex-col gap-2 self-start">
+                <div className="flex gap-2">
+                  {steps.map((step) => (
+                    <SwatchLabel
+                      key={step.token}
+                      role={step.role}
+                      token={step.token}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+            <div
+              className="flex min-w-0 flex-col gap-2 sm:col-span-2"
+              style={swatchGroupFlex(2)}
+            >
               <p className={specimenCaptionClassName}>signal</p>
-              <div className="grid grid-cols-2 gap-2">
-                <Swatch
-                  role="Action"
-                  token="primary"
-                  className="bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)]"
-                />
-                <Swatch
-                  role="Danger"
-                  token="destructive-fill"
-                  className="bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)]"
-                />
+              <div className="flex gap-2">
+                <div className="bevel relative flex h-16 min-w-0 flex-1 items-end bg-primary p-2 font-mono text-xs text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] sm:h-20">
+                  Aa
+                </div>
+                <div className="bevel relative flex h-16 min-w-0 flex-1 items-end bg-(--destructive-fill) p-2 font-mono text-xs text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)] sm:h-20">
+                  Aa
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <SwatchLabel role="Action" token="primary" />
+                <SwatchLabel role="Danger" token="destructive-fill" />
               </div>
             </div>
           </div>
@@ -586,31 +589,27 @@ function MaterialCell({
   );
 }
 
-function Swatch({
-  role,
-  token,
-  className,
-}: {
-  role: string;
-  token: string;
-  className?: string;
-}) {
+/**
+ * The flex of a swatch group in the lg row: it grows by its swatch count
+ * from a basis of its own inner gaps, so every swatch in the row comes out
+ * one width whatever its group's size.
+ */
+function swatchGroupFlex(count: number) {
+  return { flex: `${count} 1 ${(count - 1) * 0.5}rem` };
+}
+
+/**
+ * A swatch's role over its token, on one line. The longest token, at the
+ * row's end, runs past its swatch into the cell's margin rather than
+ * breaking.
+ */
+function SwatchLabel({ role, token }: { role: string; token: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <div
-        className={cn(
-          "relative flex h-16 items-end p-2 font-mono text-xs sm:h-20",
-          className,
-        )}
-      >
-        Aa
-      </div>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-xs font-medium">{role}</span>
-        <code className="font-mono text-[0.65rem] whitespace-nowrap text-muted-foreground">
-          --{token}
-        </code>
-      </div>
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="truncate text-xs font-medium">{role}</span>
+      <code className="font-mono text-[0.65rem] whitespace-nowrap text-muted-foreground">
+        --{token}
+      </code>
     </div>
   );
 }
