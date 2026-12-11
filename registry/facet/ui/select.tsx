@@ -43,9 +43,10 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 }
 
 /**
- * A raised card-faced keycap that stays pressed while the list is open.
- * Disabled, it lies flat inside a hairline like a disabled Facet Button, so
- * no raised silhouette suggests it can be pressed.
+ * A raised card-faced keycap that stays pressed while the list is open,
+ * smaller and without its shadow, its colors kept. Disabled, it is a key
+ * with the power off like a disabled Facet Button (the theme's
+ * `bevel-disabled`): its shape kept, its shadow gone, its face dulled.
  */
 // The facet widths a `bevel` prop picks, from the theme's scale. It is
 // applied after the component's own width, so it wins.
@@ -104,7 +105,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition duration-100 ease-out outline-none select-none not-dark:[--bevel-face:var(--card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none data-disabled:bg-transparent data-disabled:text-muted-foreground data-disabled:outline-1 data-disabled:-outline-offset-1 data-disabled:outline-border data-disabled:outline-solid data-disabled:before:hidden data-placeholder:text-muted-foreground data-popup-open:bevel-pressed data-[size=default]:h-8 data-[size=sm]:h-7 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition duration-100 ease-out will-change-transform outline-none select-none not-dark:[--bevel-face:var(--card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none data-disabled:bevel-disabled data-placeholder:text-muted-foreground data-popup-open:bevel-pressed data-[size=default]:h-8 data-[size=sm]:h-7 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         size === "sm"
           ? "[--bevel:var(--bevel-xs)]"
           : "[--bevel:var(--bevel-sm)]",
@@ -158,7 +159,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "bevel-popup relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md duration-100 ease-out [--bevel:var(--bevel-sm)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=none]:zoom-in-100 data-[side=none]:zoom-out-100 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none dark:shadow-lg",
+            "bevel-popup relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md duration-100 ease-out [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--popover)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=none]:zoom-in-100 data-[side=none]:zoom-out-100 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none dark:shadow-lg",
             bevel && bevelWidths[bevel],
             className,
           )}

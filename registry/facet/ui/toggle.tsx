@@ -2,26 +2,28 @@
 
 /**
  * The shadcn Toggle on Facet. The outline variant is a card-faced keycap on
- * four facets; pressed, it goes back into the page the way a Button's press
- * does: a little smaller about its center, dimmer, its shadow gone, its
- * facets as they were. The flat variant has no facets, so it lights toward
- * `--accent` on hover and fills with it while pressed. A raised tile has no
- * hover color: its facets already say it can be pressed. The label is set
- * like a Button's, in caps with a little tracking.
+ * four facets. Held down, it goes back into the page the way a Button's
+ * press does: a little smaller about its center, its shadow gone, its colors
+ * kept. Turned on, it locks into the panel: it sinks into a well with the
+ * well's `--muted` floor (the theme's `bevel-inset` over its `bevel`), its
+ * facets turned over and its upper lip casting into it, so raised reads as
+ * off and sunk as on with no color to learn. The flat variant has no
+ * facets, so it lights toward `--accent` on hover and fills with it while
+ * on. A raised tile has no hover color: its facets already say it can be
+ * pressed. The label is set like a Button's, in caps with a little
+ * tracking.
  *
- * It latches the way a Button presses: the pointer going down presses it at
- * once, and letting go on it commits in the same frame, so a toggle being
- * turned on never springs back before it settles. Letting go elsewhere
- * cancels and it eases back out.
+ * The pointer going down presses it at once; letting go on it turns it on
+ * or off, and the tile eases into the well or back up over 200ms on a
+ * decelerating curve, the facets turning over as the floor darkens, rather
+ * than snapping. Letting go elsewhere cancels and it eases back out.
+ * Disabled, the outline tile is a key with the power off, like a disabled
+ * Button (the theme's `bevel-disabled`).
  *
  * Each size cuts its facets one step thinner than a Button its height
  * (`--bevel-xs` to `--bevel-md`), as outline is. `bevel` picks another
  * width, `ledge` stands it on a side, and `pressScale` sets how far a press
  * takes it back.
- *
- * Latched on, a toggle also lights a short crimson lamp under its label, the
- * way a hardware key does. The press is a few pixels of depth; the lamp is
- * the state, so an on toggle reads as on from across the screen.
  */
 import type * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
@@ -30,14 +32,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const toggleVariants = cva(
-  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,outline-color,box-shadow,opacity,scale,filter] duration-100 ease-out outline-none after:pointer-events-none after:absolute after:bottom-[3px] after:left-1/2 after:h-0.5 after:w-6 after:-translate-x-1/2 after:bg-primary after:opacity-0 after:transition-opacity after:duration-100 after:content-[''] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:bevel-pressed active:duration-0 disabled:pointer-events-none disabled:text-muted-foreground disabled:outline-1 disabled:-outline-offset-1 disabled:outline-border disabled:outline-solid disabled:before:hidden aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-pressed:bevel-pressed data-pressed:after:opacity-100 motion-reduce:transition-none motion-reduce:after:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,outline-color,box-shadow,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:bevel-pressed active:duration-0 disabled:pointer-events-none aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-transparent text-foreground hover:bg-accent/50 active:bg-accent data-pressed:bg-accent",
+          "bg-transparent text-foreground hover:bg-accent/50 active:bg-accent disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-accent",
         outline:
-          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bg-transparent",
+          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:bevel-inset data-pressed:bg-muted",
       },
       size: {
         default:

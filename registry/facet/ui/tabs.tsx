@@ -64,7 +64,7 @@ const tabsListVariants = cva(
 
 // The raised tile takes the card face; in the dark a card sits too close to
 // the sunk track's floor, so it takes the lighter secondary face to read as
-// lifted at a glance. It carries Facet Toggle's crimson lamp, under the label
+// lifted at a glance. It carries a short crimson lamp, under the label
 // (beside it, vertical), so the choice reads as latched, apart from hover's
 // brighter label on a faint accent tint (a tab's label is flat, so it may
 // light) and focus's ring.

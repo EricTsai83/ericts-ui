@@ -2,7 +2,8 @@
 
 /**
  * The shadcn Toggle Group on Facet, built from Facet Toggles, so each item
- * is a keycap that goes back into the page when pressed. With `spacing={0}`
+ * is a keycap that goes back into the page while held and, once on, locks
+ * into the panel as a well. With `spacing={0}`
  * an outline group reads as a row of keys: each item stays a raised key,
  * set a narrow seam apart in a tray sunk into the page (`--bevel-xs`), so
  * the row holds together while every key keeps its own height. A flat
@@ -11,8 +12,8 @@
  * a Toggle does.
  *
  * A group that picks one item latches like a row of interlocked keys: the
- * pointer going down on an item presses it and pops the pressed one out in
- * the same frame, so two items never sit back together. Letting go
+ * pointer going down on an item presses it and pops the locked one back up
+ * in the same frame, so two items never sit sunk together. Letting go
  * elsewhere cancels, and the popped item goes back.
  */
 import * as React from "react";
@@ -228,12 +229,11 @@ function ToggleGroupItem({
           variant: variantKey,
           size: context.size || size,
         }),
-        // Popped by a press on a sibling: look released while still pressed.
-        // The doubled attribute outranks the pressed styles it undoes:
-        // full size, full brightness, and the raised key's shadow back.
-        "data-pressed:data-releasing:scale-100 data-pressed:data-releasing:filter-none data-pressed:data-releasing:after:opacity-0",
+        // Popped by a press on a sibling: look released while still on. The
+        // doubled attribute outranks the locked styles it undoes: the raised
+        // key's facets, shadow and face back.
         variantKey === "outline"
-          ? "data-pressed:data-releasing:bevel"
+          ? "data-pressed:data-releasing:bevel data-pressed:data-releasing:bg-card"
           : "data-pressed:data-releasing:bg-transparent",
         flush && "px-2",
         bevel && bevelWidths[bevel],

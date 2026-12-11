@@ -2,9 +2,12 @@
  * The shadcn Button on Facet: the same variants, sizes and props. The solid
  * variants are keycaps on four beveled facets, seen from straight above.
  * Pressing pushes the tile back into the page, all at once: it shrinks a
- * little about its center, dims, and loses its shadow, while the facets keep
- * their light; letting go eases it back. A trigger stays pressed while the
- * menu or popover it opened is showing. A raised tile has no hover color:
+ * little about its center and loses its shadow, its face and facets
+ * unchanged, since a key that springs back has nothing to say in color;
+ * letting go eases it back. The tile is its own compositor layer, so the
+ * label scales with it as one printed piece rather than shimmering glyph by
+ * glyph. A trigger stays pressed while the menu or popover it opened is
+ * showing. A raised tile has no hover color:
  * the facets already say it can be pressed. Ghost has no facets, so it
  * lights on hover and fills while pressed or open; link stays flat. The
  * facets are the only edge a tile has, so no variant paints a border, and
@@ -27,10 +30,13 @@
  * `--bevel-depth`, 0), and `pressScale` sets how far a press takes it back
  * (the theme's `--bevel-press-scale`; 1 keeps it in place).
  *
- * Disabled, a tile is taken out rather than faded: its facets, shadow and
- * face go, leaving it flat on the page inside a hairline, its label in muted
- * text. Fading kept the tile's color, which on crimson read as a second, pink
- * variant; a flat well-colored face read as pressed.
+ * Disabled, a tile is a key with the power off (the theme's
+ * `bevel-disabled`): it keeps its shape and half its facets' light, loses
+ * its shadow, and its face falls to the theme's dull `--bevel-off`, keeping
+ * a fifth of its own color, so a disabled Delete is still a dull vermilion;
+ * the label drops to 40% of the ink. Fading let the page show through and
+ * read on crimson as a second, pink variant; a tile taken flat read as
+ * pressed. Ghost and link have no tile, so they only mute their label.
  *
  * Destructive is a solid tile like the default one, in vermilion with a
  * white label. It leans orange, away from the crimson action, so a Delete
@@ -50,21 +56,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none disabled:text-muted-foreground disabled:outline-1 disabled:-outline-offset-1 disabled:outline-border disabled:outline-solid disabled:before:hidden aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none data-disabled:text-muted-foreground data-disabled:outline-1 data-disabled:-outline-offset-1 data-disabled:outline-border data-disabled:outline-solid data-disabled:before:hidden motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition duration-100 ease-out will-change-transform outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
+          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel-tint:var(--primary)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
         outline:
-          "bevel bg-transparent text-card-foreground outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--input)_55%,transparent)] outline-solid not-dark:[--bevel-face:var(--background)] active:not-aria-[haspopup]:bevel-pressed aria-expanded:bevel-pressed dark:bg-card dark:not-aria-invalid:outline-0 dark:disabled:bg-transparent dark:data-disabled:bg-transparent",
+          "bevel bg-transparent text-card-foreground outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--input)_55%,transparent)] outline-solid not-dark:[--bevel-face:var(--background)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled dark:bg-card dark:not-aria-invalid:outline-0 dark:disabled:bevel-disabled dark:data-disabled:bevel-disabled",
         secondary:
-          "bevel bg-secondary text-secondary-foreground not-dark:[--bevel-face:var(--secondary)] active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
+          "bevel bg-secondary text-secondary-foreground not-dark:[--bevel-face:var(--secondary)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
         ghost:
-          "hover:bg-accent/50 active:not-aria-[haspopup]:bevel-pressed active:not-aria-[haspopup]:bg-accent aria-expanded:bevel-pressed aria-expanded:bg-accent",
+          "hover:bg-accent/50 active:not-aria-[haspopup]:bevel-pressed active:not-aria-[haspopup]:bg-accent disabled:text-muted-foreground aria-expanded:bevel-pressed aria-expanded:bg-accent data-disabled:text-muted-foreground",
         destructive:
-          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)] active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
-        link: "text-sm font-medium tracking-normal text-foreground normal-case underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px",
+          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)] [--bevel-tint:var(--destructive-fill)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
+        link: "text-sm font-medium tracking-normal text-foreground normal-case underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px disabled:text-muted-foreground data-disabled:text-muted-foreground",
       },
       size: {
         default:
