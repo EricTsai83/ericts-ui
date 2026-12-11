@@ -257,7 +257,7 @@ export function SampleRate() {
       <SelectTrigger className="w-44">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent alignItemWithTrigger={false}>
         <SelectItem value="44.1">44.1 kHz</SelectItem>
         <SelectItem value="48">48 kHz</SelectItem>
       </SelectContent>
@@ -553,11 +553,18 @@ export function RenameTake() {
     ],
   },
   "facet-dropdown-menu": {
-    usage: `import {
+    usage: `import { EllipsisIcon } from "lucide-react";
+
+import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
@@ -565,11 +572,23 @@ import { Button } from "@/components/ui/button";
 export function TakeMenu() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Take options
+      <DropdownMenuTrigger
+        render={<Button variant="ghost" size="icon-sm" aria-label="Options for Take 7" />}
+      >
+        <EllipsisIcon />
       </DropdownMenuTrigger>
-      <DropdownMenuContent>
+      <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuLabel>Take 7</DropdownMenuLabel>
         <DropdownMenuItem>Rename</DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>Export as</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuItem>WAV</DropdownMenuItem>
+            <DropdownMenuItem>FLAC</DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSeparator />
+        <DropdownMenuCheckboxItem>Loop playback</DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive">Delete take</DropdownMenuItem>
       </DropdownMenuContent>
@@ -676,20 +695,26 @@ toast.success("Night drive.flac exported", {
     ],
   },
   "facet-tooltip": {
-    usage: `import {
+    usage: `import { BookmarkIcon } from "lucide-react";
+
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 
 export function SaveHint() {
   return (
     <Tooltip>
-      <TooltipTrigger render={<Button variant="outline" size="icon" />}>
-        S
+      <TooltipTrigger render={<Button variant="outline" size="icon" aria-label="Save take" />}>
+        <BookmarkIcon />
       </TooltipTrigger>
-      <TooltipContent>Save take</TooltipContent>
+      <TooltipContent className="flex items-center gap-2">
+        Save take
+        <Kbd>S</Kbd>
+      </TooltipContent>
     </Tooltip>
   );
 }`,
