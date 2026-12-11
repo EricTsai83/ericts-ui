@@ -502,6 +502,7 @@ export function SessionTabs() {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function RenameTake() {
   return (
@@ -511,6 +512,10 @@ export function RenameTake() {
         <DialogHeader>
           <DialogTitle>Rename take</DialogTitle>
         </DialogHeader>
+        <label className="grid gap-1.5 text-sm font-medium">
+          Name
+          <Input defaultValue="Night drive" />
+        </label>
         <DialogFooter>
           <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
           <DialogClose render={<Button />}>Save</DialogClose>
@@ -604,16 +609,27 @@ export function TakeMenu() {
     usage: `import {
   Popover,
   PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function ShareTake() {
   return (
     <Popover>
       <PopoverTrigger render={<Button variant="outline" />}>Share</PopoverTrigger>
-      <PopoverContent className="w-72">
-        Anyone with the link can listen.
+      <PopoverContent align="end">
+        <PopoverHeader>
+          <PopoverTitle>Share “Night drive”</PopoverTitle>
+          <PopoverDescription>Anyone with the link can listen.</PopoverDescription>
+        </PopoverHeader>
+        <div className="flex gap-2">
+          <Input readOnly value="studio.fm/s/night-drive" aria-label="Share link" />
+          <Button className="shrink-0">Copy</Button>
+        </div>
       </PopoverContent>
     </Popover>
   );
