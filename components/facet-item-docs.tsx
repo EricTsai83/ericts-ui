@@ -9,7 +9,8 @@ import { FacetCodePanel } from "@/components/facet-code-panel";
 
 /**
  * A section of a Facet component page under the demo, titled like
- * Installation: one more section of the sheet, so the sheet's heading size.
+ * Installation at 24px, a step over the 18px specimen rows between them, so
+ * the page's major sections stand out from its comparisons.
  */
 function FacetDocSection({
   id,
@@ -31,7 +32,7 @@ function FacetDocSection({
       className="flex min-w-0 scroll-mt-14 flex-col gap-5"
     >
       <div className="flex max-w-3xl flex-col gap-2">
-        <h2 id={headingId} className="text-xl font-semibold tracking-tight">
+        <h2 id={headingId} className="text-2xl font-semibold tracking-tight">
           {title}
         </h2>
         <p className={cn(facetType.body, "max-w-[68ch] text-muted-foreground")}>

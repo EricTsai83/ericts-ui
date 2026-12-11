@@ -855,16 +855,9 @@ function InstallationPanel({
       className="flex min-w-0 scroll-mt-14 flex-col gap-5"
     >
       <div className="flex max-w-3xl flex-col gap-2">
-        {/* On a Facet page it is one more section of the sheet above it,
-            so it takes the sheet's heading size rather than a louder one. */}
-        <h2
-          className={cn(
-            "font-semibold tracking-tight",
-            style === "facet" ? "text-xl" : "text-2xl",
-          )}
-        >
-          Installation
-        </h2>
+        {/* On a Facet page it is a section like Usage and API, at their
+            24px, a step over the 18px of the specimen rows between them. */}
+        <h2 className="text-2xl font-semibold tracking-tight">Installation</h2>
         {replacesShadcnFile && style === "facet" ? (
           // What the command needs and what it overwrites, read before the
           // command rather than folded away under it.

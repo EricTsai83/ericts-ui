@@ -79,7 +79,7 @@ export function SpecimenRow({
       <div className="mb-5 flex flex-col gap-1">
         <h3
           data-specimen-title=""
-          className="text-xl font-semibold tracking-tight"
+          className="text-lg font-semibold tracking-tight"
         >
           {title}
         </h3>
