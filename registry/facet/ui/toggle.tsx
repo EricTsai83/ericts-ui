@@ -36,7 +36,8 @@ const toggleVariants = cva(
       variant: {
         default:
           "bg-transparent text-foreground hover:bg-accent/50 active:bg-accent data-pressed:bg-accent",
-        outline: "bevel bg-card text-card-foreground disabled:bg-transparent",
+        outline:
+          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bg-transparent",
       },
       size: {
         default:

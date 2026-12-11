@@ -19,10 +19,11 @@ const badgeVariants = cva(
         default:
           "bevel bg-primary text-primary-foreground [a]:active:bevel-pressed",
         secondary:
-          "bevel bg-secondary text-secondary-foreground [a]:active:bevel-pressed",
+          "bevel bg-secondary text-secondary-foreground not-dark:[--bevel-face:var(--secondary)] [a]:active:bevel-pressed",
         destructive:
           "bevel bg-destructive/8 text-destructive focus-visible:outline-destructive dark:bg-destructive/12 [a]:active:bevel-pressed",
-        outline: "bevel bg-card text-card-foreground [a]:active:bevel-pressed",
+        outline:
+          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] [a]:active:bevel-pressed",
         ghost: "hover:bg-accent/50",
         link: "text-foreground underline decoration-primary underline-offset-4 hover:decoration-2",
       },

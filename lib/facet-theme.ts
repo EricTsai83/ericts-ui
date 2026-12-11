@@ -1,4 +1,8 @@
-import { serializeCssRules, type CssRules } from "@/lib/css-rules";
+import {
+  serializeCssRules,
+  type CssRule,
+  type CssRules,
+} from "@/lib/css-rules";
 
 /**
  * The Facet theme: the shadcn tokens, set to graphite,
@@ -69,6 +73,12 @@ import { serializeCssRules, type CssRules } from "@/lib/css-rules";
  * The lit facets are translucent white in both modes, so they lighten
  * whatever face they ring. Opaque white read as a white cap on the crimson
  * and vermilion tiles, and barely differed from translucent on the pale ones.
+ * A pale control in light mode names its face in `--bevel-face`, and its
+ * lit facets are that face raised `--bevel-lift-top` and `--bevel-lift-left`
+ * in lightness, hue and chroma kept: white light over a face with almost no
+ * color left a white edge on the cream keys, where the face's own color a
+ * step lighter reads as the same cream catching the light. With no face
+ * named, the white tints apply, so the crimson keys keep their light.
  *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
@@ -122,6 +132,8 @@ const dark = {
   "bevel-lg": "5px",
   "bevel-top": "oklch(1 0 0 / 0.34)",
   "bevel-left": "oklch(1 0 0 / 0.12)",
+  "bevel-lift-top": "0.27",
+  "bevel-lift-left": "0.095",
   "bevel-right": "oklch(0 0 0 / 0.48)",
   "bevel-bottom": "oklch(0 0 0 / 0.6)",
   "bevel-depth": "0px",
@@ -179,6 +191,8 @@ const light = {
   "bevel-lg": "5px",
   "bevel-top": "oklch(1 0 0 / 0.38)",
   "bevel-left": "oklch(1 0 0 / 0.16)",
+  "bevel-lift-top": "0.035",
+  "bevel-lift-left": "0.015",
   "bevel-right": "oklch(0.2 0.02 268 / 0.2)",
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.42)",
   "bevel-depth": "0px",
@@ -244,6 +258,24 @@ export const facetRamp = [
 
 const facetColor = (side: string) => `var(--bevel-${side}, transparent)`;
 
+// A raised tile's lit facets: its `--bevel-face` a step lighter where the
+// tile names one, the theme's white tints where it doesn't. An unset face
+// leaves `--bevel-lit-*` invalid, which falls back to the tint, and so does
+// a browser without relative color, which never sets them.
+const litFaceSides = ["top", "left"] as const;
+const litFaceDeclarations: CssRule = {
+  "@supports (color: oklch(from red l c h))": Object.fromEntries(
+    litFaceSides.map((side) => [
+      `--bevel-lit-${side}`,
+      `oklch(from var(--bevel-face) calc(l + var(--bevel-lift-${side}, 0)) c h)`,
+    ]),
+  ),
+};
+const raisedFacetColor = (side: string) =>
+  (litFaceSides as readonly string[]).includes(side)
+    ? `var(--bevel-lit-${side}, ${facetColor(side)})`
+    : facetColor(side);
+
 // A well's lit walls, at the `--bevel-well-lit` strength the theme sets.
 const litWallColor = (side: string) =>
   `color-mix(in oklab, ${facetColor(side)} var(--bevel-well-lit, 100%), transparent)`;
@@ -252,9 +284,11 @@ function facetOverlay(
   [top, right, bottom, left]: readonly [string, string, string, string],
   shadow: string,
   edge: (side: string) => string = facetColor,
+  declarations: CssRule = {},
 ) {
   return {
     "&::before": {
+      ...declarations,
       content: '""',
       position: "absolute",
       inset: "0",
@@ -328,6 +362,8 @@ export const bevelUtilities = {
   "@utility bevel": facetOverlay(
     ["top", "right", "bottom", "left"],
     raisedShadow,
+    raisedFacetColor,
+    litFaceDeclarations,
   ),
   "@utility bevel-panel": facetOverlay(
     ["top", "right", "bottom", "left"],

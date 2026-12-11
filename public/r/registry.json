@@ -1951,6 +1951,8 @@
           "bevel-lg": "5px",
           "bevel-top": "oklch(1 0 0 / 0.38)",
           "bevel-left": "oklch(1 0 0 / 0.16)",
+          "bevel-lift-top": "0.035",
+          "bevel-lift-left": "0.015",
           "bevel-right": "oklch(0.2 0.02 268 / 0.2)",
           "bevel-bottom": "oklch(0.2 0.02 268 / 0.42)",
           "bevel-depth": "0px",
@@ -2007,6 +2009,8 @@
           "bevel-lg": "5px",
           "bevel-top": "oklch(1 0 0 / 0.34)",
           "bevel-left": "oklch(1 0 0 / 0.12)",
+          "bevel-lift-top": "0.27",
+          "bevel-lift-left": "0.095",
           "bevel-right": "oklch(0 0 0 / 0.48)",
           "bevel-bottom": "oklch(0 0 0 / 0.6)",
           "bevel-depth": "0px",
@@ -2025,13 +2029,17 @@
       "css": {
         "@utility bevel": {
           "&::before": {
+            "@supports (color: oklch(from red l c h))": {
+              "--bevel-lit-top": "oklch(from var(--bevel-face) calc(l + var(--bevel-lift-top, 0)) c h)",
+              "--bevel-lit-left": "oklch(from var(--bevel-face) calc(l + var(--bevel-lift-left, 0)) c h)"
+            },
             "content": "\"\"",
             "position": "absolute",
             "inset": "0",
             "border-radius": "inherit",
             "border-style": "solid",
             "border-width": "var(--bevel, 0px)",
-            "border-color": "var(--bevel-top, transparent) var(--bevel-right, transparent) var(--bevel-bottom, transparent) var(--bevel-left, transparent)",
+            "border-color": "var(--bevel-lit-top, var(--bevel-top, transparent)) var(--bevel-right, transparent) var(--bevel-bottom, transparent) var(--bevel-lit-left, var(--bevel-left, transparent))",
             "box-shadow": "0 var(--bevel-depth, 0px) 0 var(--bevel-ledge, transparent), 0 calc(var(--bevel-depth, 0px) + 1px) 1px 0 var(--bevel-crease, transparent), 0 1px 3px 0 var(--bevel-near, transparent), 0 3px 6px 0 var(--bevel-near, transparent), 0 7.5px 12px -1.5px var(--bevel-far, transparent), inset 0 0 0 0 transparent",
             "pointer-events": "none",
             "transition": "inherit"

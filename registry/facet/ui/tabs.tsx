@@ -74,7 +74,7 @@ const tabsIndicatorVariants = cva(
     variants: {
       variant: {
         default:
-          "bevel h-(--active-tab-height) w-(--active-tab-width) bg-card [--bevel:var(--bevel-sm)] after:absolute after:bottom-[3px] after:left-1/2 after:h-0.5 after:w-6 after:-translate-x-1/2 after:bg-primary after:content-[''] group-data-vertical/tabs:after:top-1/2 group-data-vertical/tabs:after:bottom-auto group-data-vertical/tabs:after:left-[3px] group-data-vertical/tabs:after:h-4 group-data-vertical/tabs:after:w-0.5 group-data-vertical/tabs:after:translate-x-0 group-data-vertical/tabs:after:-translate-y-1/2 dark:bg-secondary",
+          "bevel h-(--active-tab-height) w-(--active-tab-width) bg-card [--bevel:var(--bevel-sm)] not-dark:[--bevel-face:var(--card)] after:absolute after:bottom-[3px] after:left-1/2 after:h-0.5 after:w-6 after:-translate-x-1/2 after:bg-primary after:content-[''] group-data-vertical/tabs:after:top-1/2 group-data-vertical/tabs:after:bottom-auto group-data-vertical/tabs:after:left-[3px] group-data-vertical/tabs:after:h-4 group-data-vertical/tabs:after:w-0.5 group-data-vertical/tabs:after:translate-x-0 group-data-vertical/tabs:after:-translate-y-1/2 dark:bg-secondary",
         line: "bg-primary group-data-horizontal/tabs:top-auto group-data-horizontal/tabs:-bottom-px group-data-horizontal/tabs:h-0.5 group-data-horizontal/tabs:w-(--active-tab-width) group-data-horizontal/tabs:translate-y-0 group-data-vertical/tabs:-left-px group-data-vertical/tabs:h-(--active-tab-height) group-data-vertical/tabs:w-0.5 group-data-vertical/tabs:translate-x-0",
       },
     },

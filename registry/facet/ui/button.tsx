@@ -57,9 +57,9 @@ const buttonVariants = cva(
         default:
           "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
         outline:
-          "bevel bg-transparent text-card-foreground outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--input)_55%,transparent)] outline-solid active:not-aria-[haspopup]:bevel-pressed aria-expanded:bevel-pressed dark:bg-card dark:not-aria-invalid:outline-0 dark:disabled:bg-transparent dark:data-disabled:bg-transparent",
+          "bevel bg-transparent text-card-foreground outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--input)_55%,transparent)] outline-solid not-dark:[--bevel-face:var(--background)] active:not-aria-[haspopup]:bevel-pressed aria-expanded:bevel-pressed dark:bg-card dark:not-aria-invalid:outline-0 dark:disabled:bg-transparent dark:data-disabled:bg-transparent",
         secondary:
-          "bevel bg-secondary text-secondary-foreground active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
+          "bevel bg-secondary text-secondary-foreground not-dark:[--bevel-face:var(--secondary)] active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
         ghost:
           "hover:bg-accent/50 active:not-aria-[haspopup]:bevel-pressed active:not-aria-[haspopup]:bg-accent aria-expanded:bevel-pressed aria-expanded:bg-accent",
         destructive:
