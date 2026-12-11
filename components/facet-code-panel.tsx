@@ -10,19 +10,20 @@ import { CopyButton } from "@/registry/base/ui/copy-button";
  * The one code well Facet's section draws, wherever code sits on a page: the
  * install command, a usage snippet, a file to copy. One sunk well, a label on
  * its top lip beside Copy, the code at 13.5px in the mono. A well this long
- * takes the narrow facets so its cast stays a lip, not a slab. In the light
- * it takes no input, so its edge is the hairline rather than a field's 3:1
- * edge, and its shaded walls are paler still: at full strength they ran the
- * length of an 860px block as a grey bracket, the darkest edge on the page.
- * In dark it keeps a field's edge, since on a near-black page the hairline
- * and the walls alone left it reading flat. The parts are exported for a
+ * takes the narrow facets so its cast stays a lip, not a slab. It takes no
+ * input, so its edge is the border's rather than a field's 3:1 edge: in dark
+ * the brighter field edge drew a pale outline round the well and read as a
+ * bordered box, where the shaded walls inside the border's edge read as
+ * sunk. In the light its shaded walls are paler still: at full strength they
+ * ran the length of an 860px block as a grey bracket, the darkest edge on
+ * the page. The parts are exported for a
  * well whose top lip holds controls of its own.
  */
 /** The code's own type in a well: 13.5px in the mono. */
 export const facetCodeType = "font-mono text-[0.84375rem]/[1.6]";
 
 export const facetCodeWell = {
-  root: "group/well relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] not-dark:[--bevel-bottom:oklch(0.2_0.02_268/0.16)] not-dark:[--bevel-right:oklch(0.2_0.02_268/0.12)] not-dark:[--input:var(--border)]",
+  root: "group/well relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] not-dark:[--bevel-bottom:oklch(0.2_0.02_268/0.16)] not-dark:[--bevel-right:oklch(0.2_0.02_268/0.12)] [--input:var(--border)]",
   /** 44px, so the 28px Copy sits 8px from its top and bottom. */
   header:
     "flex h-11 items-center gap-2 border-b ps-4 pe-12 font-mono text-xs text-muted-foreground group-has-[[data-wrap-toggle]]/well:pe-24",
