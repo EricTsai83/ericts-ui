@@ -109,7 +109,7 @@ function withInlineCode(text: string) {
 }
 
 /**
- * A type's top-level union members, so a long union breaks only after a
+ * A type's top-level union members, so a long union breaks only before a
  * `|`; pipes inside brackets, parentheses or quotes stay with their member.
  */
 function splitUnion(type: string) {
@@ -140,10 +140,11 @@ function splitUnion(type: string) {
 
 /**
  * One part's props, a row each in two lines: the name, its type and its
- * default on the first, the default held in a cell at the right edge on the
- * first line so a column of them can be scanned, and the description under
- * them. A long type union wraps in its own space, and only after a `|`, so
- * no line starts with a separator; the default never leaves its cell.
+ * default on the first, the default floated to the right edge of the first
+ * line so a column of them can be scanned, and the description under them.
+ * A long type union wraps under the name across the row's full width, and
+ * only before a `|`, so each member keeps its separator in front of it and
+ * no line ends on one.
  */
 function FacetApiTable({ part }: { part: FacetApiPart }) {
   return (
@@ -165,33 +166,29 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
       <dl className="divide-y">
         {part.props.map((prop) => (
           <div key={prop.name} className="flex flex-col gap-1 px-4 py-2.5">
-            <dt className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4">
-              <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                <code className="shrink-0 font-mono text-[0.84375rem] font-medium text-foreground">
-                  {prop.name}
-                </code>
-                <code className="min-w-0 flex-[1_1_auto] font-mono text-xs/5 break-words text-muted-foreground">
-                  {splitUnion(prop.type).map((member, index, members) => (
-                    <Fragment key={index}>
-                      {index > 0 ? " " : null}
-                      <span
-                        className={cn(
-                          member.length <= 40 && "whitespace-nowrap",
-                        )}
-                      >
-                        {member}
-                        {index < members.length - 1 ? " |" : null}
-                      </span>
-                    </Fragment>
-                  ))}
-                </code>
-              </span>
+            <dt className="flow-root font-mono text-xs/5 text-muted-foreground">
               {prop.default ? (
-                <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">
+                <span className="float-right ms-4 whitespace-nowrap">
                   default{" "}
                   <code className="text-foreground">{prop.default}</code>
                 </span>
               ) : null}
+              <code className="me-3 text-[0.84375rem] font-medium text-foreground">
+                {prop.name}
+              </code>
+              <code className="break-words">
+                {splitUnion(prop.type).map((member, index) => (
+                  <Fragment key={index}>
+                    {index > 0 ? " " : null}
+                    <span
+                      className={cn(member.length <= 40 && "whitespace-nowrap")}
+                    >
+                      {index > 0 ? "| " : null}
+                      {member}
+                    </span>
+                  </Fragment>
+                ))}
+              </code>
             </dt>
             <dd className={cn(facetType.body, "text-foreground/80")}>
               {withInlineCode(prop.description)}
