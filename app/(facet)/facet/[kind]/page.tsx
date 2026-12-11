@@ -18,10 +18,14 @@ import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
 import { OpenDialog } from "@/components/facet-specimens/dialog";
 import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
+import { ShortcutSheet } from "@/components/facet-specimens/kbd";
 import { OpenPopover } from "@/components/facet-specimens/popover";
 import { OpenSelect } from "@/components/facet-specimens/select";
 import { OpenToasts } from "@/components/facet-specimens/sonner";
-import { OpenTooltip } from "@/components/facet-specimens/tooltip";
+import {
+  OpenTooltip,
+  OpenTooltipBar,
+} from "@/components/facet-specimens/tooltip";
 import {
   Cell,
   CellGrid,
@@ -58,6 +62,17 @@ const openSpecimens: Partial<Record<string, ComponentType>> = {
   "facet-select": OpenSelect,
   "facet-sonner": OpenToasts,
   "facet-tooltip": OpenTooltip,
+};
+
+/**
+ * What a wide cell's stage shows in place of the cell demo, for items whose
+ * demo is a few small parts: a stage three fifths of the row left a lone
+ * tooltip or four keycaps adrift, so the wide stage gets a fuller scene from
+ * the item's own page.
+ */
+const wideSpecimens: Partial<Record<string, ComponentType>> = {
+  "facet-kbd": ShortcutSheet,
+  "facet-tooltip": OpenTooltipBar,
 };
 
 /** Frozen popups small enough for a control's compact stage. */
@@ -245,7 +260,10 @@ function FacetItemCell({
   href: string;
   wide?: boolean;
 }) {
-  const OpenSpecimen = openSpecimens[name];
+  const WideSpecimen = wide ? wideSpecimens[name] : undefined;
+  const OpenSpecimen = WideSpecimen ?? openSpecimens[name];
+  const tallStage =
+    !WideSpecimen && openSpecimens[name] && !compactOpenSpecimens.has(name);
 
   return (
     <Cell
@@ -257,15 +275,17 @@ function FacetItemCell({
       <div
         className={cn(
           "relative flex flex-1 items-center justify-center overflow-hidden p-8",
-          OpenSpecimen && !compactOpenSpecimens.has(name)
-            ? "min-h-80"
-            : "min-h-52",
+          tallStage ? "min-h-80" : "min-h-52",
           registryStyleSurfaces.facet.stage,
           wide && "md:border-e",
         )}
       >
         {OpenSpecimen ? (
-          <div inert aria-hidden="true">
+          <div
+            inert
+            aria-hidden="true"
+            className={cn(WideSpecimen && "flex w-full justify-center")}
+          >
             <OpenSpecimen />
           </div>
         ) : (
