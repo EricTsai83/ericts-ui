@@ -5,7 +5,8 @@
  * tile raised on the theme's facets (`--bevel-sm`; `bevel` on the content
  * picks another width) with a drop shadow, like Facet Select's
  * list. The highlighted row takes the accent, a destructive row its own
- * tint, and separators are grooves cut into the tile. A group label is set
+ * tint, and separators are grooves cut into the tile's face, ending at the
+ * facets on both sides. A group label is set
  * in the theme's mono, in spaced caps, like a label printed on a panel. It grows from its
  * trigger and drops the motion when reduced motion is asked for.
  */
@@ -253,7 +254,7 @@ function DropdownMenuSeparator({
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
       className={cn(
-        "pointer-events-none -mx-1 my-1 h-0.5 bevel-groove",
+        "pointer-events-none mx-[calc(var(--bevel,0px)-0.25rem)] my-1 h-0.5 bevel-groove",
         className,
       )}
       {...props}

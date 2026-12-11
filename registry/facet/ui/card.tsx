@@ -18,7 +18,9 @@ const bevelWidths = {
  * never pressed, so it is a panel (`bevel-panel`): just a soft shadow, lying
  * flat on the page. `bevel` picks another facet width. The footer is a tray
  * below a groove (`bevel-tray`), so its actions sit apart from the content
- * without a second border.
+ * without a second border. It is set inside the facets, so the groove ends
+ * at the face on both sides rather than notching the lit facet and running
+ * through the shaded one.
  */
 function Card({
   className,
@@ -108,7 +110,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center bg-muted/60 p-4 bevel-tray group-data-[size=sm]/card:p-3 dark:bg-muted",
+        "mx-(--bevel) mb-(--bevel) flex items-center bg-muted/60 p-4 bevel-tray group-data-[size=sm]/card:p-3 dark:bg-muted",
         className,
       )}
       {...props}

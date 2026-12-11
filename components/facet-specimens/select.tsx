@@ -40,7 +40,8 @@ const label =
   "px-1.5 py-1 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase";
 const item =
   "relative flex w-full cursor-default items-center gap-1.5 rounded-none py-1.5 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2";
-const separator = "pointer-events-none -mx-1 my-1 h-0.5 bevel-groove";
+const separator =
+  "pointer-events-none mx-[calc(var(--bevel,0px)-0.25rem)] my-1 h-0.5 bevel-groove";
 
 function RateSelect({
   defaultValue = "48",
@@ -149,9 +150,15 @@ function Item({
  * over its trigger, `marksTrigger` draws a dashed box where the covered
  * trigger sits, so the value's alignment shows.
  */
-function RateList({ marksTrigger = false }: { marksTrigger?: boolean }) {
+function RateList({
+  marksTrigger = false,
+  className,
+}: {
+  marksTrigger?: boolean;
+  className?: string;
+}) {
   return (
-    <List className="w-44">
+    <List className={cn("w-44", className)}>
       <div className={group}>
         <div className={label}>Sample rate</div>
         <Item>44.1 kHz</Item>
@@ -187,7 +194,7 @@ export default function SelectSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="Focus & availability"
-        description="Focus rings the tile 2px off its edge; disabled lies flat; invalid rings it in destructive."
+        description="Focus rings the tile 2px off its edge; disabled powers the key off; invalid rings it in destructive."
       >
         <Specimen label="focus-visible" forced>
           <RateSelect className="w-44 outline-2 outline-offset-2 outline-ring outline-solid" />
@@ -256,15 +263,16 @@ export default function SelectSpecimens() {
 }
 
 /**
- * The rate select, frozen open with its list dropped below the trigger.
- * `label` sets the field label over it, as the live select beside it on the
+ * The rate select, frozen open with its list dropped below the trigger,
+ * as wide as the pressed trigger and centered under it, as the live list
+ * is. `label` sets the field label over it, as the live select beside it on the
  * page has, so the two triggers and lists start on one line.
  */
 export function OpenSelect({ label }: { label?: string }) {
   const select = (
-    <div className="flex flex-col items-start gap-1">
+    <div className="flex w-44 flex-col items-center gap-1">
       <OpenTrigger />
-      <RateList />
+      <RateList className="w-[calc(11rem*var(--bevel-press-scale,1))]" />
     </div>
   );
   if (!label) return select;
