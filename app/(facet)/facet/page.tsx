@@ -308,7 +308,7 @@ export default async function FacetPage() {
             title="Colors"
             description="Graphite surfaces by where they sit, sunk, page, raised and lit by the pointer; one crimson for the action and one ember for danger, kept apart from them in both modes."
           />
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] lg:gap-8">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(max-content,1fr)] lg:gap-8">
             <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[1fr_1fr_2fr_2fr]">
               {rampGroups.map(({ group, steps }) => (
                 <div key={group} className="flex min-w-0 flex-col gap-2">
@@ -607,7 +607,7 @@ function Swatch({
       </div>
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-xs font-medium">{role}</span>
-        <code className="font-mono text-[0.65rem] wrap-break-word text-muted-foreground">
+        <code className="font-mono text-[0.65rem] whitespace-nowrap text-muted-foreground">
           --{token}
         </code>
       </div>

@@ -45,11 +45,14 @@ export function specimenRowId(title: string) {
 
 /**
  * One axis of the sheet: a heading and a line on what the row shows, set
- * across the row above its plate of specimens, which sit on a shared column
- * rhythm (every specimen at least 7rem wide) so captions line up from row to
- * row. A specimen never shrinks below its own content, so a wide part (a
- * 208px input, a dialog) wraps to the next line rather than sliding under
- * its neighbour, and the 24px gap leaves room for a focus ring.
+ * across the row above its plate of specimens. Every page uses this one
+ * plate: the specimens split its width into equal columns, however many
+ * there are, so a row of two fills the plate as a row of six does and no
+ * row ends in an empty stretch. A column never shrinks below its part or
+ * its caption, which stays on one line, so a wide part (a 208px input, a
+ * dialog) or a long caption takes the room it needs and the rest wrap to
+ * the next line rather than sliding under a neighbour; the 24px gap leaves
+ * room for a focus ring.
  */
 export function SpecimenRow({
   title,
@@ -62,9 +65,8 @@ export function SpecimenRow({
   description?: ReactNode;
   /**
    * `end` seats every specimen on one floor with its caption on one
-   * baseline; a caption that wraps keeps one line's height and hangs the
-   * rest into the gap below, so its part stays on the floor. `start` hangs
-   * them from the row's top line, for parts captioned over themselves.
+   * baseline. `start` hangs them from the row's top line, for parts
+   * captioned over themselves.
    */
   align?: "start" | "end";
   /** Classes for the stage, e.g. to stack specimens or change the gap. */
@@ -91,10 +93,9 @@ export function SpecimenRow({
       </div>
       <div
         className={cn(
-          "flex flex-wrap items-stretch gap-x-6 gap-y-8 border p-6 sm:p-8 [&>figure]:min-w-min [&>figure]:flex-[1_1_7rem]",
+          "flex flex-wrap items-stretch gap-x-6 gap-y-8 border p-6 sm:p-8 [&>figure]:min-w-min [&>figure]:flex-[1_1_0]",
           registryStyleSurfaces.facet.stage,
-          align === "end" &&
-            "[&>figure:not([data-caption-top])]:justify-end [&>figure:not([data-caption-top])>figcaption]:h-lh",
+          align === "end" && "[&>figure:not([data-caption-top])]:justify-end",
           className,
         )}
       >
@@ -105,8 +106,8 @@ export function SpecimenRow({
 }
 
 /**
- * One part seated on the row's floor, captioned 12px under its own box (or
- * hung from the top line with its caption over it). `forced` marks a state set by hand
+ * One part seated on the row's floor, captioned 12px under its own box on
+ * one line (or hung from the top line with its caption over it). `forced` marks a state set by hand
  * (a pressed or focused look shown at rest): the part is taken out of the
  * tab order and the accessibility tree, since it only looks like the state,
  * and the caption says which state it is.
@@ -147,7 +148,7 @@ export function Specimen({
       <figcaption
         className={cn(
           captionTop && "order-first",
-          "font-mono text-[0.8125rem] tracking-[0.01em] text-muted-foreground lowercase",
+          "font-mono text-[0.8125rem] tracking-[0.01em] whitespace-nowrap text-muted-foreground lowercase",
         )}
       >
         {label}
