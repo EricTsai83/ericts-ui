@@ -57,7 +57,7 @@ function Toaster({
         ...toastOptions,
         classNames: {
           toast: cn(
-            "bevel-popup flex w-(--width) items-start gap-2.5 rounded-none bg-popover p-3.5 font-sans text-sm text-popover-foreground shadow-md [--bevel:var(--bevel-sm)] dark:shadow-lg",
+            "bevel-popup flex w-(--width) items-start gap-2.5 rounded-none bg-popover p-3.5 font-sans text-sm text-popover-foreground shadow-md [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--popover)] dark:shadow-lg",
             bevel && bevelWidths[bevel],
           ),
           content: "flex flex-1 flex-col gap-0.5",

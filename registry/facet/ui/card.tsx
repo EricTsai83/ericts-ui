@@ -35,7 +35,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card bevel-panel relative flex flex-col gap-4 rounded-none bg-card py-4 text-sm text-card-foreground [--bevel:var(--bevel-sm)] has-[>[data-slot=card-footer]]:pb-0 data-[size=sm]:gap-3 data-[size=sm]:py-3",
+        "group/card bevel-panel relative flex flex-col gap-4 rounded-none bg-card py-4 text-sm text-card-foreground [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)] has-[>[data-slot=card-footer]]:pb-0 data-[size=sm]:gap-3 data-[size=sm]:py-3",
         bevel && bevelWidths[bevel],
         className,
       )}
