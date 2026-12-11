@@ -22,10 +22,10 @@ import { CopyButton } from "@/registry/base/ui/copy-button";
 export const facetCodeType = "font-mono text-[0.84375rem]/[1.6]";
 
 export const facetCodeWell = {
-  root: "relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] not-dark:[--bevel-bottom:oklch(0.2_0.02_268/0.16)] not-dark:[--bevel-right:oklch(0.2_0.02_268/0.12)] not-dark:[--input:var(--border)]",
+  root: "group/well relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] not-dark:[--bevel-bottom:oklch(0.2_0.02_268/0.16)] not-dark:[--bevel-right:oklch(0.2_0.02_268/0.12)] not-dark:[--input:var(--border)]",
   /** 44px, so the 28px Copy sits 8px from its top and bottom. */
   header:
-    "flex h-11 items-center gap-2 border-b ps-4 pe-12 font-mono text-xs text-muted-foreground",
+    "flex h-11 items-center gap-2 border-b ps-4 pe-12 font-mono text-xs text-muted-foreground group-has-[[data-wrap-toggle]]/well:pe-24",
   body: `px-4 py-3.5 ${facetCodeType}`,
   copy: "absolute top-2 right-3 z-10 size-7",
 } as const;
@@ -35,9 +35,11 @@ export const facetCodeWell = {
  * already tokenized on the server, set without padding of its own; without
  * it the source is set as plain text. Lines keep their indentation and
  * scroll: a 20px fade on an edge while code is hidden past it says a line
- * runs on, since a phone hides the scrollbar until a drag, and a well capped by `maxHeightClassName`
- * fades at its foot above a grooved footer tray whose button shows every
- * line.
+ * runs on, since a phone hides the scrollbar until a drag, and a Wrap
+ * toggle beside Copy, shown only then, breaks the lines at the well's width
+ * with their continuations hanging under their indent. A well capped by
+ * `maxHeightClassName` fades at its foot above a grooved footer tray whose
+ * button shows every line.
  */
 export function FacetCodePanel({
   label,
@@ -65,7 +67,7 @@ export function FacetCodePanel({
         {icon ?? <FileCode className="size-3.5 shrink-0" aria-hidden="true" />}
         <span className="truncate">{label}</span>
       </p>
-      <FacetCodeEdges>
+      <FacetCodeEdges wrappable>
         {maxHeightClassName ? (
           <FacetCappedCode
             lineCount={source.trimEnd().split("\n").length}
