@@ -233,7 +233,7 @@ function ToggleGroupItem({
         // doubled attribute outranks the locked styles it undoes: the raised
         // key's facets, shadow and face back.
         variantKey === "outline"
-          ? "data-pressed:data-releasing:bevel data-pressed:data-releasing:bg-card"
+          ? "data-pressed:data-releasing:bevel data-pressed:data-releasing:bg-card dark:data-pressed:data-releasing:bg-card"
           : "data-pressed:data-releasing:bg-transparent",
         flush && "px-2",
         bevel && bevelWidths[bevel],

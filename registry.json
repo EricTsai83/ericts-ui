@@ -2227,7 +2227,7 @@
       "name": "facet-toggle",
       "type": "registry:ui",
       "title": "Facet Toggle",
-      "description": "Pushed back into the page while pressed, with a crimson bar under its label.",
+      "description": "Pushed back into the page while held, and locked into the panel as a well while on.",
       "categories": ["form"],
       "meta": {
         "tags": ["facet", "toggle", "pressed", "bevel"]

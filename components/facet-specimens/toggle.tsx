@@ -22,7 +22,7 @@ export default function ToggleSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="On, the outline key locks into the panel as a well; the flat default fills with the accent. Each variant off, then pressed; the dashed box marks the flat default's hit area."
+        description="On, the outline key locks into the panel as a well; the flat default fills with the accent. Each variant off, then on; the dashed box marks the flat default's hit area."
       >
         <Specimen label="default">
           <HitArea>
@@ -31,7 +31,7 @@ export default function ToggleSpecimens() {
             </Toggle>
           </HitArea>
         </Specimen>
-        <Specimen label="default · pressed">
+        <Specimen label="default · on">
           <Toggle defaultPressed>
             <Label />
           </Toggle>
@@ -41,7 +41,7 @@ export default function ToggleSpecimens() {
             <Label />
           </Toggle>
         </Specimen>
-        <Specimen label="outline · pressed">
+        <Specimen label="outline · on">
           <Toggle variant="outline" defaultPressed>
             <Label />
           </Toggle>
@@ -82,7 +82,12 @@ export default function ToggleSpecimens() {
             <Label />
           </Toggle>
         </Specimen>
-        <Specimen label="pressed">
+        <Specimen label="held" forced>
+          <Toggle variant="outline" className="bevel-pressed">
+            <Label />
+          </Toggle>
+        </Specimen>
+        <Specimen label="on">
           <Toggle variant="outline" defaultPressed>
             <Label />
           </Toggle>

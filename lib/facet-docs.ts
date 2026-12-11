@@ -79,7 +79,7 @@ const toggleVariant: FacetApiProp = {
   type: '"default" | "outline"',
   default: '"default"',
   description:
-    "Default lies flat until pressed; outline stands as a raised key.",
+    "Default lies flat and fills when on; outline stands as a raised key and locks in as a well.",
 };
 
 const toggleSize: FacetApiProp = {

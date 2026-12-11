@@ -5,7 +5,9 @@
  * four facets. Held down, it goes back into the page the way a Button's
  * press does: a little smaller about its center, its shadow gone, its colors
  * kept. Turned on, it locks into the panel: it sinks into a well with the
- * well's `--muted` floor (the theme's `bevel-inset` over its `bevel`), its
+ * well's `--muted` floor (the page's color in dark, where the muted floor
+ * sat too close to the card face to read; the theme's `bevel-inset` over
+ * its `bevel`), its
  * facets turned over and its upper lip casting into it, so raised reads as
  * off and sunk as on with no color to learn. The flat variant has no
  * facets, so it lights toward `--accent` on hover and fills with it while
@@ -39,7 +41,7 @@ const toggleVariants = cva(
         default:
           "bg-transparent text-foreground hover:bg-accent/50 active:bg-accent disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-accent",
         outline:
-          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:bevel-inset data-pressed:bg-muted",
+          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:bevel-inset data-pressed:bg-muted dark:data-pressed:bg-background",
       },
       size: {
         default:

@@ -118,7 +118,7 @@ export default function ToggleGroupSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="States"
-        description="Each state is set on the first key, beside the pressed one."
+        description="Each state is set on the first key, beside the one that is on."
       >
         <Specimen label="rest">
           <Formats variant="outline" spacing={0} />
@@ -135,7 +135,7 @@ export default function ToggleGroupSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="Disabled"
-        description="One item or the whole group lies flat inside a hairline."
+        description="One item or the whole group powers off: shape kept, shadow gone, face dulled."
       >
         <Specimen label="disabled item">
           <Formats variant="outline" spacing={0} disabledItem="wav" />

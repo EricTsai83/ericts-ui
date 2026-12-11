@@ -232,7 +232,7 @@ export default async function FacetPage() {
         </MaterialCell>
         <MaterialCell
           title="Raised or sunk"
-          description="Controls are keycaps: a press pushes one back into the page, smaller and dimmer, its facets still lit. Cards lie flat on the page; fields, tracks and wells sink into it."
+          description="Controls are keycaps: a press pushes one back into the page, smaller, its colors kept, and a toggle that is on locks in as a well. Cards lie flat on the page; fields, tracks and wells sink into it."
         >
           <div className="flex items-end gap-6">
             {/* Raised and pressed are one control, as a Button draws it at
@@ -250,7 +250,7 @@ export default async function FacetPage() {
         </MaterialCell>
         <MaterialCell
           title="One action, one ring"
-          description="Crimson marks the action and lights a latched key; a square ring marks focus. Every text pairing, tints included, is tested for contrast."
+          description="Crimson marks the action and the chosen tab; a square ring marks focus. Every text pairing, tints included, is tested for contrast."
         >
           <div className="flex items-end gap-6">
             <MaterialSpecimen label="action">
@@ -604,15 +604,14 @@ function swatchGroupFlex(count: number) {
 }
 
 /**
- * A swatch's role over its token, on one line. The longest token, at the
- * row's end, runs past its swatch into the cell's margin rather than
- * breaking.
+ * A swatch's role over its token. A token too long for its swatch breaks
+ * after a hyphen inside it rather than running past the content edge.
  */
 function SwatchLabel({ role, token }: { role: string; token: string }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="truncate text-xs font-medium">{role}</span>
-      <code className="font-mono text-[0.65rem] whitespace-nowrap text-muted-foreground">
+      <code className="font-mono text-[0.65rem] text-muted-foreground">
         --{token}
       </code>
     </div>
