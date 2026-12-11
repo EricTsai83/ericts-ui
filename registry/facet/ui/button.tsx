@@ -37,9 +37,11 @@
  * beside a Save reads as a warning, not a second primary. A card face with
  * only an ember label or rim read as an outline painted on a raised key.
  *
- * An invalid tile rings itself in destructive, and paints any ledge it
- * stands on the same color: a ledge is drawn over the ring's lower edge, so
- * a ring alone read as three-sided.
+ * An invalid tile rings itself in destructive 1px out from its facets, so the
+ * ring reads on all four sides rather than merging into the lit top one, and
+ * paints any ledge it stands on the same color: a ledge is drawn over the
+ * ring's lower edge, so a ring alone read as three-sided. In dark the outline
+ * variant drops its rim, but never that ring.
  */
 import type * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -48,14 +50,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none disabled:text-muted-foreground disabled:outline-1 disabled:-outline-offset-1 disabled:outline-border disabled:outline-solid disabled:before:hidden aria-invalid:outline-1 aria-invalid:outline-offset-0 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none data-disabled:text-muted-foreground data-disabled:outline-1 data-disabled:-outline-offset-1 data-disabled:outline-border data-disabled:outline-solid data-disabled:before:hidden motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none disabled:text-muted-foreground disabled:outline-1 disabled:-outline-offset-1 disabled:outline-border disabled:outline-solid disabled:before:hidden aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none data-disabled:text-muted-foreground data-disabled:outline-1 data-disabled:-outline-offset-1 data-disabled:outline-border data-disabled:outline-solid data-disabled:before:hidden motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
           "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
         outline:
-          "bevel bg-transparent text-card-foreground outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--input)_55%,transparent)] outline-solid active:not-aria-[haspopup]:bevel-pressed aria-expanded:bevel-pressed dark:bg-card dark:outline-0 dark:disabled:bg-transparent dark:data-disabled:bg-transparent",
+          "bevel bg-transparent text-card-foreground outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--input)_55%,transparent)] outline-solid active:not-aria-[haspopup]:bevel-pressed aria-expanded:bevel-pressed dark:bg-card dark:not-aria-invalid:outline-0 dark:disabled:bg-transparent dark:data-disabled:bg-transparent",
         secondary:
           "bevel bg-secondary text-secondary-foreground active:not-aria-[haspopup]:bevel-pressed disabled:bg-transparent aria-expanded:bevel-pressed data-disabled:bg-transparent",
         ghost:
