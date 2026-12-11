@@ -20,9 +20,13 @@ const focusRingClassName =
 export const framedPageLinkClassName =
   "inline-flex items-center gap-1.5 text-foreground decoration-border underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid";
 
-/** A header's row of in-page jumps: mono caps, 13px, on 32px rows. */
+/**
+ * A header's row of in-page jumps: mono lowercase, 13px, on 32px rows. Lower
+ * case sets them apart from the mono caps of eyebrows and category labels,
+ * which name things rather than go to them.
+ */
 export const framedJumpListClassName =
-  "flex flex-wrap gap-x-6 font-mono text-[0.8125rem] tracking-[0.04em] text-muted-foreground uppercase";
+  "flex flex-wrap gap-x-6 font-mono text-[0.8125rem] text-muted-foreground lowercase";
 
 export const framedEyebrowClassName =
   "font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase";
