@@ -1915,7 +1915,7 @@
           "foreground": "oklch(0.2 0.012 268)",
           "card": "oklch(0.955 0.005 90)",
           "card-foreground": "oklch(0.2 0.012 268)",
-          "popover": "oklch(0.98 0.003 90)",
+          "popover": "oklch(0.965 0.004 90)",
           "popover-foreground": "oklch(0.2 0.012 268)",
           "primary": "oklch(0.55 0.22 17.6)",
           "primary-foreground": "oklch(1 0 0)",
@@ -1957,7 +1957,7 @@
           "bevel-bottom": "oklch(0.2 0.02 268 / 0.42)",
           "bevel-depth": "0px",
           "bevel-press-scale": "0.96",
-          "bevel-press-dim": "0.9",
+          "bevel-off": "oklch(0.9 0.006 90)",
           "bevel-ledge": "oklch(0.75 0.013 85)",
           "bevel-crease": "oklch(0.2 0.02 268 / 0.12)",
           "bevel-near": "oklch(0.2 0.02 268 / 0.07)",
@@ -2015,7 +2015,7 @@
           "bevel-bottom": "oklch(0 0 0 / 0.6)",
           "bevel-depth": "0px",
           "bevel-press-scale": "0.96",
-          "bevel-press-dim": "0.84",
+          "bevel-off": "oklch(0.25 0.008 268)",
           "bevel-ledge": "oklch(0.205 0.008 268)",
           "bevel-crease": "oklch(0 0 0 / 0.75)",
           "bevel-near": "oklch(0 0 0 / 0.42)",
@@ -2047,13 +2047,17 @@
         },
         "@utility bevel-panel": {
           "&::before": {
+            "@supports (color: oklch(from red l c h))": {
+              "--bevel-lit-top": "oklch(from var(--bevel-panel-face) calc(l + var(--bevel-lift-top, 0)) c h)",
+              "--bevel-lit-left": "oklch(from var(--bevel-panel-face) calc(l + var(--bevel-lift-left, 0)) c h)"
+            },
             "content": "\"\"",
             "position": "absolute",
             "inset": "0",
             "border-radius": "inherit",
             "border-style": "solid",
             "border-width": "var(--bevel, 0px)",
-            "border-color": "var(--bevel-top, transparent) var(--bevel-right, transparent) var(--bevel-bottom, transparent) var(--bevel-left, transparent)",
+            "border-color": "var(--bevel-lit-top, var(--bevel-top, transparent)) var(--bevel-right, transparent) var(--bevel-bottom, transparent) var(--bevel-lit-left, var(--bevel-left, transparent))",
             "box-shadow": "0 0 0 0 transparent, 0 1px 1px 0 var(--bevel-crease, transparent), 0 1px 3px 0 var(--bevel-near, transparent), 0 6px 12px 0 var(--bevel-near, transparent), 0 15px 24px -3px var(--bevel-far, transparent), inset 0 0 0 0 transparent",
             "pointer-events": "none",
             "transition": "inherit"
@@ -2061,13 +2065,17 @@
         },
         "@utility bevel-popup": {
           "&::before": {
+            "@supports (color: oklch(from red l c h))": {
+              "--bevel-lit-top": "oklch(from var(--bevel-panel-face) calc(l + var(--bevel-lift-top, 0)) c h)",
+              "--bevel-lit-left": "oklch(from var(--bevel-panel-face) calc(l + var(--bevel-lift-left, 0)) c h)"
+            },
             "content": "\"\"",
             "position": "absolute",
             "inset": "0",
             "border-radius": "inherit",
             "border-style": "solid",
             "border-width": "var(--bevel, 0px)",
-            "border-color": "var(--bevel-top, transparent) var(--bevel-right, transparent) var(--bevel-bottom, transparent) var(--bevel-left, transparent)",
+            "border-color": "var(--bevel-lit-top, var(--bevel-top, transparent)) var(--bevel-right, transparent) var(--bevel-bottom, transparent) var(--bevel-lit-left, var(--bevel-left, transparent))",
             "box-shadow": "0 0 0 0 transparent, 0 1px 1px 0 var(--bevel-crease, transparent), 0 1px 3px 0 var(--bevel-near, transparent), 0 2px 6px 0 var(--bevel-near, transparent), 0 3px 8px -1px var(--bevel-far, transparent), inset 0 0 0 0 transparent",
             "pointer-events": "none",
             "transition": "inherit"
@@ -2075,8 +2083,15 @@
         },
         "@utility bevel-pressed": {
           "scale": "var(--bevel-press-scale, 1)",
-          "filter": "brightness(var(--bevel-press-dim, 1))",
           "&::before": {
+            "box-shadow": "0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 0 0 0 transparent"
+          }
+        },
+        "@utility bevel-disabled": {
+          "background-color": "color-mix(in oklab, var(--bevel-tint, var(--bevel-off)) 22%, var(--bevel-off))",
+          "color": "color-mix(in oklab, var(--foreground) 40%, transparent)",
+          "&::before": {
+            "border-color": "color-mix(in oklab, var(--bevel-top, transparent) 55%, transparent) color-mix(in oklab, var(--bevel-right, transparent) 55%, transparent) color-mix(in oklab, var(--bevel-bottom, transparent) 55%, transparent) color-mix(in oklab, var(--bevel-left, transparent) 55%, transparent)",
             "box-shadow": "0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 0 0 0 transparent"
           }
         },

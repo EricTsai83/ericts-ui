@@ -32,18 +32,35 @@ import {
  * A control is a keycap seen from straight above. At rest it lifts off the
  * page on a faint layered shadow (`--bevel-crease`, `--bevel-near`,
  * `--bevel-far`), tighter than a panel's. A press pushes it back into the
- * page: it shrinks to `--bevel-press-scale` about its center, dims to
- * `--bevel-press-dim`, and its shadow goes, while its facets keep their
- * light, as a key's do. A latched control (a pressed toggle, an open menu's
- * trigger) holds that pose. Dark mode casts a harder rest shadow and dims a
- * press further: on a near-black page a faint shadow's going showed nothing,
- * and a tenth off a dark face was a step the eye barely took. Going back rather than down keeps the tile in
- * its place, so nothing beside it shifts. Seen from above a tile shows no
- * side, so the ledge, an opaque side `--bevel-depth` tall under the lower
+ * page: it shrinks to `--bevel-press-scale` about its center and its shadow
+ * goes, while its face and facets keep their color, as a key's do: a
+ * momentary key has nothing to say by changing color, its depth already
+ * moves. Going back rather than down keeps the tile in its place, so
+ * nothing beside it shifts. A pressable tile is its own compositor layer
+ * (`will-change`), so its label scales with the cap as one printed piece;
+ * scaled in place, each glyph snapped to the pixel grid on its own and the
+ * caps shimmered on every press. A trigger whose menu is open holds the
+ * press.
+ *
+ * A control that stays on (a pressed toggle) is not held down but locked
+ * into the panel: it sinks into a well (`bevel-inset` on the `bevel` tile,
+ * with the well's `--muted` floor), its facets turned over and its upper
+ * lip casting into it. Raised says it can be pressed, sunk says it is on,
+ * with no color to learn.
+ *
+ * Seen from above a tile shows no side, so the ledge, an opaque side `--bevel-depth` tall under the lower
  * facet, is 0px; on the crimson tile it read as a second dark band under
  * the facet. A theme or one control (`ledge`) can raise it again, painted in
  * `--bevel-ledge`, lighter than the facet above it so the facet, the side
  * and the crease read as three steps.
+ *
+ * Disabled, a tile is a key with the power off (`bevel-disabled`): its
+ * shape stays and its facets keep about half their light, but its shadow
+ * goes, and its face falls to `--bevel-off`, keeping a fifth of its own
+ * color (`--bevel-tint`, set by the tiles whose color says what they do),
+ * so a disabled Delete is still a dull vermilion. The label drops to 40% of
+ * the ink. A tile taken flat read as pressed, and a faded one let the page
+ * show through.
  *
  * A well's lit walls catch `--bevel-well-lit` of what a raised tile's facets
  * do: full strength in both modes, a crisp lower lip that says the floor is
@@ -64,9 +81,9 @@ import {
  * The destructive button is a solid vermilion tile, `--destructive-fill` on
  * `--bevel-ledge-destructive`, the same in both modes. It turns toward
  * orange, away from the crimson action, so a Delete beside a Save never
- * reads as a second primary. Its white label holds 4:1, more once a press
- * dims the face: a deliberate trade, short of 4.5:1, for a face bright
- * enough to read as a warning rather than a darker crimson. The
+ * reads as a second primary. Its white label holds 4:1: a deliberate
+ * trade, short of 4.5:1, for a face bright enough to read as a warning
+ * rather than a darker crimson. The
  * label is bold caps, and `--destructive` stays the color for destructive
  * text on a surface (alerts, menu items, an invalid field's ring).
  *
@@ -78,7 +95,9 @@ import {
  * in lightness, hue and chroma kept: white light over a face with almost no
  * color left a white edge on the cream keys, where the face's own color a
  * step lighter reads as the same cream catching the light. With no face
- * named, the white tints apply, so the crimson keys keep their light.
+ * named, the white tints apply, so the crimson keys keep their light. A
+ * card or an overlay names its face in `--bevel-panel-face` the same way, a
+ * name of its own so the keys on it never take it up.
  *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
@@ -138,7 +157,7 @@ const dark = {
   "bevel-bottom": "oklch(0 0 0 / 0.6)",
   "bevel-depth": "0px",
   "bevel-press-scale": "0.96",
-  "bevel-press-dim": "0.84",
+  "bevel-off": "oklch(0.25 0.008 268)",
   "bevel-ledge": "oklch(0.205 0.008 268)",
   "bevel-crease": "oklch(0 0 0 / 0.75)",
   "bevel-near": "oklch(0 0 0 / 0.42)",
@@ -155,7 +174,7 @@ const light = {
   foreground: "oklch(0.2 0.012 268)",
   card: "oklch(0.955 0.005 90)",
   "card-foreground": "oklch(0.2 0.012 268)",
-  popover: "oklch(0.98 0.003 90)",
+  popover: "oklch(0.965 0.004 90)",
   "popover-foreground": "oklch(0.2 0.012 268)",
   primary: "oklch(0.55 0.22 17.6)",
   "primary-foreground": "oklch(1 0 0)",
@@ -197,7 +216,7 @@ const light = {
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.42)",
   "bevel-depth": "0px",
   "bevel-press-scale": "0.96",
-  "bevel-press-dim": "0.9",
+  "bevel-off": "oklch(0.9 0.006 90)",
   "bevel-ledge": "oklch(0.75 0.013 85)",
   "bevel-crease": "oklch(0.2 0.02 268 / 0.12)",
   "bevel-near": "oklch(0.2 0.02 268 / 0.07)",
@@ -258,23 +277,29 @@ export const facetRamp = [
 
 const facetColor = (side: string) => `var(--bevel-${side}, transparent)`;
 
-// A raised tile's lit facets: its `--bevel-face` a step lighter where the
-// tile names one, the theme's white tints where it doesn't. An unset face
-// leaves `--bevel-lit-*` invalid, which falls back to the tint, and so does
-// a browser without relative color, which never sets them.
+// A raised surface's lit facets: its face a step lighter where it names one
+// (`--bevel-face` on a key, `--bevel-panel-face` on a card or an overlay,
+// so a key on a card never takes the card's), the theme's white tints where
+// it doesn't. An unset face leaves `--bevel-lit-*` invalid, which falls back
+// to the tint, and so does a browser without relative color, which never
+// sets them.
 const litFaceSides = ["top", "left"] as const;
-const litFaceDeclarations: CssRule = {
+const litFaceDeclarations = (face: string): CssRule => ({
   "@supports (color: oklch(from red l c h))": Object.fromEntries(
     litFaceSides.map((side) => [
       `--bevel-lit-${side}`,
-      `oklch(from var(--bevel-face) calc(l + var(--bevel-lift-${side}, 0)) c h)`,
+      `oklch(from var(${face}) calc(l + var(--bevel-lift-${side}, 0)) c h)`,
     ]),
   ),
-};
+});
 const raisedFacetColor = (side: string) =>
   (litFaceSides as readonly string[]).includes(side)
     ? `var(--bevel-lit-${side}, ${facetColor(side)})`
     : facetColor(side);
+
+// A disabled tile's facets, at a little over half their light.
+const offFacetColor = (side: string) =>
+  `color-mix(in oklab, ${facetColor(side)} 55%, transparent)`;
 
 // A well's lit walls, at the `--bevel-well-lit` strength the theme sets.
 const litWallColor = (side: string) =>
@@ -374,24 +399,41 @@ export const bevelUtilities = {
     ["top", "right", "bottom", "left"],
     raisedShadow,
     raisedFacetColor,
-    litFaceDeclarations,
+    litFaceDeclarations("--bevel-face"),
   ),
   "@utility bevel-panel": facetOverlay(
     ["top", "right", "bottom", "left"],
     panelShadow,
+    raisedFacetColor,
+    litFaceDeclarations("--bevel-panel-face"),
   ),
   "@utility bevel-popup": facetOverlay(
     ["top", "right", "bottom", "left"],
     popupShadow,
+    raisedFacetColor,
+    litFaceDeclarations("--bevel-panel-face"),
   ),
   // A keycap pressed back into the page, set on a `bevel` tile while it is
-  // pressed or latched: smaller about its center, dimmer, its shadow gone,
-  // its facets as they were. `scale` and `filter` are their own properties,
-  // so a tile's own translate or transform still applies.
+  // held down or its menu is open: smaller about its center, its shadow
+  // gone, its face and facets as they were. `scale` is its own property, so
+  // a tile's own translate or transform still applies.
   "@utility bevel-pressed": {
     scale: "var(--bevel-press-scale, 1)",
-    filter: "brightness(var(--bevel-press-dim, 1))",
     "&::before": {
+      "box-shadow": pressedShadow,
+    },
+  },
+  // A key with the power off, set on a disabled `bevel` tile: the shape and
+  // half the facets' light kept, the shadow gone, the face `--bevel-off`
+  // with a fifth of the tile's `--bevel-tint`, the label at 40% of the ink.
+  "@utility bevel-disabled": {
+    "background-color":
+      "color-mix(in oklab, var(--bevel-tint, var(--bevel-off)) 22%, var(--bevel-off))",
+    color: "color-mix(in oklab, var(--foreground) 40%, transparent)",
+    "&::before": {
+      "border-color": ["top", "right", "bottom", "left"]
+        .map(offFacetColor)
+        .join(" "),
       "box-shadow": pressedShadow,
     },
   },

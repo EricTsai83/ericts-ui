@@ -242,8 +242,8 @@ describe("Facet theme", () => {
       const tokens: Record<string, string> = facetTheme[mode];
 
       expect(tokens["bevel-depth"], mode).toMatch(/^\d+(\.\d+)?px$/);
-      // Smaller and dimmer, but never gone: a press is a few pixels back.
-      for (const token of ["bevel-press-scale", "bevel-press-dim"]) {
+      // Smaller, but never gone: a press is a few pixels back.
+      for (const token of ["bevel-press-scale"]) {
         const value = Number(tokens[token]);
         expect(value, `${mode} ${token}`).toBeGreaterThan(0.8);
         expect(value, `${mode} ${token}`).toBeLessThan(1);
