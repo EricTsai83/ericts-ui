@@ -9,7 +9,7 @@ const note = "Bring the vocal up in the second chorus.";
 
 export default function TextareaSpecimens() {
   return (
-    <SpecimenSheet>
+    <SpecimenSheet columns={3}>
       <SpecimenRow
         title="States"
         description="A well like Facet Input, with the same ring and the same invalid edge."

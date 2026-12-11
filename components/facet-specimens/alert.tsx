@@ -17,7 +17,7 @@ const variants = ["default", "destructive"] as const;
 
 export default function AlertSpecimens() {
   return (
-    <SpecimenSheet>
+    <SpecimenSheet columns={2}>
       <SpecimenRow
         title="Variants"
         description="Destructive paints only the title and icon, so the description stays legible."

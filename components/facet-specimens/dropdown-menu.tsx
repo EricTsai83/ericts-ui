@@ -192,11 +192,11 @@ const formats = ["WAV", "FLAC", "MP3"] as const;
  * The Items row's fragments hang from its top line, each at least two rows
  * tall, so a one-row fragment doesn't leave the sheet's tops ragged.
  */
-const itemsSurface = "w-48 min-h-16";
+const itemsSurface = "w-48";
 
 export default function DropdownMenuSpecimens() {
   return (
-    <SpecimenSheet>
+    <SpecimenSheet columns={3}>
       <SpecimenRow
         title="Menu"
         description="Open, the trigger stays pressed and the tile grows from it, 4px below; a submenu opens beside its row, which keeps the highlight."
@@ -330,6 +330,7 @@ export default function DropdownMenuSpecimens() {
       <SpecimenRow
         title="Rows"
         description="The highlighted row takes the accent; a destructive row paints its label and icon in destructive, and takes its own tint."
+        compact
       >
         <AnnotatedRows
           tileClassName={content}

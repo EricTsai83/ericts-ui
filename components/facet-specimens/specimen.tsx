@@ -1,4 +1,9 @@
-import type { ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { facetType } from "@/lib/facet-type";
 import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
@@ -18,14 +23,31 @@ import { cn } from "@/lib/utils";
  * right above its name; a pair whose footprints differ by a whole popup
  * captions over the part instead and hangs from the top line. Rows sit 48px
  * apart, the gap between every section of the page.
+ *
+ * Every row of a sheet shares one set of column lines: as many equal
+ * columns as its fullest row has specimens (or `columns`), so a part in a
+ * shorter row stands under the part in the same column above it, and the
+ * columns past a short row's end stay empty.
  */
-export function SpecimenSheet({ children }: { children: ReactNode }) {
+export function SpecimenSheet({
+  columns,
+  children,
+}: {
+  /** Column count for every row; by default the fullest row's count. */
+  columns?: number;
+  children: ReactNode;
+}) {
+  const style = {
+    "--specimen-columns": columns ?? fullestRow(children),
+  } as CSSProperties;
+
   return (
     <section
       id="specimens"
       aria-labelledby="specimens-heading"
       className="scroll-mt-14"
       data-slot="specimen-sheet"
+      style={style}
     >
       <h2 id="specimens-heading" className="sr-only">
         Specimens
@@ -33,6 +55,25 @@ export function SpecimenSheet({ children }: { children: ReactNode }) {
       <div className="flex flex-col gap-12">{children}</div>
     </section>
   );
+}
+
+/**
+ * The most specimens any row of the sheet lays out in its columns. A row
+ * with its own grid, or a compact plate, keeps its own layout and is not
+ * counted.
+ */
+function fullestRow(children: ReactNode) {
+  let fullest = 1;
+
+  Children.forEach(children, (child) => {
+    if (!isValidElement<SpecimenRowProps>(child) || child.type !== SpecimenRow)
+      return;
+    const { className, compact, children: specimens } = child.props;
+    if (compact || /\bgrid\b/.test(className ?? "")) return;
+    fullest = Math.max(fullest, Children.toArray(specimens).length);
+  });
+
+  return fullest;
 }
 
 /** The anchor a row's heading is linked by from the page header. */
@@ -46,21 +87,19 @@ export function specimenRowId(title: string) {
 /**
  * One axis of the sheet: a heading and a line on what the row shows, set
  * across the row above its plate of specimens. Every page uses this one
- * plate: the specimens split its width into equal columns, however many
- * there are, so a row of two fills the plate as a row of six does and no
- * row ends in an empty stretch. A column never shrinks below its part or
- * its caption, which stays on one line, so a wide part (a 208px input, a
- * dialog) or a long caption takes the room it needs and the rest wrap to
- * the next line rather than sliding under a neighbour; the 24px gap leaves
- * room for a focus ring.
+ * plate: the specimens stand in the sheet's equal columns, one per column
+ * from the left, so a row lines up with the rows above and below it. A
+ * column never shrinks below its part or its caption, which stays on one
+ * line, so a wide part (a 208px input, a dialog) or a long caption takes
+ * the room it needs and the rest wrap to the next line rather than sliding
+ * under a neighbour; the 24px gap (`--specimen-gap`) leaves room for a
+ * focus ring.
+ *
+ * A `compact` plate holds one diagram (a list's annotated rows) and is
+ * sized to it, 560px at most with 24px of padding, rather than spread
+ * across the page.
  */
-export function SpecimenRow({
-  title,
-  description,
-  align = "end",
-  className,
-  children,
-}: {
+type SpecimenRowProps = {
   title: string;
   description?: ReactNode;
   /**
@@ -69,10 +108,21 @@ export function SpecimenRow({
    * captioned over themselves.
    */
   align?: "start" | "end";
+  /** One diagram on a plate sized to it rather than to the page. */
+  compact?: boolean;
   /** Classes for the stage, e.g. to stack specimens or change the gap. */
   className?: string;
   children: ReactNode;
-}) {
+};
+
+export function SpecimenRow({
+  title,
+  description,
+  align = "end",
+  compact = false,
+  className,
+  children,
+}: SpecimenRowProps) {
   return (
     <div
       id={specimenRowId(title)}
@@ -93,7 +143,8 @@ export function SpecimenRow({
       </div>
       <div
         className={cn(
-          "flex flex-wrap items-stretch gap-x-6 gap-y-8 border p-6 sm:p-8 [&>figure]:min-w-min [&>figure]:flex-[1_1_0]",
+          "flex flex-wrap items-stretch gap-x-(--specimen-gap) gap-y-8 border p-6 [--specimen-gap:1.5rem] [&>figure]:max-w-[calc((100%-(var(--specimen-columns,1)-1)*var(--specimen-gap))/var(--specimen-columns,1))] [&>figure]:min-w-min [&>figure]:flex-[1_1_0]",
+          compact ? "w-fit max-w-140" : "sm:p-8",
           registryStyleSurfaces.facet.stage,
           align === "end" && "[&>figure:not([data-caption-top])]:justify-end",
           className,

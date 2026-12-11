@@ -81,7 +81,7 @@ function Toast({
 
 export default function SonnerSpecimens() {
   return (
-    <SpecimenSheet>
+    <SpecimenSheet columns={2}>
       <SpecimenRow
         title="Types"
         description="A raised tile with a drop shadow; an error marks only its icon, like Facet Alert."

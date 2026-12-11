@@ -106,7 +106,7 @@ export default function TooltipSpecimens() {
       <SpecimenRow
         title="Sides"
         description="It opens on top by default and eases in from the side it opens on."
-        className="grid grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-2 xl:grid-cols-4 [&>figure]:max-w-none"
       >
         {sides.map(({ side, position }) => (
           <Specimen key={side} label={side} forced className="items-center">

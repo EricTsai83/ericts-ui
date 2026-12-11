@@ -129,7 +129,7 @@ export default function DialogSpecimens() {
       <SpecimenRow
         title="Close button"
         description="showCloseButton sets a ghost button in the corner; on the footer, a Close in the tray."
-        className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]"
+        className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] [&>figure]:max-w-none"
       >
         <Specimen label="corner" forced>
           <Surface className="w-60">

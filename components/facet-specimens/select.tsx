@@ -213,7 +213,7 @@ export default function SelectSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="List"
-        className="gap-x-12"
+        className="[--specimen-gap:3rem]"
         description="It opens over the trigger, the chosen option laid on the value; off that, it drops 4px below."
       >
         <Specimen
@@ -230,6 +230,7 @@ export default function SelectSpecimens() {
       <SpecimenRow
         title="Items"
         description="The highlighted option takes the accent; the chosen one carries a check."
+        compact
       >
         <AnnotatedRows
           tileClassName={content}

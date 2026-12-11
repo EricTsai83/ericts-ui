@@ -61,7 +61,7 @@ function Footer() {
 
 export default function CardSpecimens() {
   return (
-    <SpecimenSheet>
+    <SpecimenSheet columns={2}>
       <SpecimenRow
         title="Sizes"
         description="Small tightens the gaps and padding around the same parts."

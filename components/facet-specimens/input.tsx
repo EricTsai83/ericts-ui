@@ -7,7 +7,7 @@ import { Input } from "@/registry/facet/ui/input";
 
 export default function InputSpecimens() {
   return (
-    <SpecimenSheet>
+    <SpecimenSheet columns={3}>
       <SpecimenRow
         title="States"
         description="A well sunk into the page; focus is the square ring every control shares."
