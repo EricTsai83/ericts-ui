@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { WrapText } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Toggle } from "@/registry/facet/ui/toggle";
 
 /**
  * The sideways edges of a code well's scroller (`[data-code-scroll]`
@@ -11,7 +12,8 @@ import { Button } from "@/components/ui/button";
  * a line that runs on says so and a line that fits is never dimmed. It
  * reads the scroller on scroll and on resize, and stops both on unmount.
  *
- * A `wrappable` well also shows a Wrap toggle on its top lip, beside Copy,
+ * A `wrappable` well also shows a Wrap toggle (Facet's flat Toggle: a hover
+ * tint, the accent while on) on its top lip, beside Copy,
  * while a line runs past its edge (and while it is wrapped, to unwrap).
  * Wrapped, each line breaks at the well's width and its continuation hangs
  * two characters past the line's own indent, so a broken line never reads
@@ -79,17 +81,17 @@ export function FacetCodeEdges({
   return (
     <>
       {wrappable && (overflows || wrapped) ? (
-        <Button
-          type="button"
-          variant="ghost"
+        <Toggle
+          size="sm"
           data-wrap-toggle=""
-          aria-pressed={wrapped}
+          pressed={wrapped}
+          onPressedChange={setWrapped}
           title={wrapped ? "Scroll long lines" : "Wrap long lines"}
-          className="absolute top-2 right-11 z-10 h-7 px-2 font-mono text-xs font-normal text-muted-foreground aria-pressed:bg-accent aria-pressed:text-foreground"
-          onClick={() => setWrapped((value) => !value)}
+          className="absolute top-2 right-11 z-10"
         >
+          <WrapText aria-hidden="true" />
           Wrap
-        </Button>
+        </Toggle>
       ) : null}
       <div
         ref={ref}
