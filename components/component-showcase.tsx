@@ -1427,7 +1427,7 @@ function SourceTargetList({
           className={cn(
             "flex min-w-0 items-center gap-1",
             isFacet &&
-              "bevel-inset relative max-w-xl bg-muted py-1 pr-1 pl-2.5 [--bevel:var(--bevel-xs)]",
+              "bevel-inset relative bg-muted py-1 pr-1 pl-2.5 [--bevel:var(--bevel-xs)]",
           )}
         >
           <code className={chipClassName}>{path}</code>
