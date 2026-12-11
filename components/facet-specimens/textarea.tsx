@@ -32,7 +32,7 @@ export default function TextareaSpecimens() {
           <Textarea
             aria-label="Note for the mix"
             defaultValue={note}
-            className="w-60 outline-2 outline-offset-2 outline-ring outline-solid"
+            className="w-60 outline-2 -outline-offset-1 outline-ring outline-solid"
           />
         </Specimen>
         <Specimen label="disabled">

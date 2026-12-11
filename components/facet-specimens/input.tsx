@@ -30,7 +30,7 @@ export default function InputSpecimens() {
           <Input
             aria-label="Take name"
             defaultValue="Night drive"
-            className="w-52 outline-2 outline-offset-2 outline-ring outline-solid"
+            className="w-52 outline-2 -outline-offset-1 outline-ring outline-solid"
           />
         </Specimen>
         <Specimen label="disabled">
@@ -54,7 +54,7 @@ export default function InputSpecimens() {
             aria-label="Take name"
             defaultValue="Night drive"
             aria-invalid="true"
-            className="w-52 outline-2 outline-offset-2 outline-destructive outline-solid"
+            className="w-52 outline-2 outline-offset-0 outline-ring outline-solid"
           />
         </Specimen>
       </SpecimenRow>
