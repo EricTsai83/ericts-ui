@@ -142,7 +142,9 @@ export default async function FacetPage() {
           the actions, so a phone reaches the strongest proof first. */}
       <header className="grid gap-8 border-b px-4 py-8 sm:gap-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-x-12 lg:px-12 lg:py-16">
         <div>
-          <p className={framedEyebrowClassName}>A style for shadcn/ui</p>
+          <p className={framedEyebrowClassName}>
+            Facet · A style for shadcn/ui
+          </p>
           <h1 className="mt-4 text-5xl leading-[0.92] font-black tracking-[0.01em] text-balance uppercase font-stretch-condensed bevel-text sm:text-6xl">
             Beveled edges,{" "}
             <span className="text-primary [--bevel-ledge:var(--bevel-ledge-primary)] bevel-text">
