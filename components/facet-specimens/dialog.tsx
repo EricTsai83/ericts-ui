@@ -106,7 +106,23 @@ export default function DialogSpecimens() {
             </DialogContent>
           </Dialog>
         </Specimen>
-        <Specimen captionTop label="open" forced>
+        {/* The open dialog's scrim runs out to the plate's top, end and
+            bottom edges, through the plate's padding, and half the gap back
+            toward the closed one: the dimmed part of the plate is the
+            viewport the dialog opened over. */}
+        <Specimen
+          captionTop
+          label="open"
+          forced
+          className="relative isolate ps-7"
+        >
+          <div
+            aria-hidden="true"
+            className={cn(
+              scrimClassName,
+              "-inset-y-6 -start-3 -end-6 sm:-inset-y-8 sm:-end-8",
+            )}
+          />
           <OpenDialog />
         </Specimen>
       </SpecimenRow>
@@ -146,13 +162,19 @@ export default function DialogSpecimens() {
 }
 
 /**
- * The demo's dialog, frozen open over its scrim (the scrim recipe of
- * `DialogOverlay`, dimmed a cool graphite rather than warm grey in the
- * light, to match the dark mode's dim). The scrim is a hard-edged
- * rectangle, a miniature of the viewport the real one covers, with the tile
- * centred on it: a feathered dim was the one soft, out-of-focus shape in a
- * system of hard edges and read as a smudge. With `fill` it is inset 24px
- * from the nearest positioned box; otherwise it frames the tile 40px out.
+ * The scrim recipe of `DialogOverlay` (`bg-foreground/25`, black at 60% in
+ * dark), translucent so the stage's grid shows through it the way a page
+ * shows through the real one.
+ */
+const scrimClassName = "absolute -z-10 bg-foreground/25 dark:bg-black/60";
+
+/**
+ * The demo's dialog, frozen open over its scrim. With `fill` the scrim
+ * covers the nearest positioned box edge to edge, as the real one covers
+ * the viewport, and the tile sits centred on it; otherwise it is the tile
+ * alone, for a specimen that lays its own scrim (see `DialogSpecimens`).
+ * A hard-edged dim, never a feathered one: a soft shape was the one
+ * out-of-focus thing in a system of hard edges and read as a smudge.
  */
 export function OpenDialog({ fill = false }: { fill?: boolean }) {
   return (
@@ -160,16 +182,12 @@ export function OpenDialog({ fill = false }: { fill?: boolean }) {
       className={
         fill
           ? "absolute inset-0 isolate flex items-center justify-center p-10"
-          : "relative isolate p-10"
+          : "relative"
       }
     >
-      <div
-        aria-hidden="true"
-        className={cn(
-          "absolute -z-10 bg-[oklch(0.2_0.01_268/0.22)] dark:bg-black/55",
-          fill ? "inset-6" : "inset-0",
-        )}
-      />
+      {fill ? (
+        <div aria-hidden="true" className={cn(scrimClassName, "inset-0")} />
+      ) : null}
       <Surface>
         <Header />
         <NameField />
