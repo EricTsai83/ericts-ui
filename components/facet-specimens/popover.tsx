@@ -93,7 +93,7 @@ export default function PopoverSpecimens() {
           </Popover>
         </Specimen>
         <Specimen captionTop label="open" forced>
-          <OpenPopover align="start" />
+          <OpenPopover align="end" />
         </Specimen>
       </SpecimenRow>
       <SpecimenRow
@@ -118,19 +118,20 @@ export default function PopoverSpecimens() {
 
 /**
  * The demo's popover, frozen open under its pressed trigger. On the sheet it
- * starts at the trigger's edge, so trigger, popup and caption share the
- * left edge the closed specimen beside it hangs from.
+ * ends at the trigger's end, as the demo's does, so the two read alike.
  */
 export function OpenPopover({
   align = "center",
 }: {
-  align?: "center" | "start";
+  align?: "center" | "start" | "end";
 }) {
   return (
     <div
       className={cn(
         "flex flex-col gap-1.5",
-        align === "start" ? "items-start" : "items-center",
+        align === "start" && "items-start",
+        align === "center" && "items-center",
+        align === "end" && "items-end",
       )}
     >
       <Button variant="outline" aria-expanded="true">

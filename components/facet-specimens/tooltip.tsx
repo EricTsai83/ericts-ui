@@ -52,8 +52,8 @@ function HoveredTrigger() {
 /**
  * A frozen tooltip on one side of its trigger, 6px off it (`sideOffset`).
  * Each sits in the same 176×112 box with the trigger at its center and its
- * caption centered under it, so the four triggers line up in four equal
- * columns and only the tooltip moves.
+ * caption at the column's start like every other caption, so the four
+ * triggers line up in four equal columns and only the tooltip moves.
  */
 const sides = [
   {
@@ -109,7 +109,7 @@ export default function TooltipSpecimens() {
         className="grid grid-cols-2 xl:grid-cols-4 [&>figure]:max-w-none"
       >
         {sides.map(({ side, position }) => (
-          <Specimen key={side} label={side} forced className="items-center">
+          <Specimen key={side} label={side} forced>
             <div className="relative grid h-28 w-full min-w-44 place-items-center">
               <HoveredTrigger />
               <Surface className={cn("absolute whitespace-nowrap", position)}>

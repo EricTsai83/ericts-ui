@@ -61,7 +61,8 @@ const choiceItem =
   "relative flex cursor-default items-center gap-1.5 rounded-none py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 const choiceIndicator =
   "pointer-events-none absolute right-2 flex items-center justify-center";
-const separator = "pointer-events-none -mx-1 my-1 h-0.5 bevel-groove";
+const separator =
+  "pointer-events-none mx-[calc(var(--bevel,0px)-0.25rem)] my-1 h-0.5 bevel-groove";
 const shortcut =
   "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground";
 
@@ -273,7 +274,6 @@ export default function DropdownMenuSpecimens() {
       <SpecimenRow
         title="Items"
         description="Every row kind the menu exports; separators are grooves cut into the tile."
-        align="start"
       >
         <Specimen label="item" forced>
           <Surface className={itemsSurface}>
@@ -359,9 +359,11 @@ export default function DropdownMenuSpecimens() {
 
 /**
  * The demo's menu, frozen open under its pressed trigger. On the index it
- * hangs from a "Take options" button; beside the live demo, `trigger="icon"`
- * gives it the demo's own ellipsis key and end alignment, so the reference
- * reads as the same menu opened.
+ * hangs from a "Take options" button. Beside the live demo, `trigger="icon"`
+ * sets it in the demo's own scene: the take's row on its card, the row's
+ * ellipsis key pressed at its end, and the menu dropped 4px under that key
+ * and lined up with its end over the card, with Loop playback off as the
+ * live menu opens. The reference then reads as the same menu opened.
  */
 export function OpenDropdownMenu({
   trigger = "button",
@@ -370,39 +372,53 @@ export function OpenDropdownMenu({
   trigger?: "button" | "icon";
   label?: string;
 }) {
+  const menu = (
+    <Surface className={cn("w-52", trigger === "icon" && "me-2 -mt-2")}>
+      <Label>{label}</Label>
+      <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
+        Rename
+      </Item>
+      <Item icon={<CopyIcon aria-hidden="true" />} keys="⌘D">
+        Duplicate
+      </Item>
+      <SubTrigger />
+      <Separator />
+      <Choice checked={trigger === "button"}>
+        <RepeatIcon aria-hidden="true" />
+        Loop playback
+      </Choice>
+      <Separator />
+      <DeleteItem variant="destructive" />
+    </Surface>
+  );
+
+  if (trigger === "icon") {
+    return (
+      <div className="flex w-full max-w-sm flex-col items-end gap-1">
+        <div className="bevel-panel relative w-full bg-card p-2 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+          <div className="flex items-center gap-3 py-1 ps-2">
+            <span className="font-medium">{label}</span>
+            <span className="font-mono text-muted-foreground tabular-nums">
+              3:42 · 48 kHz
+            </span>
+            <span className="ms-auto">
+              <Button variant="ghost" size="icon-sm" aria-expanded="true">
+                <EllipsisIcon aria-hidden="true" />
+              </Button>
+            </span>
+          </div>
+        </div>
+        {menu}
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-1",
-        trigger === "icon" ? "items-end" : "items-start",
-      )}
-    >
-      {trigger === "icon" ? (
-        <Button variant="ghost" size="icon-sm" aria-expanded="true">
-          <EllipsisIcon aria-hidden="true" />
-        </Button>
-      ) : (
-        <Button variant="outline" aria-expanded="true">
-          <TriggerLabel />
-        </Button>
-      )}
-      <Surface className="w-52">
-        <Label>{label}</Label>
-        <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
-          Rename
-        </Item>
-        <Item icon={<CopyIcon aria-hidden="true" />} keys="⌘D">
-          Duplicate
-        </Item>
-        <SubTrigger />
-        <Separator />
-        <Choice checked>
-          <RepeatIcon aria-hidden="true" />
-          Loop playback
-        </Choice>
-        <Separator />
-        <DeleteItem variant="destructive" />
-      </Surface>
+    <div className="flex flex-col items-start gap-1">
+      <Button variant="outline" aria-expanded="true">
+        <TriggerLabel />
+      </Button>
+      {menu}
     </div>
   );
 }

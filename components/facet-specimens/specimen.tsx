@@ -95,9 +95,12 @@ export function specimenRowId(title: string) {
  * under a neighbour; the 24px gap (`--specimen-gap`) leaves room for a
  * focus ring.
  *
- * A `compact` plate holds one diagram (a list's annotated rows) and is
- * sized to it, 560px at most with 24px of padding, rather than spread
- * across the page.
+ * A `compact` plate holds one diagram (a list's annotated rows): it spans
+ * the column like every plate, so the right edges line up down the page,
+ * and the diagram sits at its start rather than spread across it.
+ *
+ * Under 480px a plate of five or more parts sets them in two columns, so a
+ * six-part row reads as three pairs instead of leaving one stranded.
  */
 type SpecimenRowProps = {
   title: string;
@@ -108,7 +111,7 @@ type SpecimenRowProps = {
    * captioned over themselves.
    */
   align?: "start" | "end";
-  /** One diagram on a plate sized to it rather than to the page. */
+  /** One diagram, at the plate's start rather than spread across it. */
   compact?: boolean;
   /** Classes for the stage, e.g. to stack specimens or change the gap. */
   className?: string;
@@ -144,7 +147,10 @@ export function SpecimenRow({
       <div
         className={cn(
           "flex flex-wrap items-stretch gap-x-(--specimen-gap) gap-y-8 border p-6 [--specimen-gap:1.5rem] [&>figure]:max-w-[calc((100%-(var(--specimen-columns,1)-1)*var(--specimen-gap))/var(--specimen-columns,1))] [&>figure]:min-w-min [&>figure]:flex-[1_1_0]",
-          compact ? "w-fit max-w-140" : "sm:p-8",
+          "sm:p-8",
+          !compact &&
+            Children.count(children) >= 5 &&
+            "max-[30rem]:grid max-[30rem]:grid-cols-2 max-[30rem]:[&>figure]:max-w-none",
           registryStyleSurfaces.facet.stage,
           align === "end" && "[&>figure:not([data-caption-top])]:justify-end",
           className,
