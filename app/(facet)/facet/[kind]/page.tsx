@@ -75,6 +75,14 @@ const wideSpecimens: Partial<Record<string, ComponentType>> = {
   "facet-tooltip": OpenTooltipBar,
 };
 
+/**
+ * Frozen popups that fill their stage edge to edge and so have no height of
+ * their own: their stage holds a fixed height. Every other frozen popup
+ * sizes its stage, 24px above and below it, so a row with one beside a
+ * control keeps the control's name close under it.
+ */
+const fillOpenSpecimens = { "facet-dialog": true } as const;
+
 /** Frozen popups small enough for a control's compact stage. */
 const compactOpenSpecimens = new Set(["facet-tooltip"]);
 
@@ -234,9 +242,10 @@ function stripStylePrefix(title: string) {
  * Every cell has one anatomy: a stage on the same faint grid the item's own
  * page draws its demo on, the demo centered 32px in from its edges, over the
  * name and two lines of description held open so the captions across a row
- * stay level. A stage is one height for controls and one taller for a popup
- * frozen open, and stretches to its row, so the captions of a row share a
- * line. Only the caption is the link: the demo stays usable, and hovering
+ * stay level. A stage is at least one height for controls; a popup frozen
+ * open sets its own, 24px above and below it, and the frozen dialog, which
+ * fills its stage, a fixed taller one. Each stretches to its row, so the
+ * captions of a row share a line. Only the caption is the link: the demo stays usable, and hovering
  * the link lights the whole cell so the target still reads as one.
  *
  * A category with an odd count ends on a `wide` cell spanning the row, so
@@ -262,7 +271,8 @@ function FacetItemCell({
 }) {
   const WideSpecimen = wide ? wideSpecimens[name] : undefined;
   const OpenSpecimen = WideSpecimen ?? openSpecimens[name];
-  const tallStage =
+  const fillStage = !WideSpecimen && name in fillOpenSpecimens;
+  const openStage =
     !WideSpecimen && openSpecimens[name] && !compactOpenSpecimens.has(name);
 
   return (
@@ -274,8 +284,9 @@ function FacetItemCell({
     >
       <div
         className={cn(
-          "relative flex flex-1 items-center justify-center overflow-hidden p-8",
-          tallStage ? "min-h-80" : "min-h-52",
+          "relative flex flex-1 items-center justify-center overflow-hidden",
+          openStage ? "px-8 py-6" : "p-8",
+          fillStage ? "min-h-80" : "min-h-52",
           registryStyleSurfaces.facet.stage,
           wide && "md:border-e",
         )}

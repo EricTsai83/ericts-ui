@@ -10,14 +10,19 @@ const takes = [
 
 export default function Preview() {
   return (
-    <ul className="grid w-full max-w-64 gap-3 text-sm">
+    // Three columns sized to their content, so each badge sits just past
+    // its take's length rather than across an empty row from it.
+    <ul className="grid grid-cols-[auto_auto_auto] items-center gap-x-5 gap-y-3 text-sm">
       {takes.map((take) => (
-        <li key={take.name} className="flex items-center gap-3">
+        <li
+          key={take.name}
+          className="col-span-3 grid grid-cols-subgrid items-center"
+        >
           <span className="font-medium">{take.name}</span>
           <span className="font-mono text-muted-foreground tabular-nums">
             {take.length}
           </span>
-          <span className="ms-auto">
+          <span className="justify-self-end">
             {take.status === "keeper" ? (
               <Badge>
                 <CircleCheck data-icon="inline-start" aria-hidden="true" />

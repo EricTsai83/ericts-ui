@@ -117,13 +117,13 @@ const shortcutColumns = [
 ];
 
 /**
- * A two-column shortcut sheet, for a stage wide enough to show keycaps as a
- * reference card: words, letters, symbols and chords side by side, each
- * column under its own heading.
+ * A two-column shortcut sheet on a card tile, for a stage wide enough to
+ * show keycaps as a reference card: words, letters, symbols and chords side
+ * by side, each column under its own heading.
  */
 export function ShortcutSheet() {
   return (
-    <div className="grid w-full max-w-xl gap-x-10 gap-y-6 text-sm sm:grid-cols-2">
+    <div className="bevel-panel relative grid w-full max-w-[32.5rem] gap-x-10 gap-y-6 bg-card p-5 text-sm [--bevel:var(--bevel-sm)] sm:grid-cols-2">
       {shortcutColumns.map((column) => (
         <div key={column.title} className="grid content-start gap-3.5">
           <p className="font-mono text-xs text-muted-foreground">
