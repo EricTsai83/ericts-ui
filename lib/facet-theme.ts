@@ -179,7 +179,7 @@ const light = {
   "popover-foreground": "oklch(0.2 0.012 268)",
   primary: "oklch(0.55 0.22 17.6)",
   "primary-foreground": "oklch(1 0 0)",
-  secondary: "oklch(0.905 0.008 90)",
+  secondary: "oklch(0.885 0.009 90)",
   "secondary-foreground": "oklch(0.2 0.012 268)",
   muted: "oklch(0.915 0.007 90)",
   "muted-foreground": "oklch(0.46 0.012 268)",
