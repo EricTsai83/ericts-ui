@@ -78,8 +78,9 @@ const wideSpecimens: Partial<Record<string, ComponentType>> = {
 /**
  * Frozen popups that fill their stage edge to edge and so have no height of
  * their own: their stage holds a fixed height. Every other frozen popup
- * sizes its stage, 40px above and below it, so a row with one beside a
- * control keeps the control's name close under it.
+ * sizes its stage, 40px above it and 64px below, so the popup hanging under
+ * its trigger clears the caption as far as a centered control does, and a
+ * row with one beside a control keeps the control's name close under it.
  */
 const fillOpenSpecimens = { "facet-dialog": true } as const;
 
@@ -245,8 +246,8 @@ function stripStylePrefix(title: string) {
  * stay level. The name, at 20px, is the strongest type in the cell, so a
  * scan down the page reads names before demos; caption and stage share the
  * stage's 32px inset. A stage is at least one height for controls; a popup frozen
- * open sets its own, 40px above and below it (the air a control has over
- * it), and the frozen dialog, which
+ * open sets its own, 40px above it (the air a control has over it) and
+ * 64px below, and the frozen dialog, which
  * fills its stage, a fixed taller one. Each stretches to its row, so the
  * captions of a row share a line. Only the caption is the link: the demo stays usable, and hovering
  * the link lights the whole cell so the target still reads as one.
@@ -288,7 +289,7 @@ function FacetItemCell({
       <div
         className={cn(
           "relative flex flex-1 items-center justify-center overflow-hidden",
-          openStage ? "px-8 py-10" : "p-8",
+          openStage ? "px-8 pt-10 pb-16" : "p-8",
           fillStage ? "min-h-80" : "min-h-44",
           registryStyleSurfaces.facet.stage,
           wide && "md:border-e",
