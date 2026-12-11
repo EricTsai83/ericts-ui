@@ -8,18 +8,20 @@ import { CopyButton } from "@/registry/base/ui/copy-button";
 /**
  * The one code well Facet's section draws, wherever code sits on a page: the
  * install command, a usage snippet, a file to copy. One sunk well, a label on
- * its top lip beside Copy, the code at 13.5px in the mono. It takes no input,
- * so its edge is the hairline rather than a field's 3:1 edge, and a well this
- * long takes the narrow facets so its cast stays a lip, not a slab, and in
- * the light a paler shaded wall: at full strength the wall ran the length of
- * an 860px block as a grey bracket heavier than what it documents. The parts
- * are exported for a well whose top lip holds controls of its own.
+ * its top lip beside Copy, the code at 13.5px in the mono. A well this long
+ * takes the narrow facets so its cast stays a lip, not a slab. In the light
+ * it takes no input, so its edge is the hairline rather than a field's 3:1
+ * edge, and its shaded walls are paler still: at full strength they ran the
+ * length of an 860px block as a grey bracket, the darkest edge on the page.
+ * In dark it keeps a field's edge, since on a near-black page the hairline
+ * and the walls alone left it reading flat. The parts are exported for a
+ * well whose top lip holds controls of its own.
  */
 /** The code's own type in a well: 13.5px in the mono. */
 export const facetCodeType = "font-mono text-[0.84375rem]/[1.6]";
 
 export const facetCodeWell = {
-  root: "relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] [--input:var(--border)] not-dark:[--bevel-bottom:oklch(0.2_0.02_268/0.24)]",
+  root: "relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] not-dark:[--bevel-bottom:oklch(0.2_0.02_268/0.16)] not-dark:[--bevel-right:oklch(0.2_0.02_268/0.12)] not-dark:[--input:var(--border)]",
   /** 44px, so the 28px Copy sits 8px from its top and bottom. */
   header:
     "flex h-11 items-center gap-2 border-b ps-4 pe-12 font-mono text-xs text-muted-foreground",
