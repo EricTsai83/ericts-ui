@@ -8,7 +8,9 @@ import { cn } from "@/lib/utils";
  * The specimen sheet under a Facet component's demo: the component laid out
  * by what changes it, one row per axis (variants, sizes, states), each part
  * captioned in mono with the prop or state that produced it. The demo above
- * shows the component in use; the sheet lets a reader compare. Rows are set
+ * shows the component in use; the sheet lets a reader compare. It is a
+ * section of the page like Usage and API, under the same 24px heading, so its
+ * rows read as parts of it rather than of the Usage above. Rows are set
  * apart by space, not rules: the facets already draw every edge on the page.
  *
  * A row is a heading over a plate: the same faint grid the demo's stage is
@@ -40,13 +42,22 @@ export function SpecimenSheet({
     <section
       id="specimens"
       aria-labelledby="specimens-heading"
-      className="scroll-mt-14"
+      className="flex scroll-mt-14 flex-col gap-5"
       data-slot="specimen-sheet"
       style={style}
     >
-      <h2 id="specimens-heading" className="sr-only">
-        Specimens
-      </h2>
+      <div className="flex max-w-3xl flex-col gap-2 px-4 sm:px-8 lg:px-12">
+        <h2
+          id="specimens-heading"
+          className="text-2xl font-semibold tracking-tight"
+        >
+          Specimens
+        </h2>
+        <p className={cn(facetType.body, "max-w-[68ch] text-muted-foreground")}>
+          Each row changes one thing, a variant, a size or a state, and captions
+          every part with the prop or state that made it.
+        </p>
+      </div>
       <div className="flex flex-col gap-12">{children}</div>
     </section>
   );
