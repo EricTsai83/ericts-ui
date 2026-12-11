@@ -3,7 +3,9 @@
 /**
  * The shadcn Tooltip on Facet: a small inverted tile on the narrowest facets
  * (`--bevel-xs`; `bevel` picks another width),
- * square like every Facet surface. It eases in from the side it opens on and
+ * square like every Facet surface. In dark its face is the foreground a step
+ * toward the page and its shaded facets are softer, so it reads as a small
+ * key and not as the brightest thing on screen. It eases in from the side it opens on and
  * fades out, and drops the motion when reduced motion is asked for.
  */
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
@@ -89,7 +91,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "bevel-popup relative z-50 w-fit origin-(--transform-origin) rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden duration-100 ease-out [--bevel:var(--bevel-xs)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 motion-reduce:animate-none",
+            "bevel-popup relative z-50 w-fit origin-(--transform-origin) rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden duration-100 ease-out [--bevel:var(--bevel-xs)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 motion-reduce:animate-none dark:bg-[color-mix(in_oklab,var(--foreground)_89%,var(--background))] dark:[--bevel-bottom:var(--bevel-near)] dark:[--bevel-right:var(--bevel-near)]",
             bevel && bevelWidths[bevel],
             className,
           )}
