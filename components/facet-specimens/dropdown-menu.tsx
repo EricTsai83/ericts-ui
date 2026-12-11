@@ -7,6 +7,7 @@ import {
   ChevronRightIcon,
   CopyIcon,
   DownloadIcon,
+  EllipsisIcon,
   PencilIcon,
   RepeatIcon,
   TrashIcon,
@@ -187,6 +188,12 @@ function TriggerLabel() {
 
 const formats = ["WAV", "FLAC", "MP3"] as const;
 
+/**
+ * The Items row's fragments hang from its top line, each at least two rows
+ * tall, so a one-row fragment doesn't leave the sheet's tops ragged.
+ */
+const itemsSurface = "w-48 min-h-16";
+
 export default function DropdownMenuSpecimens() {
   return (
     <SpecimenSheet>
@@ -266,22 +273,23 @@ export default function DropdownMenuSpecimens() {
       <SpecimenRow
         title="Items"
         description="Every row kind the menu exports; separators are grooves cut into the tile."
+        align="start"
       >
         <Specimen label="item" forced>
-          <Surface className="w-48">
+          <Surface className={itemsSurface}>
             <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
               Rename
             </Item>
           </Surface>
         </Specimen>
         <Specimen label="checkbox-item" forced>
-          <Surface className="w-48">
+          <Surface className={itemsSurface}>
             <Choice checked>Loop playback</Choice>
             <Choice>Metronome</Choice>
           </Surface>
         </Specimen>
         <Specimen label="radio-item" forced>
-          <Surface className="w-48">
+          <Surface className={itemsSurface}>
             {formats.map((format) => (
               <Choice key={format} checked={format === "FLAC"}>
                 {format}
@@ -290,7 +298,7 @@ export default function DropdownMenuSpecimens() {
           </Surface>
         </Specimen>
         <Specimen label="label" forced>
-          <Surface className="w-48">
+          <Surface className={itemsSurface}>
             <Label>Night drive</Label>
             <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
               Rename
@@ -298,7 +306,7 @@ export default function DropdownMenuSpecimens() {
           </Surface>
         </Specimen>
         <Specimen label="separator" forced>
-          <Surface className="w-48">
+          <Surface className={itemsSurface}>
             <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
               Rename
             </Item>
@@ -309,7 +317,7 @@ export default function DropdownMenuSpecimens() {
           </Surface>
         </Specimen>
         <Specimen label="inset" forced>
-          <Surface className="w-48">
+          <Surface className={itemsSurface}>
             <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
               Rename
             </Item>
@@ -348,15 +356,37 @@ export default function DropdownMenuSpecimens() {
   );
 }
 
-/** The demo's menu, frozen open under its pressed trigger. */
-export function OpenDropdownMenu() {
+/**
+ * The demo's menu, frozen open under its pressed trigger. On the index it
+ * hangs from a "Take options" button; beside the live demo, `trigger="icon"`
+ * gives it the demo's own ellipsis key and end alignment, so the reference
+ * reads as the same menu opened.
+ */
+export function OpenDropdownMenu({
+  trigger = "button",
+  label = "Night drive",
+}: {
+  trigger?: "button" | "icon";
+  label?: string;
+}) {
   return (
-    <div className="flex flex-col items-start gap-1">
-      <Button variant="outline" aria-expanded="true">
-        <TriggerLabel />
-      </Button>
+    <div
+      className={cn(
+        "flex flex-col gap-1",
+        trigger === "icon" ? "items-end" : "items-start",
+      )}
+    >
+      {trigger === "icon" ? (
+        <Button variant="ghost" size="icon-sm" aria-expanded="true">
+          <EllipsisIcon aria-hidden="true" />
+        </Button>
+      ) : (
+        <Button variant="outline" aria-expanded="true">
+          <TriggerLabel />
+        </Button>
+      )}
       <Surface className="w-52">
-        <Label>Night drive</Label>
+        <Label>{label}</Label>
         <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
           Rename
         </Item>
