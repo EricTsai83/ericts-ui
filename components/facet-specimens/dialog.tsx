@@ -169,9 +169,16 @@ export default function DialogSpecimens() {
 const scrimClassName = "absolute -z-10 bg-foreground/18 dark:bg-black/60";
 
 /**
- * The demo's dialog, frozen open over its scrim. With `fill` the scrim
- * covers the nearest positioned box edge to edge, as the real one covers
- * the viewport, and the tile sits centred on it; otherwise it is the tile
+ * The scrim a filled stage lays: lighter than the real one, so a dialog
+ * frozen open in a grid of other cells dims its own cell without reading as
+ * the heaviest block on the page, and the stage's grid still shows.
+ */
+const stageScrimClassName = "absolute -z-10 bg-foreground/12 dark:bg-black/50";
+
+/**
+ * The demo's dialog, frozen open over its scrim. With `fill` a lighter
+ * scrim covers the nearest positioned box edge to edge, as the real one
+ * covers the viewport, and the tile sits centred on it; otherwise it is the tile
  * alone, for a specimen that lays its own scrim (see `DialogSpecimens`).
  * A hard-edged dim, never a feathered one: a soft shape was the one
  * out-of-focus thing in a system of hard edges and read as a smudge.
@@ -186,7 +193,10 @@ export function OpenDialog({ fill = false }: { fill?: boolean }) {
       }
     >
       {fill ? (
-        <div aria-hidden="true" className={cn(scrimClassName, "inset-0")} />
+        <div
+          aria-hidden="true"
+          className={cn(stageScrimClassName, "inset-0")}
+        />
       ) : null}
       <Surface>
         <Header />
