@@ -44,7 +44,8 @@ import {
  *
  * A control that stays on (a pressed toggle) is not held down but locked
  * into the panel: it sinks into a well (`bevel-inset` on the `bevel` tile,
- * with the well's `--muted` floor), its facets turned over and its upper
+ * with the well's `--muted` floor in light and one below the page in dark),
+ * its facets turned over and its upper
  * lip casting into it. Raised says it can be pressed, sunk says it is on,
  * with no color to learn.
  *
