@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import type { Metadata } from "next";
 import { ArrowDownRight, ArrowRight, Repeat } from "lucide-react";
 
@@ -300,7 +300,8 @@ export default async function FacetPage() {
           {/* The graphite surfaces in four groups by where they sit, each
               group a stepped strip under its name, so the swatches read as
               roles rather than one ramp; the two signal colors stand apart
-              from them as tiles. Unlike the cells above, the caption leads:
+              from them as tiles, a whole row wide on two columns so their
+              tokens have room. Unlike the cells above, the caption leads:
               the swatches are sorted into groups, and the groups mean
               nothing until it says what they sort. */}
           <CellCaption
@@ -351,7 +352,7 @@ export default async function FacetPage() {
               </div>
             ))}
             <div
-              className="flex min-w-0 flex-col gap-2 sm:col-span-2"
+              className="col-span-2 flex min-w-0 flex-col gap-2"
               style={swatchGroupFlex(2)}
             >
               <p className={specimenCaptionClassName}>signal</p>
@@ -605,14 +606,26 @@ function swatchGroupFlex(count: number) {
 
 /**
  * A swatch's role over its token. A token too long for its swatch breaks
- * after a hyphen inside it rather than running past the content edge.
+ * only after a hyphen between two of its words (`--destructive-` over
+ * `fill`), never after the leading `--` and never inside a word.
  */
 function SwatchLabel({ role, token }: { role: string; token: string }) {
+  const words = token.split("-");
+
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="truncate text-xs font-medium">{role}</span>
       <code className="font-mono text-[0.65rem] text-muted-foreground">
-        --{token}
+        {words.map((word, index) => (
+          <Fragment key={index}>
+            {index > 0 ? <wbr /> : null}
+            <span className="whitespace-nowrap">
+              {index === 0 ? "--" : null}
+              {word}
+              {index < words.length - 1 ? "-" : null}
+            </span>
+          </Fragment>
+        ))}
       </code>
     </div>
   );
