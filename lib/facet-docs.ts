@@ -68,7 +68,7 @@ const pressProps: FacetApiProp[] = [
   {
     name: "pressScale",
     type: "number",
-    default: "0.96",
+    default: "0.94",
     description:
       "How far a press takes the tile back; 1 keeps it in place. The theme's `--bevel-press-scale`.",
   },
