@@ -20,9 +20,9 @@ import {
 
 /**
  * A shell command in Facet's code well: the package managers on Facet's
- * line Tabs along the well's top lip and the command under them, wrapped
- * rather than clipped. The package manager is the caller's, so every well on
- * a page switches together.
+ * line Tabs along the well's top lip, their bar on the lip's rule, and the
+ * command under them, wrapped rather than clipped. The package manager is
+ * the caller's, so every well on a page switches together.
  */
 export function FacetCommandWell({
   commandFor,
@@ -57,7 +57,14 @@ export function FacetCommandWell({
       >
         <div className={cn(facetCodeWell.header, "gap-3")}>
           <Terminal className="size-4 shrink-0" aria-hidden="true" />
-          <TabsList variant="line" aria-label={tabsLabel}>
+          {/* The list fills the lip's height and drops its own rail, so
+              the active tab's bar sits on the lip's full-width rule rather
+              than on a second, shorter one above it. */}
+          <TabsList
+            variant="line"
+            aria-label={tabsLabel}
+            className="self-stretch group-data-horizontal/tabs:h-auto group-data-horizontal/tabs:border-b-0"
+          >
             {packageManagers.map((item) => (
               <TabsTrigger
                 key={item}
