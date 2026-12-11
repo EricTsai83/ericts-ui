@@ -311,19 +311,22 @@ export default async function FacetPage() {
             title="Colors"
             description="Graphite surfaces by where they sit, sunk, page, raised and lit by the pointer; one crimson for the action and one ember for danger, kept apart from them in both modes."
           />
-          {/* At lg the groups share one row and every swatch one width:
-              each group grows by its swatch count from a basis of its own
-              8px inner gaps, so a lone swatch and a pair's two are the same
-              module, and the groups stand 24px apart. */}
-          <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[1fr_1fr_2fr_2fr] lg:flex lg:gap-6">
+          {/* At xl the groups share one row, 24px apart: each group grows
+              by its swatch count from a basis of its own 8px inner gaps, so
+              a lone swatch and a pair's two are the same module, and none
+              narrows below its tokens, so every caption keeps one line.
+              Below xl the row is too narrow for eight one-line tokens: the
+              signal pair takes a row of its own, as wide as its two tokens,
+              and on a phone the whole row. */}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[1fr_1fr_2fr_2fr] xl:flex xl:gap-6">
             {rampGroups.map(({ group, steps }) => (
               <div
                 key={group}
-                className="flex min-w-0 flex-col gap-2"
+                className="flex min-w-0 flex-col gap-2 xl:min-w-max"
                 style={swatchGroupFlex(steps.length)}
               >
                 <p className={specimenCaptionClassName}>{group}</p>
-                <div className="flex gap-2">
+                <div className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-2">
                   {steps.map((step) => (
                     <div
                       key={step.token}
@@ -342,7 +345,7 @@ export default async function FacetPage() {
                     </div>
                   ))}
                 </div>
-                <div className="flex gap-2">
+                <div className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-2">
                   {steps.map((step) => (
                     <SwatchLabel
                       key={step.token}
@@ -354,11 +357,11 @@ export default async function FacetPage() {
               </div>
             ))}
             <div
-              className="col-span-2 flex min-w-0 flex-col gap-2"
+              className="col-span-2 flex min-w-0 flex-col gap-2 sm:col-span-full sm:w-max xl:w-auto xl:min-w-max"
               style={swatchGroupFlex(2)}
             >
               <p className={specimenCaptionClassName}>signal</p>
-              <div className="flex gap-2">
+              <div className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-2">
                 <div className="bevel relative flex h-16 min-w-0 flex-1 items-end bg-primary p-2 font-mono text-xs text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] sm:h-20">
                   Aa
                 </div>
@@ -366,7 +369,7 @@ export default async function FacetPage() {
                   Aa
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-2">
                 <SwatchLabel role="Action" token="primary" />
                 <SwatchLabel role="Danger" token="destructive-fill" />
               </div>
@@ -598,9 +601,9 @@ function MaterialCell({
 }
 
 /**
- * The flex of a swatch group in the lg row: it grows by its swatch count
+ * The flex of a swatch group in the xl row: it grows by its swatch count
  * from a basis of its own inner gaps, so every swatch in the row comes out
- * one width whatever its group's size.
+ * one width whatever its group's size, unless a group's tokens need more.
  */
 function swatchGroupFlex(count: number) {
   return { flex: `${count} 1 ${(count - 1) * 0.5}rem` };
