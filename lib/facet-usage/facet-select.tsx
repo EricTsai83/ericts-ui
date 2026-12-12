@@ -15,7 +15,7 @@ export function SampleRate() {
       <SelectTrigger className="w-44" aria-label="Sample rate">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false}>
+      <SelectContent>
         <SelectGroup>
           <SelectLabel>Sample rate</SelectLabel>
           <SelectItem value="44.1">44.1 kHz</SelectItem>

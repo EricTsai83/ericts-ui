@@ -334,7 +334,7 @@ const triggerWidth = { w44: "w-44", w52: "w-52" } as const;
  * centred on it, as the live list is. Dropped (`over` off), the list hangs
  * 4px below the trigger; over it, as Select opens by default, it rises so
  * the 48 kHz row lies on the value, out of the flow, over whatever sits
- * above the trigger.
+ * above the trigger, as wide as the trigger at rest.
  */
 function FrozenSelect({
   width,
@@ -347,11 +347,13 @@ function FrozenSelect({
     return (
       <div className={cn("relative flex justify-center", triggerWidth[width])}>
         <OpenTrigger className={triggerWidth[width]} />
+        {/* As wide as the trigger at rest, not pressed: the list hides
+            the trigger, and starts on the column line over the label. */}
         <div
           className="absolute"
           style={{ top: `calc(1rem - ${chosenRowCentre})` }}
         >
-          <RateList className={listWidth[width]} />
+          <RateList className={triggerWidth[width]} />
         </div>
       </div>
     );
@@ -372,8 +374,9 @@ function FrozenSelect({
  * scene, so they differ only in being live; frozen, the list opens over
  * the trigger as the live one does, covering the label and readout above.
  * `trigger` is the live trigger; without it the scene is frozen open. Its
- * 12px top padding is the room the list rises past the label, so both
- * halves start on one line and the list never leaves its stage.
+ * 12px top padding is the room the list rises past the label, and its 80px
+ * bottom padding the room the 170px list hangs under the trigger, so both
+ * halves start and end on one line and the list never leaves its stage.
  */
 export function SelectScene({
   labelId,
@@ -385,7 +388,7 @@ export function SelectScene({
   trigger?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-1.5 pt-3 text-sm">
+    <div className="flex flex-col items-start gap-1.5 pt-3 pb-20 text-sm">
       <span id={labelId} className="font-medium">
         Sample rate
       </span>
@@ -406,30 +409,6 @@ export function OpenBitDepthSelect() {
     <div className="flex w-44 flex-col items-center gap-1">
       <OpenTrigger>24-bit</OpenTrigger>
       <BitDepthList className={listWidth.w44} />
-    </div>
-  );
-}
-
-/**
- * The rate select frozen open, its list dropped below the 208px trigger,
- * under the field label and the take's statistics.
- */
-export function OpenSelect({
-  label,
-  readout,
-}: {
-  label: string;
-  readout: string;
-}) {
-  return (
-    <div className="flex flex-col items-start gap-1.5 text-sm">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-        <span className="font-medium">{label}</span>
-        <span className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-          {readout}
-        </span>
-      </div>
-      <FrozenSelect width="w52" />
     </div>
   );
 }
