@@ -30,7 +30,6 @@ import {
 import {
   Cell,
   CellGrid,
-  framedCellGutterClassName,
   framedJumpListClassName,
   FramedPageHeader,
   framedPageLinkClassName,
@@ -221,7 +220,6 @@ export default async function FacetKindPage({ params }: PageProps) {
 
       <PagePager
         label="Facet pages"
-        gutterClassName={framedCellGutterClassName}
         previous={{ href: "/facet", label: "Introduction" }}
         next={
           first

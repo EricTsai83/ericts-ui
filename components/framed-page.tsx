@@ -13,13 +13,6 @@ import { cn } from "@/lib/utils";
  */
 export const framedGutterClassName = "px-4 sm:px-8 lg:px-12";
 
-/**
- * The cells' own inset, for the pager of a page that is mostly a cell grid,
- * so its links start on the line the cell names do. The header keeps the
- * framed gutter, so the masthead holds still from page to page.
- */
-export const framedCellGutterClassName = "px-4 sm:px-8";
-
 const focusRingClassName =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid";
 
@@ -222,13 +215,10 @@ export function PagePager({
   label,
   previous,
   next,
-  gutterClassName = framedGutterClassName,
 }: {
   label: string;
   previous?: PagerLink;
   next?: PagerLink;
-  /** The links' side padding; a cell-grid page passes the cells' inset. */
-  gutterClassName?: string;
 }) {
   if (!previous && !next) {
     return null;
@@ -236,7 +226,7 @@ export function PagePager({
 
   const linkClassName = cn(
     "group flex min-h-22 min-w-0 flex-col justify-center gap-1.5 py-5 transition-colors duration-100 ease-out hover:bg-muted/60 hover:duration-0 motion-reduce:transition-none",
-    gutterClassName,
+    framedGutterClassName,
     focusRingClassName,
     "focus-visible:-outline-offset-2",
   );
