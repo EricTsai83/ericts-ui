@@ -141,7 +141,10 @@ function splitUnion(type: string) {
 }
 
 /**
- * One part's props, a row each in two lines: the name (14px), its type and
+ * One part's props under its name, a heading in Tektur semibold at 16px
+ * like every heading, so it reads over the mono prop names it heads; the
+ * link to its primitive's props is underlined as a link. A row each in two
+ * lines: the name (14px), its type and
  * its default (13px on a 20px line) on the first, the default floated to the right edge of the first
  * line so a column of them can be scanned, and the description under them.
  * A long type union wraps under the name across the row's full width, and
@@ -160,13 +163,13 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
   return (
     <div className="min-w-0 border bg-background">
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b bg-card px-4 py-2">
-        <h3 className="font-mono text-sm font-medium">{part.part}</h3>
+        <h3 className="text-base font-semibold">{part.part}</h3>
         {part.primitive ? (
           <a
             href={getPrimitiveHref(part.primitive)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground decoration-border underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground underline decoration-muted-foreground/50 underline-offset-4 outline-none hover:text-foreground hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
             + {part.primitive} props
             <ArrowUpRight className="size-3" aria-hidden="true" />
