@@ -30,7 +30,10 @@
  * Each size cuts its facets one step thinner than a Button its height
  * (`--bevel-xs` to `--bevel-md`), as outline is. `bevel` picks another
  * width, `ledge` stands it on a side, and `pressScale` sets how far a press
- * takes it back.
+ * takes it back. From a 4px facet up (`lg`, or `bevel` md or lg) the
+ * latched well's shaded walls take the theme's deeper
+ * `--bevel-latch-deep-bottom` and `--bevel-latch-deep-right`, so a large
+ * key that is on still reads sunk rather than as a flat grey square.
  */
 import type * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
@@ -71,6 +74,18 @@ const bevelWidths = {
   md: "[--bevel:var(--bevel-md)]",
   lg: "[--bevel:var(--bevel-lg)]",
 } as const;
+
+// A latched well's shaded walls, cut deeper from a 4px facet up: the size's
+// own width unless a `bevel` prop picks another.
+function latchDepth(
+  size: VariantProps<typeof toggleVariants>["size"],
+  bevel: keyof typeof bevelWidths | undefined,
+) {
+  const deep = bevel ? bevel === "md" || bevel === "lg" : size === "lg";
+  return deep
+    ? "[--bevel-latch-bottom:var(--bevel-latch-deep-bottom)] [--bevel-latch-right:var(--bevel-latch-deep-right)]"
+    : undefined;
+}
 
 type StyleProp<State> =
   | React.CSSProperties
@@ -119,6 +134,7 @@ function Toggle({
       data-slot="toggle"
       className={cn(
         toggleVariants({ variant, size }),
+        variant === "outline" && latchDepth(size, bevel),
         bevel && bevelWidths[bevel],
         className,
       )}
@@ -128,4 +144,4 @@ function Toggle({
   );
 }
 
-export { Toggle, toggleVariants };
+export { latchDepth, Toggle, toggleVariants };

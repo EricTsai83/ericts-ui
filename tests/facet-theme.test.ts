@@ -384,11 +384,29 @@ describe("Facet theme", () => {
     }
   });
 
+  it("cuts a large latched key's walls deeper than a small one's in light", () => {
+    // From a 4px facet up the well must read sunk, not as a flat grey
+    // square; the 2 and 3px walls keep their step.
+    const { light } = facetTheme;
+    const floor = parseOklch(light["bevel-latch-floor"])[0];
+
+    for (const side of ["bottom", "right"] as const) {
+      const deep = parseOklch(light[`bevel-latch-deep-${side}`])[0];
+      expect(floor - deep, side).toBeCloseTo(0.16, 2);
+      expect(
+        parseOklch(light[`bevel-latch-${side}`])[0] - deep,
+        side,
+      ).toBeGreaterThanOrEqual(0.05);
+    }
+  });
+
   it("keeps a latched key's walls on the raised shade tints in dark", () => {
     const { dark } = facetTheme;
 
     expect(dark["bevel-latch-bottom"]).toBe(dark["bevel-bottom"]);
     expect(dark["bevel-latch-right"]).toBe(dark["bevel-right"]);
+    expect(dark["bevel-latch-deep-bottom"]).toBe(dark["bevel-bottom"]);
+    expect(dark["bevel-latch-deep-right"]).toBe(dark["bevel-right"]);
   });
 
   it("lights a flat key under the pointer clearly short of its on fill in light", () => {

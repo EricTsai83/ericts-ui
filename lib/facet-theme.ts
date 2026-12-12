@@ -59,8 +59,12 @@ import {
  * and left walls take `--bevel-latch-bottom` and `--bevel-latch-right`,
  * 0.70, 0.10 under it, and the lit lower and right lip the card's own 0.955
  * face, so both cut edges read where the ink and white tints left the
- * walls a grey or two off the floor. In dark those two take the raised
- * shade tints, as before.
+ * walls a grey or two off the floor. From a 4px facet up (a large Toggle,
+ * or one whose `bevel` is md or lg) the shaded walls take
+ * `--bevel-latch-deep-bottom` and `--bevel-latch-deep-right`, 0.64, 0.16
+ * under the floor: on a big tile 0.70 left the well a flat grey square
+ * beside a sunk well, where a 2 or 3px wall at 0.64 would ink the key in.
+ * In dark all four walls take the raised shade tints, as before.
  *
  * Seen from above a tile shows no side, so the ledge, an opaque side `--bevel-depth` tall under the lower
  * facet, is 0px; on the crimson tile it read as a second dark band under
@@ -268,6 +272,8 @@ const dark = {
   "bevel-latch-left": "oklch(1 0 0 / 0.22)",
   "bevel-latch-bottom": "oklch(0 0 0 / 0.6)",
   "bevel-latch-right": "oklch(0 0 0 / 0.48)",
+  "bevel-latch-deep-bottom": "oklch(0 0 0 / 0.6)",
+  "bevel-latch-deep-right": "oklch(0 0 0 / 0.48)",
   "bevel-latch-floor": "color-mix(in oklab, var(--background) 78%, black)",
   "bevel-latch-cast": "oklch(0 0 0 / 0.85)",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
@@ -354,6 +360,8 @@ const light = {
   "bevel-latch-left": "oklch(0.955 0.005 90)",
   "bevel-latch-bottom": "oklch(0.7 0.008 90)",
   "bevel-latch-right": "oklch(0.7 0.008 90)",
+  "bevel-latch-deep-bottom": "oklch(0.64 0.008 90)",
+  "bevel-latch-deep-right": "oklch(0.64 0.008 90)",
   "bevel-latch-floor": "oklch(0.8 0.008 90)",
   "bevel-latch-cast": "oklch(0.2 0.012 268 / 0.22)",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
