@@ -40,7 +40,7 @@ function Header() {
   return (
     <PopoverHeader>
       <div className="font-medium">Share “Night drive”</div>
-      <div className="leading-normal text-pretty text-muted-foreground font-stretch-[92%]">
+      <div className="leading-normal text-balance text-muted-foreground font-stretch-[92%]">
         Anyone with the link can listen.
       </div>
     </PopoverHeader>

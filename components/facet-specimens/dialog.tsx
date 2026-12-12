@@ -69,7 +69,7 @@ function Header() {
       </div>
       <div
         data-slot="dialog-description"
-        className="text-sm leading-normal text-pretty text-muted-foreground font-stretch-[92%]"
+        className="text-sm leading-normal text-balance text-muted-foreground font-stretch-[92%]"
       >
         The new name shows everywhere this take is used.
       </div>
