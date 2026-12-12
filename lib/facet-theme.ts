@@ -467,7 +467,9 @@ export function getFacetSyntaxCss(scope: string) {
  * description (a dialog's, a popover's, an alert's, a card's, a
  * toast's) is set a little narrow, at 92% (`font-stretch-[92%]`), with a
  * looser leading: at full width Tektur's wide letters made a paragraph slow
- * to read and wrapped a short line onto three. The face needs its width
+ * to read and wrapped a short line onto three. Only a slot of 13px and up
+ * is narrowed: a 12px helper or hint under a field keeps the full width,
+ * since at 92% it sets about 10.5px of letter. The face needs its width
  * axis loaded for this; without it the text keeps the normal width.
  *
  * The theme names the faces but never ships them: a project loads them, with
