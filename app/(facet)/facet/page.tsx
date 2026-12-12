@@ -368,14 +368,14 @@ export default async function FacetPage() {
           />
           {/* Every swatch sits on one shared grid, so the swatches of
               every group line up with the ones above and below: two equal
-              tracks 16px apart on a phone, four from sm (sunk, base and
-              raised over interactive and signal), and the whole set on one
-              row at xl, eight tracks with an 8px spacer track between
-              groups so a group's swatches are 8px apart and the groups
-              24px. Each group is a subgrid of its swatches' tracks, its
-              name spanning them. A token is never broken: the last track,
+              tracks 16px apart on a phone, and from sm two rows of four
+              (sunk, base and raised over interactive and signal), about
+              200px a swatch on a wide column, so a token sits in its
+              swatch's width with room to spare rather than filling it.
+              Each group is a subgrid of its swatches' tracks, its name
+              spanning them. A token is never broken: the last track,
               `--destructive-fill`'s, is at least as wide as its token. */}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[repeat(3,minmax(0,1fr))_minmax(max-content,1fr)] xl:grid-cols-[minmax(0,1fr)_0.5rem_minmax(0,1fr)_0.5rem_repeat(2,minmax(0,1fr))_0.5rem_repeat(2,minmax(0,1fr))_0.5rem_minmax(0,1fr)_minmax(max-content,1fr)] xl:gap-x-2">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[repeat(3,minmax(0,1fr))_minmax(max-content,1fr)]">
             {rampGroups.map(({ group, steps }) => (
               <SwatchGroup
                 key={group}
@@ -660,17 +660,13 @@ function MaterialCell({
 const swatchClassName =
   "relative flex h-14 min-w-0 items-end p-2 font-mono text-xs sm:h-20";
 
-/**
- * Where each swatch group sits on the shared grid: as many tracks as it
- * has swatches, and at xl its own start line, past the spacer track that
- * parts it from the group before.
- */
+/** Where each swatch group sits on the shared grid: as many tracks as it has swatches. */
 const swatchGroupPlacement: Record<string, string> = {
-  sunk: "col-span-1 xl:col-start-1",
-  base: "col-span-1 xl:col-start-3",
-  raised: "col-span-2 xl:col-start-5",
-  interactive: "col-span-2 xl:col-start-8",
-  signal: "col-span-2 xl:col-start-11",
+  sunk: "col-span-1",
+  base: "col-span-1",
+  raised: "col-span-2",
+  interactive: "col-span-2",
+  signal: "col-span-2",
 };
 
 /**
@@ -701,7 +697,8 @@ function SwatchGroup({
 }
 
 /**
- * A swatch's role over its token, the token in 10px mono on one line, never
+ * A swatch's role over its token, the token in 12px mono on a 16px line,
+ * the role's size, on one line, never
  * broken at a hyphen into a word that names no token. On a phone the role
  * and its token share one line, the token dropping under the role only
  * where a column is too narrow for both.
@@ -710,7 +707,7 @@ function SwatchLabel({ role, token }: { role: string; token: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-1.5">
       <span className="truncate text-xs font-medium">{role}</span>
-      <code className="font-mono text-[0.625rem] whitespace-nowrap text-muted-foreground">
+      <code className="font-mono text-xs/4 whitespace-nowrap text-muted-foreground">
         --{token}
       </code>
     </div>
