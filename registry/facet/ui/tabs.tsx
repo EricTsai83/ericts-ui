@@ -52,8 +52,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bevel-inset gap-0.5 bg-muted p-0.5 [--bevel:var(--bevel-xs)] group-data-vertical/tabs:pe-3",
+        default: "bevel-inset gap-0.5 bg-muted p-0.5 [--bevel:var(--bevel-xs)]",
         line: "gap-1 bg-transparent group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-s",
       },
     },
@@ -68,7 +67,7 @@ const tabsListVariants = cva(
 // lifted at a glance. It carries a short crimson lamp: horizontal, 24px wide
 // under the label; vertical, a 2px bar on the face's left edge just inside
 // the facet, running the face's height less 3px at each end, the label set
-// 10px clear of it, and the vertical track set in 12px at its end so every
+// 10px clear of it, and each vertical tab padded at its end to match, so every
 // label clears the right wall as in the horizontal one. The lamp reads as
 // a mark on the tile rather than a caret in the text, so the choice reads
 // as latched, apart from hover's brighter label on an accent tint (a tab's
@@ -141,7 +140,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase transition-colors duration-200 ease-out outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-vertical/tabs:group-data-[variant=default]/tabs-list:pl-[calc(var(--bevel-sm)+0.75rem)] hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground motion-reduce:transition-none dark:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase transition-colors duration-200 ease-out outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-vertical/tabs:group-data-[variant=default]/tabs-list:pr-[calc(var(--bevel-sm)+0.75rem)] group-data-vertical/tabs:group-data-[variant=default]/tabs-list:pl-[calc(var(--bevel-sm)+0.75rem)] hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground motion-reduce:transition-none dark:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
