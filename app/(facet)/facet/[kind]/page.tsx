@@ -242,12 +242,16 @@ function stripStylePrefix(title: string) {
 }
 
 /**
- * Every cell has one anatomy: the name and two lines of description, held
- * open so the stages across a row start level, over a stage on the same
+ * Every cell has one anatomy: the name and its description over a stage
+ * on the same
  * faint grid the item's own page draws its demo on, the demo centered 32px
  * in from its edges. The name, at 20px, is the strongest type in the cell
  * and the first thing in it, so a scan down the page reads names, and finds
- * one, before it reads demos; caption and stage share the stage's 32px
+ * one, before it reads demos. Two cells side by side share a caption row
+ * and a stage row (a subgrid over the list's rows), so their captions are
+ * as tall as the taller one and their stages start level with no space
+ * held for a second line neither has; a cell alone in its row, on one
+ * column, sizes to its own caption. Caption and stage share the stage's 32px
  * inset. A stage is at least one height for controls; a popup frozen
  * open sets its own, 32px above it and 32px below, the stage's one inset,
  * and the frozen dialog, which fills its stage, a fixed taller one. Each stage stretches to its row, so
@@ -286,7 +290,9 @@ function FacetItemCell({
     <Cell
       className={cn(
         "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 has-[[data-cell-link]:hover]:duration-0 motion-reduce:transition-none",
-        wide && "md:col-span-2 md:grid md:grid-cols-[3fr_2fr]",
+        wide
+          ? "md:col-span-2 md:grid md:grid-cols-[3fr_2fr]"
+          : "md:row-span-2 md:grid md:grid-rows-subgrid",
       )}
     >
       <div
@@ -318,10 +324,7 @@ function FacetItemCell({
         </div>
         {description ? (
           <p
-            className={cn(
-              facetType.caption,
-              "min-h-[2lh] max-w-[52ch] text-foreground/75",
-            )}
+            className={cn(facetType.caption, "max-w-[52ch] text-foreground/75")}
           >
             {description}
           </p>
