@@ -76,25 +76,24 @@ export default function PopoverSpecimens() {
         title="States"
         description="Open, the trigger stays pressed and the tile grows from it, 6px below."
       >
-        {/* Both states in the popup's 288px frame, the trigger at its end,
-            so the closed and the pressed trigger stand in the same place. */}
+        {/* Each part starts under its caption, as on every plate: the
+            closed trigger at its column's start, the open popup's start
+            under its caption with the pressed trigger at the popup's end. */}
         <Specimen captionTop label="closed">
-          <div className="flex w-72 justify-end">
-            <Popover>
-              <PopoverTrigger render={<Button variant="outline" />}>
-                <TriggerLabel />
-              </PopoverTrigger>
-              <PopoverContent align="end">
-                <PopoverHeader>
-                  <PopoverTitle>Share “Night drive”</PopoverTitle>
-                  <PopoverDescription>
-                    Anyone with the link can listen.
-                  </PopoverDescription>
-                </PopoverHeader>
-                <LinkField />
-              </PopoverContent>
-            </Popover>
-          </div>
+          <Popover>
+            <PopoverTrigger render={<Button variant="outline" />}>
+              <TriggerLabel />
+            </PopoverTrigger>
+            <PopoverContent align="start">
+              <PopoverHeader>
+                <PopoverTitle>Share “Night drive”</PopoverTitle>
+                <PopoverDescription>
+                  Anyone with the link can listen.
+                </PopoverDescription>
+              </PopoverHeader>
+              <LinkField />
+            </PopoverContent>
+          </Popover>
         </Specimen>
         <Specimen captionTop label="open" forced>
           <OpenPopover align="end" />
