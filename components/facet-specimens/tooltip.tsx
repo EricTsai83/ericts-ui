@@ -53,45 +53,31 @@ const sides = ["top", "right", "bottom", "left"] as const;
 
 /**
  * A frozen tooltip on one side of its trigger, 6px off it (`sideOffset`).
- * Every side gets the same 112px-tall, three-by-three box with its trigger
- * in the middle cell, so the four triggers stand on one floor and at the
- * same x in their columns, and the tooltip grows out on whichever side it
- * opens: the left column always holds the tooltip's width, unseen unless
- * it opens there, so a trigger never shifts to make room. Above and below,
- * the tooltip is centred on its trigger, as it opens, overflowing its
- * zero-width cell rather than widening the trigger's column. The captions
- * stay on the column line under the box.
+ * The part is the trigger alone, its left edge on the column line with its
+ * caption, in a 112px-tall box that holds the room above and below it, so
+ * the four triggers stand on one floor. The tooltip hangs off the trigger
+ * where it opens, out of the flow: above and below, centred on it; to the
+ * right, over the column's open stage; to the left, overhanging into the
+ * gutter before the column, which the plate's order keeps clear (see
+ * `TooltipSpecimens`).
  */
 function SideSpecimen({ side }: { side: (typeof sides)[number] }) {
-  const tooltip = <Surface className="whitespace-nowrap">Save take</Surface>;
-  const across = "col-start-2 flex w-0 justify-center justify-self-center";
-
   return (
-    <div className="grid h-28 w-fit grid-cols-[auto_auto_auto] grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1.5">
-      {side === "top" ? (
-        <div className={cn(across, "row-start-1 self-end pb-1.5")}>
-          {tooltip}
-        </div>
-      ) : null}
-      <div
-        className={cn(
-          "col-start-1 row-start-2",
-          side !== "left" && "invisible",
-        )}
-      >
-        {tooltip}
-      </div>
-      <div className="col-start-2 row-start-2 flex">
+    <div className="flex h-28 w-fit items-center">
+      <div className="relative flex">
         <HoveredTrigger />
+        <Surface
+          className={cn(
+            "absolute whitespace-nowrap",
+            side === "top" && "bottom-full left-1/2 mb-1.5 -translate-x-1/2",
+            side === "bottom" && "top-full left-1/2 mt-1.5 -translate-x-1/2",
+            side === "right" && "top-1/2 left-full ms-1.5 -translate-y-1/2",
+            side === "left" && "top-1/2 right-full me-1.5 -translate-y-1/2",
+          )}
+        >
+          Save take
+        </Surface>
       </div>
-      {side === "right" ? (
-        <div className="col-start-3 row-start-2">{tooltip}</div>
-      ) : null}
-      {side === "bottom" ? (
-        <div className={cn(across, "row-start-3 self-start pt-1.5")}>
-          {tooltip}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -138,7 +124,13 @@ export default function TooltipSpecimens() {
       <SpecimenRow
         title="Sides"
         description="It opens on top by default and eases in from the side it opens on."
-        className="grid sm:grid-cols-2 xl:grid-cols-4 [&>figure]:max-w-none"
+        // Two columns up to the widest plate, never one: "left" then always
+        // follows another column, its tooltip overhanging that column's
+        // open stage rather than the plate's edge, as it would where it
+        // stood first on a phone. Top and bottom overhang their trigger by
+        // 21px, less than the plate's padding; a phone's 24px padding takes
+        // 40px at the start, so they keep clear of its edge there too.
+        className="grid grid-cols-2 max-sm:ps-10 xl:grid-cols-4 [&>figure]:max-w-none"
       >
         {sides.map((side) => (
           <Specimen key={side} label={side} forced>
