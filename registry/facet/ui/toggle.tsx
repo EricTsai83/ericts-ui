@@ -4,12 +4,14 @@
  * The shadcn Toggle on Facet. The outline variant is a card-faced keycap on
  * four facets. Held down, it goes back into the page the way a Button's
  * press does: its face and facets a little smaller about its center, the
- * label in place, its shadow gone, its colors kept. Turned on, it locks into the panel: it sinks into a well with the
- * well's `--muted` floor (in dark, a floor a step below the page: the muted
- * floor and the page both sat too close to the card face to read at a
- * glance; the theme's `bevel-inset` over its `bevel`), its
- * facets turned over and its upper lip casting into it, so raised reads as
- * off and sunk as on with no color to learn. The flat variant has no
+ * label in place, its shadow gone, its colors kept. Turned on, it locks
+ * into the panel: it sinks into a well (the theme's `bevel-inset` over its
+ * `bevel`) on the theme's `--bevel-latch-floor`, a step under the muted
+ * well in light and below the page in dark, its facets turned over, its
+ * upper lip casting into it and its lower lip lit by `--bevel-latch-top`
+ * and `--bevel-latch-left`, brighter than a raised key's facets so the
+ * well reads on a 2px key too. Raised reads as off and sunk as on, with no
+ * color to learn. The flat variant has no
  * facets, so it lights toward `--accent` on hover and fills with it while
  * on. A raised tile has no hover color: its facets already say it can be
  * pressed. The label is set like a Button's, in caps with a little
@@ -41,7 +43,7 @@ const toggleVariants = cva(
         default:
           "bg-transparent text-foreground hover:bg-accent/50 active:bg-accent disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-accent",
         outline:
-          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:bevel-inset data-pressed:bg-muted dark:data-pressed:bg-[color-mix(in_oklab,var(--background)_78%,black)]",
+          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:bevel-inset data-pressed:bg-(--bevel-latch-floor) data-pressed:not-data-releasing:[--bevel-left:var(--bevel-latch-left)] data-pressed:not-data-releasing:[--bevel-top:var(--bevel-latch-top)]",
       },
       size: {
         default:

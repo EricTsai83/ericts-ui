@@ -1966,6 +1966,9 @@
           "bevel-popup-cast": "oklch(0.2 0.02 268 / 0.04)",
           "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
           "bevel-well-lit": "100%",
+          "bevel-latch-top": "oklch(1 0 0 / 0.38)",
+          "bevel-latch-left": "oklch(1 0 0 / 0.16)",
+          "bevel-latch-floor": "oklch(0.895 0.007 90)",
           "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
           "bevel-ledge-destructive": "oklch(0.46 0.16 38)"
         },
@@ -2026,6 +2029,9 @@
           "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
           "bevel-cast": "oklch(0 0 0 / 0.85)",
           "bevel-well-lit": "100%",
+          "bevel-latch-top": "oklch(1 0 0 / 0.48)",
+          "bevel-latch-left": "oklch(1 0 0 / 0.22)",
+          "bevel-latch-floor": "color-mix(in oklab, var(--background) 78%, black)",
           "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
           "bevel-ledge-destructive": "oklch(0.46 0.16 38)"
         }

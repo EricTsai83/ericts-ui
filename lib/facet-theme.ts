@@ -42,11 +42,14 @@ import {
  * on the key. A trigger whose menu is open holds the press.
  *
  * A control that stays on (a pressed toggle) is not held down but locked
- * into the panel: it sinks into a well (`bevel-inset` on the `bevel` tile,
- * with the well's `--muted` floor in light and one below the page in dark),
- * its facets turned over and its upper
- * lip casting into it. Raised says it can be pressed, sunk says it is on,
- * with no color to learn.
+ * into the panel: it sinks into a well (`bevel-inset` on the `bevel` tile),
+ * its facets turned over and its upper lip casting into it. Raised says it
+ * can be pressed, sunk says it is on, with no color to learn. Its floor is
+ * `--bevel-latch-floor`, a step under the muted well in light and below the
+ * page in dark, and its lit lower lip takes `--bevel-latch-top` and
+ * `--bevel-latch-left` in place of the facet tints: on a 2 or 3px dark
+ * key the plain tints left "on" reading as a darker key rather than a sunk
+ * one, and in light the muted floor sat too close to the cream around it.
  *
  * Seen from above a tile shows no side, so the ledge, an opaque side `--bevel-depth` tall under the lower
  * facet, is 0px; on the crimson tile it read as a second dark band under
@@ -169,6 +172,9 @@ const dark = {
   "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
   "bevel-cast": "oklch(0 0 0 / 0.85)",
   "bevel-well-lit": "100%",
+  "bevel-latch-top": "oklch(1 0 0 / 0.48)",
+  "bevel-latch-left": "oklch(1 0 0 / 0.22)",
+  "bevel-latch-floor": "color-mix(in oklab, var(--background) 78%, black)",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
 } satisfies FacetThemeTokens;
@@ -230,6 +236,9 @@ const light = {
   "bevel-popup-cast": "oklch(0.2 0.02 268 / 0.04)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
+  "bevel-latch-top": "oklch(1 0 0 / 0.38)",
+  "bevel-latch-left": "oklch(1 0 0 / 0.16)",
+  "bevel-latch-floor": "oklch(0.895 0.007 90)",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
 } satisfies FacetThemeTokens;
