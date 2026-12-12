@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { FileCode } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -49,8 +49,36 @@ export const facetCodeWell = {
  * along to clear it; `copyLabel` is then what the key copies, for its name.
  * In a well under 448px the keys keep the lip's first line and the label
  * takes a line of its own under them, whole, since a path cut to its first
- * letters names no file.
+ * letters names no file. `lineNumbers` sets each line's number in a gutter
+ * before it (hidden while wrapped, where a number would break the hanging
+ * indent), and a capped well given a `preview` shows that part of the file
+ * until it is expanded, numbered from its `startLine`, so a source file
+ * folded to its first import says where in the file it starts; Copy always
+ * copies the whole source.
  */
+const lineNumberClassName =
+  "[counter-reset:line_var(--line-start,0)] [&_.line]:[counter-increment:line] [&_.line]:before:me-[2ch] [&_.line]:before:inline-block [&_.line]:before:w-[3ch] [&_.line]:before:text-end [&_.line]:before:text-muted-foreground/60 [&_.line]:before:content-[counter(line)] in-data-wrapped:[&_.line]:before:hidden";
+
+function Numbered({
+  enabled,
+  startLine = 1,
+  children,
+}: {
+  enabled: boolean;
+  startLine?: number;
+  children: ReactNode;
+}) {
+  if (!enabled) return children;
+  return (
+    <div
+      className={lineNumberClassName}
+      style={{ "--line-start": startLine - 1 } as CSSProperties}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function FacetCodePanel({
   label,
   icon,
@@ -60,6 +88,8 @@ export function FacetCodePanel({
   copyTitle = "Copy code",
   copyText,
   maxHeightClassName,
+  preview,
+  lineNumbers = false,
   className,
 }: {
   label: ReactNode;
@@ -72,6 +102,10 @@ export function FacetCodePanel({
   /** Words on the copy key, in place of a bare icon. */
   copyText?: string;
   maxHeightClassName?: string;
+  /** What a capped well shows until expanded, and its first line's number. */
+  preview?: { highlighted: ReactNode; startLine: number };
+  /** Numbers the lines in a gutter. */
+  lineNumbers?: boolean;
   className?: string;
 }) {
   return (
@@ -106,12 +140,21 @@ export function FacetCodePanel({
           <FacetCappedCode
             lineCount={source.trimEnd().split("\n").length}
             maxHeightClassName={maxHeightClassName}
+            folded={
+              preview ? (
+                <Numbered enabled={lineNumbers} startLine={preview.startLine}>
+                  {preview.highlighted}
+                </Numbered>
+              ) : undefined
+            }
           >
-            {highlighted ?? (
-              <pre className={facetCodeWell.body}>
-                <code>{source}</code>
-              </pre>
-            )}
+            <Numbered enabled={lineNumbers}>
+              {highlighted ?? (
+                <pre className={facetCodeWell.body}>
+                  <code>{source}</code>
+                </pre>
+              )}
+            </Numbered>
           </FacetCappedCode>
         ) : highlighted ? (
           <div

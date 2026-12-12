@@ -126,13 +126,30 @@ export async function RegistryItemPage({
           codeModel.variants.map(async (variant) => ({
             ...variant,
             files: await Promise.all(
-              variant.files.map(async (file) => ({
-                ...file,
-                facetHighlighted: await highlightFacetCode(
-                  file.source.trimEnd(),
-                  file.language === "css" ? "css" : "tsx",
-                ),
-              })),
+              variant.files.map(async (file) => {
+                const lang = file.language === "css" ? "css" : "tsx";
+                const source = file.source.trimEnd();
+                // Folded, the well starts at the first import, so a file
+                // that opens on a long note shows its code rather than
+                // prose; the note is in the full file a click away.
+                const lines = source.split("\n");
+                const start = lines.findIndex((line) => /^import\s/.test(line));
+
+                return {
+                  ...file,
+                  facetHighlighted: await highlightFacetCode(source, lang),
+                  facetPreview:
+                    start > 0
+                      ? {
+                          highlighted: await highlightFacetCode(
+                            lines.slice(start).join("\n"),
+                            lang,
+                          ),
+                          startLine: start + 1,
+                        }
+                      : undefined,
+                };
+              }),
             ),
           })),
         )

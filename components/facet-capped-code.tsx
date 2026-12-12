@@ -12,15 +12,18 @@ import { Button as FacetButton } from "@/registry/facet/ui/button";
  * holds a "Show all N lines" button, so the cut reads as more to come rather
  * than a clipped file and the button never sits on the code it hides.
  * Expanded, the cap and the fade go and the button's label turns over; the
- * well scrolls sideways either way.
+ * well scrolls sideways either way. `folded`, when given, is what the capped
+ * well shows in place of `children`, such as the file from its first import.
  */
 export function FacetCappedCode({
   lineCount,
   maxHeightClassName,
+  folded,
   children,
 }: {
   lineCount: number;
   maxHeightClassName: string;
+  folded?: ReactNode;
   children: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -37,7 +40,7 @@ export function FacetCappedCode({
             !expanded && maxHeightClassName,
           )}
         >
-          {children}
+          {expanded ? children : (folded ?? children)}
         </div>
         {expanded ? null : (
           <div

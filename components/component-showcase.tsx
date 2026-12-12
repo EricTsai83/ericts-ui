@@ -57,12 +57,18 @@ export type ComponentCodeFile = {
   highlighted?: ReactNode;
   /** Tokenized for a Facet code well, on a Facet page. */
   facetHighlighted?: ReactNode;
+  /**
+   * A Facet well's folded view of the file: from its first import, past the
+   * notes that open it, tokenized the same way; `startLine` is that line's
+   * number in the file.
+   */
+  facetPreview?: { highlighted: ReactNode; startLine: number };
 };
 
 /** A file the manual install has the reader create: where, and what to paste. */
 type ManualSourceFile = Pick<
   ComponentCodeFile,
-  "name" | "source" | "facetHighlighted"
+  "name" | "source" | "facetHighlighted" | "facetPreview"
 >;
 
 export type ComponentCodeVariant = {
@@ -1500,6 +1506,8 @@ function SourceTargetList({
               label={path}
               source={file.source.trimEnd()}
               highlighted={file.facetHighlighted}
+              preview={file.facetPreview}
+              lineNumbers
               maxHeightClassName="max-h-48"
               copyText="Copy source"
               copyLabel={file.name}
