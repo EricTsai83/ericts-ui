@@ -227,7 +227,7 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
         {part.props.map((prop) => (
           <div key={prop.name} className="flex flex-col gap-1 px-4 py-2.5">
             <dt className="flex flex-wrap items-baseline gap-x-3 font-mono text-[0.8125rem]/5 text-muted-foreground">
-              <code className="text-sm font-medium text-foreground">
+              <code className="text-sm font-semibold text-foreground">
                 {prop.name}
               </code>
               {/* The type's column: as wide as the line leaves it, never
