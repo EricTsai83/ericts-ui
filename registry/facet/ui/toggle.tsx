@@ -8,7 +8,8 @@
  * into the panel: it sinks into a well (the theme's `bevel-inset` over its
  * `bevel`) on the theme's `--bevel-latch-floor`, a step under the muted
  * well in light and below the page in dark, its facets turned over, its
- * upper lip casting `--bevel-latch-cast` into it and its lower lip lit by
+ * upper lip casting `--bevel-latch-cast` into it, its shaded walls cut in
+ * `--bevel-latch-bottom` and `--bevel-latch-right` and its lower lip lit by
  * `--bevel-latch-top`
  * and `--bevel-latch-left`, brighter than a raised key's facets so the
  * well reads on a 2px key too. Raised reads as off and sunk as on, with no
@@ -45,7 +46,7 @@ const toggleVariants = cva(
         default:
           "bg-transparent text-foreground hover:bg-(--bevel-flat-hover) active:bg-(--bevel-flat-on) disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-(--bevel-flat-on)",
         outline:
-          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:bevel-inset data-pressed:bg-(--bevel-latch-floor) data-pressed:[--bevel-cast:var(--bevel-latch-cast)] data-pressed:not-data-releasing:[--bevel-left:var(--bevel-latch-left)] data-pressed:not-data-releasing:[--bevel-top:var(--bevel-latch-top)]",
+          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:bevel-inset data-pressed:bg-(--bevel-latch-floor) data-pressed:[--bevel-cast:var(--bevel-latch-cast)] data-pressed:not-data-releasing:[--bevel-bottom:var(--bevel-latch-bottom)] data-pressed:not-data-releasing:[--bevel-left:var(--bevel-latch-left)] data-pressed:not-data-releasing:[--bevel-right:var(--bevel-latch-right)] data-pressed:not-data-releasing:[--bevel-top:var(--bevel-latch-top)]",
       },
       size: {
         default:

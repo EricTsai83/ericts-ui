@@ -54,7 +54,13 @@ import {
  * itself, in light the ink at 22% over a floor 0.12 under the cream, where
  * the well's own 14% cast and a floor a step under the well read as flat.
  * The light floor is 0.80, 0.10 under a disabled key's 0.90 face, so a
- * key that is on reads locked down rather than powered off.
+ * key that is on reads locked down rather than powered off. Its walls are
+ * opaque in light, cut a step either side of that floor: the shaded top
+ * and left walls take `--bevel-latch-bottom` and `--bevel-latch-right`,
+ * 0.70, 0.10 under it, and the lit lower and right lip the card's own 0.955
+ * face, so both cut edges read where the ink and white tints left the
+ * walls a grey or two off the floor. In dark those two take the raised
+ * shade tints, as before.
  *
  * Seen from above a tile shows no side, so the ledge, an opaque side `--bevel-depth` tall under the lower
  * facet, is 0px; on the crimson tile it read as a second dark band under
@@ -250,6 +256,8 @@ const dark = {
   "bevel-well-lit": "100%",
   "bevel-latch-top": "oklch(1 0 0 / 0.48)",
   "bevel-latch-left": "oklch(1 0 0 / 0.22)",
+  "bevel-latch-bottom": "oklch(0 0 0 / 0.6)",
+  "bevel-latch-right": "oklch(0 0 0 / 0.48)",
   "bevel-latch-floor": "color-mix(in oklab, var(--background) 78%, black)",
   "bevel-latch-cast": "oklch(0 0 0 / 0.85)",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
@@ -328,8 +336,10 @@ const light = {
   "bevel-popup-bottom": "oklch(0.2 0.02 268 / 0.42)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
-  "bevel-latch-top": "oklch(1 0 0 / 0.38)",
-  "bevel-latch-left": "oklch(1 0 0 / 0.16)",
+  "bevel-latch-top": "oklch(0.955 0.005 90)",
+  "bevel-latch-left": "oklch(0.955 0.005 90)",
+  "bevel-latch-bottom": "oklch(0.7 0.008 90)",
+  "bevel-latch-right": "oklch(0.7 0.008 90)",
   "bevel-latch-floor": "oklch(0.8 0.008 90)",
   "bevel-latch-cast": "oklch(0.2 0.012 268 / 0.22)",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",

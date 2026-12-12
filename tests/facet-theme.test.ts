@@ -364,6 +364,33 @@ describe("Facet theme", () => {
     ).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("cuts a latched key's walls a clear step either side of its floor in light", () => {
+    // Both cut edges of an outline Toggle that is on must read: the shaded
+    // top and left walls under the floor, the lit lip at the card's face.
+    const { light } = facetTheme;
+    const floor = parseOklch(light["bevel-latch-floor"])[0];
+    const card = parseOklch(light.card)[0];
+
+    for (const wall of ["bevel-latch-bottom", "bevel-latch-right"] as const) {
+      const shade = parseOklch(light[wall])[0];
+      expect(floor - shade, wall).toBeGreaterThanOrEqual(0.09);
+      expect(floor - shade, wall).toBeLessThanOrEqual(0.11);
+    }
+    for (const lip of ["bevel-latch-top", "bevel-latch-left"] as const) {
+      expect(parseOklch(light[lip])[0], lip).toBeCloseTo(card, 2);
+      expect(parseOklch(light[lip])[0] - floor, lip).toBeGreaterThanOrEqual(
+        0.14,
+      );
+    }
+  });
+
+  it("keeps a latched key's walls on the raised shade tints in dark", () => {
+    const { dark } = facetTheme;
+
+    expect(dark["bevel-latch-bottom"]).toBe(dark["bevel-bottom"]);
+    expect(dark["bevel-latch-right"]).toBe(dark["bevel-right"]);
+  });
+
   it("lights a flat key under the pointer clearly short of its on fill in light", () => {
     // Hovering an off default Toggle must not read as turning it on.
     const { light } = facetTheme;
