@@ -10,17 +10,17 @@ import { FacetCodePanel } from "@/components/facet-code-panel";
 /**
  * A section of a Facet component page under the demo, titled like
  * Installation at 24px, a step over the 18px specimen rows between them, so
- * the page's major sections stand out from its comparisons.
+ * the page's major sections stand out from its comparisons. The heading
+ * goes straight to its content: a line that was the same on every page was
+ * read once and skipped after.
  */
 function FacetDocSection({
   id,
   title,
-  description,
   children,
 }: {
   id: string;
   title: string;
-  description: ReactNode;
   children: ReactNode;
 }) {
   const headingId = `${id}-heading`;
@@ -31,14 +31,9 @@ function FacetDocSection({
       aria-labelledby={headingId}
       className="flex min-w-0 scroll-mt-14 flex-col gap-5"
     >
-      <div className="flex max-w-3xl flex-col gap-2">
-        <h2 id={headingId} className="text-2xl font-semibold tracking-tight">
-          {title}
-        </h2>
-        <p className={cn(facetType.body, "max-w-[68ch] text-muted-foreground")}>
-          {description}
-        </p>
-      </div>
+      <h2 id={headingId} className="text-2xl font-semibold tracking-tight">
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -63,11 +58,7 @@ export async function FacetUsage({ doc }: { doc: FacetDoc }) {
   const highlighted = await highlightFacetCode(source, "tsx");
 
   return (
-    <FacetDocSection
-      id="usage"
-      title="Usage"
-      description="It imports from the path shadcn's file already has, so code written for shadcn's component reads the same."
-    >
+    <FacetDocSection id="usage" title="Usage">
       <FacetCodePanel
         label={getUsageFileName(source)}
         source={source}
@@ -207,11 +198,7 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
  */
 export function FacetApiReference({ doc }: { doc: FacetDoc }) {
   return (
-    <FacetDocSection
-      id="api"
-      title="API"
-      description="The props this file adds or gives a default. Every part also takes the props of the Base UI primitive it wraps."
-    >
+    <FacetDocSection id="api" title="API">
       <div className="grid min-w-0 gap-4">
         {doc.api.map((part) => (
           <FacetApiTable key={part.part} part={part} />
