@@ -17,6 +17,8 @@ const variants = [
   "link",
 ] as const;
 
+const iconSizes = ["icon-xs", "icon-sm", "icon", "icon-lg"] as const;
+
 export default function ButtonSpecimens() {
   return (
     <SpecimenSheet>
@@ -61,10 +63,21 @@ export default function ButtonSpecimens() {
             Export
           </Button>
         </Specimen>
-        <Specimen label="icon">
-          <Button size="icon" variant="outline" aria-label="Add">
-            <Plus aria-hidden="true" />
-          </Button>
+        {/* The four square keys share one column and one floor, so the
+            plate keeps a column per specimen and the API's icon sizes all
+            show beside the labelled ones. The caption drops the captions'
+            0.01em tracking (2px over its 18 letters), the margin it needs
+            to fit a phone's half-plate column, 142px, on one line. */}
+        <Specimen
+          label={<span className="tracking-normal">icon · xs sm md lg</span>}
+        >
+          <div className="flex items-end gap-1.5">
+            {iconSizes.map((size) => (
+              <Button key={size} size={size} variant="outline" aria-label="Add">
+                <Plus aria-hidden="true" />
+              </Button>
+            ))}
+          </div>
         </Specimen>
         <Specimen label="with icons">
           <Button variant="outline">
