@@ -16,10 +16,12 @@ const siteHeaderHeight = 56;
  * page's four parts and the sheet reads as one of them.
  *
  * The row is the foot of the header band, and it sticks under the site
- * header as a 40px strip once the page scrolls to it, always one line so
- * the sections' scroll margins clear it: 16px apart on a phone, where the
- * four fit at 390px, and scrolling sideways if a narrower screen cannot, so the way to the
- * other sections stays in view down a long page. The band's rule runs
+ * header once the page scrolls to it, so the way to the other sections
+ * stays in view down a long page: from sm up one 40px line, scrolling
+ * sideways if it must; below sm a 2×2 grid read in page order (usage,
+ * specimens / api, installation), each link a 44px tap target and the rows
+ * 8px apart. Its measured height (`--facet-strip`) sets the sections'
+ * scroll margins however it stands. The band's rule runs
  * under it, so stuck it still ends on the rule the band always had. The
  * section being read is marked: the last one whose top has passed the
  * strip, found with an IntersectionObserver rather than a scroll handler.
@@ -109,8 +111,8 @@ export function FacetPageLinks({
       label="On this page"
       links={links}
       current={current}
-      listClassName="gap-x-5 gap-y-2 sm:no-scrollbar sm:flex-nowrap sm:gap-x-6 sm:overflow-x-auto sm:whitespace-nowrap"
-      linkClassName="min-h-10 max-sm:gap-1"
+      listClassName="max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:gap-x-5 max-sm:gap-y-2 sm:no-scrollbar sm:flex-nowrap sm:gap-x-6 sm:overflow-x-auto sm:whitespace-nowrap"
+      linkClassName="min-h-10 max-sm:min-h-11 max-sm:gap-1"
       className={cn(
         "sticky top-14 z-30 flex min-h-10 items-center border-b bg-background",
         framedGutterClassName,
