@@ -228,7 +228,7 @@ function SelectSeparator({
     <SelectPrimitive.Separator
       data-slot="select-separator"
       className={cn(
-        "pointer-events-none mx-[calc(var(--bevel,0px)-0.25rem)] my-1 h-0.5 bevel-groove",
+        "pointer-events-none mx-[calc(var(--bevel,0px)+0.125rem)] my-1 h-0.5 bevel-groove [--bevel-groove-lip:60%]",
         className,
       )}
       {...props}

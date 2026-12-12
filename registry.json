@@ -2126,7 +2126,7 @@
           "box-shadow": "inset 0 var(--bevel, 0px) 0 var(--bevel-bottom, transparent), inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent), inset 0 -1px 0 var(--bevel-top, transparent), inset 0 var(--bevel, 0px) var(--bevel, 0px) color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent)"
         },
         "@utility bevel-groove": {
-          "box-shadow": "inset 0 1px 0 var(--bevel-bottom, var(--border)), inset 0 -1px 0 var(--bevel-top, transparent)"
+          "box-shadow": "inset 0 1px 0 var(--bevel-bottom, var(--border)), inset 0 -1px 0 color-mix(in oklab, var(--bevel-top, transparent) var(--bevel-groove-lip, 100%), transparent)"
         },
         "@utility bevel-groove-y": {
           "box-shadow": "inset 1px 0 0 var(--bevel-bottom, var(--border)), inset -1px 0 0 var(--bevel-left, transparent)"

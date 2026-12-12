@@ -62,7 +62,7 @@ const choiceItem =
 const choiceIndicator =
   "pointer-events-none absolute right-2 flex items-center justify-center";
 const separator =
-  "pointer-events-none mx-[calc(var(--bevel,0px)-0.25rem)] my-1 h-0.5 bevel-groove";
+  "pointer-events-none mx-[calc(var(--bevel,0px)+0.125rem)] my-1 h-0.5 bevel-groove [--bevel-groove-lip:60%]";
 const shortcut =
   "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground";
 

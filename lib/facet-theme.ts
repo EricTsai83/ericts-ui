@@ -485,11 +485,12 @@ export const bevelUtilities = {
   // Grooves cut into a surface: a shaded wall over a lit one. A rule across
   // (`bevel-groove`) or down (`bevel-groove-y`), and the groove along the top
   // of a sunk tray (`bevel-tray`). Without the tokens a groove is a 1px
-  // `--border` line.
+  // `--border` line. `--bevel-groove-lip` dims a rule's lit wall, so a rule
+  // between a popup's groups (60%) reads as a parting rather than a frame.
   "@utility bevel-groove": {
     "box-shadow": [
       "inset 0 1px 0 var(--bevel-bottom, var(--border))",
-      "inset 0 -1px 0 var(--bevel-top, transparent)",
+      "inset 0 -1px 0 color-mix(in oklab, var(--bevel-top, transparent) var(--bevel-groove-lip, 100%), transparent)",
     ].join(", "),
   },
   "@utility bevel-groove-y": {
