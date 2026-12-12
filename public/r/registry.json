@@ -2129,7 +2129,7 @@
           "box-shadow": "inset 0 1px 0 var(--bevel-bottom, var(--border)), inset 0 2px 0 var(--bevel-top, transparent)"
         },
         "@utility bevel-text": {
-          "text-shadow": "-1px -1px 0 var(--bevel-top, transparent), 1px 1px 0 var(--bevel-bottom, transparent), 0 2px 0 var(--bevel-ledge, transparent), 0 3px 0 color-mix(in oklab, var(--bevel-ledge, transparent) 50%, transparent), 0 3px 4px color-mix(in oklab, var(--bevel-cast, transparent) 60%, transparent)"
+          "text-shadow": "-1px -1px 0 var(--bevel-top, transparent), 1px 1px 0 var(--bevel-bottom, transparent), 0 2px 0 var(--bevel-ledge, transparent), 0 3px 4px color-mix(in oklab, var(--bevel-cast, transparent) 60%, transparent)"
         }
       }
     },

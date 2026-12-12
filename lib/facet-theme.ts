@@ -488,7 +488,9 @@ export const bevelUtilities = {
     ].join(", "),
   },
   // Type raised off the page under the same light: a lit upper-left edge, a
-  // shaded lower-right one, and a two-pixel ledge with a soft cast below.
+  // shaded lower-right one, and one hard two-pixel ledge with a soft cast
+  // below. A second, half-strength step under the ledge read as a misprinted
+  // double shadow.
   // Meant for display sizes. The ledge is read where the class sits, so a
   // word in the action color sets
   // `[--bevel-ledge:var(--bevel-ledge-primary)]` beside its own `bevel-text`.
@@ -497,7 +499,6 @@ export const bevelUtilities = {
       "-1px -1px 0 var(--bevel-top, transparent)",
       "1px 1px 0 var(--bevel-bottom, transparent)",
       "0 2px 0 var(--bevel-ledge, transparent)",
-      "0 3px 0 color-mix(in oklab, var(--bevel-ledge, transparent) 50%, transparent)",
       "0 3px 4px color-mix(in oklab, var(--bevel-cast, transparent) 60%, transparent)",
     ].join(", "),
   },
