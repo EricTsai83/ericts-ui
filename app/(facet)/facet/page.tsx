@@ -587,9 +587,14 @@ function BevelAnatomy() {
   // sits on the cells' shared floor by what it draws rather than by empty
   // space under it. The tile is 96 square, centered across the block, so its
   // edges fall at x 96 and 192 and y 24 and 120, its facets 14px inside them.
+  // In dark a raised tile's shadow vanished into the graphite page, leaving
+  // the `shadow` leader pointing at nothing, so there the tile stands as an
+  // anchored popup does, on the hard 2px `--bevel-popup-edge` and the short
+  // `--bevel-popup-cast`, and the leader runs 8px under the tile to end on
+  // that edge.
   return (
     <div className="relative h-[7.9375rem] w-72" aria-hidden="true">
-      <div className="bevel absolute top-6 left-24 size-24 bg-card [--bevel:14px]" />
+      <div className="bevel absolute top-6 left-24 size-24 bg-card [--bevel:14px] dark:before:shadow-[0_2px_0_0_var(--bevel-popup-edge),0_1px_1px_0_var(--bevel-crease),0_1px_3px_0_var(--bevel-near),0_2px_6px_0_var(--bevel-near),0_6px_14px_-4px_var(--bevel-popup-cast)]!" />
       <span className={cn(label, "top-1 left-0 flex items-center gap-1")}>
         light
         <ArrowDownRight className="size-3" />
@@ -608,7 +613,10 @@ function BevelAnatomy() {
       />
       <span className={cn(label, "top-[7.25rem] left-0")}>shadow</span>
       <span
-        className={cn(fromLeft, "top-[7.56rem] left-[3.1rem] w-[2.9rem]")}
+        className={cn(
+          fromLeft,
+          "top-[7.56rem] left-[3.1rem] w-[2.9rem] dark:w-[3.4rem]",
+        )}
       />
     </div>
   );
