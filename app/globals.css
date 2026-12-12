@@ -35,7 +35,9 @@
  * `[--bevel:var(--bevel-xs)]` on a 20px chip. A raised part that names its
  * face in --bevel-face (a key) or --bevel-panel-face (a card or an overlay)
  * takes its lit facets from that face, raised by --bevel-lift-top and
- * --bevel-lift-left, instead of the white tints.
+ * --bevel-lift-left, instead of the white tints. A panel can shade its right
+ * and bottom facets with --bevel-panel-right and --bevel-panel-bottom, a
+ * popup with --bevel-popup-right and --bevel-popup-bottom.
  *
  * `bevel` raises a control, `bevel-panel` raises a surface that is never
  * pressed (a card, a dialog), `bevel-popup` raises one anchored to a control
@@ -110,7 +112,8 @@
     border-style: solid;
     border-width: var(--bevel, 0px);
     border-color: var(--bevel-lit-top, var(--bevel-top, transparent))
-      var(--bevel-right, transparent) var(--bevel-bottom, transparent)
+      var(--bevel-panel-right, var(--bevel-right, transparent))
+      var(--bevel-panel-bottom, var(--bevel-bottom, transparent))
       var(--bevel-lit-left, var(--bevel-left, transparent));
     box-shadow:
       0 0 0 0 transparent,

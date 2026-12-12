@@ -153,14 +153,22 @@ import {
  * it in both modes. The row's shortcut follows its label: the destructive
  * at 70% at rest, full when the row is highlighted.
  *
- * An anchored popup (`bevel-popup`: a menu, a popover, a list, a toast)
- * shades its right and bottom facets with `--bevel-popup-right` and
- * `--bevel-popup-bottom`. In light they are the tile's own. In dark the
- * tile's black at 48% and 60% fell to about the page's lightness, so a
- * popup's lower-right edge vanished where it hung over the page; at 30% and
- * 43% they sit 0.03 lighter, a step over the page and still under the card,
- * and the short cast under them stays. A tooltip, inverted, unsets them for
- * its own.
+ * A panel (`bevel-panel`: a card, a dialog) shades its right and bottom
+ * facets with `--bevel-panel-right` and `--bevel-panel-bottom`, and an
+ * anchored popup (`bevel-popup`: a menu, a popover, a list, a toast) with
+ * `--bevel-popup-right` and `--bevel-popup-bottom`. In light both pairs are
+ * opaque, the bottom 0.80 and the right 0.85, the card's hue kept: the ink
+ * tints a key takes left a panel's lower and right sides one mid-grey band
+ * round its corner, an L-shaped border with no mitre, so the two shaded
+ * sides now part by 0.05 and the lower-right mitre reads, and the panel
+ * sits a step lower in relief than the keys on it (their shaded sides
+ * stay the darker tints). Its lit top facet stays 0.02 over its lit left,
+ * so the upper-left mitre reads too. In dark a panel keeps the tile's own
+ * shades. There a popup's took the tile's black at 48% and 60%, which fell
+ * to about the page's lightness, so a popup's lower-right edge vanished
+ * where it hung over the page; at 30% and 43% they sit 0.03 lighter, a step
+ * over the page and still under the card, and the short cast under them
+ * stays. A tooltip, inverted, unsets the popup pair for its own.
  *
  * A code well lies on `--bevel-code-floor`. In light it is 0.01 over the
  * muted well, so a block of code under its pale walls reads as a groove
@@ -252,6 +260,8 @@ const dark = {
   "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
   "bevel-popup-right": "oklch(0 0 0 / 0.3)",
   "bevel-popup-bottom": "oklch(0 0 0 / 0.43)",
+  "bevel-panel-right": "oklch(0 0 0 / 0.48)",
+  "bevel-panel-bottom": "oklch(0 0 0 / 0.6)",
   "bevel-cast": "oklch(0 0 0 / 0.85)",
   "bevel-well-lit": "100%",
   "bevel-latch-top": "oklch(1 0 0 / 0.48)",
@@ -334,8 +344,10 @@ const light = {
   "bevel-far": "oklch(0.2 0.02 268 / 0.02)",
   "bevel-popup-edge": "transparent",
   "bevel-popup-cast": "oklch(0.2 0.02 268 / 0.04)",
-  "bevel-popup-right": "oklch(0.2 0.02 268 / 0.2)",
-  "bevel-popup-bottom": "oklch(0.2 0.02 268 / 0.42)",
+  "bevel-popup-right": "oklch(0.85 0.008 90)",
+  "bevel-popup-bottom": "oklch(0.8 0.008 90)",
+  "bevel-panel-right": "oklch(0.85 0.008 90)",
+  "bevel-panel-bottom": "oklch(0.8 0.008 90)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
   "bevel-latch-top": "oklch(0.955 0.005 90)",
@@ -511,12 +523,15 @@ const raisedFacetColor = (side: string) =>
     ? `var(--bevel-lit-${side}, ${facetColor(side)})`
     : facetColor(side);
 
-// An anchored popup's facets: its shaded right and bottom ones its own
-// (`--bevel-popup-right`, `--bevel-popup-bottom`), falling back to the tile's.
-const popupFacetColor = (side: string) =>
+// A panel's or an anchored popup's facets: its shaded right and bottom
+// ones its own (`--bevel-panel-right` or `--bevel-popup-right`, and the
+// same for bottom), falling back to the tile's.
+const shadedOwnFacetColor = (kind: string) => (side: string) =>
   side === "right" || side === "bottom"
-    ? `var(--bevel-popup-${side}, ${facetColor(side)})`
+    ? `var(--bevel-${kind}-${side}, ${facetColor(side)})`
     : raisedFacetColor(side);
+const panelFacetColor = shadedOwnFacetColor("panel");
+const popupFacetColor = shadedOwnFacetColor("popup");
 
 // A disabled tile's facets, at a little over half their light.
 const offFacetColor = (side: string) =>
@@ -628,7 +643,7 @@ export const bevelUtilities = {
   "@utility bevel-panel": facetOverlay(
     ["top", "right", "bottom", "left"],
     panelShadow,
-    raisedFacetColor,
+    panelFacetColor,
     litFaceDeclarations("--bevel-panel-face"),
   ),
   "@utility bevel-popup": facetOverlay(
