@@ -565,7 +565,20 @@ describe("Facet theme", () => {
         const resolve = (value: string) =>
           value.replace(/^var\(--([\w-]+)\)$/, (_, name) => tokens[name]);
         const floor = resolve(tokens["bevel-code-floor"]);
-        const base = toOklab(parseOklch(tokens[color.token]));
+        // A token may itself be a mix of two tokens in oklab.
+        const mixed =
+          /^color-mix\(in oklab, var\(--([\w-]+)\) ([\d.]+)%, var\(--([\w-]+)\)\)$/.exec(
+            tokens[color.token],
+          );
+        const base: Oklab = mixed
+          ? (toOklab(parseOklch(tokens[mixed[1]])).map(
+              (channel, index) =>
+                (channel * Number(mixed[2])) / 100 +
+                (toOklab(parseOklch(tokens[mixed[3]]))[index] *
+                  (100 - Number(mixed[2]))) /
+                  100,
+            ) as Oklab)
+          : toOklab(parseOklch(tokens[color.token]));
         const share = color.percent / 100;
         // Mixed toward another token in oklab, or laid over the floor at
         // that strength when mixed toward transparent.
@@ -578,7 +591,9 @@ describe("Facet theme", () => {
                   toOklab(parseOklch(tokens[toward]))[index] * (1 - share),
               ) as Oklab,
             )
-          : composite(tokens[color.token], share, floor);
+          : share === 1
+            ? linearRgbOfLab(base)
+            : composite(tokens[color.token], share, floor);
         const minimum = role === "punctuation" ? 3 : 4.5;
 
         expect(
@@ -587,6 +602,34 @@ describe("Facet theme", () => {
       },
     );
   }
+
+  it("sets code literals apart from the crimson keywords by value in light", () => {
+    // The ember and the crimson share a red; in light they must also part
+    // by a clear step of value, the ember the darker and the browner.
+    const { light } = facetTheme;
+    const [literalL, literalC, literalH] = parseOklch(
+      light["bevel-code-literal"],
+    );
+    const { token, percent, toward } = facetSyntax.keyword;
+    const crimson = toOklab(parseOklch(light[token]));
+    const ink = toOklab(parseOklch(light[toward]));
+    const keyword = crimson.map(
+      (channel, index) =>
+        (channel * percent) / 100 + (ink[index] * (100 - percent)) / 100,
+    );
+    const keywordC = Math.hypot(keyword[1], keyword[2]);
+
+    expect(keyword[0] - literalL).toBeGreaterThanOrEqual(0.07);
+    expect(literalC).toBeLessThan(keywordC * 0.6);
+    expect(literalH).toBeGreaterThan(30);
+    expect(literalH).toBeLessThan(45);
+  });
+
+  it("keeps the dark code literal the vermilion mixed 30% toward the ink", () => {
+    expect(facetTheme.dark["bevel-code-literal"]).toBe(
+      "color-mix(in oklab, var(--destructive-fill) 70%, var(--foreground))",
+    );
+  });
 
   it("prints every token into both snippets", () => {
     const pasted = getFacetThemeCss();

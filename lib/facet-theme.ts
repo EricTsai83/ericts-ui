@@ -273,6 +273,8 @@ const dark = {
   "bevel-destructive-highlight":
     "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) calc(l - 0.035) calc(c * 2) h)",
   "bevel-code-floor": "var(--muted)",
+  "bevel-code-literal":
+    "color-mix(in oklab, var(--destructive-fill) 70%, var(--foreground))",
   "bevel-flat-on": "oklch(0.24 0.01 268)",
   "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)",
 } satisfies FacetThemeTokens;
@@ -355,6 +357,7 @@ const light = {
   "bevel-destructive-highlight":
     "color-mix(in oklab, var(--destructive) 10%, transparent)",
   "bevel-code-floor": "oklch(0.925 0.007 90)",
+  "bevel-code-literal": "oklch(0.42 0.099 36.7)",
   "bevel-flat-on": "oklch(0.9 0.008 90)",
   "bevel-flat-hover": "oklch(0.93 0.008 90)",
 } satisfies FacetThemeTokens;
@@ -386,14 +389,19 @@ export type FacetSyntaxColor = {
  * a comment still reads at a glance. The rest, identifiers and calls, is
  * the plain ink. Each holds 4.5:1 on the well's floor in both modes,
  * punctuation and comments 3:1. The same mixes serve both modes: each
- * names tokens, so it resolves to the mode it sits in.
+ * names tokens, so it resolves to the mode it sits in. Literals read
+ * `--bevel-code-literal`, the one role the modes set apart: in dark it is
+ * that vermilion mix; in light the mix sat at 0.46, a step under the
+ * crimson keywords' 0.50, and read as the same red, so there it is the
+ * ember darkened to 0.42 and browned, its chroma down a fifth and its hue
+ * kept, apart from the crimson by value as well as hue.
  */
 export const facetSyntax = {
   keyword: { token: "primary", percent: 85, toward: "foreground" },
   string: { token: "foreground", percent: 80 },
   component: { token: "foreground", percent: 100 },
   tag: { token: "muted-foreground", percent: 100 },
-  literal: { token: "destructive-fill", percent: 70, toward: "foreground" },
+  literal: { token: "bevel-code-literal", percent: 100 },
   punctuation: { token: "muted-foreground", percent: 90 },
 } as const satisfies Record<string, FacetSyntaxColor>;
 
