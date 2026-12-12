@@ -50,6 +50,9 @@ import {
  * `--bevel-latch-left` in place of the facet tints: on a 2 or 3px dark
  * key the plain tints left "on" reading as a darker key rather than a sunk
  * one, and in light the muted floor sat too close to the cream around it.
+ * Its upper lip casts `--bevel-latch-cast` into it: in dark the sunk cast
+ * itself, in light the ink at 22% over a floor 0.09 under the cream, where
+ * the well's own 14% cast and a floor a step under the well read as flat.
  *
  * Seen from above a tile shows no side, so the ledge, an opaque side `--bevel-depth` tall under the lower
  * facet, is 0px; on the crimson tile it read as a second dark band under
@@ -192,6 +195,7 @@ const dark = {
   "bevel-latch-top": "oklch(1 0 0 / 0.48)",
   "bevel-latch-left": "oklch(1 0 0 / 0.22)",
   "bevel-latch-floor": "color-mix(in oklab, var(--background) 78%, black)",
+  "bevel-latch-cast": "oklch(0 0 0 / 0.85)",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
   "bevel-tooltip-top": "oklch(1 0 0 / 0.34)",
@@ -260,7 +264,8 @@ const light = {
   "bevel-well-lit": "100%",
   "bevel-latch-top": "oklch(1 0 0 / 0.38)",
   "bevel-latch-left": "oklch(1 0 0 / 0.16)",
-  "bevel-latch-floor": "oklch(0.895 0.007 90)",
+  "bevel-latch-floor": "oklch(0.85 0.008 90)",
+  "bevel-latch-cast": "oklch(0.2 0.012 268 / 0.22)",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
   "bevel-tooltip-top": "oklch(0.32 0.012 268)",
