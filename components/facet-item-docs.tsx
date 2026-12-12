@@ -130,8 +130,8 @@ function splitUnion(type: string) {
 }
 
 /**
- * One part's props, a row each in two lines: the name, its type and its
- * default on the first, the default floated to the right edge of the first
+ * One part's props, a row each in two lines: the name (14px), its type and
+ * its default (13px on a 20px line) on the first, the default floated to the right edge of the first
  * line so a column of them can be scanned, and the description under them.
  * A long type union wraps under the name across the row's full width, and
  * only before a `|`, so each member keeps its separator in front of it and
@@ -142,7 +142,8 @@ function splitUnion(type: string) {
  * it when both fit and under it when they don't. A member never breaks
  * inside itself and carries its own `|`, so a wrapped line starts on a
  * separator and none is left at the end of the line above. The
- * description follows.
+ * description follows. The type is set near the name's ink, so it reads
+ * as the row's second fact; only the word "default" is muted.
  */
 function FacetApiTable({ part }: { part: FacetApiPart }) {
   return (
@@ -164,18 +165,18 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
       <dl className="divide-y">
         {part.props.map((prop) => (
           <div key={prop.name} className="flex flex-col gap-1 px-4 py-2.5">
-            <dt className="font-mono text-xs/5 text-muted-foreground sm:flow-root">
+            <dt className="font-mono text-[0.8125rem]/5 text-muted-foreground sm:flow-root">
               {prop.default ? (
                 <span className="hidden whitespace-nowrap sm:float-right sm:ms-4 sm:inline">
                   default{" "}
                   <code className="text-foreground">{prop.default}</code>
                 </span>
               ) : null}
-              <code className="block text-[0.84375rem] font-medium text-foreground sm:me-3 sm:inline">
+              <code className="block text-sm font-medium text-foreground sm:me-3 sm:inline">
                 {prop.name}
               </code>
               <span className="flex flex-wrap items-baseline gap-x-3 sm:inline">
-                <code className="min-w-0 break-words">
+                <code className="min-w-0 break-words text-foreground/80">
                   {splitUnion(prop.type).map((member, index) => (
                     <Fragment key={index}>
                       {index > 0 ? " " : null}
