@@ -399,13 +399,20 @@ export function SelectScene({
 
 /**
  * A bit-depth Select frozen open, for the index cell: frozen the same way as
- * `OpenSelect`, over a scene of its own.
+ * `FrozenSelect`, over a scene of its own. It is a settings row on the
+ * cell's 352px measure, the width of the Radio Group beside it, set bare on
+ * the stage as that group is: the field's label at its start, the 176px
+ * trigger at its end, and the list dropped 4px under the trigger, as wide
+ * and on its edges.
  */
 export function OpenBitDepthSelect() {
   return (
-    <div className="flex w-44 flex-col items-center gap-1">
-      <OpenTrigger>24-bit</OpenTrigger>
-      <BitDepthList />
+    <div className="flex w-full max-w-[22rem] items-start justify-between gap-4 text-sm">
+      <span className="flex h-8 items-center font-medium">Bit depth</span>
+      <div className="flex w-44 flex-col gap-1">
+        <OpenTrigger>24-bit</OpenTrigger>
+        <BitDepthList />
+      </div>
     </div>
   );
 }

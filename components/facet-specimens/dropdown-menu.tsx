@@ -388,8 +388,9 @@ const takes = [
 ];
 
 /**
- * The demo's menu, frozen open under its pressed trigger. On the index it
- * hangs from a "Take options" button. Beside the live demo, `trigger="icon"`
+ * The demo's menu, frozen open under its pressed trigger. On the sheet it
+ * hangs from a "Take options" button; on the index (`trigger="row"`) from
+ * the ellipsis key of a 352px Take 7 row, the live card's first row. Beside the live demo, `trigger="icon"`
  * sets it in the demo's own scene: the same three-take card, the first
  * take's 36px ellipsis key pressed at its row's end, and the menu dropped
  * 4px under that key, lined up with its end and laid over the rows below,
@@ -403,12 +404,12 @@ export function OpenDropdownMenu({
   trigger = "button",
   label = "Night drive",
 }: {
-  trigger?: "button" | "icon";
+  trigger?: "button" | "icon" | "row";
   label?: string;
 }) {
   const menu = (
-    <Surface className="w-52">
-      <Label>{trigger === "icon" ? takes[0].name : label}</Label>
+    <Surface className={trigger === "row" ? "w-64" : "w-52"}>
+      <Label>{trigger === "button" ? label : takes[0].name}</Label>
       <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
         Rename
       </Item>
@@ -425,6 +426,30 @@ export function OpenDropdownMenu({
       <DeleteItem variant="destructive" />
     </Surface>
   );
+
+  if (trigger === "row") {
+    // The index cell's scene: the live demo's card cut to its first row,
+    // as wide as the cell's 352px measure, the Take 7 key pressed at its
+    // end and the 256px menu hung 4px under the key's box, its end on the
+    // key's end. The menu hangs below the card, so the row is a fragment
+    // of the card the live menu opens from.
+    return (
+      <div className="flex w-full max-w-[22rem] flex-col items-end gap-1">
+        <div className="bevel-panel relative flex w-full items-center gap-3 bg-card p-2 ps-4 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+          <span className="font-medium">{takes[0].name}</span>
+          <span className="font-mono text-muted-foreground tabular-nums">
+            {takes[0].length}
+          </span>
+          <span className="ms-auto">
+            <Button variant="ghost" size="icon-lg" aria-expanded="true">
+              <EllipsisIcon aria-hidden="true" className="size-4.5" />
+            </Button>
+          </span>
+        </div>
+        <div className="me-2">{menu}</div>
+      </div>
+    );
+  }
 
   if (trigger === "icon") {
     // The card and the menu share one grid cell, so the menu lies over the

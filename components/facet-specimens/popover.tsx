@@ -27,9 +27,15 @@ import {
 const surface =
   "bevel-popup relative not-dark:[--bevel-panel-face:var(--popover)] flex w-72 [--bevel:var(--bevel-sm)] flex-col gap-2.5 rounded-none bg-popover p-3 text-sm text-popover-foreground shadow-md dark:shadow-lg outline-hidden";
 
-function Surface({ children }: { children: ReactNode }) {
+function Surface({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div data-slot="popover-content" className={surface}>
+    <div data-slot="popover-content" className={cn(surface, className)}>
       {children}
     </div>
   );
@@ -129,13 +135,21 @@ export default function PopoverSpecimens() {
  */
 export function OpenPopover({
   align = "end",
+  measure = false,
 }: {
   align?: "center" | "start" | "end";
+  /**
+   * The index cell's scene: the popup takes the cell's 352px measure, the
+   * width of the toast beside it and of every form cell's panel, rather
+   * than its own 288px.
+   */
+  measure?: boolean;
 }) {
   return (
     <div
       className={cn(
         "flex flex-col gap-1.5",
+        measure && "w-full max-w-[22rem]",
         align === "start" && "items-start",
         align === "center" && "items-center",
         align === "end" && "items-end",
@@ -144,10 +158,15 @@ export function OpenPopover({
       <Button variant="outline" aria-expanded="true">
         <TriggerLabel />
       </Button>
-      <Surface>
+      <Surface className={measure ? "w-full" : undefined}>
         <Header />
         <LinkField />
       </Surface>
     </div>
   );
+}
+
+/** The index cell's popover, on the cell's 352px measure. */
+export function OpenPopoverMeasure() {
+  return <OpenPopover measure />;
 }

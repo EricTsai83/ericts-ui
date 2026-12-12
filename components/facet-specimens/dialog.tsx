@@ -211,7 +211,9 @@ const scrimClassName = "bg-(--bevel-scrim)";
  * covers the viewport, and the tile sits centred on it both ways. That
  * scrim is drawn at two thirds of `--bevel-scrim`'s alpha, in both modes,
  * so the index's Dialog cell reads as a dimmed stage without outweighing
- * the cell beside it; a component page's plates keep the full scrim.
+ * the cell beside it; a component page's plates keep the full scrim. Filled,
+ * the tile takes the index cell's 352px measure, the width every other cell
+ * of the row pairs, rather than its own 320px.
  * Otherwise it is the tile alone, for a specimen that lays its own
  * scrim over its plate cell (see `DialogSpecimens`).
  * A hard-edged dim, never a feathered one: a soft shape was the one
@@ -219,7 +221,7 @@ const scrimClassName = "bg-(--bevel-scrim)";
  */
 export function OpenDialog({ fill = false }: { fill?: boolean }) {
   const tile = (
-    <Surface>
+    <Surface className={fill ? "w-full max-w-[22rem]" : undefined}>
       <Header />
       <NameField />
       <DialogFooter>

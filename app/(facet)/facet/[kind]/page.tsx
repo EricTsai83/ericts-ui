@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { OpenDialog } from "@/components/facet-specimens/dialog";
 import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
 import { ShortcutSheet } from "@/components/facet-specimens/kbd";
-import { OpenPopover } from "@/components/facet-specimens/popover";
+import { OpenPopoverMeasure } from "@/components/facet-specimens/popover";
 import { OpenBitDepthSelect } from "@/components/facet-specimens/select";
 import { OpenToasts } from "@/components/facet-specimens/sonner";
 import {
@@ -57,8 +57,8 @@ const kindTitles = {
  */
 const openSpecimens: Partial<Record<string, ComponentType>> = {
   "facet-dialog": FilledOpenDialog,
-  "facet-dropdown-menu": OpenDropdownMenu,
-  "facet-popover": OpenPopover,
+  "facet-dropdown-menu": TakeRowDropdownMenu,
+  "facet-popover": OpenPopoverMeasure,
   "facet-select": OpenBitDepthSelect,
   "facet-sonner": OpenToasts,
   "facet-tooltip": OpenTooltip,
@@ -87,6 +87,11 @@ const fillOpenSpecimens = { "facet-dialog": true } as const;
 /** The dialog's scrim covers its stage edge to edge, as it covers a page, the tile centred on it. */
 function FilledOpenDialog() {
   return <OpenDialog fill />;
+}
+
+/** The menu hung from a Take 7 row on the cell's measure, as the live demo's card opens it. */
+function TakeRowDropdownMenu() {
+  return <OpenDropdownMenu trigger="row" />;
 }
 
 export const dynamic = "error";
@@ -378,8 +383,10 @@ function FacetItemCell({
       >
         {/* One measure per stage width, centred: two cells of a row pair
             objects of one width, whatever each demo's own width is on its
-            page, so a live demo spans the measure. A frozen popup keeps its
-            own width, its footprint inside the measure. */}
+            page, so a live demo spans the measure. A frozen popup is set
+            as a fragment of the measure too, a 352px row, tile or toast,
+            so the overlay cells hold the line the form cells draw; the
+            Tooltip, wide, keeps its own scene. */}
         <div
           data-slot="cell-measure"
           className={cn(
@@ -393,7 +400,8 @@ function FacetItemCell({
               inert
               aria-hidden="true"
               className={cn(
-                WideSpecimen && "flex justify-center *:max-w-none",
+                "flex w-full justify-center",
+                WideSpecimen && "*:max-w-none",
                 WideSpecimen && !frozen && "*:w-full",
               )}
             >
