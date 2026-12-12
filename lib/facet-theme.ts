@@ -345,7 +345,8 @@ export type FacetSyntaxColor = {
  * names and selectors) the muted ink; numbers, booleans and other literals
  * the destructive tile's vermilion 30% toward the ink, an ember that sits
  * apart from the crimson; punctuation, operators and comments the muted ink
- * at 75%, the one step that recedes. The rest, identifiers and calls, is
+ * at 90%, the one step that recedes, held near the muted ink so a brace or
+ * a comment still reads at a glance. The rest, identifiers and calls, is
  * the plain ink. Each holds 4.5:1 on the well's floor in both modes,
  * punctuation and comments 3:1. The same mixes serve both modes: each
  * names tokens, so it resolves to the mode it sits in.
@@ -356,7 +357,7 @@ export const facetSyntax = {
   component: { token: "foreground", percent: 100 },
   tag: { token: "muted-foreground", percent: 100 },
   literal: { token: "destructive-fill", percent: 70, toward: "foreground" },
-  punctuation: { token: "muted-foreground", percent: 75 },
+  punctuation: { token: "muted-foreground", percent: 90 },
 } as const satisfies Record<string, FacetSyntaxColor>;
 
 export type FacetSyntaxRole = keyof typeof facetSyntax;
