@@ -41,8 +41,9 @@ export const facetCodeWell = {
  * runs on, since a phone hides the scrollbar until a drag, and a Wrap
  * toggle beside Copy, shown only then, breaks the lines at the well's width
  * with their continuations hanging under their indent. A well capped by
- * `fold` fades at its foot above a grooved footer tray whose
- * button shows every line. Copy is the one icon key at the lip's far end,
+ * `fold` that clips its code fades at its foot above a grooved footer tray
+ * whose button shows every line; one whose excerpt fits opens what the
+ * fold left out from its note line instead. Copy is the one icon key at the lip's far end,
  * the same on every well, Wrap immediately before it; `copyLabel` is its
  * accessible name and says what it copies ("Copy components/ui/button.tsx").
  * A path too long for the lip breaks after a slash onto a second line
@@ -76,38 +77,28 @@ function getFoldHeight(kind: FacetFoldKind) {
   return `${2 * 0.875 + facetFoldLines[kind] * 1.35}rem`;
 }
 
+/** The note over a folded view: one line in the code's own type. */
+const foldNoteClassName = cn(facetCodeType, "px-4 pt-3.5 text-pretty");
+
 /**
- * What a folded well shows: one muted line in the code's own type saying
- * what the fold left out above (the imports, a file's header notes), then
- * the excerpt, which drops its own top padding to sit on the note's grid.
+ * A folded well's excerpt, set under the note line (see `FacetCappedCode`),
+ * so it drops its own top padding to sit on the note's grid.
  */
 function FoldedView({
-  note,
   lineNumbers,
   startLine,
   children,
 }: {
-  note: ReactNode;
   lineNumbers: boolean;
   startLine: number;
   children: ReactNode;
 }) {
   return (
-    <>
-      <p
-        className={cn(
-          facetCodeType,
-          "px-4 pt-3.5 text-pretty text-muted-foreground",
-        )}
-      >
-        {note}
-      </p>
-      <div className="[&_pre]:pt-0">
-        <Numbered enabled={lineNumbers} startLine={startLine}>
-          {children}
-        </Numbered>
-      </div>
-    </>
+    <div className="[&_pre]:pt-0">
+      <Numbered enabled={lineNumbers} startLine={startLine}>
+        {children}
+      </Numbered>
+    </div>
   );
 }
 
@@ -134,10 +125,14 @@ function Numbered({
   );
 }
 
-/** A folded well's excerpt, where it starts, and what it left out. */
+/**
+ * A folded well's excerpt, where it starts, how many lines it runs, and
+ * what it left out.
+ */
 export type FacetFoldPreview = {
   highlighted: ReactNode;
   startLine: number;
+  lineCount: number;
   note: ReactNode;
 };
 
@@ -171,6 +166,8 @@ export function FacetCodePanel({
   lineNumbers?: boolean;
   className?: string;
 }) {
+  const lineCount = source.trimEnd().split("\n").length;
+
   return (
     <div className={cn(facetCodeWell.root, className)}>
       <p
@@ -193,12 +190,20 @@ export function FacetCodePanel({
       <FacetCodeEdges wrappable>
         {fold ? (
           <FacetCappedCode
-            lineCount={source.trimEnd().split("\n").length}
+            lineCount={lineCount}
             maxHeight={getFoldHeight(fold)}
+            clipped={
+              (preview ? preview.lineCount + 1 : lineCount) >
+              facetFoldLines[fold]
+            }
+            note={
+              preview
+                ? { label: preview.note, className: foldNoteClassName }
+                : undefined
+            }
             folded={
               preview ? (
                 <FoldedView
-                  note={preview.note}
                   lineNumbers={lineNumbers}
                   startLine={preview.startLine}
                 >

@@ -83,8 +83,9 @@ function getImportBlockLength(lines: string[]) {
  * and set in the well's own type: the lines bring their side padding. A
  * long file folds to the Usage height, its import block collapsed to one
  * muted line that counts them, so the fold is spent on the component's
- * markup; "Show all N lines" sets the file out in order, and Copy copies
- * the whole file either way.
+ * markup; that line opens the imports in place when the markup fits, and
+ * "Show all N lines" sets the file out in order when it does not. Copy
+ * copies the whole file either way.
  */
 export async function FacetUsage({ doc }: { doc: FacetDoc }) {
   const source = doc.usage.trimEnd();
@@ -104,6 +105,7 @@ export async function FacetUsage({ doc }: { doc: FacetDoc }) {
             "tsx",
           ),
           startLine: bodyStart + 1,
+          lineCount: lines.length - bodyStart,
           note: `import … · ${importLines} lines`,
         }
       : undefined;

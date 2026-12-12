@@ -147,6 +147,7 @@ export async function RegistryItemPage({
                             lang,
                           ),
                           startLine: start + 1,
+                          lineCount: lines.length - start,
                           note: `// lines 1–${start}: notes · copy takes all ${lines.length}`,
                         }
                       : undefined,
