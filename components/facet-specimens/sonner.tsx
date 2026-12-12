@@ -19,11 +19,14 @@ import { buttonVariants } from "@/registry/facet/ui/button";
  * Facet Toaster's toast recipe, frozen in place: the `toastOptions`
  * classNames of each part, laid out as Sonner lays them. Sonner sizes a
  * toast from its `--width` (356px); here it is fixed at the nearest step,
- * since there is no toaster to set it.
+ * since there is no toaster to set it, and capped by the viewport so a phone's
+ * plate (page gutter, border and padding: 82px in all) holds it, as Sonner
+ * narrows a toast to the screen. A plate sizes its parts by their min-content,
+ * so a percentage cap would not hold.
  */
 const classNames = {
   toast:
-    "bevel-popup relative not-dark:[--bevel-panel-face:var(--popover)] flex w-88 [--bevel:var(--bevel-sm)] items-start gap-2.5 rounded-none bg-popover p-3.5 font-sans text-sm text-popover-foreground shadow-md dark:shadow-lg",
+    "bevel-popup relative not-dark:[--bevel-panel-face:var(--popover)] flex w-[min(22rem,calc(100vw-5.125rem))] [--bevel:var(--bevel-sm)] items-start gap-2.5 rounded-none bg-popover p-3.5 font-sans text-sm text-popover-foreground shadow-md dark:shadow-lg",
   content: "flex flex-1 flex-col gap-0.5",
   title: "font-medium",
   description:
