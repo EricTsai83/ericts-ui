@@ -143,6 +143,12 @@ import {
  * outline "on" read as the same grey; there it is lifted to 0.90, toward
  * the card, a fill rather than a well.
  *
+ * Under the pointer, an off flat control lights to `--bevel-flat-hover`.
+ * In dark it is the accent at half strength. In light half the accent sat
+ * at 0.895, the "on" fill's own grey, so hovering read as turning it on;
+ * there it is 0.93, 0.03 over the on fill and a shade under the page, a
+ * tint that says "here" and never "on".
+ *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
  *
@@ -225,6 +231,7 @@ const dark = {
     "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) l calc(c * 2) h)",
   "bevel-code-floor": "var(--muted)",
   "bevel-flat-on": "var(--accent)",
+  "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -299,6 +306,7 @@ const light = {
     "color-mix(in oklab, var(--destructive) 14%, transparent)",
   "bevel-code-floor": "oklch(0.925 0.007 90)",
   "bevel-flat-on": "oklch(0.9 0.008 90)",
+  "bevel-flat-hover": "oklch(0.93 0.008 90)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;

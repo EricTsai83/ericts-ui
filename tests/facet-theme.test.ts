@@ -293,6 +293,19 @@ describe("Facet theme", () => {
     ).toBeGreaterThanOrEqual(7);
   });
 
+  it("lights a flat key under the pointer clearly short of its on fill in light", () => {
+    // Hovering an off default Toggle must not read as turning it on.
+    const { light } = facetTheme;
+    const hover = parseOklch(light["bevel-flat-hover"])[0];
+    const on = parseOklch(light["bevel-flat-on"])[0];
+
+    expect(hover - on).toBeGreaterThanOrEqual(0.03);
+    expect(hover).toBeLessThan(parseOklch(light.background)[0]);
+    expect(
+      contrast(light.foreground, light["bevel-flat-hover"]),
+    ).toBeGreaterThanOrEqual(7);
+  });
+
   it("gives every raised and sunk overlay the same shadow layers", () => {
     // A press lays `bevel-pressed` over `bevel`, and a tile can change
     // between raised, panel and sunk; box-shadow only interpolates between
