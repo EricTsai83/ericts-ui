@@ -238,7 +238,10 @@ export default async function FacetPage() {
         >
           <div className="flex items-end gap-6">
             {/* Raised and pressed are one control, as a Button draws it at
-                rest and held down, magnified; sunk takes the well's floor. */}
+                rest and held down, magnified; sunk takes the well's floor.
+                Its walls are magnified but its cast is a real well's, 3px
+                under a 3px lip: grown with the walls, the cast blurred 20px
+                round the floor and read as a gradient no real well has. */}
             <MaterialSpecimen label="raised">
               <div className="bevel relative size-20 bg-secondary [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
@@ -246,7 +249,7 @@ export default async function FacetPage() {
               <div className="bevel relative size-20 bevel-pressed bg-secondary [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="sunk">
-              <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] sm:size-24" />
+              <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] before:shadow-[inset_0_3px_6px_var(--bevel-cast)]! sm:size-24" />
             </MaterialSpecimen>
           </div>
         </MaterialCell>
