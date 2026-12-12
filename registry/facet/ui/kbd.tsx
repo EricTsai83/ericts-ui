@@ -1,7 +1,9 @@
 /**
  * The shadcn Kbd on Facet: a keycap, a small control-shaded tile on the
  * narrowest `--bevel-xs` facets, its legend in caps as a keycap prints it;
- * inside a 16px tooltip key, half that. `bevel` picks another width.
+ * inside a 16px tooltip key, half that, keeping its facets but casting no
+ * shadow: a shadow under a cap that small read as a smudge on the tooltip's
+ * inverted face. `bevel` picks another width.
  */
 import { cn } from "@/lib/utils";
 
@@ -27,7 +29,7 @@ function Kbd({
     <kbd
       data-slot="kbd"
       className={cn(
-        "bevel pointer-events-none relative inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-none bg-secondary px-1 font-sans text-[0.6875rem]/[normal] font-semibold text-secondary-foreground uppercase select-none [--bevel:var(--bevel-xs)] not-dark:[--bevel-face:var(--secondary)] in-data-[slot=tooltip-content]:h-4 in-data-[slot=tooltip-content]:min-w-4 in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background in-data-[slot=tooltip-content]:[--bevel:calc(var(--bevel-xs)/2)] not-dark:in-data-[slot=tooltip-content]:[--bevel-face:initial] dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3",
+        "bevel pointer-events-none relative inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-none bg-secondary px-1 font-sans text-[0.6875rem]/[normal] font-semibold text-secondary-foreground uppercase select-none [--bevel:var(--bevel-xs)] not-dark:[--bevel-face:var(--secondary)] in-data-[slot=tooltip-content]:h-4 in-data-[slot=tooltip-content]:min-w-4 in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background in-data-[slot=tooltip-content]:[--bevel-crease:transparent] in-data-[slot=tooltip-content]:[--bevel-far:transparent] in-data-[slot=tooltip-content]:[--bevel-near:transparent] in-data-[slot=tooltip-content]:[--bevel:calc(var(--bevel-xs)/2)] not-dark:in-data-[slot=tooltip-content]:[--bevel-face:initial] dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3",
         bevel && bevelWidths[bevel],
         className,
       )}
