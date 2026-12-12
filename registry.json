@@ -1962,6 +1962,8 @@
           "bevel-crease": "oklch(0.2 0.02 268 / 0.12)",
           "bevel-near": "oklch(0.2 0.02 268 / 0.07)",
           "bevel-far": "oklch(0.2 0.02 268 / 0.02)",
+          "bevel-popup-edge": "transparent",
+          "bevel-popup-cast": "oklch(0.2 0.02 268 / 0.04)",
           "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
           "bevel-well-lit": "100%",
           "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
@@ -2020,6 +2022,8 @@
           "bevel-crease": "oklch(0 0 0 / 0.75)",
           "bevel-near": "oklch(0 0 0 / 0.42)",
           "bevel-far": "oklch(0 0 0 / 0.1)",
+          "bevel-popup-edge": "oklch(0 0 0 / 0.55)",
+          "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
           "bevel-cast": "oklch(0 0 0 / 0.85)",
           "bevel-well-lit": "100%",
           "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
@@ -2076,7 +2080,7 @@
             "border-style": "solid",
             "border-width": "var(--bevel, 0px)",
             "border-color": "var(--bevel-lit-top, var(--bevel-top, transparent)) var(--bevel-right, transparent) var(--bevel-bottom, transparent) var(--bevel-lit-left, var(--bevel-left, transparent))",
-            "box-shadow": "0 0 0 0 transparent, 0 1px 1px 0 var(--bevel-crease, transparent), 0 1px 3px 0 var(--bevel-near, transparent), 0 2px 6px 0 var(--bevel-near, transparent), 0 3px 8px -1px var(--bevel-far, transparent), inset 0 0 0 0 transparent",
+            "box-shadow": "0 2px 0 0 var(--bevel-popup-edge, transparent), 0 1px 1px 0 var(--bevel-crease, transparent), 0 1px 3px 0 var(--bevel-near, transparent), 0 2px 6px 0 var(--bevel-near, transparent), 0 6px 14px -4px var(--bevel-popup-cast, transparent), inset 0 0 0 0 transparent",
             "pointer-events": "none",
             "transition": "inherit"
           }

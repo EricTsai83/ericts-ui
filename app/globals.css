@@ -55,7 +55,9 @@
  * Depth comes from more tokens. A control can stand on a --bevel-ledge (its
  * side) --bevel-depth tall; a panel has no ledge and lies flat. Under both,
  * a --bevel-crease where the tile meets the page and two soft shadows,
- * --bevel-near and --bevel-far, thin out. A sunk surface holds --bevel-cast
+ * --bevel-near and --bevel-far, thin out; a popup sits on a hard
+ * --bevel-popup-edge and a short --bevel-popup-cast instead of --bevel-far.
+ * A sunk surface holds --bevel-cast
  * under its upper lip. Unset, all of it draws nothing. The overlay inherits
  * its host's transition, so the facets and shadow move with the host.
  */
@@ -142,11 +144,11 @@
       var(--bevel-right, transparent) var(--bevel-bottom, transparent)
       var(--bevel-lit-left, var(--bevel-left, transparent));
     box-shadow:
-      0 0 0 0 transparent,
+      0 2px 0 0 var(--bevel-popup-edge, transparent),
       0 1px 1px 0 var(--bevel-crease, transparent),
       0 1px 3px 0 var(--bevel-near, transparent),
       0 2px 6px 0 var(--bevel-near, transparent),
-      0 3px 8px -1px var(--bevel-far, transparent),
+      0 6px 14px -4px var(--bevel-popup-cast, transparent),
       inset 0 0 0 0 transparent;
     pointer-events: none;
     transition: inherit;

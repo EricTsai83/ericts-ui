@@ -166,6 +166,8 @@ const dark = {
   "bevel-crease": "oklch(0 0 0 / 0.75)",
   "bevel-near": "oklch(0 0 0 / 0.42)",
   "bevel-far": "oklch(0 0 0 / 0.1)",
+  "bevel-popup-edge": "oklch(0 0 0 / 0.55)",
+  "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
   "bevel-cast": "oklch(0 0 0 / 0.85)",
   "bevel-well-lit": "100%",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
@@ -225,6 +227,8 @@ const light = {
   "bevel-crease": "oklch(0.2 0.02 268 / 0.12)",
   "bevel-near": "oklch(0.2 0.02 268 / 0.07)",
   "bevel-far": "oklch(0.2 0.02 268 / 0.02)",
+  "bevel-popup-edge": "transparent",
+  "bevel-popup-cast": "oklch(0.2 0.02 268 / 0.04)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
@@ -342,8 +346,11 @@ function facetOverlay(
 // (`bevel-panel`) cannot be pressed, so it has no ledge: it lies on the
 // page with the crease and a softer, longer shadow. A popup anchored to a
 // control (`bevel-popup`: a menu, a popover, a toast, a tooltip) is a panel
-// with a tight cast, 3px down and 8px wide, since it floats just off what it
-// grew from; the longer shadow is kept for a dialog over the page. A sunk surface holds
+// with a tight cast, since it floats just off what it grew from: a hard
+// `--bevel-popup-edge` 2px under it and a short `--bevel-popup-cast` 6px
+// down. In dark the shaded facets are as dark as the page, so the edge is
+// what draws the popup's lower side; in light the facets do and the edge is
+// transparent. The longer shadow is kept for a dialog over the page. A sunk surface holds
 // `--bevel-cast` under its upper lip, as deep as its facets are wide. Every
 // list has the same six layers, five outer and one inset, so a tile that
 // changes from one to another interpolates rather than snaps.
@@ -368,11 +375,11 @@ const panelShadow = [
   `inset ${noShadow}`,
 ].join(", ");
 const popupShadow = [
-  noShadow,
+  `0 2px 0 0 var(--bevel-popup-edge, transparent)`,
   `0 1px 1px 0 var(--bevel-crease, transparent)`,
   nearShadow,
   `0 2px 6px 0 var(--bevel-near, transparent)`,
-  `0 3px 8px -1px var(--bevel-far, transparent)`,
+  `0 6px 14px -4px var(--bevel-popup-cast, transparent)`,
   `inset ${noShadow}`,
 ].join(", ");
 const pressedShadow = [
