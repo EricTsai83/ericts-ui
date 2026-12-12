@@ -57,8 +57,12 @@ function Surface({
   );
 }
 
-/** `DialogHeader`, with the title and description its parts would render. */
-function Header() {
+/**
+ * `DialogHeader`, with the title and description its parts would render;
+ * `description={false}` sets the title alone, for a plate whose specimens
+ * differ only in their close affordance.
+ */
+function Header({ description = true }: { description?: boolean }) {
   return (
     <DialogHeader>
       <div
@@ -67,12 +71,14 @@ function Header() {
       >
         Rename take
       </div>
-      <div
-        data-slot="dialog-description"
-        className="text-sm leading-normal text-pretty text-muted-foreground font-stretch-[92%]"
-      >
-        The new name shows everywhere this take is used.
-      </div>
+      {description ? (
+        <div
+          data-slot="dialog-description"
+          className="text-sm leading-normal text-pretty text-muted-foreground font-stretch-[92%]"
+        >
+          The new name shows everywhere this take is used.
+        </div>
+      ) : null}
     </DialogHeader>
   );
 }
@@ -167,7 +173,7 @@ export default function DialogSpecimens() {
       >
         <Specimen label="corner" forced>
           <Surface className="w-60">
-            <Header />
+            <Header description={false} />
             <DialogFooter>
               <Button>Save</Button>
             </DialogFooter>
@@ -175,7 +181,7 @@ export default function DialogSpecimens() {
         </Specimen>
         <Specimen label="footer" forced>
           <Surface closeButton={false} className="w-60">
-            <Header />
+            <Header description={false} />
             <DialogFooter>
               <Button variant="outline">Close</Button>
               <Button>Save</Button>
@@ -184,7 +190,7 @@ export default function DialogSpecimens() {
         </Specimen>
         <Specimen label="none" forced>
           <Surface closeButton={false} className="w-60">
-            <Header />
+            <Header description={false} />
             <DialogFooter>
               <Button>Save</Button>
             </DialogFooter>
