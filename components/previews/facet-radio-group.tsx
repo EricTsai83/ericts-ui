@@ -1,8 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { RadioGroup, RadioGroupItem } from "@/registry/facet/ui/radio-group";
+import { Separator } from "@/registry/facet/ui/separator";
 
 const formats = [
   { value: "wav", label: "WAV", detail: "Lossless", size: "41.2\u00a0MB" },
@@ -23,6 +24,8 @@ const formats = [
 
 export default function Preview() {
   const id = useId();
+  const [value, setValue] = useState("flac");
+  const chosen = formats.find((format) => format.value === value) ?? formats[0];
 
   return (
     <div className="grid w-full max-w-xs gap-3 text-sm">
@@ -30,7 +33,8 @@ export default function Preview() {
         Export “Night drive” as
       </span>
       <RadioGroup
-        defaultValue="flac"
+        value={value}
+        onValueChange={(next) => setValue(String(next))}
         aria-labelledby={`${id}-label`}
         className="gap-3"
       >
@@ -45,6 +49,15 @@ export default function Preview() {
           </label>
         ))}
       </RadioGroup>
+      {/* The export the choice makes, under a groove: its file and size,
+          so the list ends on what it decides. */}
+      <Separator className="mt-1" />
+      <p className="flex items-baseline justify-between gap-4 font-mono tabular-nums">
+        <span className="text-muted-foreground">
+          night-drive.{chosen.value}
+        </span>
+        <span>{chosen.size}</span>
+      </p>
     </div>
   );
 }
