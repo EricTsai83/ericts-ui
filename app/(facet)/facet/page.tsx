@@ -547,9 +547,11 @@ function BevelAnatomy() {
   const label =
     "absolute font-mono text-[0.6875rem] leading-none tracking-[0.12em] whitespace-nowrap text-muted-foreground uppercase";
   // A leader runs from its label to the part it names and ends on it in a
-  // 3px mark, drawn stronger than the stage's grid so it reads over it.
+  // 3px mark, drawn stronger than the stage's grid so it reads over it. In
+  // light the muted ink faded into the cream tile and its grid, so there
+  // the line takes the foreground at 55% and its mark at 80%.
   const leader =
-    "absolute h-px bg-muted-foreground/45 after:absolute after:top-1/2 after:size-[3px] after:-translate-y-1/2 after:bg-muted-foreground after:content-['']";
+    "absolute h-px bg-muted-foreground/45 not-dark:bg-foreground/55 after:absolute after:top-1/2 after:size-[3px] after:-translate-y-1/2 after:bg-muted-foreground after:content-[''] not-dark:after:bg-foreground/80";
   const fromLeft = cn(leader, "after:right-0");
   const fromRight = cn(leader, "after:left-0");
 
