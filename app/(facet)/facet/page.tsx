@@ -190,12 +190,14 @@ export default async function FacetPage() {
           with the demo beside it, rather than a docs title over a second
           headline that said the same thing again. Below lg the demo follows
           the actions, so a phone reaches the strongest proof first. Beside
-          it, the demo is centred on the text from the eyebrow's cap to the
-          actions' foot (the 4px under the actions answers the eyebrow's
-          leading over its cap), and the text opens up so the two differ by
-          about 12px at each end. */}
-      <header className="grid gap-8 border-b px-4 py-8 sm:gap-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-x-12 lg:px-12 lg:py-16">
-        <div className="lg:pb-1">
+          it, the card and the text share their top and bottom lines: the
+          row stretches, the card cell starts 3px down, the eyebrow's
+          leading over its cap, so the card's top lies on the cap line, and
+          the actions are pinned to the text column's end, their keys'
+          bottom on the card's. Where the text runs taller than the card,
+          the card is centred on it from the cap to the keys' bottom. */}
+      <header className="grid gap-8 border-b px-4 py-8 sm:gap-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-x-12 lg:px-12 lg:py-16">
+        <div className="lg:flex lg:flex-col">
           <p className={framedEyebrowClassName}>
             Facet · A style for shadcn/ui
           </p>
@@ -217,9 +219,9 @@ export default async function FacetPage() {
             falls.
           </p>
           {/* The page's two actions are its large keys, 28px under the
-              lede (36px beside the demo); on a phone each is a 44px key
-              across the column. */}
-          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 sm:mt-7 lg:mt-9">
+              lede (at least 36px beside the demo, pinned to the column's
+              end); on a phone each is a 44px key across the column. */}
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 sm:mt-7 lg:mt-auto lg:pt-9">
             <FacetLinkButton
               href="/facet/components"
               size="lg"
@@ -244,7 +246,7 @@ export default async function FacetPage() {
             </a>
           </div>
         </div>
-        <div className="flex justify-center lg:justify-end">
+        <div className="flex justify-center lg:items-center lg:justify-end lg:pt-[3px]">
           <FacetExportDemo />
         </div>
       </header>
