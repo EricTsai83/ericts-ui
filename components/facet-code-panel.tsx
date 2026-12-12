@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { FileCode } from "lucide-react";
 
 import {
+  facetFoldWrapped,
   foldsAt,
   getFacetSourceParts,
   getFacetView,
@@ -71,7 +72,9 @@ export type FacetWellCode = {
  * more stands as one `import … · show N lines` row, and a well given a
  * `fold` kind that runs past its height is cut there, drops the notes the
  * file opens on (a band says which lines), and ends on a `show all N
- * lines` row (see `FacetCappedCode`). Copy always copies the whole source.
+ * lines` row (see `FacetCappedCode`). A source file's well opens wrapped
+ * (`facetFoldWrapped`), so its excerpt holds whole lines; Wrap unwraps it.
+ * Copy always copies the whole source.
  */
 export function FacetCodePanel({
   label,
@@ -128,7 +131,10 @@ export function FacetCodePanel({
           {typeof label === "string" ? breakAfterSlashes(label) : label}
         </span>
       </p>
-      <FacetCodeEdges wrappable>
+      <FacetCodeEdges
+        wrappable
+        defaultWrapped={fold !== undefined && facetFoldWrapped[fold]}
+      >
         <FacetCappedCode
           full={full}
           imports={

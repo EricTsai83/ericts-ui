@@ -21,8 +21,7 @@ export function GridSnap() {
         value={[grid]}
         onValueChange={(value) => value[0] && setGrid(value[0])}
         aria-labelledby="snap-label"
-        className="w-full"
-      >
+        className="w-full">
         {["4", "8", "16", "32"].map((value) => (
           <ToggleGroupItem key={value} value={value} className="flex-1">
             1/{value}

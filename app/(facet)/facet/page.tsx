@@ -125,7 +125,15 @@ const rampGroups = facetRamp.reduce<
 
   return groups;
 }, []);
-const cellPreviewClassName = "flex h-32 items-center justify-center sm:h-44";
+/**
+ * A material cell's art starts on the text inset, the same line as the H3
+ * under it, at every width. From md each sits on one floor, 40px above the
+ * H3 (16px here and the cell's 24px gap), so the four art blocks of the two
+ * rows share a baseline whatever their heights; the stage is 192px there,
+ * the tallest block's (Type's two specimens) plus that foot.
+ */
+const cellPreviewClassName =
+  "flex h-32 items-center justify-start sm:h-44 md:h-48 md:items-end md:pb-4";
 
 /** A part in a material cell, with a mono caption naming what it shows. */
 const specimenCaptionClassName =
@@ -182,12 +190,14 @@ export default async function FacetPage() {
           with the demo beside it, rather than a docs title over a second
           headline that said the same thing again. Below lg the demo follows
           the actions, so a phone reaches the strongest proof first. Beside
-          it, the demo is centred on the text from the eyebrow's cap to the
-          actions' foot (the 4px under the actions answers the eyebrow's
-          leading over its cap), and the text opens up so the two differ by
-          about 12px at each end. */}
-      <header className="grid gap-8 border-b px-4 py-8 sm:gap-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-x-12 lg:px-12 lg:py-16">
-        <div className="lg:pb-1">
+          it, the card and the text share their top and bottom lines: the
+          row stretches, the card cell starts 3px down, the eyebrow's
+          leading over its cap, so the card's top lies on the cap line, and
+          the actions are pinned to the text column's end, their keys'
+          bottom on the card's. Where the text runs taller than the card,
+          the card is centred on it from the cap to the keys' bottom. */}
+      <header className="grid gap-8 border-b px-4 py-8 sm:gap-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-x-12 lg:px-12 lg:py-16">
+        <div className="lg:flex lg:flex-col">
           <p className={framedEyebrowClassName}>
             Facet · A style for shadcn/ui
           </p>
@@ -209,9 +219,9 @@ export default async function FacetPage() {
             falls.
           </p>
           {/* The page's two actions are its large keys, 28px under the
-              lede (36px beside the demo); on a phone each is a 44px key
-              across the column. */}
-          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 sm:mt-7 lg:mt-9">
+              lede (at least 36px beside the demo, pinned to the column's
+              end); on a phone each is a 44px key across the column. */}
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 sm:mt-7 lg:mt-auto lg:pt-9">
             <FacetLinkButton
               href="/facet/components"
               size="lg"
@@ -236,7 +246,7 @@ export default async function FacetPage() {
             </a>
           </div>
         </div>
-        <div className="flex justify-center lg:justify-end">
+        <div className="flex justify-center lg:items-center lg:justify-end lg:pt-[3px]">
           <FacetExportDemo />
         </div>
       </header>
@@ -309,12 +319,15 @@ export default async function FacetPage() {
           title="One action, one ring"
           description="Crimson marks the action and the chosen tab; a square ring marks focus. Every text pairing, tints included, is tested for contrast."
         >
+          {/* The same 80px tiles on a phone and 96px from sm as Raised or
+              sunk's beside it, so the two rows read as one scale; the ring
+              keeps its 2px offset and the latched glyph its 20px. */}
           <div className="flex items-end gap-6">
             <MaterialSpecimen label="action">
-              <div className="bevel relative size-20 bg-primary [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px]" />
+              <div className="bevel relative size-20 bg-primary [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="focus">
-              <div className="bevel relative size-20 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel:10px]" />
+              <div className="bevel relative size-20 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="latched">
               <Toggle
@@ -322,7 +335,7 @@ export default async function FacetPage() {
                 size="lg"
                 defaultPressed
                 aria-label="Loop"
-                className="size-20"
+                className="size-20 sm:size-24"
               >
                 <Repeat className="size-5" aria-hidden="true" />
               </Toggle>
@@ -330,22 +343,26 @@ export default async function FacetPage() {
           </div>
         </MaterialCell>
         <Cell className={cellClassName}>
-          <div className="flex h-44 flex-col justify-center gap-6">
-            <div>
-              <p className="text-5xl leading-[0.9] font-black uppercase font-stretch-condensed bevel-text sm:text-6xl">
-                Tektur
-              </p>
-              <p className={cn(specimenCaptionClassName, "mt-3")}>
-                headlines condensed · labels in caps
-              </p>
-            </div>
-            <div>
-              <p className="font-mono text-3xl tabular-nums sm:text-4xl">
-                −12.40&nbsp;dB
-              </p>
-              <p className={cn(specimenCaptionClassName, "mt-3")}>
-                kode mono · labels, code, readings
-              </p>
+          {/* Type's two specimens are taller than a phone's 128px stage,
+              so its stage keeps 176px there. */}
+          <div className={cn(cellPreviewClassName, "h-44")}>
+            <div className="flex flex-col gap-6">
+              <div>
+                <p className="text-5xl leading-[0.9] font-black uppercase font-stretch-condensed bevel-text sm:text-6xl">
+                  Tektur
+                </p>
+                <p className={cn(specimenCaptionClassName, "mt-3")}>
+                  headlines condensed · labels in caps
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-3xl tabular-nums sm:text-4xl">
+                  −12.40&nbsp;dB
+                </p>
+                <p className={cn(specimenCaptionClassName, "mt-3")}>
+                  kode mono · labels, code, readings
+                </p>
+              </div>
             </div>
           </div>
           <CellCaption
@@ -368,18 +385,19 @@ export default async function FacetPage() {
           />
           {/* Every swatch sits on one shared grid, so the swatches of
               every group line up with the ones above and below: two equal
-              tracks 16px apart on a phone, four from sm (sunk, base and
-              raised over interactive and signal), and the whole set on one
-              row at xl, eight tracks with an 8px spacer track between
-              groups so a group's swatches are 8px apart and the groups
-              24px. Each group is a subgrid of its swatches' tracks, its
-              name spanning them. A token is never broken: the last track,
+              tracks 16px apart on a phone, and from sm two rows of four
+              (sunk, base and raised over interactive and signal), about
+              200px a swatch on a wide column, so a token sits in its
+              swatch's width with room to spare rather than filling it.
+              Each group is a subgrid of its swatches' tracks, its name
+              spanning them. A token is never broken: the last track,
               `--destructive-fill`'s, is at least as wide as its token. */}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[repeat(3,minmax(0,1fr))_minmax(max-content,1fr)] xl:grid-cols-[minmax(0,1fr)_0.5rem_minmax(0,1fr)_0.5rem_repeat(2,minmax(0,1fr))_0.5rem_repeat(2,minmax(0,1fr))_0.5rem_minmax(0,1fr)_minmax(max-content,1fr)] xl:gap-x-2">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[repeat(3,minmax(0,1fr))_minmax(max-content,1fr)]">
             {rampGroups.map(({ group, steps }) => (
               <SwatchGroup
                 key={group}
                 name={group}
+                members={steps.map((step) => step.role)}
                 className={swatchGroupPlacement[group]}
               >
                 {steps.map((step) => (
@@ -410,7 +428,11 @@ export default async function FacetPage() {
                 ))}
               </SwatchGroup>
             ))}
-            <SwatchGroup name="signal" className={swatchGroupPlacement.signal}>
+            <SwatchGroup
+              name="signal"
+              members={["Action", "Danger"]}
+              className={swatchGroupPlacement.signal}
+            >
               <div
                 className={cn(
                   swatchClassName,
@@ -560,11 +582,19 @@ function BevelAnatomy() {
   const fromLeft = cn(leader, "after:right-0");
   const fromRight = cn(leader, "after:left-0");
 
-  // The stage is 288 by 144; the tile is 96 square, centered, so its edges
-  // fall at x 96 and 192 and y 24 and 120, its facets 14px inside them.
+  // The block is 288 wide, its left edge the leftmost labels', and ends on
+  // the foot of its lowest label, `shadow` (7.25rem down, 11px tall), so it
+  // sits on the cells' shared floor by what it draws rather than by empty
+  // space under it. The tile is 96 square, centered across the block, so its
+  // edges fall at x 96 and 192 and y 24 and 120, its facets 14px inside them.
+  // In dark a raised tile's shadow vanished into the graphite page, leaving
+  // the `shadow` leader pointing at nothing, so there the tile stands as an
+  // anchored popup does, on the hard 2px `--bevel-popup-edge` and the short
+  // `--bevel-popup-cast`, and the leader runs 8px under the tile to end on
+  // that edge.
   return (
-    <div className="relative h-36 w-72" aria-hidden="true">
-      <div className="bevel absolute top-6 left-24 size-24 bg-card [--bevel:14px]" />
+    <div className="relative h-[7.9375rem] w-72" aria-hidden="true">
+      <div className="bevel absolute top-6 left-24 size-24 bg-card [--bevel:14px] dark:before:shadow-[0_2px_0_0_var(--bevel-popup-edge),0_1px_1px_0_var(--bevel-crease),0_1px_3px_0_var(--bevel-near),0_2px_6px_0_var(--bevel-near),0_6px_14px_-4px_var(--bevel-popup-cast)]!" />
       <span className={cn(label, "top-1 left-0 flex items-center gap-1")}>
         light
         <ArrowDownRight className="size-3" />
@@ -583,7 +613,10 @@ function BevelAnatomy() {
       />
       <span className={cn(label, "top-[7.25rem] left-0")}>shadow</span>
       <span
-        className={cn(fromLeft, "top-[7.56rem] left-[3.1rem] w-[2.9rem]")}
+        className={cn(
+          fromLeft,
+          "top-[7.56rem] left-[3.1rem] w-[2.9rem] dark:w-[3.4rem]",
+        )}
       />
     </div>
   );
@@ -617,20 +650,25 @@ function InstallStep({
 }) {
   return (
     // Numeral and title on one line at every width, and on desktop on the
-    // baseline of the paragraph's first line beside them.
-    <li className="grid gap-4 px-4 py-8 sm:px-8 md:grid-cols-[13rem_minmax(0,1fr)] md:items-baseline md:gap-0 lg:px-12">
+    // baseline of the paragraph's first line beside them. From md the step
+    // lies on the colour swatches' grid above it, four equal tracks 16px
+    // apart: the heading takes the first and the paragraph starts on the
+    // second swatch column, so the page hangs on one grid. The step's
+    // panels run the full content width under that row, from the gutter to
+    // the section's end, as a component page's install panels do, so a
+    // command like step 02's holds one line rather than leaving its last
+    // flag alone on a second.
+    <li className="grid gap-4 px-4 py-8 sm:px-8 md:grid-cols-4 md:items-baseline lg:px-12">
       <FacetStepHeading number={number} title={title} />
-      <div className="min-w-0">
-        <p
-          className={cn(
-            facetType.body,
-            "mb-4 max-w-[62ch] text-muted-foreground",
-          )}
-        >
-          {description}
-        </p>
-        {children}
-      </div>
+      <p
+        className={cn(
+          facetType.body,
+          "max-w-[62ch] text-muted-foreground md:col-span-3",
+        )}
+      >
+        {description}
+      </p>
+      <div className="min-w-0 md:col-span-4">{children}</div>
     </li>
   );
 }
@@ -653,40 +691,47 @@ function MaterialCell({
 }
 
 /**
- * A swatch is 56px tall on a phone, its label on one line under it, so the
+ * A swatch is 56px tall on a phone, its label under it, so the
  * section is not a screen of solid tiles; 80px from sm. The colors and
  * their finish are the same at every width.
  */
 const swatchClassName =
   "relative flex h-14 min-w-0 items-end p-2 font-mono text-xs sm:h-20";
 
-/**
- * Where each swatch group sits on the shared grid: as many tracks as it
- * has swatches, and at xl its own start line, past the spacer track that
- * parts it from the group before.
- */
+/** Where each swatch group sits on the shared grid: as many tracks as it has swatches. */
 const swatchGroupPlacement: Record<string, string> = {
-  sunk: "col-span-1 xl:col-start-1",
-  base: "col-span-1 xl:col-start-3",
-  raised: "col-span-2 xl:col-start-5",
-  interactive: "col-span-2 xl:col-start-8",
-  signal: "col-span-2 xl:col-start-11",
+  sunk: "col-span-1",
+  base: "col-span-1",
+  raised: "col-span-2",
+  interactive: "col-span-2",
+  signal: "col-span-2",
 };
 
 /**
  * A group of swatches on the shared grid: its name over its swatches, each
  * swatch's label under it, all on the grid's own tracks (a subgrid), so a
- * swatch is as wide as every other one in its column.
+ * swatch is as wide as every other one in its column. A group of several
+ * swatches names its members after its own name, `raised · card, overlay`,
+ * so the label reads as the group's over every swatch it heads rather than
+ * as the first one's; a group of one is its one word.
  */
 function SwatchGroup({
   name,
+  members,
   className,
   children,
 }: {
   name: string;
+  /** The roles of the group's swatches, in order. */
+  members: readonly string[];
   className?: string;
   children: ReactNode;
 }) {
+  const label =
+    members.length > 1
+      ? `${name} · ${members.map((member) => member.toLowerCase()).join(", ")}`
+      : name;
+
   return (
     <div
       className={cn(
@@ -694,23 +739,23 @@ function SwatchGroup({
         className,
       )}
     >
-      <p className={cn(specimenCaptionClassName, "col-span-full")}>{name}</p>
+      <p className={cn(specimenCaptionClassName, "col-span-full")}>{label}</p>
       {children}
     </div>
   );
 }
 
 /**
- * A swatch's role over its token, the token in 10px mono on one line, never
- * broken at a hyphen into a word that names no token. On a phone the role
- * and its token share one line, the token dropping under the role only
- * where a column is too narrow for both.
+ * A swatch's role over its token, at every width: two lines of one height,
+ * the role at 12px on a 16px line and the token in 12px mono on a 16px
+ * line, never broken at a hyphen into a word that names no token, so every
+ * caption has the same shape.
  */
 function SwatchLabel({ role, token }: { role: string; token: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-1.5">
-      <span className="truncate text-xs font-medium">{role}</span>
-      <code className="font-mono text-[0.625rem] whitespace-nowrap text-muted-foreground">
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className="truncate text-xs/4 font-medium">{role}</span>
+      <code className="font-mono text-xs/4 whitespace-nowrap text-muted-foreground">
         --{token}
       </code>
     </div>

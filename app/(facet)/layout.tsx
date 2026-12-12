@@ -7,8 +7,8 @@ import { getFacetNavGroups } from "@/lib/facet-site-nav.server";
 import { docsNavItem, mobileNavGroups } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { FacetBodyScope } from "@/components/facet-body-scope";
+import { FacetHeaderActions } from "@/components/facet-header-actions";
 import { FacetSidebar } from "@/components/facet-sidebar";
-import { HeaderActions } from "@/components/header-actions";
 import { HeaderNavMenu } from "@/components/header-nav-menu";
 import { FacetLogoIcon } from "@/components/icons";
 import { MobileHeaderMenu } from "@/components/mobile-header-menu";
@@ -102,12 +102,7 @@ export default function FacetLayout({ children }: { children: ReactNode }) {
             <nav className="hidden items-center lg:flex">
               <HeaderNavMenu labelClassName="text-[0.8125rem] font-semibold tracking-[0.06em] uppercase" />
             </nav>
-            {/* The search opens a field, so it is cut as one: a sunk well
-                with the shortcut on Facet keycaps. */}
-            <HeaderActions
-              searchClassName="border-solid bevel-field bg-muted [--bevel:var(--bevel-sm)] text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid dark:bg-muted"
-              keyClassName="bevel relative ml-0 h-5 min-w-5 border-0 bg-secondary px-1 font-sans text-[0.625rem] leading-5 font-semibold text-secondary-foreground uppercase shadow-none [--bevel:var(--bevel-xs)]"
-            />
+            <FacetHeaderActions />
           </div>
         </div>
       </header>

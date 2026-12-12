@@ -51,8 +51,20 @@ import {
  * key the plain tints left "on" reading as a darker key rather than a sunk
  * one, and in light the muted floor sat too close to the cream around it.
  * Its upper lip casts `--bevel-latch-cast` into it: in dark the sunk cast
- * itself, in light the ink at 22% over a floor 0.09 under the cream, where
+ * itself, in light the ink at 22% over a floor 0.12 under the cream, where
  * the well's own 14% cast and a floor a step under the well read as flat.
+ * The light floor is 0.80, 0.10 under a disabled key's 0.90 face, so a
+ * key that is on reads locked down rather than powered off. Its walls are
+ * opaque in light, cut a step either side of that floor: the shaded top
+ * and left walls take `--bevel-latch-bottom` and `--bevel-latch-right`,
+ * 0.70, 0.10 under it, and the lit lower and right lip the card's own 0.955
+ * face, so both cut edges read where the ink and white tints left the
+ * walls a grey or two off the floor. From a 4px facet up (a large Toggle,
+ * or one whose `bevel` is md or lg) the shaded walls take
+ * `--bevel-latch-deep-bottom` and `--bevel-latch-deep-right`, 0.64, 0.16
+ * under the floor: on a big tile 0.70 left the well a flat grey square
+ * beside a sunk well, where a 2 or 3px wall at 0.64 would ink the key in.
+ * In dark all four walls take the raised shade tints, as before.
  *
  * Seen from above a tile shows no side, so the ledge, an opaque side `--bevel-depth` tall under the lower
  * facet, is 0px; on the crimson tile it read as a second dark band under
@@ -124,6 +136,12 @@ import {
  * and it keeps the white tints and the near shadow's black on its shaded
  * sides, which read on its pale face.
  *
+ * A keycap inside a tooltip lies on `--bevel-tooltip-kbd`, its label the
+ * tooltip's own ink. In light it is the page at 20% over the dark face. In
+ * dark the page at 10% left a pale cap on the pale face, so it is an opaque
+ * face 0.057 under the tooltip's 0.882, the face's near-neutral hue kept,
+ * and the ink label holds over 4.5:1 on it.
+ *
  * A dialog's scrim is `--bevel-scrim`, shared by the live overlay and the
  * frozen ones the docs draw. In light it is the ink's own cool hue at 15%:
  * a heavier or warmer wash turned the cream page to a mud-grey slab. In dark
@@ -131,19 +149,33 @@ import {
  *
  * A highlighted destructive row in a menu lies on
  * `--bevel-destructive-highlight`. In light it is the destructive ink at
- * 14% over the popover. In dark an 18% wash read as a muddy brown-grey, so
- * it is an opaque face built from `--destructive` at 18% over the popover's,
- * the popover's own hue dropped first so the mix holds the destructive's,
- * and its chroma doubled; its label stays over 4.5:1 on it.
+ * 10% over the popover, where 14% left the rust label at 5.2:1. In dark an
+ * 18% wash read as a muddy brown-grey, and so did a face built from that
+ * mix darkened 0.035 with its chroma doubled (about 0.325 0.07 45): the
+ * lift and the hue's yellow side made it brown. It is the popover's 0.272
+ * face carrying the destructive's hue the way a 17% share of it would,
+ * 0.31 and chroma 0.06 at hue 40, a step redder than the ember label, set
+ * outright, since a 17% mix into a near-hueless face rises to 0.355 with
+ * only 0.03 of chroma and reads grey; at 0.30 it sat under 1.1:1 off the
+ * popover. The ember label holds 5.5:1 on it in both modes. The row's shortcut follows its label: the destructive at
+ * 70% at rest, full when the row is highlighted.
  *
- * An anchored popup (`bevel-popup`: a menu, a popover, a list, a toast)
- * shades its right and bottom facets with `--bevel-popup-right` and
- * `--bevel-popup-bottom`. In light they are the tile's own. In dark the
- * tile's black at 48% and 60% fell to about the page's lightness, so a
- * popup's lower-right edge vanished where it hung over the page; at 30% and
- * 43% they sit 0.03 lighter, a step over the page and still under the card,
- * and the short cast under them stays. A tooltip, inverted, unsets them for
- * its own.
+ * A panel (`bevel-panel`: a card, a dialog) shades its right and bottom
+ * facets with `--bevel-panel-right` and `--bevel-panel-bottom`, and an
+ * anchored popup (`bevel-popup`: a menu, a popover, a list, a toast) with
+ * `--bevel-popup-right` and `--bevel-popup-bottom`. In light both pairs are
+ * opaque, the bottom 0.80 and the right 0.85, the card's hue kept: the ink
+ * tints a key takes left a panel's lower and right sides one mid-grey band
+ * round its corner, an L-shaped border with no mitre, so the two shaded
+ * sides now part by 0.05 and the lower-right mitre reads, and the panel
+ * sits a step lower in relief than the keys on it (their shaded sides
+ * stay the darker tints). Its lit top facet stays 0.02 over its lit left,
+ * so the upper-left mitre reads too. In dark a panel keeps the tile's own
+ * shades. There a popup's took the tile's black at 48% and 60%, which fell
+ * to about the page's lightness, so a popup's lower-right edge vanished
+ * where it hung over the page; at 30% and 43% they sit 0.03 lighter, a step
+ * over the page and still under the card, and the short cast under them
+ * stays. A tooltip, inverted, unsets the popup pair for its own.
  *
  * A code well lies on `--bevel-code-floor`. In light it is 0.01 over the
  * muted well, so a block of code under its pale walls reads as a groove
@@ -151,13 +183,19 @@ import {
  * well itself.
  *
  * A flat control that stays on (a default Toggle, a Toggle Group item)
- * fills with `--bevel-flat-on`. In dark it is the accent. In light the
- * accent sat 0.85, the latched well's own floor, so a flat "on" and an
- * outline "on" read as the same grey; there it is lifted to 0.90, toward
- * the card, a fill rather than a well.
+ * fills with `--bevel-flat-on`, set under its hover in both modes so "on"
+ * reads as lowered, never as lit. In dark the accent's 0.36 read lighter
+ * than the hover and raised beside an outline "on" sunk into its well;
+ * there it is 0.24, toward the floor, about 0.03 under the hover over the
+ * page and 0.025 over the outline key's 0.215 card face, its label the
+ * full ink. In light the accent sat 0.85, within a step of the latched
+ * well's 0.80 floor, so a flat "on" and an outline "on" read as the same
+ * grey; there it is lifted to 0.90, toward the card, a fill rather than a
+ * well.
  *
  * Under the pointer, an off flat control lights to `--bevel-flat-hover`.
- * In dark it is the accent at half strength. In light half the accent sat
+ * In dark it is the accent at half strength, about 0.27 over the page and
+ * 0.29 over a card, both over the on fill. In light half the accent sat
  * at 0.895, the "on" fill's own grey, so hovering read as turning it on;
  * there it is 0.93, 0.03 over the on fill and a shade under the page, a
  * tint that says "here" and never "on".
@@ -229,10 +267,16 @@ const dark = {
   "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
   "bevel-popup-right": "oklch(0 0 0 / 0.3)",
   "bevel-popup-bottom": "oklch(0 0 0 / 0.43)",
+  "bevel-panel-right": "oklch(0 0 0 / 0.48)",
+  "bevel-panel-bottom": "oklch(0 0 0 / 0.6)",
   "bevel-cast": "oklch(0 0 0 / 0.85)",
   "bevel-well-lit": "100%",
   "bevel-latch-top": "oklch(1 0 0 / 0.48)",
   "bevel-latch-left": "oklch(1 0 0 / 0.22)",
+  "bevel-latch-bottom": "oklch(0 0 0 / 0.6)",
+  "bevel-latch-right": "oklch(0 0 0 / 0.48)",
+  "bevel-latch-deep-bottom": "oklch(0 0 0 / 0.6)",
+  "bevel-latch-deep-right": "oklch(0 0 0 / 0.48)",
   "bevel-latch-floor": "color-mix(in oklab, var(--background) 78%, black)",
   "bevel-latch-cast": "oklch(0 0 0 / 0.85)",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
@@ -243,11 +287,13 @@ const dark = {
   "bevel-tooltip-left": "oklch(1 0 0 / 0.12)",
   "bevel-tooltip-right": "oklch(0 0 0 / 0.42)",
   "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
+  "bevel-tooltip-kbd": "oklch(0.825 0.003 97)",
   "bevel-scrim": "oklch(0 0 0 / 0.6)",
-  "bevel-destructive-highlight":
-    "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) l calc(c * 2) h)",
+  "bevel-destructive-highlight": "oklch(0.31 0.06 40)",
   "bevel-code-floor": "var(--muted)",
-  "bevel-flat-on": "var(--accent)",
+  "bevel-code-literal":
+    "color-mix(in oklab, var(--destructive-fill) 70%, var(--foreground))",
+  "bevel-flat-on": "oklch(0.24 0.01 268)",
   "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)",
 } satisfies FacetThemeTokens;
 
@@ -306,13 +352,19 @@ const light = {
   "bevel-far": "oklch(0.2 0.02 268 / 0.02)",
   "bevel-popup-edge": "transparent",
   "bevel-popup-cast": "oklch(0.2 0.02 268 / 0.04)",
-  "bevel-popup-right": "oklch(0.2 0.02 268 / 0.2)",
-  "bevel-popup-bottom": "oklch(0.2 0.02 268 / 0.42)",
+  "bevel-popup-right": "oklch(0.85 0.008 90)",
+  "bevel-popup-bottom": "oklch(0.8 0.008 90)",
+  "bevel-panel-right": "oklch(0.85 0.008 90)",
+  "bevel-panel-bottom": "oklch(0.8 0.008 90)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
-  "bevel-latch-top": "oklch(1 0 0 / 0.38)",
-  "bevel-latch-left": "oklch(1 0 0 / 0.16)",
-  "bevel-latch-floor": "oklch(0.85 0.008 90)",
+  "bevel-latch-top": "oklch(0.955 0.005 90)",
+  "bevel-latch-left": "oklch(0.955 0.005 90)",
+  "bevel-latch-bottom": "oklch(0.7 0.008 90)",
+  "bevel-latch-right": "oklch(0.7 0.008 90)",
+  "bevel-latch-deep-bottom": "oklch(0.64 0.008 90)",
+  "bevel-latch-deep-right": "oklch(0.64 0.008 90)",
+  "bevel-latch-floor": "oklch(0.8 0.008 90)",
   "bevel-latch-cast": "oklch(0.2 0.012 268 / 0.22)",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
@@ -321,10 +373,13 @@ const light = {
   "bevel-tooltip-left": "oklch(0.36 0.012 268)",
   "bevel-tooltip-right": "oklch(0.225 0.012 268)",
   "bevel-tooltip-bottom": "oklch(0.225 0.012 268)",
+  "bevel-tooltip-kbd":
+    "color-mix(in oklab, var(--background) 20%, transparent)",
   "bevel-scrim": "oklch(0.2 0.012 268 / 0.15)",
   "bevel-destructive-highlight":
-    "color-mix(in oklab, var(--destructive) 14%, transparent)",
+    "color-mix(in oklab, var(--destructive) 10%, transparent)",
   "bevel-code-floor": "oklch(0.925 0.007 90)",
+  "bevel-code-literal": "oklch(0.42 0.099 36.7)",
   "bevel-flat-on": "oklch(0.9 0.008 90)",
   "bevel-flat-hover": "oklch(0.93 0.008 90)",
 } satisfies FacetThemeTokens;
@@ -356,14 +411,19 @@ export type FacetSyntaxColor = {
  * a comment still reads at a glance. The rest, identifiers and calls, is
  * the plain ink. Each holds 4.5:1 on the well's floor in both modes,
  * punctuation and comments 3:1. The same mixes serve both modes: each
- * names tokens, so it resolves to the mode it sits in.
+ * names tokens, so it resolves to the mode it sits in. Literals read
+ * `--bevel-code-literal`, the one role the modes set apart: in dark it is
+ * that vermilion mix; in light the mix sat at 0.46, a step under the
+ * crimson keywords' 0.50, and read as the same red, so there it is the
+ * ember darkened to 0.42 and browned, its chroma down a fifth and its hue
+ * kept, apart from the crimson by value as well as hue.
  */
 export const facetSyntax = {
   keyword: { token: "primary", percent: 85, toward: "foreground" },
   string: { token: "foreground", percent: 80 },
   component: { token: "foreground", percent: 100 },
   tag: { token: "muted-foreground", percent: 100 },
-  literal: { token: "destructive-fill", percent: 70, toward: "foreground" },
+  literal: { token: "bevel-code-literal", percent: 100 },
   punctuation: { token: "muted-foreground", percent: 90 },
 } as const satisfies Record<string, FacetSyntaxColor>;
 
@@ -409,7 +469,9 @@ export function getFacetSyntaxCss(scope: string) {
  * description (a dialog's, a popover's, an alert's, a card's, a
  * toast's) is set a little narrow, at 92% (`font-stretch-[92%]`), with a
  * looser leading: at full width Tektur's wide letters made a paragraph slow
- * to read and wrapped a short line onto three. The face needs its width
+ * to read and wrapped a short line onto three. Only a slot of 13px and up
+ * is narrowed: a 12px helper or hint under a field keeps the full width,
+ * since at 92% it sets about 10.5px of letter. The face needs its width
  * axis loaded for this; without it the text keeps the normal width.
  *
  * The theme names the faces but never ships them: a project loads them, with
@@ -473,12 +535,15 @@ const raisedFacetColor = (side: string) =>
     ? `var(--bevel-lit-${side}, ${facetColor(side)})`
     : facetColor(side);
 
-// An anchored popup's facets: its shaded right and bottom ones its own
-// (`--bevel-popup-right`, `--bevel-popup-bottom`), falling back to the tile's.
-const popupFacetColor = (side: string) =>
+// A panel's or an anchored popup's facets: its shaded right and bottom
+// ones its own (`--bevel-panel-right` or `--bevel-popup-right`, and the
+// same for bottom), falling back to the tile's.
+const shadedOwnFacetColor = (kind: string) => (side: string) =>
   side === "right" || side === "bottom"
-    ? `var(--bevel-popup-${side}, ${facetColor(side)})`
+    ? `var(--bevel-${kind}-${side}, ${facetColor(side)})`
     : raisedFacetColor(side);
+const panelFacetColor = shadedOwnFacetColor("panel");
+const popupFacetColor = shadedOwnFacetColor("popup");
 
 // A disabled tile's facets, at a little over half their light.
 const offFacetColor = (side: string) =>
@@ -590,7 +655,7 @@ export const bevelUtilities = {
   "@utility bevel-panel": facetOverlay(
     ["top", "right", "bottom", "left"],
     panelShadow,
-    raisedFacetColor,
+    panelFacetColor,
     litFaceDeclarations("--bevel-panel-face"),
   ),
   "@utility bevel-popup": facetOverlay(

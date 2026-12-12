@@ -4,8 +4,10 @@
  * The shadcn Dialog on Facet: a popover tile raised on the theme's facets
  * (`--bevel-md`, as wide as a default control's; `bevel` picks another)
  * above a scrim, with a drop shadow to lift it off the page. The footer is a
- * tray below a groove, like Facet Card's, and the close button is a ghost
- * Facet Button. The scrim is the theme's `--bevel-scrim`: the ink's cool
+ * tray below a groove, like Facet Card's, set inside the facets so its
+ * groove and floor meet the side facets at their inner edges and stop on
+ * the bottom one, its actions still level with the body's edge. The close
+ * button is a ghost Facet Button. The scrim is the theme's `--bevel-scrim`: the ink's cool
  * hue at 15% in light mode and black at 60% in dark, since one black wash
  * turned a cream page to mud and barely touched a graphite one.
  * The description is set at 92% width, so a paragraph of Tektur reads easily.
@@ -130,7 +132,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-5 -mb-5 flex flex-col-reverse gap-2 bg-muted/60 p-4 px-5 bevel-tray sm:flex-row sm:justify-end dark:bg-muted",
+        "-mx-[calc(1.25rem-var(--bevel))] -mb-[calc(1.25rem-var(--bevel))] flex flex-col-reverse gap-2 bg-muted/60 p-4 px-[calc(1.25rem-var(--bevel))] bevel-tray sm:flex-row sm:justify-end dark:bg-muted",
         className,
       )}
       {...props}

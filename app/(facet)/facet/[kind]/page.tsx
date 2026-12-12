@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { OpenDialog } from "@/components/facet-specimens/dialog";
 import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
 import { ShortcutSheet } from "@/components/facet-specimens/kbd";
-import { OpenPopover } from "@/components/facet-specimens/popover";
+import { OpenPopoverMeasure } from "@/components/facet-specimens/popover";
 import { OpenBitDepthSelect } from "@/components/facet-specimens/select";
 import { OpenToasts } from "@/components/facet-specimens/sonner";
 import {
@@ -30,7 +30,6 @@ import {
 import {
   Cell,
   CellGrid,
-  framedCellGutterClassName,
   framedJumpListClassName,
   FramedPageHeader,
   framedPageLinkClassName,
@@ -58,8 +57,8 @@ const kindTitles = {
  */
 const openSpecimens: Partial<Record<string, ComponentType>> = {
   "facet-dialog": FilledOpenDialog,
-  "facet-dropdown-menu": OpenDropdownMenu,
-  "facet-popover": OpenPopover,
+  "facet-dropdown-menu": TakeRowDropdownMenu,
+  "facet-popover": OpenPopoverMeasure,
   "facet-select": OpenBitDepthSelect,
   "facet-sonner": OpenToasts,
   "facet-tooltip": OpenTooltip,
@@ -88,6 +87,11 @@ const fillOpenSpecimens = { "facet-dialog": true } as const;
 /** The dialog's scrim covers its stage edge to edge, as it covers a page, the tile centred on it. */
 function FilledOpenDialog() {
   return <OpenDialog fill />;
+}
+
+/** The menu hung from a Take 7 row on the cell's measure, as the live demo's card opens it. */
+function TakeRowDropdownMenu() {
+  return <OpenDropdownMenu trigger="row" />;
 }
 
 export const dynamic = "error";
@@ -146,10 +150,11 @@ export default async function FacetKindPage({ params }: PageProps) {
 
   return (
     <main className="flex flex-1 flex-col">
-      {/* The header and the pager take the cells' 32px inset, so the page
-          starts every line (title, bands, cell names, pager) on one edge. */}
+      {/* The header and the pager keep the 48px gutter every other Facet
+          page's header starts on, so the masthead holds still between
+          pages; the category titles take the cells' 32px inset, so each
+          starts on the line the cell names under it do. */}
       <FramedPageHeader
-        gutterClassName={framedCellGutterClassName}
         eyebrow={`Facet · ${items.length} ${kindTitles[kind].toLowerCase()}`}
         title={kindTitles[kind]}
         description="The shadcn components you know, cut as Facet tiles. Same props, same parts; each installs on its own and brings the Facet theme with it."
@@ -221,7 +226,6 @@ export default async function FacetKindPage({ params }: PageProps) {
 
       <PagePager
         label="Facet pages"
-        gutterClassName={framedCellGutterClassName}
         previous={{ href: "/facet", label: "Introduction" }}
         next={
           first
@@ -273,11 +277,15 @@ function stripStylePrefix(title: string) {
  * stage beside its caption, three fifths to two, rather than under it: a
  * stage the width of the row left its few controls adrift in it, far from
  * its caption. The caption top-aligns on the stage's 32px inset; a rule ends the stage, so its grid meets an edge
- * rather than stopping in the open. Under its description it gives the
- * component's shape in one muted mono line, `6 variants · 8 sizes`, read
- * from its registry file (`getFacetShape`) so it stays true: the wide
- * caption has the room, and the line says what the one scene beside it
- * leaves out. On one column it is a cell like any other.
+ * rather than stopping in the open. It gives the component's shape in one
+ * muted mono line, `6 variants · 8 sizes`, read from its registry file
+ * (`getFacetShape`) so it stays true: the wide caption has the room, and
+ * the line says what the one scene beside it leaves out. Beside the stage
+ * that line sits on the cell's bottom inset, 32px up, so the caption column
+ * frames the stage top and bottom, and every wide stage is at least 240px,
+ * a 176px scene inside the inset, so the line lands there in each; on one
+ * column it follows the
+ * description, and the cell is a cell like any other.
  */
 function FacetItemCell({
   name,
@@ -316,8 +324,9 @@ function FacetItemCell({
           !frozen && "relative",
           // Beside a wide stage, the caption starts on the stage's 32px
           // inset, level with the top of what the stage holds, rather
-          // than centred down the row.
-          wide && "md:order-last md:self-start md:py-8",
+          // than centred down the row, and runs the row's height, so its
+          // shape line can sit on the bottom inset.
+          wide && "md:order-last md:self-stretch md:py-8",
         )}
       >
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -354,7 +363,7 @@ function FacetItemCell({
           </p>
         ) : null}
         {shape ? (
-          <p className="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
+          <p className="mt-1 font-mono text-xs text-muted-foreground tabular-nums md:mt-auto md:pt-1">
             {shape}
           </p>
         ) : null}
@@ -365,13 +374,19 @@ function FacetItemCell({
           "p-8",
           fillStage ? "min-h-80" : "min-h-44",
           registryStyleSurfaces.facet.stage,
-          wide && "md:border-e",
+          // Every wide stage beside its caption is one height at least, a
+          // 176px scene inside the 32px inset, so the caption column's
+          // shape line lands on the bottom inset in each of them, the
+          // short scenes (Button, Tooltip) as well as the tall ones.
+          wide && "md:min-h-60 md:border-e",
         )}
       >
         {/* One measure per stage width, centred: two cells of a row pair
             objects of one width, whatever each demo's own width is on its
-            page, so a live demo spans the measure. A frozen popup keeps its
-            own width, its footprint inside the measure. */}
+            page, so a live demo spans the measure. A frozen popup is set
+            as a fragment of the measure too, a 352px row, tile or toast,
+            so the overlay cells hold the line the form cells draw; the
+            Tooltip, wide, keeps its own scene. */}
         <div
           data-slot="cell-measure"
           className={cn(
@@ -385,7 +400,8 @@ function FacetItemCell({
               inert
               aria-hidden="true"
               className={cn(
-                WideSpecimen && "flex justify-center *:max-w-none",
+                "flex w-full justify-center",
+                WideSpecimen && "*:max-w-none",
                 WideSpecimen && !frozen && "*:w-full",
               )}
             >

@@ -21,7 +21,6 @@ export default function BadgeSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        narrow
         description="Tiles on the narrowest facets; ghost and link stay flat."
       >
         {variants.map((variant) => (

@@ -100,22 +100,18 @@ export default function DialogSpecimens() {
         description="A raised tile over a scrim; the footer is a tray below a groove."
         className="[&>figure:last-child]:max-w-none [&>figure:last-child]:flex-[1_1_auto]"
       >
-        {/* The closed trigger is centred in its column on the open
-            tile's centre line: the column stretches to the row, its
-            caption takes the open one's 20px line, and a 32px foot matches
-            the space under the open tile, so the auto margins set the
-            trigger where the tile's middle is. On a phone the open one
-            wraps under it and there is no line to share. */}
+        {/* Each part starts under its caption, as on every plate and as
+            Popover's States plate sets its closed trigger: the closed
+            trigger 12px under its caption at the top of its column, not
+            centred down the open tile's height, where it sat on the plate's
+            floor far from the caption naming it. */}
         <Specimen
           captionTop
           label="closed"
-          className="sm:pb-8 [&>figcaption]:leading-5"
+          className="self-start [&>figcaption]:leading-5"
         >
           <Dialog>
-            <DialogTrigger
-              render={<Button variant="outline" />}
-              className="sm:my-auto"
-            >
+            <DialogTrigger render={<Button variant="outline" />}>
               Rename take
             </DialogTrigger>
             <DialogContent>
@@ -147,7 +143,9 @@ export default function DialogSpecimens() {
             the closed one and narrows to the plate rather than run off it;
             its scrim then runs to the plate's start edge too and up to half
             the gap under the closed one, 16px over the caption, so the
-            space under the tile drops to 24px to match. */}
+            space under the tile drops to 24px to match. The tile takes the
+            live DialogContent's 448px (sm:max-w-md), so its description
+            breaks where the real dialog's does. */}
         <Specimen
           captionTop
           label="open"
@@ -161,7 +159,7 @@ export default function DialogSpecimens() {
               "absolute -start-6 -end-6 -top-4 -bottom-6 -z-10 sm:-inset-y-8 sm:-start-3 sm:-end-8",
             )}
           />
-          <div className="w-full max-w-80 self-center *:data-[slot=dialog-content]:w-full sm:ms-5">
+          <div className="w-full max-w-md self-center *:data-[slot=dialog-content]:w-full sm:ms-5">
             <OpenDialog />
           </div>
         </Specimen>
@@ -169,10 +167,14 @@ export default function DialogSpecimens() {
       <SpecimenRow
         title="Close button"
         description="showCloseButton sets a ghost button in the corner; on the footer, a Close in the tray."
-        className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] [&>figure]:max-w-none"
+        // One shared width for all three, each tile filling its column, so
+        // they differ only in their close affordance and stand in one row
+        // where the plate holds three; on a phone, one column. The sm max
+        // width is the row's per-column cap, lifted so the grid sets it.
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] [&>figure]:max-w-none [&>figure]:min-w-0 sm:[&>figure]:max-w-none"
       >
         <Specimen label="corner" forced>
-          <Surface className="w-60">
+          <Surface className="w-full">
             <Header description={false} />
             <DialogFooter>
               <Button>Save</Button>
@@ -180,7 +182,7 @@ export default function DialogSpecimens() {
           </Surface>
         </Specimen>
         <Specimen label="footer" forced>
-          <Surface closeButton={false} className="w-60">
+          <Surface closeButton={false} className="w-full">
             <Header description={false} />
             <DialogFooter>
               <Button variant="outline">Close</Button>
@@ -189,7 +191,7 @@ export default function DialogSpecimens() {
           </Surface>
         </Specimen>
         <Specimen label="none" forced>
-          <Surface closeButton={false} className="w-60">
+          <Surface closeButton={false} className="w-full">
             <Header description={false} />
             <DialogFooter>
               <Button>Save</Button>
@@ -212,14 +214,20 @@ const scrimClassName = "bg-(--bevel-scrim)";
 /**
  * The demo's dialog, frozen open. With `fill` the scrim covers the nearest
  * positioned box (an index cell's stage) edge to edge, as the real one
- * covers the viewport, and the tile sits centred on it both ways; otherwise it is the tile alone, for a specimen that lays its own
+ * covers the viewport, and the tile sits centred on it both ways. That
+ * scrim is drawn at two thirds of `--bevel-scrim`'s alpha, in both modes,
+ * so the index's Dialog cell reads as a dimmed stage without outweighing
+ * the cell beside it; a component page's plates keep the full scrim. Filled,
+ * the tile takes the index cell's 352px measure, the width every other cell
+ * of the row pairs, rather than its own 320px.
+ * Otherwise it is the tile alone, for a specimen that lays its own
  * scrim over its plate cell (see `DialogSpecimens`).
  * A hard-edged dim, never a feathered one: a soft shape was the one
  * out-of-focus thing in a system of hard edges and read as a smudge.
  */
 export function OpenDialog({ fill = false }: { fill?: boolean }) {
   const tile = (
-    <Surface>
+    <Surface className={fill ? "w-full max-w-[22rem]" : undefined}>
       <Header />
       <NameField />
       <DialogFooter>
@@ -233,7 +241,10 @@ export function OpenDialog({ fill = false }: { fill?: boolean }) {
     <div className="absolute inset-0 isolate flex items-center justify-center p-10">
       <div
         aria-hidden="true"
-        className={cn(scrimClassName, "absolute inset-0 -z-10")}
+        className={cn(
+          scrimClassName,
+          "absolute inset-0 -z-10 opacity-[calc(2/3)]",
+        )}
       />
       {tile}
     </div>

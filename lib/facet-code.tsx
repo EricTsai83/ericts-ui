@@ -1,4 +1,4 @@
-import { highlight } from "fumadocs-core/highlight";
+import { highlight, type HighlightOptions } from "fumadocs-core/highlight";
 
 import { collapsesImports, getFacetSourceParts } from "@/lib/facet-code-fold";
 import { facetSyntaxTheme } from "@/lib/facet-code-theme";
@@ -13,12 +13,33 @@ import {
  * type, with the well's top and bottom padding, and its lines bringing their
  * own side padding (Shiki's `.line`). Tokens take the theme's syntax palette
  * (`facetSyntaxTheme`), which names custom properties rather than colors,
- * so one tokenizing follows the mode the well sits in.
+ * so one tokenizing follows the mode the well sits in. Each line carries
+ * its own indent, in characters, as `--code-indent`, so a wrapped well
+ * (`FacetCodeEdges`) hangs a broken line's continuation from it from the
+ * first paint, whichever part of the file the well sets out. Each run of a
+ * line between its spaces (`groupCodeRuns`) is grouped in one
+ * `[data-code-run]` span, so a wrapped well breaks a line only at a space.
  */
 export function highlightFacetCode(source: string, lang: "css" | "tsx") {
-  return highlight(source.trimEnd(), {
+  const code = source.trimEnd();
+  const indents = code
+    .split("\n")
+    .map((line) => /^ */.exec(line)?.[0].length ?? 0);
+
+  return highlight(code, {
     lang,
     theme: facetSyntaxTheme,
+    transformers: [
+      {
+        line(node, line) {
+          const indent = indents[line - 1] ?? 0;
+          if (indent > 0) {
+            node.properties.style = `--code-indent:${indent}ch`;
+          }
+          node.children = groupCodeRuns(node.children);
+        },
+      },
+    ],
     components: {
       pre: ({ className, ...props }) => (
         <pre
@@ -28,6 +49,65 @@ export function highlightFacetCode(source: string, lang: "css" | "tsx") {
       ),
     },
   });
+}
+
+type CodeTransformer = NonNullable<HighlightOptions["transformers"]>[number];
+type CodeLine = Parameters<NonNullable<CodeTransformer["line"]>>[0];
+type CodeLineContent = CodeLine["children"][number];
+
+/**
+ * A tokenized line's tokens with every run between its spaces grouped in
+ * one `[data-code-run]` span, a token that holds a space split at it, each
+ * piece keeping its token's color. Wrapped (`FacetCodeEdges`), a run is set
+ * as one unit, so `text-[0.78125rem]` or `aria-invalid:border-destructive`
+ * is never broken after its hyphen; only a run wider than the well breaks
+ * inside itself. Unwrapped, the groups are plain inline spans.
+ */
+export function groupCodeRuns(tokens: CodeLineContent[]): CodeLineContent[] {
+  const grouped: CodeLineContent[] = [];
+  let run: CodeLineContent[] = [];
+  const closeRun = () => {
+    if (run.length === 0) return;
+    grouped.push({
+      type: "element",
+      tagName: "span",
+      properties: { dataCodeRun: "" },
+      children: run,
+    });
+    run = [];
+  };
+
+  for (const token of tokens) {
+    const text =
+      token.type === "element" &&
+      token.children.length === 1 &&
+      token.children[0]?.type === "text"
+        ? token.children[0].value
+        : undefined;
+    if (token.type !== "element" || text === undefined) {
+      closeRun();
+      grouped.push(token);
+      continue;
+    }
+
+    for (const piece of text.split(/(\s+)/)) {
+      if (piece === "") continue;
+      const part: CodeLineContent = {
+        ...token,
+        properties: { ...token.properties },
+        children: [{ type: "text", value: piece }],
+      };
+      if (/^\s/.test(piece)) {
+        closeRun();
+        grouped.push(part);
+      } else {
+        run.push(part);
+      }
+    }
+  }
+  closeRun();
+
+  return grouped;
 }
 
 /**

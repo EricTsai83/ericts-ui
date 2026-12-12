@@ -67,6 +67,21 @@ const encode = (channel: number) =>
 const decode = (channel: number) =>
   channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
 
+/** Oklab lightness of linear sRGB channels. */
+function lightnessOf([red, green, blue]: [number, number, number]) {
+  const l = Math.cbrt(
+    0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue,
+  );
+  const m = Math.cbrt(
+    0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue,
+  );
+  const s = Math.cbrt(
+    0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue,
+  );
+
+  return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+}
+
 /** WCAG relative luminance of linear sRGB channels. */
 function luminanceOf([red, green, blue]: [number, number, number]) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
@@ -98,6 +113,32 @@ function composite(fill: string, alpha: number, surface: string) {
   return top.map((channel, index) =>
     decode(channel * alpha + bottom[index] * (1 - alpha)),
   ) as [number, number, number];
+}
+
+/**
+ * The luminance of the face a highlighted destructive menu row lies on,
+ * `--bevel-destructive-highlight` resolved against the mode's tokens: in
+ * light the destructive at N% composited over the popover, in dark an
+ * opaque oklch face.
+ */
+function destructiveHighlightFace(tokens: Record<string, string>) {
+  const value = tokens["bevel-destructive-highlight"];
+  const wash =
+    /^color-mix\(in oklab, var\(--destructive\) ([\d.]+)%, transparent\)$/.exec(
+      value,
+    );
+
+  if (wash) {
+    return luminanceOf(
+      composite(tokens.destructive, Number(wash[1]) / 100, tokens.popover),
+    );
+  }
+
+  if (!/^oklch\([\d.\s]+\)$/.test(value)) {
+    throw new Error(`Unexpected --bevel-destructive-highlight: ${value}`);
+  }
+
+  return luminance(value);
 }
 
 /** [text, surface, minimum ratio] */
@@ -293,6 +334,65 @@ describe("Facet theme", () => {
     ).toBeGreaterThanOrEqual(7);
   });
 
+  it("sinks a latched key well under a disabled key's face in light", () => {
+    // An outline Toggle that is on must read locked down, not powered off,
+    // its label still clear on the floor.
+    const { light } = facetTheme;
+    const floor = parseOklch(light["bevel-latch-floor"])[0];
+
+    expect(parseOklch(light["bevel-off"])[0] - floor).toBeGreaterThanOrEqual(
+      0.07,
+    );
+    expect(
+      contrast(light.foreground, light["bevel-latch-floor"]),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("cuts a latched key's walls a clear step either side of its floor in light", () => {
+    // Both cut edges of an outline Toggle that is on must read: the shaded
+    // top and left walls under the floor, the lit lip at the card's face.
+    const { light } = facetTheme;
+    const floor = parseOklch(light["bevel-latch-floor"])[0];
+    const card = parseOklch(light.card)[0];
+
+    for (const wall of ["bevel-latch-bottom", "bevel-latch-right"] as const) {
+      const shade = parseOklch(light[wall])[0];
+      expect(floor - shade, wall).toBeGreaterThanOrEqual(0.09);
+      expect(floor - shade, wall).toBeLessThanOrEqual(0.11);
+    }
+    for (const lip of ["bevel-latch-top", "bevel-latch-left"] as const) {
+      expect(parseOklch(light[lip])[0], lip).toBeCloseTo(card, 2);
+      expect(parseOklch(light[lip])[0] - floor, lip).toBeGreaterThanOrEqual(
+        0.14,
+      );
+    }
+  });
+
+  it("cuts a large latched key's walls deeper than a small one's in light", () => {
+    // From a 4px facet up the well must read sunk, not as a flat grey
+    // square; the 2 and 3px walls keep their step.
+    const { light } = facetTheme;
+    const floor = parseOklch(light["bevel-latch-floor"])[0];
+
+    for (const side of ["bottom", "right"] as const) {
+      const deep = parseOklch(light[`bevel-latch-deep-${side}`])[0];
+      expect(floor - deep, side).toBeCloseTo(0.16, 2);
+      expect(
+        parseOklch(light[`bevel-latch-${side}`])[0] - deep,
+        side,
+      ).toBeGreaterThanOrEqual(0.05);
+    }
+  });
+
+  it("keeps a latched key's walls on the raised shade tints in dark", () => {
+    const { dark } = facetTheme;
+
+    expect(dark["bevel-latch-bottom"]).toBe(dark["bevel-bottom"]);
+    expect(dark["bevel-latch-right"]).toBe(dark["bevel-right"]);
+    expect(dark["bevel-latch-deep-bottom"]).toBe(dark["bevel-bottom"]);
+    expect(dark["bevel-latch-deep-right"]).toBe(dark["bevel-right"]);
+  });
+
   it("lights a flat key under the pointer clearly short of its on fill in light", () => {
     // Hovering an off default Toggle must not read as turning it on.
     const { light } = facetTheme;
@@ -303,6 +403,30 @@ describe("Facet theme", () => {
     expect(hover).toBeLessThan(parseOklch(light.background)[0]);
     expect(
       contrast(light.foreground, light["bevel-flat-hover"]),
+    ).toBeGreaterThanOrEqual(7);
+  });
+
+  it("sets a flat key's on fill under its hover and toward the floor in dark", () => {
+    // A default Toggle that is on reads lowered, as an outline one does,
+    // never lighter than the hover nor level with the outline key's face.
+    const { dark } = facetTheme;
+    const on = parseOklch(dark["bevel-flat-on"])[0];
+    const hover =
+      /^color-mix\(in oklab, var\(--accent\) ([\d.]+)%, transparent\)$/.exec(
+        dark["bevel-flat-hover"],
+      );
+
+    expect(hover).not.toBeNull();
+    for (const surface of ["background", "card", "muted"] as const) {
+      const lit = lightnessOf(
+        composite(dark.accent, Number(hover?.[1]) / 100, dark[surface]),
+      );
+      expect(lit - on, surface).toBeGreaterThanOrEqual(0.02);
+    }
+    expect(on - parseOklch(dark.card)[0]).toBeGreaterThanOrEqual(0.02);
+    expect(on).toBeGreaterThan(parseOklch(dark.background)[0]);
+    expect(
+      contrast(dark.foreground, dark["bevel-flat-on"]),
     ).toBeGreaterThanOrEqual(7);
   });
 
@@ -326,6 +450,39 @@ describe("Facet theme", () => {
       expect(shade, side).toBeGreaterThan(0);
       expect(shade, side).toBeLessThanOrEqual(0.04);
     }
+  });
+
+  it("sets a dark tooltip's keycap a step under its face, the ink label over 4.5:1", () => {
+    // The dark tooltip is the foreground mixed toward the page; a keycap in
+    // it lies on its own opaque face 0.05 to 0.06 darker, so it reads as a
+    // cap rather than a pale smudge on the pale tile, and keeps the
+    // tooltip's ink for its label.
+    const { dark, light } = facetTheme;
+    const mix =
+      /^color-mix\(in oklab, var\(--foreground\) ([\d.]+)%, var\(--background\)\)$/.exec(
+        dark["bevel-tooltip-face"],
+      );
+
+    expect(mix).not.toBeNull();
+
+    const share = Number(mix![1]) / 100;
+    const ink = toOklab(parseOklch(dark.foreground));
+    const page = toOklab(parseOklch(dark.background));
+    const face = ink.map(
+      (channel, index) => channel * share + page[index] * (1 - share),
+    ) as Oklab;
+    const cap = parseOklch(dark["bevel-tooltip-kbd"]);
+    const step = face[0] - cap[0];
+
+    expect(step).toBeGreaterThanOrEqual(0.05);
+    expect(step).toBeLessThanOrEqual(0.06);
+    expect(
+      ratio(luminance(dark.background), luminanceOf(linearRgb(cap))),
+    ).toBeGreaterThanOrEqual(4.5);
+    // Light keeps the page's wash over its dark tooltip face.
+    expect(light["bevel-tooltip-kbd"]).toBe(
+      "color-mix(in oklab, var(--background) 20%, transparent)",
+    );
   });
 
   it("gives every raised and sunk overlay the same shadow layers", () => {
@@ -380,6 +537,16 @@ describe("Facet theme", () => {
       },
     );
 
+    it(`${mode}: a highlighted destructive row's label reaches 5.5:1 on its tint`, () => {
+      const tokens: Record<string, string> = facetTheme[mode];
+      const label = luminance(tokens.destructive);
+      const face = destructiveHighlightFace(tokens);
+
+      expect(ratio(label, face)).toBeGreaterThanOrEqual(5.5);
+      // Still a tint: it reads apart from the popover it lies on.
+      expect(ratio(face, luminance(tokens.popover))).toBeGreaterThan(1.1);
+    });
+
     it(`${mode}: every step of the ramp is its own shade`, () => {
       const tokens: Record<string, string> = facetTheme[mode];
       const lightness = (token: string) => parseOklch(tokens[token])[0];
@@ -400,7 +567,20 @@ describe("Facet theme", () => {
         const resolve = (value: string) =>
           value.replace(/^var\(--([\w-]+)\)$/, (_, name) => tokens[name]);
         const floor = resolve(tokens["bevel-code-floor"]);
-        const base = toOklab(parseOklch(tokens[color.token]));
+        // A token may itself be a mix of two tokens in oklab.
+        const mixed =
+          /^color-mix\(in oklab, var\(--([\w-]+)\) ([\d.]+)%, var\(--([\w-]+)\)\)$/.exec(
+            tokens[color.token],
+          );
+        const base: Oklab = mixed
+          ? (toOklab(parseOklch(tokens[mixed[1]])).map(
+              (channel, index) =>
+                (channel * Number(mixed[2])) / 100 +
+                (toOklab(parseOklch(tokens[mixed[3]]))[index] *
+                  (100 - Number(mixed[2]))) /
+                  100,
+            ) as Oklab)
+          : toOklab(parseOklch(tokens[color.token]));
         const share = color.percent / 100;
         // Mixed toward another token in oklab, or laid over the floor at
         // that strength when mixed toward transparent.
@@ -413,7 +593,9 @@ describe("Facet theme", () => {
                   toOklab(parseOklch(tokens[toward]))[index] * (1 - share),
               ) as Oklab,
             )
-          : composite(tokens[color.token], share, floor);
+          : share === 1
+            ? linearRgbOfLab(base)
+            : composite(tokens[color.token], share, floor);
         const minimum = role === "punctuation" ? 3 : 4.5;
 
         expect(
@@ -422,6 +604,34 @@ describe("Facet theme", () => {
       },
     );
   }
+
+  it("sets code literals apart from the crimson keywords by value in light", () => {
+    // The ember and the crimson share a red; in light they must also part
+    // by a clear step of value, the ember the darker and the browner.
+    const { light } = facetTheme;
+    const [literalL, literalC, literalH] = parseOklch(
+      light["bevel-code-literal"],
+    );
+    const { token, percent, toward } = facetSyntax.keyword;
+    const crimson = toOklab(parseOklch(light[token]));
+    const ink = toOklab(parseOklch(light[toward]));
+    const keyword = crimson.map(
+      (channel, index) =>
+        (channel * percent) / 100 + (ink[index] * (100 - percent)) / 100,
+    );
+    const keywordC = Math.hypot(keyword[1], keyword[2]);
+
+    expect(keyword[0] - literalL).toBeGreaterThanOrEqual(0.07);
+    expect(literalC).toBeLessThan(keywordC * 0.6);
+    expect(literalH).toBeGreaterThan(30);
+    expect(literalH).toBeLessThan(45);
+  });
+
+  it("keeps the dark code literal the vermilion mixed 30% toward the ink", () => {
+    expect(facetTheme.dark["bevel-code-literal"]).toBe(
+      "color-mix(in oklab, var(--destructive-fill) 70%, var(--foreground))",
+    );
+  });
 
   it("prints every token into both snippets", () => {
     const pasted = getFacetThemeCss();

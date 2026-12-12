@@ -27,9 +27,15 @@ import {
 const surface =
   "bevel-popup relative not-dark:[--bevel-panel-face:var(--popover)] flex w-72 [--bevel:var(--bevel-sm)] flex-col gap-2.5 rounded-none bg-popover p-3 text-sm text-popover-foreground shadow-md dark:shadow-lg outline-hidden";
 
-function Surface({ children }: { children: ReactNode }) {
+function Surface({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div data-slot="popover-content" className={surface}>
+    <div data-slot="popover-content" className={cn(surface, className)}>
       {children}
     </div>
   );
@@ -103,7 +109,7 @@ export default function PopoverSpecimens() {
         title="Content"
         description="A raised tile with a drop shadow; parts stack 10px apart."
       >
-        <Specimen label="popover-header" forced>
+        <Specimen label="header" forced>
           <Surface>
             <Header />
           </Surface>
@@ -123,41 +129,44 @@ export default function PopoverSpecimens() {
  * The demo's popover, frozen open under its pressed trigger. It ends at the
  * trigger's end, as the demo's does, on the sheet and in the index cell
  * alike, so the frozen one and the live one read as one arrangement; a
- * stage centres the whole footprint, popup and trigger together.
+ * stage centres the whole footprint, popup and trigger together. Like the
+ * live one it is placed from the trigger at rest, 6px under its box and on
+ * its edge, the pressed key alone drawn smaller.
  */
 export function OpenPopover({
   align = "end",
+  measure = false,
 }: {
   align?: "center" | "start" | "end";
+  /**
+   * The index cell's scene: the popup takes the cell's 352px measure, the
+   * width of the toast beside it and of every form cell's panel, rather
+   * than its own 288px.
+   */
+  measure?: boolean;
 }) {
   return (
     <div
       className={cn(
         "flex flex-col gap-1.5",
+        measure && "w-full max-w-[22rem]",
         align === "start" && "items-start",
         align === "center" && "items-center",
         align === "end" && "items-end",
       )}
     >
-      {/* Pressed, the trigger draws in from its edges; a live popup lines up
-          with the edge it draws, so the frozen trigger steps out by that
-          inset to meet its popup's start or end. */}
-      <Button
-        variant="outline"
-        aria-expanded="true"
-        className={cn(
-          align === "start" &&
-            "-translate-x-[calc((1-var(--bevel-press-scale,1))*50%)]",
-          align === "end" &&
-            "translate-x-[calc((1-var(--bevel-press-scale,1))*50%)]",
-        )}
-      >
+      <Button variant="outline" aria-expanded="true">
         <TriggerLabel />
       </Button>
-      <Surface>
+      <Surface className={measure ? "w-full" : undefined}>
         <Header />
         <LinkField />
       </Surface>
     </div>
   );
+}
+
+/** The index cell's popover, on the cell's 352px measure. */
+export function OpenPopoverMeasure() {
+  return <OpenPopover measure />;
 }

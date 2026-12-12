@@ -55,6 +55,8 @@ const highlightedDefault =
   "bg-accent text-accent-foreground **:text-accent-foreground";
 const highlightedDestructive =
   "bg-(--bevel-destructive-highlight) text-destructive";
+const highlightedDestructiveShortcut =
+  "group-data-[variant=destructive]/dropdown-menu-item:text-destructive group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-destructive";
 const subTrigger =
   "flex cursor-default items-center gap-1.5 rounded-none px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-open:bg-accent data-open:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 const choiceItem =
@@ -64,7 +66,7 @@ const choiceIndicator =
 const separator =
   "pointer-events-none mx-[calc(var(--bevel,0px)+0.125rem)] my-1 h-0.5 bevel-groove [--bevel-groove-lip:60%]";
 const shortcut =
-  "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground";
+  "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground group-data-[variant=destructive]/dropdown-menu-item:text-destructive group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-destructive";
 
 function Surface({
   className,
@@ -116,7 +118,13 @@ function Item({
       {keys ? (
         <span
           data-slot="dropdown-menu-shortcut"
-          className={cn(shortcut, highlighted && "text-accent-foreground")}
+          className={cn(
+            shortcut,
+            highlighted &&
+              (variant === "destructive"
+                ? highlightedDestructiveShortcut
+                : "text-accent-foreground"),
+          )}
         >
           {keys}
         </span>
@@ -259,8 +267,11 @@ export default function DropdownMenuSpecimens() {
         <Specimen captionTop label="sub-trigger · open" forced>
           {/* The sub-trigger in its menu, between the rows the open menu
               sets around it, so it reads as a row rather than a button; its
-              submenu opens beside it, the tile's top level with the row's,
-              which is the tile's 4px padding and one 28px row down. */}
+              submenu opens beside it where the live one does: anchored to
+              the row's end, so 4px over the menu's edge (the menu's
+              padding), and 3px above the row's top (its alignOffset of -3),
+              which is the tile's 4px padding and one 28px row down, less
+              3px. */}
           <div className="flex items-start">
             <Surface className="w-44">
               <Item icon={<CopyIcon aria-hidden="true" />} keys="⌘D">
@@ -273,7 +284,7 @@ export default function DropdownMenuSpecimens() {
                 Loop playback
               </Choice>
             </Surface>
-            <Surface className="mt-8 w-auto min-w-[96px]">
+            <Surface className="-ms-1 mt-[calc(2rem-3px)] w-auto min-w-[96px]">
               {formats.map((format) => (
                 <Choice key={format} checked={format === "FLAC"}>
                   {format}
@@ -377,8 +388,9 @@ const takes = [
 ];
 
 /**
- * The demo's menu, frozen open under its pressed trigger. On the index it
- * hangs from a "Take options" button. Beside the live demo, `trigger="icon"`
+ * The demo's menu, frozen open under its pressed trigger. On the sheet it
+ * hangs from a "Take options" button; on the index (`trigger="row"`) from
+ * the ellipsis key of a 352px Take 7 row, the live card's first row. Beside the live demo, `trigger="icon"`
  * sets it in the demo's own scene: the same three-take card, the first
  * take's 36px ellipsis key pressed at its row's end, and the menu dropped
  * 4px under that key, lined up with its end and laid over the rows below,
@@ -392,12 +404,12 @@ export function OpenDropdownMenu({
   trigger = "button",
   label = "Night drive",
 }: {
-  trigger?: "button" | "icon";
+  trigger?: "button" | "icon" | "row";
   label?: string;
 }) {
   const menu = (
-    <Surface className="w-52">
-      <Label>{trigger === "icon" ? takes[0].name : label}</Label>
+    <Surface className={trigger === "row" ? "w-64" : "w-52"}>
+      <Label>{trigger === "button" ? label : takes[0].name}</Label>
       <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
         Rename
       </Item>
@@ -415,13 +427,36 @@ export function OpenDropdownMenu({
     </Surface>
   );
 
+  if (trigger === "row") {
+    // The index cell's scene: the live demo's card cut to its first row,
+    // as wide as the cell's 352px measure, the Take 7 key pressed at its
+    // end and the 256px menu hung 4px under the key's box, its end on the
+    // key's end. The menu hangs below the card, so the row is a fragment
+    // of the card the live menu opens from.
+    return (
+      <div className="flex w-full max-w-[22rem] flex-col items-end gap-1">
+        <div className="bevel-panel relative flex w-full items-center gap-3 bg-card p-2 ps-4 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+          <span className="font-medium">{takes[0].name}</span>
+          <span className="font-mono text-muted-foreground tabular-nums">
+            {takes[0].length}
+          </span>
+          <span className="ms-auto">
+            <Button variant="ghost" size="icon-lg" aria-expanded="true">
+              <EllipsisIcon aria-hidden="true" className="size-4.5" />
+            </Button>
+          </span>
+        </div>
+        <div className="me-2">{menu}</div>
+      </div>
+    );
+  }
+
   if (trigger === "icon") {
     // The card and the menu share one grid cell, so the menu lies over the
     // card yet still counts toward the scene's height. Its top is the card's
     // 8px padding, the first row's 4px, its 36px key and the 4px offset; its
-    // end is the card's 8px padding, where the row's key ends. Both are taken
-    // in by the press, half of 6% of the 36px key on each side, so the menu
-    // meets the key as it is drawn, as the live menu, measured, does.
+    // end is the card's 8px padding, where the row's key ends. Both are the
+    // key at rest, not as the press draws it, as the live menu is placed.
     return (
       <div className="grid w-full max-w-sm">
         <ul className="bevel-panel relative col-start-1 row-start-1 grid self-start bg-card p-2 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
@@ -443,29 +478,22 @@ export function OpenDropdownMenu({
             </li>
           ))}
         </ul>
-        <div className="relative col-start-1 row-start-1 me-[calc(0.5rem+(1-var(--bevel-press-scale,1))*1.125rem)] justify-self-end pt-[calc(3.25rem-(1-var(--bevel-press-scale,1))*1.125rem)]">
+        <div className="relative col-start-1 row-start-1 me-2 justify-self-end pt-13">
           {menu}
         </div>
       </div>
     );
   }
 
-  // The pressed trigger is drawn 6% smaller about its centre, so it is
-  // shifted back by half of that, a share of its own width, to put the edge
-  // the eye sees on the menu's start line; the menu then hangs 4px under
-  // the key's drawn bottom, half of 6% of its 32px height above its box's.
+  // The menu starts on the trigger's edge and hangs 4px under its box, the
+  // key at rest, as the live menu is placed; the pressed key alone is drawn
+  // smaller.
   return (
-    <div className="flex flex-col items-start">
-      <Button
-        variant="outline"
-        aria-expanded="true"
-        className="translate-x-[calc((var(--bevel-press-scale,1)-1)*50%)]"
-      >
+    <div className="flex flex-col items-start gap-1">
+      <Button variant="outline" aria-expanded="true">
         <TriggerLabel />
       </Button>
-      <div className="mt-[calc(0.25rem-(1-var(--bevel-press-scale,1))*1rem)]">
-        {menu}
-      </div>
+      {menu}
     </div>
   );
 }

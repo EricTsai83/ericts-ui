@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment, type ReactNode } from "react";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { Search } from "lucide-react";
 
@@ -10,12 +11,12 @@ import { ThemeModeToggle } from "@/components/theme-mode-toggle";
 
 export function HeaderActions({
   searchClassName,
-  keyClassName,
+  renderKey,
 }: {
   /** Classes for the search button, for a section cut in its own style. */
   searchClassName?: string;
-  /** Classes for each key of the search shortcut. */
-  keyClassName?: string;
+  /** Sets each key of the search shortcut, for a section with its own keys. */
+  renderKey?: (key: ReactNode) => ReactNode;
 } = {}) {
   const { enabled, hotKey, setOpenSearch } = useSearchContext();
 
@@ -38,18 +39,21 @@ export function HeaderActions({
           <span className="truncate">search...</span>
           {hotKey.length > 0 ? (
             <span className="ml-auto hidden items-center gap-1 text-[0.7rem] text-muted-foreground lg:inline-flex">
-              {hotKey.map((key, index) => (
-                <kbd
-                  key={index}
-                  className={cn(
-                    "min-w-4 rounded border bg-background px-1 text-center font-mono leading-4 shadow-sm",
-                    index > 0 && "-ml-0.5",
-                    keyClassName,
-                  )}
-                >
-                  {key.display}
-                </kbd>
-              ))}
+              {hotKey.map((key, index) =>
+                renderKey ? (
+                  <Fragment key={index}>{renderKey(key.display)}</Fragment>
+                ) : (
+                  <kbd
+                    key={index}
+                    className={cn(
+                      "min-w-4 rounded border bg-background px-1 text-center font-mono leading-4 shadow-sm",
+                      index > 0 && "-ml-0.5",
+                    )}
+                  >
+                    {key.display}
+                  </kbd>
+                ),
+              )}
             </span>
           ) : null}
         </button>

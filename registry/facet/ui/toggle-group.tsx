@@ -23,7 +23,7 @@ import { type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-import { toggleVariants } from "./toggle";
+import { latchDepth, toggleVariants } from "./toggle";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
@@ -235,6 +235,7 @@ function ToggleGroupItem({
         variantKey === "outline"
           ? "data-pressed:data-releasing:bevel data-pressed:data-releasing:bg-card dark:data-pressed:data-releasing:bg-card"
           : "data-pressed:data-releasing:bg-transparent",
+        variantKey === "outline" && latchDepth(context.size || size, bevel),
         flush && "px-2",
         bevel && bevelWidths[bevel],
         className,

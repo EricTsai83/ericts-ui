@@ -39,6 +39,8 @@ const config = {
       files: ["lib/facet-usage/*.tsx"],
       options: {
         printWidth: 100,
+        // A multi-line opening tag ends on its last prop, never a lone `>`.
+        bracketSameLine: true,
         importOrder: [
           "^(react/(.*)$)|^(react$)",
           "^(next/(.*)$)|^(next$)",

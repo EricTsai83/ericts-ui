@@ -8,7 +8,8 @@
  * into the panel: it sinks into a well (the theme's `bevel-inset` over its
  * `bevel`) on the theme's `--bevel-latch-floor`, a step under the muted
  * well in light and below the page in dark, its facets turned over, its
- * upper lip casting `--bevel-latch-cast` into it and its lower lip lit by
+ * upper lip casting `--bevel-latch-cast` into it, its shaded walls cut in
+ * `--bevel-latch-bottom` and `--bevel-latch-right` and its lower lip lit by
  * `--bevel-latch-top`
  * and `--bevel-latch-left`, brighter than a raised key's facets so the
  * well reads on a 2px key too. Raised reads as off and sunk as on, with no
@@ -29,7 +30,10 @@
  * Each size cuts its facets one step thinner than a Button its height
  * (`--bevel-xs` to `--bevel-md`), as outline is. `bevel` picks another
  * width, `ledge` stands it on a side, and `pressScale` sets how far a press
- * takes it back.
+ * takes it back. From a 4px facet up (`lg`, or `bevel` md or lg) the
+ * latched well's shaded walls take the theme's deeper
+ * `--bevel-latch-deep-bottom` and `--bevel-latch-deep-right`, so a large
+ * key that is on still reads sunk rather than as a flat grey square.
  */
 import type * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
@@ -45,7 +49,7 @@ const toggleVariants = cva(
         default:
           "bg-transparent text-foreground hover:bg-(--bevel-flat-hover) active:bg-(--bevel-flat-on) disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-(--bevel-flat-on)",
         outline:
-          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:bevel-inset data-pressed:bg-(--bevel-latch-floor) data-pressed:[--bevel-cast:var(--bevel-latch-cast)] data-pressed:not-data-releasing:[--bevel-left:var(--bevel-latch-left)] data-pressed:not-data-releasing:[--bevel-top:var(--bevel-latch-top)]",
+          "bevel bg-card text-card-foreground not-dark:[--bevel-face:var(--card)] disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:bevel-inset data-pressed:bg-(--bevel-latch-floor) data-pressed:[--bevel-cast:var(--bevel-latch-cast)] data-pressed:not-data-releasing:[--bevel-bottom:var(--bevel-latch-bottom)] data-pressed:not-data-releasing:[--bevel-left:var(--bevel-latch-left)] data-pressed:not-data-releasing:[--bevel-right:var(--bevel-latch-right)] data-pressed:not-data-releasing:[--bevel-top:var(--bevel-latch-top)]",
       },
       size: {
         default:
@@ -70,6 +74,18 @@ const bevelWidths = {
   md: "[--bevel:var(--bevel-md)]",
   lg: "[--bevel:var(--bevel-lg)]",
 } as const;
+
+// A latched well's shaded walls, cut deeper from a 4px facet up: the size's
+// own width unless a `bevel` prop picks another.
+function latchDepth(
+  size: VariantProps<typeof toggleVariants>["size"],
+  bevel: keyof typeof bevelWidths | undefined,
+) {
+  const deep = bevel ? bevel === "md" || bevel === "lg" : size === "lg";
+  return deep
+    ? "[--bevel-latch-bottom:var(--bevel-latch-deep-bottom)] [--bevel-latch-right:var(--bevel-latch-deep-right)]"
+    : undefined;
+}
 
 type StyleProp<State> =
   | React.CSSProperties
@@ -118,6 +134,7 @@ function Toggle({
       data-slot="toggle"
       className={cn(
         toggleVariants({ variant, size }),
+        variant === "outline" && latchDepth(size, bevel),
         bevel && bevelWidths[bevel],
         className,
       )}
@@ -127,4 +144,4 @@ function Toggle({
   );
 }
 
-export { Toggle, toggleVariants };
+export { latchDepth, Toggle, toggleVariants };

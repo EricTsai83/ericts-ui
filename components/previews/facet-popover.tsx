@@ -14,7 +14,7 @@ import {
   PopoverTrigger,
 } from "@/registry/facet/ui/popover";
 
-const link = "studio.fm/s/night-drive";
+const link = "studio.fm/t/night-drive";
 const copiedDuration = 1600;
 
 function Scene() {
@@ -61,7 +61,7 @@ function Scene() {
           <PopoverHeader>
             <PopoverTitle>Share “Night drive”</PopoverTitle>
             <PopoverDescription>
-              Anyone with the link can listen to the latest mix.
+              Anyone with the link can listen.
             </PopoverDescription>
           </PopoverHeader>
           <div className="flex gap-2">

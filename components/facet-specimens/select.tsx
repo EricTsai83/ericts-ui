@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -32,7 +32,7 @@ const rates = [
  * `data-disabled`) turn on their styles.
  */
 const trigger =
-  "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none not-dark:[--bevel-face:var(--card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-placeholder:text-muted-foreground data-disabled:pointer-events-none data-disabled:bevel-disabled data-disabled:*:data-[slot=select-icon]:text-current data-popup-open:bevel-pressed data-[size=default]:h-8 data-[size=default]:[--bevel:var(--bevel-sm)] data-[size=sm]:h-7 data-[size=sm]:[--bevel:var(--bevel-xs)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none not-dark:[--bevel-face:var(--card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-placeholder:text-muted-foreground data-disabled:pointer-events-none data-disabled:bevel-disabled data-disabled:*:data-[slot=select-icon]:text-current data-popup-open:bevel-pressed data-popup-open:*:data-[slot=select-icon]:rotate-180 data-[size=default]:h-8 data-[size=default]:[--bevel:var(--bevel-sm)] data-[size=sm]:h-7 data-[size=sm]:[--bevel:var(--bevel-xs)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 const content =
   "bevel-popup relative not-dark:[--bevel-panel-face:var(--popover)] isolate min-w-36 [--bevel:var(--bevel-sm)] overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md dark:shadow-lg";
 const group = "scroll-my-1 p-1";
@@ -76,9 +76,11 @@ function RateSelect({
 function OpenTrigger({
   children = "48\u00a0kHz",
   className,
+  style,
 }: {
   children?: ReactNode;
   className?: string;
+  style?: CSSProperties;
 }) {
   return (
     <div
@@ -86,6 +88,7 @@ function OpenTrigger({
       data-size="default"
       data-popup-open=""
       className={cn(trigger, "w-44", className)}
+      style={style}
     >
       <span data-slot="select-value" className="flex flex-1 text-left">
         {children}
@@ -93,7 +96,7 @@ function OpenTrigger({
       <ChevronDownIcon
         data-slot="select-icon"
         aria-hidden="true"
-        className="pointer-events-none size-4 text-muted-foreground"
+        className="pointer-events-none size-4 text-muted-foreground transition-transform duration-150 ease-out motion-reduce:transition-none"
       />
     </div>
   );
@@ -156,14 +159,17 @@ const chosenRowCentre = "4.75rem";
  * `marksTrigger`, for the list opened over its trigger, names the covered
  * trigger's place the way a row list names its rows: a leader line out
  * from the 48 kHz row to a mono note, rather than a dashed box, which
- * marks a hit area elsewhere on these pages.
+ * marks a hit area elsewhere on these pages. `leaderClassName` lets a
+ * scene drop the note where its column has no room for it.
  */
 function RateList({
   marksTrigger = false,
   className,
+  leaderClassName,
 }: {
   marksTrigger?: boolean;
   className?: string;
+  leaderClassName?: string;
 }) {
   const list = (
     <List className={className}>
@@ -186,7 +192,10 @@ function RateList({
     <div className="flex items-start">
       {list}
       <div
-        className="flex h-5 -translate-y-1/2 items-center gap-2 ps-2"
+        className={cn(
+          "flex h-5 -translate-y-1/2 items-center gap-2 ps-2",
+          leaderClassName,
+        )}
         style={{ marginTop: chosenRowCentre }}
       >
         {/* Half the caption's ink, as the row lists' leaders are. */}
@@ -274,10 +283,11 @@ export default function SelectSpecimens() {
         className="[--specimen-gap:3rem]"
         description="It opens over the trigger, the chosen option laid on the value; off that, it drops 4px below."
       >
-        {/* Both from the one 176px trigger, each list as wide as it is
-            pressed, so the two lists are one width. */}
+        {/* Both from the one 176px trigger, each list as wide as the
+            trigger at rest, so the two lists are one width and each
+            starts on its column line, as the live list does. */}
         <Specimen captionTop label="over trigger" forced>
-          <RateList marksTrigger className={listWidth.w44} />
+          <RateList marksTrigger className="w-44" />
         </Specimen>
         {/* Lined up by where the trigger is, not by top edge: dropped
             as far as the chosen row sits into the list beside it less
@@ -321,39 +331,45 @@ export default function SelectSpecimens() {
   );
 }
 
-/** A list as wide as its trigger pressed, for the two trigger widths. */
-const listWidth = {
-  w44: "w-[calc(11rem*var(--bevel-press-scale,1))]",
-  w52: "w-[calc(13rem*var(--bevel-press-scale,1))]",
-} as const;
-
+/** The two trigger widths; a list is as wide as its trigger at rest. */
 const triggerWidth = { w44: "w-44", w52: "w-52" } as const;
 
 /**
- * The rate select frozen open, its list as wide as the pressed trigger and
- * centred on it, as the live list is. Dropped (`over` off), the list hangs
- * 4px below the trigger; over it, as Select opens by default, it rises so
- * the 48 kHz row lies on the value, out of the flow, over whatever sits
- * above the trigger, as wide as the trigger at rest.
+ * The rate select frozen open, its list placed from the trigger at rest, as
+ * the live list is, while the trigger alone draws the press: as wide as the
+ * trigger and starting on its edge, the column line, rather than on the
+ * smaller pressed key. Dropped (`over` off), the list hangs 4px below the
+ * trigger; over it, as Select opens by default, it rises so the 48 kHz row
+ * lies on the value, out of the flow, over whatever sits above the trigger,
+ * and a leader out from that row marks the trigger's place it hides.
  */
 function FrozenSelect({
   width,
   over = false,
 }: {
-  width: keyof typeof listWidth;
+  width: keyof typeof triggerWidth;
   over?: boolean;
 }) {
   if (over) {
     return (
       <div className={cn("relative flex justify-center", triggerWidth[width])}>
         <OpenTrigger className={triggerWidth[width]} />
-        {/* As wide as the trigger at rest, not pressed: the list hides
-            the trigger, and starts on the column line over the label. */}
+        {/* The list hides the trigger, and starts on the column line
+            over the label; the leader out from the 48 kHz row names the
+            trigger's place under it, as the List plate does. The 208px
+            list and its 159px leader take 367px; the leader may run into
+            the stage's 40px inset but stops 16px or more short of its
+            edge, so it shows from a 344px column and is left out where it
+            would run off the stage. */}
         <div
-          className="absolute"
+          className="absolute start-0 w-max"
           style={{ top: `calc(1rem - ${chosenRowCentre})` }}
         >
-          <RateList className={triggerWidth[width]} />
+          <RateList
+            marksTrigger
+            className={triggerWidth[width]}
+            leaderClassName="hidden @min-[21.5rem]:flex"
+          />
         </div>
       </div>
     );
@@ -363,7 +379,7 @@ function FrozenSelect({
       className={cn("flex flex-col items-center gap-1", triggerWidth[width])}
     >
       <OpenTrigger className={triggerWidth[width]} />
-      <RateList className={listWidth[width]} />
+      <RateList className={triggerWidth[width]} />
     </div>
   );
 }
@@ -388,7 +404,14 @@ export function SelectScene({
   trigger?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-1.5 pt-3 pb-20 text-sm">
+    <div
+      className={cn(
+        "flex flex-col items-start gap-1.5 pt-3 pb-20 text-sm",
+        // Frozen, the scene spans its column, so the list's leader can
+        // measure the room beside it.
+        !trigger && "@container w-full",
+      )}
+    >
       <span id={labelId} className="font-medium">
         Sample rate
       </span>
@@ -402,13 +425,33 @@ export function SelectScene({
 
 /**
  * A bit-depth Select frozen open, for the index cell: frozen the same way as
- * `OpenSelect`, over a scene of its own.
+ * `FrozenSelect` over its trigger, as Select opens by default and as the
+ * page's lead reference shows it, over a scene of its own. It is a settings
+ * row on the cell's 352px measure, the width of the Radio Group beside it,
+ * set bare on the stage as that group is: the field's label at its start,
+ * the 176px trigger at its end, and the list over the trigger, as wide and
+ * on its edges, the chosen 24-bit row laid on the value. The list holds the
+ * flow, so the stage pads 32px above and below the list itself; the
+ * trigger lies under it, as far down as the chosen row's centre sits into
+ * the list less half the 32px trigger, and the label sits level with it.
  */
 export function OpenBitDepthSelect() {
+  const triggerTop = `calc(${chosenRowCentre} - 1rem)`;
+
   return (
-    <div className="flex w-44 flex-col items-center gap-1">
-      <OpenTrigger>24-bit</OpenTrigger>
-      <BitDepthList className={listWidth.w44} />
+    <div className="flex w-full max-w-[22rem] items-start justify-between gap-4 text-sm">
+      <span
+        className="flex h-8 items-center font-medium"
+        style={{ marginTop: triggerTop }}
+      >
+        Bit depth
+      </span>
+      <div className="relative w-44">
+        <OpenTrigger className="absolute inset-x-0" style={{ top: triggerTop }}>
+          24-bit
+        </OpenTrigger>
+        <BitDepthList />
+      </div>
     </div>
   );
 }
