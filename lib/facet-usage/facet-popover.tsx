@@ -25,12 +25,10 @@ export function ShareTake() {
         <PopoverContent align="end">
           <PopoverHeader>
             <PopoverTitle>Share “Night drive”</PopoverTitle>
-            <PopoverDescription>
-              Anyone with the link can listen to the latest mix.
-            </PopoverDescription>
+            <PopoverDescription>Anyone with the link can listen.</PopoverDescription>
           </PopoverHeader>
           <div className="flex gap-2">
-            <Input readOnly value="studio.fm/s/night-drive" aria-label="Share link" />
+            <Input readOnly value="studio.fm/t/night-drive" aria-label="Share link" />
             <Button className="w-18 shrink-0">Copy</Button>
           </div>
         </PopoverContent>
