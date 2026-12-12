@@ -257,11 +257,23 @@ export default function DropdownMenuSpecimens() {
           <OpenDropdownMenu />
         </Specimen>
         <Specimen captionTop label="sub-trigger · open" forced>
+          {/* The sub-trigger in its menu, between the rows the open menu
+              sets around it, so it reads as a row rather than a button; its
+              submenu opens beside it, the tile's top level with the row's,
+              which is the tile's 4px padding and one 28px row down. */}
           <div className="flex items-start">
-            <Surface className="w-48">
+            <Surface className="w-44">
+              <Item icon={<CopyIcon aria-hidden="true" />} keys="⌘D">
+                Duplicate
+              </Item>
               <SubTrigger open />
+              <Separator />
+              <Choice checked>
+                <RepeatIcon aria-hidden="true" />
+                Loop playback
+              </Choice>
             </Surface>
-            <Surface className="w-auto min-w-[96px]">
+            <Surface className="mt-8 w-auto min-w-[96px]">
               {formats.map((format) => (
                 <Choice key={format} checked={format === "FLAC"}>
                   {format}
