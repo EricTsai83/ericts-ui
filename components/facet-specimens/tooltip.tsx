@@ -150,12 +150,13 @@ export function OpenTooltip() {
  * The tooltip page's transport bar with Play's tooltip frozen open over it,
  * for a stage wide enough to show a tooltip at work among the controls it
  * labels rather than over one lone trigger. Same panel, offsets and keycaps
- * as the live demo. The top margin is the tooltip's height over the panel,
- * so a stage centering the bar centers the bar and its tooltip together.
+ * as the live demo, the tooltip 6px over its key. The top margin is how far
+ * the tooltip rises over the panel, so a stage centering the bar centers the
+ * bar and its tooltip together.
  */
 export function OpenTooltipBar() {
   return (
-    <div className="bevel-panel relative mt-9 flex w-full max-w-sm items-center gap-x-4 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+    <div className="bevel-panel relative mt-4 flex w-full max-w-sm items-center gap-x-4 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
       <div className="grid gap-0.5">
         <span className="font-mono text-base tabular-nums">00:00.0</span>
         <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -170,7 +171,7 @@ export function OpenTooltipBar() {
           <Button size="icon">
             <PlayIcon aria-hidden="true" />
           </Button>
-          <Surface className="absolute bottom-[calc(100%+22px)] left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap">
+          <Surface className="absolute bottom-[calc(100%+6px)] left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap">
             Play
             <Kbd>Space</Kbd>
           </Surface>

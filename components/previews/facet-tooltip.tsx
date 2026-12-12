@@ -47,13 +47,10 @@ export default function Preview() {
                 >
                   <Icon className={iconClassName} aria-hidden="true" />
                 </TooltipTrigger>
-                {/* Offset past the panel's 12px padding and facet, plus the
-                    usual 8px, so the tooltip opens in clear space above the
-                    panel rather than on its edge. */}
-                <TooltipContent
-                  sideOffset={22}
-                  className="flex items-center gap-2"
-                >
+                {/* At the default 6px, as in the specimens: the tooltip
+                    sits by its key and overlaps the panel's edge, as a
+                    popup over what it grew from does. */}
+                <TooltipContent className="flex items-center gap-2">
                   {label}
                   <Kbd>{shortcut}</Kbd>
                 </TooltipContent>
