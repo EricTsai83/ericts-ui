@@ -958,7 +958,7 @@ const controls = [
     label: "Record",
     shortcut: "R",
     icon: CircleIcon,
-    iconClassName: "fill-current text-destructive",
+    iconClassName: "size-3 fill-current",
   },
 ];
 

@@ -177,10 +177,7 @@ export function OpenTooltipBar() {
           </Surface>
         </div>
         <Button variant="outline" size="icon">
-          <CircleIcon
-            className="fill-current text-destructive"
-            aria-hidden="true"
-          />
+          <CircleIcon className="size-3 fill-current" aria-hidden="true" />
         </Button>
       </div>
     </div>

@@ -20,6 +20,8 @@ interface Control {
   iconClassName?: string;
 }
 
+// Record is armed, not recording, so its dot is a small one in the key's ink: an
+// ember dot at rest competed with Play, the one crimson key.
 const controls: Control[] = [
   { label: "Back to start", shortcut: "Home", icon: SkipBackIcon },
   { label: "Play", shortcut: "Space", icon: PlayIcon, primary: true },
@@ -27,7 +29,7 @@ const controls: Control[] = [
     label: "Record",
     shortcut: "R",
     icon: CircleIcon,
-    iconClassName: "fill-current text-destructive",
+    iconClassName: "size-3 fill-current",
   },
 ];
 
