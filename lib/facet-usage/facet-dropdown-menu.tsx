@@ -26,14 +26,12 @@ export function TakeMenu() {
         <DropdownMenuGroup>
           <DropdownMenuLabel>Take 7</DropdownMenuLabel>
           <DropdownMenuItem>Rename</DropdownMenuItem>
-          <DropdownMenuItem>Duplicate</DropdownMenuItem>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>Export as</DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuRadioGroup defaultValue="flac">
                 <DropdownMenuRadioItem value="wav">WAV</DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="flac">FLAC</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="mp3">MP3</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
             </DropdownMenuSubContent>
           </DropdownMenuSub>

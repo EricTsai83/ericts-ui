@@ -4,8 +4,10 @@ import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 
 export function StemPicker() {
-  const [selected, setSelected] = useState(["Vocals", "Drums"]);
-  const total = stems.reduce((sum, s) => sum + (selected.includes(s.label) ? s.size : 0), 0);
+  const [chosen, setChosen] = useState(["Vocals", "Drums"]);
+  const total = stems.reduce((sum, s) => sum + (chosen.includes(s.label) ? s.size : 0), 0);
+  const toggle = (stem: string, on: boolean) =>
+    setChosen((s) => (on ? [...s, stem] : s.filter((l) => l !== stem)));
 
   return (
     <div role="group" aria-labelledby="stems" className="grid w-full max-w-xs gap-3 text-sm">
@@ -17,12 +19,7 @@ export function StemPicker() {
       </div>
       {stems.map(({ label, size }) => (
         <label key={label} className="flex items-center gap-2.5">
-          <Checkbox
-            checked={selected.includes(label)}
-            onCheckedChange={(on) =>
-              setSelected((s) => (on ? [...s, label] : s.filter((l) => l !== label)))
-            }
-          />
+          <Checkbox checked={chosen.includes(label)} onCheckedChange={(on) => toggle(label, on)} />
           <span className="font-medium">{label}</span>
           <span className="ms-auto font-mono text-muted-foreground">{size.toFixed(1)} MB</span>
         </label>

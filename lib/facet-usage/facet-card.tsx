@@ -22,7 +22,7 @@ export function SessionCard() {
       </CardHeader>
       <CardContent>
         <dl className="grid grid-cols-3 gap-2">
-          {details.map(([term, value]) => (
+          {Object.entries(details).map(([term, value]) => (
             <div key={term} className="grid gap-0.5">
               <dt className="text-xs text-muted-foreground">{term}</dt>
               <dd className="font-mono tabular-nums">{value}</dd>
@@ -30,16 +30,11 @@ export function SessionCard() {
           ))}
         </dl>
       </CardContent>
-      <CardFooter className="justify-between gap-4">
-        <p className="font-mono text-xs text-muted-foreground">Last bounce · 2h ago</p>
+      <CardFooter>
         <Button size="sm">Open session</Button>
       </CardFooter>
     </Card>
   );
 }
 
-const details = [
-  ["Tempo", "92 BPM"],
-  ["Key", "F minor"],
-  ["Rate", "48 kHz"],
-];
+const details = { Tempo: "92 BPM", Key: "F minor", Rate: "48 kHz" };

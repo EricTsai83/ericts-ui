@@ -22,16 +22,13 @@ export function SampleRate() {
         Sample rate
       </span>
       <span className="font-mono text-xs text-muted-foreground">3:42 · 24-bit · {mb} MB</span>
-      <Select items={rates} value={rate} onValueChange={setRate}>
+      <Select value={rate} onValueChange={setRate}>
         <SelectTrigger className="w-52" aria-labelledby="rate">
-          <SelectValue />
+          <SelectValue>{(value: string) => `${value} kHz`}</SelectValue>
         </SelectTrigger>
         <SelectContent>
-          <SelectGroup>
-            <SelectLabel>Sample rate</SelectLabel>
-            <SelectItem value="44.1">44.1 kHz</SelectItem>
-            <SelectItem value="48">48 kHz</SelectItem>
-          </SelectGroup>
+          <SelectItem value="44.1">44.1 kHz</SelectItem>
+          <SelectItem value="48">48 kHz</SelectItem>
           <SelectSeparator />
           <SelectGroup>
             <SelectLabel>High resolution</SelectLabel>
@@ -42,5 +39,3 @@ export function SampleRate() {
     </div>
   );
 }
-
-const rates = { "44.1": "44.1 kHz", "48": "48 kHz", "96": "96 kHz" };

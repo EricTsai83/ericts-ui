@@ -18,8 +18,7 @@ export function TransportKeys() {
                 <Icon className={iconClassName} />
               </TooltipTrigger>
               <TooltipContent className="flex items-center gap-2">
-                {label}
-                <Kbd>{shortcut}</Kbd>
+                {label} <Kbd>{shortcut}</Kbd>
               </TooltipContent>
             </Tooltip>
           ))}

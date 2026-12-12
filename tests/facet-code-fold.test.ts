@@ -78,8 +78,8 @@ describe("Facet code fold rules", () => {
   });
 
   it("cuts a view only when it runs more than a quarter past its height", () => {
-    expect(foldsAt("usage", 35)).toBe(false);
-    expect(foldsAt("usage", 36)).toBe(true);
+    expect(foldsAt("usage", 30)).toBe(false);
+    expect(foldsAt("usage", 31)).toBe(true);
     expect(foldsAt("source", 15)).toBe(false);
     expect(foldsAt("css", 16)).toBe(true);
   });

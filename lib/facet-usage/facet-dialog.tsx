@@ -13,15 +13,13 @@ import { Input } from "@/components/ui/input";
 
 export function RenameTake() {
   return (
-    <div className="flex w-full max-w-sm items-center gap-4 text-sm">
+    <div className="flex w-full max-w-sm items-center justify-between gap-4 text-sm">
       <div className="grid gap-1">
         <p className="font-medium">Night drive</p>
         <p className="font-mono text-muted-foreground">Take 7 · 3:42 · 48 kHz</p>
       </div>
       <Dialog>
-        <DialogTrigger render={<Button variant="outline" size="sm" className="ms-auto" />}>
-          Rename
-        </DialogTrigger>
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>Rename</DialogTrigger>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Rename take</DialogTitle>
