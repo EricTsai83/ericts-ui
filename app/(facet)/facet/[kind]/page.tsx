@@ -184,11 +184,12 @@ export default async function FacetKindPage({ params }: PageProps) {
             className="scroll-mt-14 border-b"
           >
             {/* A category is a section heading, so it is set in Tektur like
-                every heading; the band's tint and full width rank it over
-                the cells' names, and its count is a reading, in the mono. */}
+                every heading, at 22px on a 28px line, a size over the
+                cells' 20px names, which the band's tint and full width rank
+                it over too; its count is a reading, in the mono. */}
             <h2
               id={headingId}
-              className="flex items-baseline gap-3 border-b bg-muted/60 px-4 py-3 text-lg font-semibold tracking-tight text-foreground sm:px-8"
+              className="flex items-baseline gap-3 border-b bg-muted/60 px-4 py-3 text-[1.375rem]/7 font-semibold tracking-tight text-foreground sm:px-8"
             >
               {group.label}
               <span className="font-mono text-[0.8125rem] font-normal tracking-normal text-muted-foreground/60 tabular-nums">
