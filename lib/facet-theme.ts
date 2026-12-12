@@ -125,6 +125,13 @@ import {
  * a heavier or warmer wash turned the cream page to a mud-grey slab. In dark
  * it is black at 60%, since a graphite page barely dims under less.
  *
+ * A highlighted destructive row in a menu lies on
+ * `--bevel-destructive-highlight`. In light it is the destructive ink at
+ * 14% over the popover. In dark an 18% wash read as a muddy brown-grey, so
+ * it is an opaque face built from `--destructive` at 18% over the popover's,
+ * the popover's own hue dropped first so the mix holds the destructive's,
+ * and its chroma doubled; its label stays over 4.5:1 on it.
+ *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
  *
@@ -203,6 +210,8 @@ const dark = {
   "bevel-tooltip-right": "oklch(0 0 0 / 0.42)",
   "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
   "bevel-scrim": "oklch(0 0 0 / 0.6)",
+  "bevel-destructive-highlight":
+    "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) l calc(c * 2) h)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -273,6 +282,8 @@ const light = {
   "bevel-tooltip-right": "oklch(0.15 0.012 268)",
   "bevel-tooltip-bottom": "oklch(0.15 0.012 268)",
   "bevel-scrim": "oklch(0.2 0.012 268 / 0.15)",
+  "bevel-destructive-highlight":
+    "color-mix(in oklab, var(--destructive) 14%, transparent)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;

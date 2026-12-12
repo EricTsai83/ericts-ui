@@ -5,7 +5,8 @@
  * tile raised on the theme's facets (`--bevel-sm`; `bevel` on the content
  * picks another width) with a drop shadow, like Facet Select's
  * list. The highlighted row takes the accent, a destructive row its own
- * tint, and separators are grooves cut into the tile's face, stopping 6px
+ * tint, the theme's `--bevel-destructive-highlight` (in dark an opaque
+ * ember face rather than a muddy wash). Separators are grooves cut into the tile's face, stopping 6px
  * short of the facets on both sides, their lit wall dimmed to 60%, so a
  * group parts from the next without a rule framing it. A group label is set
  * in the theme's mono, in spaced caps, like a label printed on a panel. It grows from its
@@ -117,7 +118,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-none px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/14 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/18 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
+        "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-none px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-(--bevel-destructive-highlight) data-[variant=destructive]:focus:text-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
         className,
       )}
       {...props}
