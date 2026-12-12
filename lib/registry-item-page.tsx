@@ -220,7 +220,7 @@ export async function RegistryItemPage({
       stageClassName={
         style === "facet" ? facetOverlayStages[item.name] : undefined
       }
-      usage={facetDoc ? <FacetUsage doc={facetDoc} /> : undefined}
+      usage={facetDoc ? <FacetUsage name={item.name} /> : undefined}
       reference={facetDoc ? <FacetApiReference doc={facetDoc} /> : undefined}
       specimens={
         // The sheet's rows draw their own gutter, so it steps out of the

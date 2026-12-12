@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { highlightFacetCode } from "@/lib/facet-code";
 import type { FacetApiPart, FacetDoc } from "@/lib/facet-docs";
 import { facetType } from "@/lib/facet-type";
+import { getFacetUsageSource } from "@/lib/facet-usage.server";
 import { cn } from "@/lib/utils";
 import { FacetCodePanel } from "@/components/facet-code-panel";
 
@@ -87,8 +88,8 @@ function getImportBlockLength(lines: string[]) {
  * "Show all N lines" sets the file out in order when it does not. Copy
  * copies the whole file either way.
  */
-export async function FacetUsage({ doc }: { doc: FacetDoc }) {
-  const source = doc.usage.trimEnd();
+export async function FacetUsage({ name }: { name: string }) {
+  const source = await getFacetUsageSource(name);
   const highlighted = await highlightFacetCode(source, "tsx");
   const lines = source.split("\n");
   const folds = lines.length > usageFoldAfterLines;

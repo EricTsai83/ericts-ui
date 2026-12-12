@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Usage examples written against an installed project's paths.
+    "lib/facet-usage/**",
   ]),
 ]);
 
