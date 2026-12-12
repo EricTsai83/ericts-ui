@@ -144,7 +144,8 @@ export function OpenTooltip() {
  * a stage wide enough to show a tooltip at work among the controls it labels
  * rather than over one lone trigger. Same readout panel, keys, offsets and
  * keycaps as the live demo: the keys stand beside the panel, so the tooltip
- * 6px over its key opens on clear stage, off the panel's lit facet. The top
+ * 6px over its key opens on clear stage, off the panel's lit facet (the
+ * live demo starts the first key's wider tooltip at that key's edge). The top
  * margin is how far the tooltip rises over the panel, so a stage centering
  * the transport centers it and its tooltip together.
  */

@@ -1,5 +1,6 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import { CircleIcon, PlayIcon, SkipBackIcon } from "lucide-react";
 
 import { Button } from "@/registry/facet/ui/button";
@@ -11,8 +12,26 @@ import {
   TooltipTrigger,
 } from "@/registry/facet/ui/tooltip";
 
-const controls = [
-  { label: "Back to start", shortcut: "Home", icon: SkipBackIcon },
+interface Control {
+  label: string;
+  shortcut: string;
+  icon: LucideIcon;
+  primary?: boolean;
+  iconClassName?: string;
+  /** Where the tooltip lines up with its key; centred unless set. */
+  align?: "start" | "center";
+}
+
+// The first key's tooltip, the widest, starts at the key's own edge and runs
+// right over the keys, so it stays clear of the readout panel (by the 12px
+// gap between them) instead of reaching back over it when centred.
+const controls: Control[] = [
+  {
+    label: "Back to start",
+    shortcut: "Home",
+    icon: SkipBackIcon,
+    align: "start",
+  },
   { label: "Play", shortcut: "Space", icon: PlayIcon, primary: true },
   {
     label: "Record",
@@ -37,7 +56,14 @@ export default function Preview() {
         </div>
         <div className="flex items-center gap-2">
           {controls.map(
-            ({ label, shortcut, icon: Icon, primary, iconClassName }) => (
+            ({
+              label,
+              shortcut,
+              icon: Icon,
+              primary,
+              iconClassName,
+              align,
+            }) => (
               <Tooltip key={label}>
                 <TooltipTrigger
                   render={
@@ -51,7 +77,10 @@ export default function Preview() {
                   <Icon className={iconClassName} aria-hidden="true" />
                 </TooltipTrigger>
                 {/* At the default 6px, as in the specimens. */}
-                <TooltipContent className="flex items-center gap-2">
+                <TooltipContent
+                  align={align}
+                  className="flex items-center gap-2"
+                >
                   {label}
                   <Kbd>{shortcut}</Kbd>
                 </TooltipContent>
