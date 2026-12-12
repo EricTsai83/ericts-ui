@@ -151,42 +151,40 @@ export function OpenTooltip() {
 }
 
 /**
- * The tooltip page's transport with Play's tooltip frozen open over it, for
- * a stage wide enough to show a tooltip at work among the controls it labels
- * rather than over one lone trigger. Same readout panel, keys, offsets and
- * keycaps as the live demo, every tooltip centred on its key: the keys stand
- * beside the panel, so the tooltip 6px over its key opens on clear stage, off
- * the panel's lit facet. Only Play's shows here, so the keys keep 12px from
- * the panel; the live demo sets them 64px off it, room for its widest
- * tooltip, Back to start's, to clear the panel centred. The top
- * margin is how far the tooltip rises over the panel, so a stage centering
- * the transport centers it and its tooltip together.
+ * The tooltip page's transport panel with Play's tooltip frozen open over
+ * it, for a stage wide enough to show a tooltip at work among the controls
+ * it labels rather than over one lone trigger. Same 448px panel, readout,
+ * keys, offset and keycap as the live demo: the readout at the panel's
+ * start, the keys 8px apart at its end, the tooltip 6px over Play and
+ * centred on it. The top margin is how far the tooltip rises over the
+ * panel, so a stage centering the panel centers it and its tooltip
+ * together.
  */
 export function OpenTooltipBar() {
   return (
-    <div className="mt-5 flex items-center gap-3">
-      <div className="bevel-panel relative grid gap-0.5 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
-        <span className="font-mono text-base tabular-nums">00:00.0</span>
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">
-          Take 8 · armed
-        </span>
-      </div>
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="icon">
-          <SkipBackIcon aria-hidden="true" />
-        </Button>
-        <div className="relative">
-          <Button size="icon">
-            <PlayIcon aria-hidden="true" />
-          </Button>
-          <Surface className="absolute bottom-[calc(100%+6px)] left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap">
-            Play
-            <Kbd>Space</Kbd>
-          </Surface>
+    <div className="mt-3.25 flex w-full justify-center">
+      <div className="bevel-panel relative flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 bg-card px-3.5 py-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+        <div className="grid gap-0.5 font-mono tabular-nums">
+          <span className="text-base">00:00.0</span>
+          <span className="text-xs text-muted-foreground">Take 8 · armed</span>
         </div>
-        <Button variant="outline" size="icon">
-          <CircleIcon className="size-3 fill-current" aria-hidden="true" />
-        </Button>
+        <div className="ms-auto flex items-center gap-2">
+          <Button variant="outline" size="icon">
+            <SkipBackIcon aria-hidden="true" />
+          </Button>
+          <div className="relative">
+            <Button size="icon">
+              <PlayIcon aria-hidden="true" />
+            </Button>
+            <Surface className="absolute bottom-[calc(100%+6px)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap">
+              Play
+              <Kbd>Space</Kbd>
+            </Surface>
+          </div>
+          <Button variant="outline" size="icon">
+            <CircleIcon className="size-3 fill-current" aria-hidden="true" />
+          </Button>
+        </div>
       </div>
     </div>
   );

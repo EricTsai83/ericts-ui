@@ -6,12 +6,12 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 export function TransportKeys() {
   return (
     <TooltipProvider>
-      <div className="flex items-center gap-16">
+      <div className="flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3">
         <div className="grid gap-0.5 font-mono tabular-nums">
           <span className="text-base">00:00.0</span>
           <span className="text-xs text-muted-foreground">Take 8 · armed</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2">
           {controls.map(({ label, shortcut, icon: Icon, variant = "outline", iconClassName }) => (
             <Tooltip key={label}>
               <TooltipTrigger render={<Button aria-label={label} variant={variant} size="icon" />}>

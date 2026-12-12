@@ -36,20 +36,16 @@ const controls: Control[] = [
 export default function Preview() {
   return (
     <TooltipProvider>
-      {/* The readout is a panel and the keys stand beside it on the stage,
-          so a tooltip 6px over its key opens on clear stage rather than
-          across the panel's lit top facet. Every tooltip is centred on its
-          key, the default; the 64px between panel and keys lets the widest,
-          Back to start's, reach half its overhang back and still clear the
-          panel by 10px. */}
-      <div className="flex items-center gap-16">
-        <div className="bevel-panel relative grid gap-0.5 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
-          <span className="font-mono text-base tabular-nums">00:00.0</span>
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">
-            Take 8 · armed
-          </span>
+      {/* One 448px transport panel, a fragment of a recorder: the readout
+          at its start and the keys 8px apart at its end, each tooltip
+          centred 6px over its key. Below the panel's measure the keys wrap
+          under the readout rather than crush it. */}
+      <div className="bevel-panel relative flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 bg-card px-3.5 py-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+        <div className="grid gap-0.5 font-mono tabular-nums">
+          <span className="text-base">00:00.0</span>
+          <span className="text-xs text-muted-foreground">Take 8 · armed</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2">
           {controls.map(
             ({ label, shortcut, icon: Icon, primary, iconClassName }) => (
               <Tooltip key={label}>
