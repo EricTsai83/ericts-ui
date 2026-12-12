@@ -201,9 +201,12 @@ export default async function FacetPage() {
             parts as the components you know; one theme decides where the light
             falls.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 sm:mt-8">
+          {/* The page's two actions are its large keys, 28px under the
+              lede; on a phone each is a 44px key across the column. */}
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 sm:mt-7">
             <FacetLinkButton
               href="/facet/components"
+              size="lg"
               className="max-sm:h-11 max-sm:flex-1"
             >
               Browse {components.length} components
@@ -217,6 +220,7 @@ export default async function FacetPage() {
               href="#install"
               className={buttonVariants({
                 variant: "outline",
+                size: "lg",
                 className: "max-sm:h-11 max-sm:w-full",
               })}
             >

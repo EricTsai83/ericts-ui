@@ -39,6 +39,7 @@ const clickGraceMs = 1000;
 export function FacetLinkButton({
   href,
   variant = "default",
+  size = "default",
   className,
   onClick,
   onPointerDown,
@@ -49,6 +50,7 @@ export function FacetLinkButton({
 }: Omit<ComponentProps<typeof Link>, "href"> & {
   href: Route;
   variant?: keyof typeof pressedClassName;
+  size?: "default" | "lg";
 }) {
   const [pressed, setPressed] = useState(false);
   const graceTimer = useRef<number | undefined>(undefined);
@@ -107,7 +109,7 @@ export function FacetLinkButton({
         hold(false);
       }}
       className={cn(
-        buttonVariants({ variant }),
+        buttonVariants({ variant, size }),
         pressedClassName[variant],
         className,
       )}
