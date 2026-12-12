@@ -37,6 +37,7 @@ import {
 } from "@/components/facet-code-panel";
 import { FacetCommandWell } from "@/components/facet-command-well";
 import { FacetOverwriteNote } from "@/components/facet-overwrite-note";
+import { facetJumpTargetClassName } from "@/components/facet-page-links";
 import { FacetStepHeading } from "@/components/facet-step-heading";
 import { FacetSummary } from "@/components/facet-summary";
 import {
@@ -900,7 +901,7 @@ function InstallationPanel({
       className={cn(
         "flex min-w-0 flex-col gap-5",
         // A Facet page's jump links stick under the site header, 40px more.
-        style === "facet" ? "scroll-mt-26" : "scroll-mt-14",
+        style === "facet" ? facetJumpTargetClassName : "scroll-mt-14",
       )}
     >
       <div className="flex max-w-3xl flex-col gap-2">

@@ -7,6 +7,7 @@ import { facetType } from "@/lib/facet-type";
 import { getFacetUsageSource } from "@/lib/facet-usage.server";
 import { cn } from "@/lib/utils";
 import { FacetCodePanel } from "@/components/facet-code-panel";
+import { facetJumpTargetClassName } from "@/components/facet-page-links";
 
 /**
  * A section of a Facet component page under the demo, titled like
@@ -30,7 +31,7 @@ function FacetDocSection({
     <section
       id={id}
       aria-labelledby={headingId}
-      className="flex min-w-0 scroll-mt-26 flex-col gap-5"
+      className={cn("flex min-w-0 flex-col gap-5", facetJumpTargetClassName)}
     >
       <h2 id={headingId} className="text-2xl font-semibold tracking-tight">
         {title}

@@ -8,7 +8,10 @@ import {
 import { facetType } from "@/lib/facet-type";
 import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
-import { FacetJumpLinks } from "@/components/facet-page-links";
+import {
+  FacetJumpLinks,
+  facetJumpTargetClassName,
+} from "@/components/facet-page-links";
 
 /**
  * The specimen sheet under a Facet component's demo: the component laid out
@@ -62,7 +65,7 @@ export function SpecimenSheet({
     <section
       id="specimens"
       aria-labelledby="specimens-heading"
-      className="flex scroll-mt-26 flex-col gap-5"
+      className={cn("flex flex-col gap-5", facetJumpTargetClassName)}
       data-slot="specimen-sheet"
       style={style}
     >
@@ -145,7 +148,7 @@ export function SpecimenRow({
   return (
     <div
       id={specimenRowId(title)}
-      className="scroll-mt-26 px-4 sm:px-8 lg:px-12"
+      className={cn("px-4 sm:px-8 lg:px-12", facetJumpTargetClassName)}
       style={style}
     >
       <div className="mb-5 flex flex-col gap-1">

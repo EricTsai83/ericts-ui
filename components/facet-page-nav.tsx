@@ -1,18 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { FacetJumpLinks, type JumpLink } from "@/components/facet-page-links";
 import { framedGutterClassName } from "@/components/framed-page";
 
-/**
- * Where the strip ends: the 56px site header, the strip's 40px and its rule. The
- * sections' `scroll-mt-26` lands a jump 8px under it, so a section counts as
- * being read once its top is within 16px of this line.
- */
-const stripBottom = 97;
-const readingLine = stripBottom + 16;
+/** The 56px site header the strip sticks under. */
+const siteHeaderHeight = 56;
 
 /**
  * Jump links under a component page's header: its sections in page order,
@@ -46,8 +41,31 @@ export function FacetPageLinks({
   const ids = links.map((link) => link.href.slice(1));
   const idsKey = ids.join(" ");
   const [current, setCurrent] = useState<string>();
+  const [stripHeight, setStripHeight] = useState(41);
+  const stripRef = useRef<HTMLElement>(null);
+
+  // The strip's height, for the sections' scroll margins and the line a
+  // section is read from.
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      const height = strip.getBoundingClientRect().height;
+      root.style.setProperty("--facet-strip", `${height}px`);
+      setStripHeight(height);
+    });
+    observer.observe(strip);
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--facet-strip");
+    };
+  }, []);
 
   useEffect(() => {
+    const stripBottom = siteHeaderHeight + stripHeight;
+    const readingLine = stripBottom + 16;
     const sections = idsKey
       .split(" ")
       .map((id) => document.getElementById(id))
@@ -71,7 +89,7 @@ export function FacetPageLinks({
       setCurrent(reading ? `#${reading}` : undefined);
     };
     const observer = new IntersectionObserver(update, {
-      rootMargin: `-${stripBottom}px 0px 0px 0px`,
+      rootMargin: `-${Math.round(stripBottom)}px 0px 0px 0px`,
       threshold: [0, 1],
     });
 
@@ -83,16 +101,18 @@ export function FacetPageLinks({
     update();
 
     return () => observer.disconnect();
-  }, [idsKey]);
+  }, [idsKey, stripHeight]);
 
   return (
     <FacetJumpLinks
+      ref={stripRef}
       label="On this page"
       links={links}
       current={current}
-      listClassName="no-scrollbar flex-nowrap gap-x-4 overflow-x-auto whitespace-nowrap sm:gap-x-6"
+      listClassName="gap-x-5 gap-y-2 sm:no-scrollbar sm:flex-nowrap sm:gap-x-6 sm:overflow-x-auto sm:whitespace-nowrap"
+      linkClassName="min-h-10 max-sm:gap-1"
       className={cn(
-        "sticky top-14 z-30 flex min-h-10 items-center border-b bg-background py-1",
+        "sticky top-14 z-30 flex min-h-10 items-center border-b bg-background",
         framedGutterClassName,
         className,
       )}
