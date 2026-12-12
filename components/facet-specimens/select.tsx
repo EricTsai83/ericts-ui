@@ -156,14 +156,17 @@ const chosenRowCentre = "4.75rem";
  * `marksTrigger`, for the list opened over its trigger, names the covered
  * trigger's place the way a row list names its rows: a leader line out
  * from the 48 kHz row to a mono note, rather than a dashed box, which
- * marks a hit area elsewhere on these pages.
+ * marks a hit area elsewhere on these pages. `leaderClassName` lets a
+ * scene drop the note where its column has no room for it.
  */
 function RateList({
   marksTrigger = false,
   className,
+  leaderClassName,
 }: {
   marksTrigger?: boolean;
   className?: string;
+  leaderClassName?: string;
 }) {
   const list = (
     <List className={className}>
@@ -186,7 +189,10 @@ function RateList({
     <div className="flex items-start">
       {list}
       <div
-        className="flex h-5 -translate-y-1/2 items-center gap-2 ps-2"
+        className={cn(
+          "flex h-5 -translate-y-1/2 items-center gap-2 ps-2",
+          leaderClassName,
+        )}
         style={{ marginTop: chosenRowCentre }}
       >
         {/* Half the caption's ink, as the row lists' leaders are. */}
@@ -331,7 +337,8 @@ const triggerWidth = { w44: "w-44", w52: "w-52" } as const;
  * trigger and starting on its edge, the column line, rather than on the
  * smaller pressed key. Dropped (`over` off), the list hangs 4px below the
  * trigger; over it, as Select opens by default, it rises so the 48 kHz row
- * lies on the value, out of the flow, over whatever sits above the trigger.
+ * lies on the value, out of the flow, over whatever sits above the trigger,
+ * and a leader out from that row marks the trigger's place it hides.
  */
 function FrozenSelect({
   width,
@@ -345,12 +352,21 @@ function FrozenSelect({
       <div className={cn("relative flex justify-center", triggerWidth[width])}>
         <OpenTrigger className={triggerWidth[width]} />
         {/* The list hides the trigger, and starts on the column line
-            over the label. */}
+            over the label; the leader out from the 48 kHz row names the
+            trigger's place under it, as the List plate does. The 208px
+            list and its 159px leader take 367px; the leader may run into
+            the stage's 40px inset but stops 16px or more short of its
+            edge, so it shows from a 344px column and is left out where it
+            would run off the stage. */}
         <div
-          className="absolute"
+          className="absolute start-0 w-max"
           style={{ top: `calc(1rem - ${chosenRowCentre})` }}
         >
-          <RateList className={triggerWidth[width]} />
+          <RateList
+            marksTrigger
+            className={triggerWidth[width]}
+            leaderClassName="hidden @min-[21.5rem]:flex"
+          />
         </div>
       </div>
     );
@@ -385,7 +401,14 @@ export function SelectScene({
   trigger?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-1.5 pt-3 pb-20 text-sm">
+    <div
+      className={cn(
+        "flex flex-col items-start gap-1.5 pt-3 pb-20 text-sm",
+        // Frozen, the scene spans its column, so the list's leader can
+        // measure the room beside it.
+        !trigger && "@container w-full",
+      )}
+    >
       <span id={labelId} className="font-medium">
         Sample rate
       </span>
