@@ -1977,7 +1977,8 @@
           "bevel-tooltip-right": "oklch(0.15 0.012 268)",
           "bevel-tooltip-bottom": "oklch(0.15 0.012 268)",
           "bevel-scrim": "oklch(0.2 0.012 268 / 0.15)",
-          "bevel-destructive-highlight": "color-mix(in oklab, var(--destructive) 14%, transparent)"
+          "bevel-destructive-highlight": "color-mix(in oklab, var(--destructive) 14%, transparent)",
+          "bevel-code-floor": "oklch(0.925 0.007 90)"
         },
         "dark": {
           "radius": "0rem",
@@ -2047,7 +2048,8 @@
           "bevel-tooltip-right": "oklch(0 0 0 / 0.42)",
           "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
           "bevel-scrim": "oklch(0 0 0 / 0.6)",
-          "bevel-destructive-highlight": "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) l calc(c * 2) h)"
+          "bevel-destructive-highlight": "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) l calc(c * 2) h)",
+          "bevel-code-floor": "var(--muted)"
         }
       },
       "css": {

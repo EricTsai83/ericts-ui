@@ -132,6 +132,11 @@ import {
  * the popover's own hue dropped first so the mix holds the destructive's,
  * and its chroma doubled; its label stays over 4.5:1 on it.
  *
+ * A code well lies on `--bevel-code-floor`. In light it is 0.01 over the
+ * muted well, so a block of code under its pale walls reads as a groove
+ * cut in the page, not the heaviest slab on it; in dark it is the muted
+ * well itself.
+ *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
  *
@@ -212,6 +217,7 @@ const dark = {
   "bevel-scrim": "oklch(0 0 0 / 0.6)",
   "bevel-destructive-highlight":
     "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) l calc(c * 2) h)",
+  "bevel-code-floor": "var(--muted)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -284,6 +290,7 @@ const light = {
   "bevel-scrim": "oklch(0.2 0.012 268 / 0.15)",
   "bevel-destructive-highlight":
     "color-mix(in oklab, var(--destructive) 14%, transparent)",
+  "bevel-code-floor": "oklch(0.925 0.007 90)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;

@@ -44,7 +44,7 @@ export function FacetCappedCode({
         {expanded ? null : (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-muted"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-(--bevel-code-floor)"
           />
         )}
       </div>
