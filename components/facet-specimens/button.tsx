@@ -65,13 +65,13 @@ export default function ButtonSpecimens() {
         </Specimen>
         {/* The four square keys share one column and one floor, so the
             plate keeps a column per specimen and the API's icon sizes all
-            show beside the labelled ones. The caption drops the captions'
-            0.01em tracking (2px over its 18 letters), the margin it needs
-            to fit a phone's half-plate column, 142px, on one line. */}
-        <Specimen
-          label={<span className="tracking-normal">icon · xs sm md lg</span>}
-        >
-          <div className="flex items-end gap-1.5">
+            show beside the labelled ones; the caption counts them rather
+            than naming each, as its words could not sit under their keys.
+            The keys stand 8px apart, a 144px row; below sm they close to
+            6px, a 138px row, so the four still fit a phone's half-plate
+            column (142px at 390) rather than wrap the next part. */}
+        <Specimen label="icon · 4 sizes">
+          <div className="flex items-end gap-1.5 sm:gap-2">
             {iconSizes.map((size) => (
               <Button key={size} size={size} variant="outline" aria-label="Add">
                 <Plus aria-hidden="true" />
