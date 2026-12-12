@@ -63,7 +63,10 @@ import {
  * color (`--bevel-tint`, set by the tiles whose color says what they do),
  * so a disabled Delete is still a dull vermilion. The label drops to 40% of
  * the ink. A tile taken flat read as pressed, and a faded one let the page
- * show through.
+ * show through. A disabled field powers off the same way
+ * (`bevel-field-disabled`): its edge and walls dim to about half, its cast
+ * goes, its floor falls to `--bevel-off` and its text to 40% of the ink, so
+ * it never reads as a field merely showing a placeholder.
  *
  * A well's lit walls catch `--bevel-well-lit` of what a raised tile's facets
  * do: full strength in both modes, a crisp lower lip that says the floor is
@@ -463,6 +466,25 @@ export const bevelUtilities = {
         .map(offFacetColor)
         .join(" "),
       "box-shadow": pressedShadow,
+    },
+  },
+  // A field with the power off, set on a disabled `bevel-field`, by the
+  // same logic as a key: its edge and walls at a little over half their
+  // light, no cast under the lip, the floor `--bevel-off`, and the value and
+  // placeholder at 40% of the ink. The layers match `bevel-field`'s, so a
+  // field that changes between the two interpolates.
+  "@utility bevel-field-disabled": {
+    "background-color": "var(--bevel-off)",
+    color: "color-mix(in oklab, var(--foreground) 40%, transparent)",
+    "border-color": "color-mix(in oklab, var(--input) 55%, transparent)",
+    "box-shadow": [
+      `inset 0 var(--bevel, 0px) 0 ${offFacetColor("bottom")}`,
+      `inset var(--bevel, 0px) 0 0 ${offFacetColor("right")}`,
+      `inset 0 -1px 0 ${offFacetColor("top")}`,
+      `inset ${noShadow}`,
+    ].join(", "),
+    "&::placeholder": {
+      color: "color-mix(in oklab, var(--foreground) 40%, transparent)",
     },
   },
   "@utility bevel-inset": facetOverlay(
