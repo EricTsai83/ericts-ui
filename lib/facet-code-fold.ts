@@ -54,8 +54,9 @@ export type FacetSourceParts = {
   notes: number;
   /**
    * The leading import block's lines, from `notes`, through its last
-   * import statement (blank lines between imports included); 0 if the
-   * file opens on anything else.
+   * import statement (blank lines between imports included, and a
+   * `"use client";` directive over them); 0 if the file opens on anything
+   * else.
    */
   imports: number;
   /** Where the body starts: the first line after the imports that is not blank. */
@@ -86,7 +87,10 @@ export function getFacetSourceParts(source: string): FacetSourceParts {
       index += 1;
       continue;
     }
-    if (!/^import\s/.test(lines[index])) break;
+    // A file's directive (`"use client";`) heads its import block.
+    const directive =
+      end === notes && /^["']use [a-z]+["'];?\s*$/.test(lines[index]);
+    if (!directive && !/^import\s/.test(lines[index])) break;
     // A statement runs on until the line that ends it.
     while (index < lines.length && !/;\s*$/.test(lines[index])) index += 1;
     index += 1;

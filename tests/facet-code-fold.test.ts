@@ -42,6 +42,16 @@ describe("Facet code fold rules", () => {
     ]);
   });
 
+  it("heads the import block with a file's directive", () => {
+    const parts = getFacetSourceParts(
+      ['"use client";', "", ...imports, ...body].join("\n"),
+    );
+
+    expect(parts.notes).toBe(0);
+    expect(parts.imports).toBe(8);
+    expect(parts.lines[parts.bodyStart]).toBe("export function A() {");
+  });
+
   it("keeps a shorter import block as code", () => {
     const view = getFacetView(
       getFacetSourceParts([imports[0], imports[5], ...body].join("\n")),
