@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import { ArrowDownRight, ArrowRight, Repeat } from "lucide-react";
 
@@ -10,6 +10,7 @@ import {
   getFacetThemeCss,
 } from "@/lib/facet-theme";
 import { facetType } from "@/lib/facet-type";
+import { facetStageGridLines } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
 import { FacetCodePanel } from "@/components/facet-code-panel";
 import { FacetExportDemo } from "@/components/facet-export-demo";
@@ -93,13 +94,16 @@ const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
 
 /**
  * Each swatch is cut as the surface it names sits: a well sunk, the page
- * bare, the page color with no edge at all, tiles raised as panels, and the
+ * as the page itself, its own color with no edge, drawn with the stage's
+ * cutting-mat grid at half scale (12px), its lines at 40% of the border
+ * where a stage's are at 13% so a mat a few cells wide still shows, and so
+ * it reads as the surface everything sits on rather than as a gap, tiles raised as panels, and the
  * faces a pointer presses raised as keys, so the swatches read apart by
  * depth as well as by tone.
  */
 const rampSurfaceClassName = {
   sunk: "bevel-inset",
-  base: "",
+  base: `${facetStageGridLines} bg-size-[12px_12px] bg-center [--stage-grid-line:color-mix(in_oklab,var(--border)_40%,transparent)]`,
   raised: "bevel-panel not-dark:[--bevel-panel-face:var(--swatch)]",
   interactive: "bevel not-dark:[--bevel-face:var(--swatch)]",
 } as const satisfies Record<(typeof facetRamp)[number]["group"], string>;
@@ -356,7 +360,8 @@ export default async function FacetPage() {
               wrapping to a row of its own) and two on a phone, and each
               group is as many units wide as it has swatches, plus its inner
               gaps. A unit is a pixel short so rounding never wraps a group.
-              A token too long for its swatch breaks after a hyphen. */}
+              A token is never broken: one too long for its swatch, the
+              signal pair's last, runs on past it into the row's end. */}
           <div className="flex flex-wrap gap-x-6 gap-y-5 [--swatch-unit:calc((100%-1.5rem-1px)/2)] sm:[--swatch-unit:calc((100%-5.5rem-1px)/6)] xl:[--swatch-unit:calc((100%-7.5rem-1px)/8)]">
             {rampGroups.map(({ group, steps }) => (
               <div
@@ -375,7 +380,8 @@ export default async function FacetPage() {
                       )}
                       style={
                         {
-                          background: `var(--${step.token})`,
+                          // The color only, so the Page swatch keeps its grid.
+                          backgroundColor: `var(--${step.token})`,
                           "--swatch": `var(--${step.token})`,
                         } as CSSProperties
                       }
@@ -650,27 +656,17 @@ function swatchGroupWidth(count: number): CSSProperties {
 }
 
 /**
- * A swatch's role over its token. A token too long for its swatch breaks
- * only after a hyphen between two of its words (`--destructive-` over
- * `fill`), never after the leading `--` and never inside a word.
+ * A swatch's role over its token, the token in 10px mono on one line. A
+ * token longer than its swatch is wide (`--destructive-fill`, the last in its
+ * row at every width) runs on past the swatch into the empty end of the
+ * row, rather than breaking at a hyphen into a word that names no token.
  */
 function SwatchLabel({ role, token }: { role: string; token: string }) {
-  const words = token.split("-");
-
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="truncate text-xs font-medium">{role}</span>
-      <code className="font-mono text-[0.65rem] text-muted-foreground">
-        {words.map((word, index) => (
-          <Fragment key={index}>
-            {index > 0 ? <wbr /> : null}
-            <span className="whitespace-nowrap">
-              {index === 0 ? "--" : null}
-              {word}
-              {index < words.length - 1 ? "-" : null}
-            </span>
-          </Fragment>
-        ))}
+      <code className="font-mono text-[0.625rem] whitespace-nowrap text-muted-foreground">
+        --{token}
       </code>
     </div>
   );

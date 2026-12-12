@@ -26,6 +26,16 @@ export type RegistryStyleSurfaces = {
   collapsedCode: "peek" | "bar";
 };
 
+/**
+ * The lines of Facet's stage grid, without their spacing: the stage sets
+ * them 24px apart, and a picture of the page, such as the home page's Page
+ * swatch, sets them closer to draw the same mat at its own scale. A
+ * miniature may set `--stage-grid-line` to draw its lines stronger, since
+ * at 13% a mat a few cells wide is lost; every stage leaves it unset.
+ */
+export const facetStageGridLines =
+  "bg-[image:linear-gradient(to_right,var(--stage-grid-line,color-mix(in_oklab,var(--border)_13%,transparent))_1px,transparent_1px),linear-gradient(to_bottom,var(--stage-grid-line,color-mix(in_oklab,var(--border)_13%,transparent))_1px,transparent_1px)]";
+
 export const registryStyleSurfaces = {
   base: {
     frame: "rounded-xl border bg-background",
@@ -45,8 +55,7 @@ export const registryStyleSurfaces = {
   // index stages and the specimen plates all draw this one.
   facet: {
     frame: "border bg-background",
-    stage:
-      "bg-[image:linear-gradient(to_right,color-mix(in_oklab,var(--border)_13%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--border)_13%,transparent)_1px,transparent_1px)] bg-size-[24px_24px] bg-center",
+    stage: `${facetStageGridLines} bg-size-[24px_24px] bg-center`,
     // Sized to the demo, a composed scene, rather than a fixed tall canvas.
     stageSize: "min-h-44 px-4 py-10 sm:px-10",
     toolbar: "border-b",
