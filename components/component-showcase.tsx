@@ -633,19 +633,22 @@ function CodeFileTabs({
             component in a project, one step from the preview rather than
             past the whole specimen sheet. A plain anchor, so the jump lands
             in the same task as the click. */}
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-3">
           <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
             <FileTypeIcon
               language={resolvedFiles[0].language}
-              className={surfaces.fileIcon}
+              className={cn(surfaces.fileIcon, "shrink-0")}
             />
-            <span className="truncate font-medium text-foreground">
-              {resolvedFiles.map((file) => file.name).join(", ")}
-            </span>
-            {/* The length is the first thing to go on a narrow bar: the file
-                name it describes keeps the room. */}
-            <span className="hidden shrink-0 font-mono sm:inline">
-              {lineCount} lines
+            {/* The length stays at every width, 12px before View source,
+                so on a phone the key never reads as the file's label. A
+                phone sets it under the name, and a name as long as
+                dropdown-menu.tsx breaks at its hyphen rather than being cut
+                short; wider, the length follows the name on its line. */}
+            <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
+              <span className="font-medium text-foreground sm:truncate">
+                {resolvedFiles.map((file) => file.name).join(", ")}
+              </span>
+              <span className="shrink-0 font-mono">{lineCount} lines</span>
             </span>
           </p>
           <FacetButton
