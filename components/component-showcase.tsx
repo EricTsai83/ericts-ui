@@ -627,7 +627,7 @@ function CodeFileTabs({
     );
 
     return (
-      <div className="flex min-h-14 items-center justify-between gap-4 px-4">
+      <div className="flex min-h-11 items-center justify-between gap-4 px-4 sm:min-h-14">
         {/* View source sits on the file it opens, so it reads as that
             file's source rather than as the Usage code under the demo;
             Install is the raised key, the way from the demo to the
@@ -641,16 +641,18 @@ function CodeFileTabs({
               glyph={surfaces.fileGlyph}
               className={cn(surfaces.fileIcon, "shrink-0")}
             />
-            {/* The length stays at every width, 12px before View source,
-                so on a phone the key never reads as the file's label. A
-                phone sets it under the name, and a name as long as
-                dropdown-menu.tsx breaks at its hyphen rather than being cut
-                short; wider, the length follows the name on its line. */}
-            <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
-              <span className="font-medium text-foreground sm:truncate">
+            {/* The file's meta is one line at every width. Wider, the
+                length follows the name; a phone drops the length, so the
+                name, View source and Install share one 44px row and one
+                centre line, the name cut short with an ellipsis only where
+                it truly must be. */}
+            <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+              <span className="truncate font-medium text-foreground">
                 {resolvedFiles.map((file) => file.name).join(", ")}
               </span>
-              <span className="shrink-0 font-mono">{lineCount} lines</span>
+              <span className="shrink-0 font-mono max-sm:hidden">
+                {lineCount} lines
+              </span>
             </span>
           </p>
           <FacetButton
