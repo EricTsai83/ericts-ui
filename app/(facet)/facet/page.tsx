@@ -124,7 +124,8 @@ const specimenCaptionClassName =
   "font-mono text-xs tracking-[0.02em] text-muted-foreground lowercase";
 
 /** The four facet widths, from `--bevel-xs` to `--bevel-lg`, and the parts
- * each is cut for; `size` is the Button size that wears it. */
+ * each is cut for; `size` is the Button size that wears it. Each `parts` is
+ * short enough to hold one line in the band's narrowest cell. */
 const facetSizes = [
   {
     size: "xs",
@@ -138,7 +139,7 @@ const facetSizes = [
     name: "sm",
     facet: "3px",
     tile: "28px",
-    parts: "fields, panels, menus",
+    parts: "fields, menus",
   },
   {
     size: "default",
@@ -224,22 +225,25 @@ export default async function FacetPage() {
       </header>
 
       {/* The four facet widths as the keys that wear them, a band under
-          both columns. Four columns, so its middle rule lands on the
-          two-column grid's under it. Each key is a real secondary Button at
-          that size, so it presses as one does; the keys share a floor, so
-          their captions start on one line. */}
+          both columns. Four columns from xl and two below, so its middle
+          rule lands on the two-column grid's under it, and no cell is
+          narrower than its longest caption. Each key is a real secondary
+          Button at that size, so it presses as one does; the keys share a
+          floor, so their captions start on one line. Every caption is three
+          lines that never wrap (facets, height, uses), so the cells match
+          at every width and no value parts from its unit. */}
       <ul
         aria-label="Facet sizes"
-        className="grid grid-cols-2 border-b md:grid-cols-4"
+        className="grid grid-cols-2 border-b xl:grid-cols-4"
       >
         {facetSizes.map(({ size, name, facet, tile, parts }, index) => (
           <li
             key={name}
             className={cn(
-              "flex flex-col gap-3 px-4 py-4 sm:gap-4 sm:px-8 sm:py-6 lg:px-12",
+              "flex flex-col gap-3 px-4 py-4 max-[22.5rem]:px-3 sm:gap-4 sm:px-8 sm:py-6 lg:px-12",
               index % 2 === 0 && "border-e",
-              index < 2 && "max-md:border-b",
-              index === 1 && "md:border-e",
+              index < 2 && "max-xl:border-b",
+              index === 1 && "xl:border-e",
             )}
           >
             <div className="flex h-9 items-end" aria-hidden="true">
@@ -247,11 +251,10 @@ export default async function FacetPage() {
                 {name}
               </span>
             </div>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1 whitespace-nowrap">
               <p className="font-mono text-sm tabular-nums">{facet} facets</p>
-              <p className={cn(specimenCaptionClassName, "text-pretty")}>
-                {tile} · {parts}
-              </p>
+              <p className={specimenCaptionClassName}>{tile} tall</p>
+              <p className={specimenCaptionClassName}>{parts}</p>
             </div>
           </li>
         ))}
