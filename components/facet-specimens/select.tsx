@@ -237,7 +237,7 @@ export default function SelectSpecimens() {
         description="Small takes the narrowest facets, one step thinner than a Button its height."
       >
         <Specimen label="sm · 28px">
-          <RateSelect size="sm" className="w-44" />
+          <RateSelect size="sm" className="w-36" />
         </Specimen>
         <Specimen label="default · 32px">
           <RateSelect className="w-44" />
