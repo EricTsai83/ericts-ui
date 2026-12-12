@@ -354,71 +354,70 @@ export default async function FacetPage() {
             title="Colors"
             description="Graphite surfaces by where they sit, sunk, page, raised and lit by the pointer; one crimson for the action and one ember for danger, kept apart from them in both modes."
           />
-          {/* Every swatch is one width, groups 24px apart and a group's
-              swatches 8px apart: the row is divided into equal swatch
-              units, eight across at xl, six below it (the signal pair
-              wrapping to a row of its own) and two on a phone, and each
-              group is as many units wide as it has swatches, plus its inner
-              gaps. A unit is a pixel short so rounding never wraps a group.
-              A token is never broken: one too long for its swatch, the
-              signal pair's last, runs on past it into the row's end. */}
-          <div className="flex flex-wrap gap-x-6 gap-y-5 [--swatch-unit:calc((100%-1.5rem-1px)/2)] sm:[--swatch-unit:calc((100%-5.5rem-1px)/6)] xl:[--swatch-unit:calc((100%-7.5rem-1px)/8)]">
+          {/* Every swatch sits on one shared grid, so the swatches of
+              every group line up with the ones above and below: two equal
+              tracks 16px apart on a phone, four from sm (sunk, base and
+              raised over interactive and signal), and the whole set on one
+              row at xl, eight tracks with an 8px spacer track between
+              groups so a group's swatches are 8px apart and the groups
+              24px. Each group is a subgrid of its swatches' tracks, its
+              name spanning them. A token is never broken: the last track,
+              `--destructive-fill`'s, is at least as wide as its token. */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[repeat(3,minmax(0,1fr))_minmax(max-content,1fr)] xl:grid-cols-[minmax(0,1fr)_0.5rem_minmax(0,1fr)_0.5rem_repeat(2,minmax(0,1fr))_0.5rem_repeat(2,minmax(0,1fr))_0.5rem_minmax(0,1fr)_minmax(max-content,1fr)] xl:gap-x-2">
             {rampGroups.map(({ group, steps }) => (
-              <div
+              <SwatchGroup
                 key={group}
-                className="flex min-w-0 flex-col gap-2"
-                style={swatchGroupWidth(steps.length)}
+                name={group}
+                className={swatchGroupPlacement[group]}
               >
-                <p className={specimenCaptionClassName}>{group}</p>
-                <div className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-2">
-                  {steps.map((step) => (
-                    <div
-                      key={step.token}
-                      className={cn(
-                        "relative flex h-16 min-w-0 flex-1 items-end p-2 font-mono text-xs text-foreground sm:h-20",
-                        rampSurfaceClassName[step.group],
-                      )}
-                      style={
-                        {
-                          // The color only, so the Page swatch keeps its grid.
-                          backgroundColor: `var(--${step.token})`,
-                          "--swatch": `var(--${step.token})`,
-                        } as CSSProperties
-                      }
-                    >
-                      Aa
-                    </div>
-                  ))}
-                </div>
-                <div className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-2">
-                  {steps.map((step) => (
-                    <SwatchLabel
-                      key={step.token}
-                      role={step.role}
-                      token={step.token}
-                    />
-                  ))}
-                </div>
-              </div>
+                {steps.map((step) => (
+                  <div
+                    key={step.token}
+                    className={cn(
+                      swatchClassName,
+                      "text-foreground",
+                      rampSurfaceClassName[step.group],
+                    )}
+                    style={
+                      {
+                        // The color only, so the Page swatch keeps its grid.
+                        backgroundColor: `var(--${step.token})`,
+                        "--swatch": `var(--${step.token})`,
+                      } as CSSProperties
+                    }
+                  >
+                    Aa
+                  </div>
+                ))}
+                {steps.map((step) => (
+                  <SwatchLabel
+                    key={step.token}
+                    role={step.role}
+                    token={step.token}
+                  />
+                ))}
+              </SwatchGroup>
             ))}
-            <div
-              className="flex min-w-0 flex-col gap-2"
-              style={swatchGroupWidth(2)}
-            >
-              <p className={specimenCaptionClassName}>signal</p>
-              <div className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-2">
-                <div className="bevel relative flex h-16 min-w-0 flex-1 items-end bg-primary p-2 font-mono text-xs text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] sm:h-20">
-                  Aa
-                </div>
-                <div className="bevel relative flex h-16 min-w-0 flex-1 items-end bg-(--destructive-fill) p-2 font-mono text-xs text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)] sm:h-20">
-                  Aa
-                </div>
+            <SwatchGroup name="signal" className={swatchGroupPlacement.signal}>
+              <div
+                className={cn(
+                  swatchClassName,
+                  "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)]",
+                )}
+              >
+                Aa
               </div>
-              <div className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-2">
-                <SwatchLabel role="Action" token="primary" />
-                <SwatchLabel role="Danger" token="destructive-fill" />
+              <div
+                className={cn(
+                  swatchClassName,
+                  "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)]",
+                )}
+              >
+                Aa
               </div>
-            </div>
+              <SwatchLabel role="Action" token="primary" />
+              <SwatchLabel role="Danger" token="destructive-fill" />
+            </SwatchGroup>
           </div>
         </Cell>
       </CellGrid>
@@ -642,26 +641,56 @@ function MaterialCell({
   );
 }
 
+const swatchClassName =
+  "relative flex h-16 min-w-0 items-end p-2 font-mono text-xs sm:h-20";
+
 /**
- * The width of a swatch group: its swatch count in the row's swatch units
- * plus its 8px inner gaps, so every swatch comes out one width whatever its
- * group's size.
+ * Where each swatch group sits on the shared grid: as many tracks as it
+ * has swatches, and at xl its own start line, past the spacer track that
+ * parts it from the group before.
  */
-function swatchGroupWidth(count: number): CSSProperties {
-  return {
-    width: `calc(${count} * var(--swatch-unit) + ${(count - 1) * 0.5}rem)`,
-  };
+const swatchGroupPlacement: Record<string, string> = {
+  sunk: "col-span-1 xl:col-start-1",
+  base: "col-span-1 xl:col-start-3",
+  raised: "col-span-2 xl:col-start-5",
+  interactive: "col-span-2 xl:col-start-8",
+  signal: "col-span-2 xl:col-start-11",
+};
+
+/**
+ * A group of swatches on the shared grid: its name over its swatches, each
+ * swatch's label under it, all on the grid's own tracks (a subgrid), so a
+ * swatch is as wide as every other one in its column.
+ */
+function SwatchGroup({
+  name,
+  className,
+  children,
+}: {
+  name: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "grid min-w-0 grid-cols-subgrid content-start gap-y-2",
+        className,
+      )}
+    >
+      <p className={cn(specimenCaptionClassName, "col-span-full")}>{name}</p>
+      {children}
+    </div>
+  );
 }
 
 /**
- * A swatch's role over its token, the token in 10px mono on one line. A
- * token longer than its swatch is wide (`--destructive-fill`, the last in its
- * row at every width) runs on past the swatch into the empty end of the
- * row, rather than breaking at a hyphen into a word that names no token.
+ * A swatch's role over its token, the token in 10px mono on one line, never
+ * broken at a hyphen into a word that names no token.
  */
 function SwatchLabel({ role, token }: { role: string; token: string }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <div className="flex min-w-0 flex-col gap-0.5">
       <span className="truncate text-xs font-medium">{role}</span>
       <code className="font-mono text-[0.625rem] whitespace-nowrap text-muted-foreground">
         --{token}
