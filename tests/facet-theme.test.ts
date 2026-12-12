@@ -118,9 +118,8 @@ function composite(fill: string, alpha: number, surface: string) {
 /**
  * The luminance of the face a highlighted destructive menu row lies on,
  * `--bevel-destructive-highlight` resolved against the mode's tokens: in
- * light the destructive at N% composited over the popover, in dark the
- * opaque face mixed in oklch from the destructive and the hueless popover,
- * its lightness offset and its chroma scaled.
+ * light the destructive at N% composited over the popover, in dark an
+ * opaque oklch face.
  */
 function destructiveHighlightFace(tokens: Record<string, string>) {
   const value = tokens["bevel-destructive-highlight"];
@@ -135,26 +134,11 @@ function destructiveHighlightFace(tokens: Record<string, string>) {
     );
   }
 
-  const face =
-    /^oklch\(from color-mix\(in oklch, var\(--destructive\) ([\d.]+)%, oklch\(from var\(--popover\) l c none\)\) calc\(l - ([\d.]+)\) calc\(c \* ([\d.]+)\) h\)$/.exec(
-      value,
-    );
-
-  if (!face) {
+  if (!/^oklch\([\d.\s]+\)$/.test(value)) {
     throw new Error(`Unexpected --bevel-destructive-highlight: ${value}`);
   }
 
-  const share = Number(face[1]) / 100;
-  const [destructiveL, destructiveC, hue] = parseOklch(tokens.destructive);
-  const [popoverL, popoverC] = parseOklch(tokens.popover);
-
-  return luminanceOf(
-    linearRgb([
-      destructiveL * share + popoverL * (1 - share) - Number(face[2]),
-      (destructiveC * share + popoverC * (1 - share)) * Number(face[3]),
-      hue,
-    ]),
-  );
+  return luminance(value);
 }
 
 /** [text, surface, minimum ratio] */

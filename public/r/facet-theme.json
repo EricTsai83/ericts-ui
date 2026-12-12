@@ -170,7 +170,7 @@
       "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
       "bevel-tooltip-kbd": "oklch(0.825 0.003 97)",
       "bevel-scrim": "oklch(0 0 0 / 0.6)",
-      "bevel-destructive-highlight": "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) calc(l - 0.035) calc(c * 2) h)",
+      "bevel-destructive-highlight": "oklch(0.31 0.06 40)",
       "bevel-code-floor": "var(--muted)",
       "bevel-code-literal": "color-mix(in oklab, var(--destructive-fill) 70%, var(--foreground))",
       "bevel-flat-on": "oklch(0.24 0.01 268)",

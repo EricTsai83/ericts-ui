@@ -150,12 +150,15 @@ import {
  * A highlighted destructive row in a menu lies on
  * `--bevel-destructive-highlight`. In light it is the destructive ink at
  * 10% over the popover, where 14% left the rust label at 5.2:1. In dark an
- * 18% wash read as a muddy brown-grey, so it is an opaque face built from
- * `--destructive` at 18% over the popover's, the popover's own hue dropped
- * first so the mix holds the destructive's, its chroma doubled and its
- * lightness taken down 0.035, hue kept, so the ember label holds 5.5:1 on
- * it in both modes. The row's shortcut follows its label: the destructive
- * at 70% at rest, full when the row is highlighted.
+ * 18% wash read as a muddy brown-grey, and so did a face built from that
+ * mix darkened 0.035 with its chroma doubled (about 0.325 0.07 45): the
+ * lift and the hue's yellow side made it brown. It is the popover's 0.272
+ * face carrying the destructive's hue the way a 17% share of it would,
+ * 0.31 and chroma 0.06 at hue 40, a step redder than the ember label, set
+ * outright, since a 17% mix into a near-hueless face rises to 0.355 with
+ * only 0.03 of chroma and reads grey; at 0.30 it sat under 1.1:1 off the
+ * popover. The ember label holds 5.5:1 on it in both modes. The row's shortcut follows its label: the destructive at
+ * 70% at rest, full when the row is highlighted.
  *
  * A panel (`bevel-panel`: a card, a dialog) shades its right and bottom
  * facets with `--bevel-panel-right` and `--bevel-panel-bottom`, and an
@@ -286,8 +289,7 @@ const dark = {
   "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
   "bevel-tooltip-kbd": "oklch(0.825 0.003 97)",
   "bevel-scrim": "oklch(0 0 0 / 0.6)",
-  "bevel-destructive-highlight":
-    "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) calc(l - 0.035) calc(c * 2) h)",
+  "bevel-destructive-highlight": "oklch(0.31 0.06 40)",
   "bevel-code-floor": "var(--muted)",
   "bevel-code-literal":
     "color-mix(in oklab, var(--destructive-fill) 70%, var(--foreground))",
