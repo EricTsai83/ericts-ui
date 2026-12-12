@@ -354,17 +354,33 @@ function FacetItemCell({
           wide && "md:border-e",
         )}
       >
-        {OpenSpecimen ? (
-          <div
-            inert
-            aria-hidden="true"
-            className={cn(WideSpecimen && "flex w-full justify-center")}
-          >
-            <OpenSpecimen />
-          </div>
-        ) : (
-          <RegistryPreview name={name} />
-        )}
+        {/* One measure per stage width, centred: two cells of a row pair
+            objects of one width, whatever each demo's own width is on its
+            page, so a live demo spans the measure. A frozen popup keeps its
+            own width, its footprint inside the measure. */}
+        <div
+          data-slot="cell-measure"
+          className={cn(
+            "flex w-full justify-center",
+            wide ? "max-w-[28rem]" : "max-w-[22rem]",
+            !frozen && "*:w-full *:max-w-none",
+          )}
+        >
+          {OpenSpecimen ? (
+            <div
+              inert
+              aria-hidden="true"
+              className={cn(
+                WideSpecimen && "flex justify-center *:max-w-none",
+                WideSpecimen && !frozen && "*:w-full",
+              )}
+            >
+              <OpenSpecimen />
+            </div>
+          ) : (
+            <RegistryPreview name={name} />
+          )}
+        </div>
       </div>
     </Cell>
   );
