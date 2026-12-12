@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { FacetCodePanel } from "@/components/facet-code-panel";
 import { FacetExportDemo } from "@/components/facet-export-demo";
 import { FacetLinkButton } from "@/components/facet-link-button";
+import { FacetStepHeading } from "@/components/facet-step-heading";
 import { FacetSummary } from "@/components/facet-summary";
 import {
   Cell,
@@ -445,7 +446,7 @@ export default async function FacetPage() {
         </div>
         <ol className="divide-y border-t">
           <InstallStep
-            number="01"
+            number={1}
             title="Theme"
             description={
               <>
@@ -467,13 +468,13 @@ export default async function FacetPage() {
                 source={themeCss}
                 highlighted={themeCssCode}
                 maxHeightClassName="max-h-[28rem]"
-                copyLabel="Copy the Facet theme"
+                copyLabel="Copy the Facet theme, app/globals.css"
                 copyTitle="Copy theme"
               />
             </details>
           </InstallStep>
           <InstallStep
-            number="02"
+            number={2}
             title="Components"
             description={
               <>
@@ -493,7 +494,7 @@ export default async function FacetPage() {
             />
           </InstallStep>
           <InstallStep
-            number="03"
+            number={3}
             title="Fonts"
             description="The theme names Tektur and Kode Mono but does not ship them. Load them under these variable names; until you do, text falls back to the system faces."
           >
@@ -593,19 +594,18 @@ function InstallStep({
   description,
   children,
 }: {
-  number: string;
+  number: number;
   title: string;
   description: ReactNode;
   children: ReactNode;
 }) {
   return (
     <li className="grid gap-4 px-4 py-8 sm:px-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-0 lg:px-12">
-      <div className="flex items-baseline gap-3 md:flex-col md:gap-1.5">
-        <span className="font-mono text-xs tracking-[0.2em] text-primary">
-          {number}
-        </span>
-        <h3 className="text-base font-semibold">{title}</h3>
-      </div>
+      <FacetStepHeading
+        number={number}
+        title={title}
+        className="md:flex-col md:gap-1.5"
+      />
       <div className="min-w-0">
         <p
           className={cn(

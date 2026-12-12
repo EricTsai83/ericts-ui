@@ -30,6 +30,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FacetCodePanel } from "@/components/facet-code-panel";
 import { FacetCommandWell } from "@/components/facet-command-well";
+import { FacetStepHeading } from "@/components/facet-step-heading";
 import { FacetSummary } from "@/components/facet-summary";
 import {
   PreviewViewportFrame,
@@ -1429,8 +1430,8 @@ function SourceCopyDescription({
 }) {
   const isFacet = use(FacetManualInstallContext);
   // On Facet a destination is a code well like the CSS step's, its path on the
-  // well's top lip with a labelled copy key, the source capped under "Show
-  // all N lines"; a lone path is a one-line well sunk the same way.
+  // well's top lip with the icon copy key at its end, the source capped under
+  // "Show all N lines"; a lone path is a one-line well sunk the same way.
   const pathChipClassName = cn(
     "max-w-full font-mono break-all text-foreground",
     isFacet ? "min-w-0 flex-1" : "w-fit rounded-md bg-muted px-1.5 py-0.5",
@@ -1509,8 +1510,8 @@ function SourceTargetList({
               preview={file.facetPreview}
               lineNumbers
               maxHeightClassName="max-h-48"
-              copyText="Copy source"
-              copyLabel={file.name}
+              copyLabel={`Copy ${path}`}
+              copyTitle="Copy source"
             />
           </li>
         ) : (
@@ -1567,40 +1568,39 @@ function ManualInstallStep({
 }) {
   const isFacet = use(FacetManualInstallContext);
 
+  if (isFacet) {
+    // The home page's step head, numeral beside title, over the step's
+    // note and code, which run the full width of the panel.
+    return (
+      <li className="py-5">
+        <FacetStepHeading number={number} title={title} />
+        <div className={cn(facetType.body, "mt-1.5 text-muted-foreground")}>
+          {description}
+        </div>
+        {command ? (
+          <ManualInstallCommand
+            command={command}
+            packageManager={packageManager}
+            onPackageManagerChange={onPackageManagerChange}
+            isPackageManagerReady={isPackageManagerReady}
+          />
+        ) : null}
+        {children}
+      </li>
+    );
+  }
+
   return (
-    <li
-      className={cn(
-        "relative grid py-5",
-        // Facet hangs its numerals in a 44px gutter, so each step's code
-        // runs the full width of the panel beside them.
-        isFacet
-          ? "grid-cols-[2.75rem_minmax(0,1fr)]"
-          : "grid-cols-[2rem_minmax(0,1fr)] gap-3",
-      )}
-    >
+    <li className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-3 py-5">
       <span
         aria-hidden="true"
-        className={cn(
-          "relative z-10 font-mono text-xs",
-          isFacet
-            ? "pt-0.5 tracking-[0.2em] text-primary"
-            : "flex size-7 items-center justify-center rounded-full border bg-background font-medium text-muted-foreground",
-        )}
+        className="relative z-10 flex size-7 items-center justify-center rounded-full border bg-background font-mono text-xs font-medium text-muted-foreground"
       >
-        {isFacet ? String(number).padStart(2, "0") : number}
+        {number}
       </span>
       <div className="min-w-0">
         <div className="font-medium">{title}</div>
-        <div
-          className={cn(
-            isFacet
-              ? [facetType.body, "text-muted-foreground"]
-              : "leading-6 text-foreground",
-            "mt-1",
-          )}
-        >
-          {description}
-        </div>
+        <div className="mt-1 leading-6 text-foreground">{description}</div>
         {command ? (
           <ManualInstallCommand
             command={command}
@@ -1723,8 +1723,8 @@ function ManualCssVariables({ snippet }: { snippet: ComponentCodeFile }) {
       source={snippet.source}
       highlighted={snippet.highlighted}
       maxHeightClassName="max-h-[28rem]"
-      copyText="Copy CSS"
-      copyLabel={snippet.name}
+      copyLabel={`Copy ${snippet.name}`}
+      copyTitle="Copy CSS"
     />
   );
 }

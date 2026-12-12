@@ -1,10 +1,9 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { FileCode } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { FacetCappedCode } from "@/components/facet-capped-code";
 import { FacetCodeEdges } from "@/components/facet-code-edges";
-import { FacetCopyAction } from "@/components/facet-copy-action";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 
 /**
@@ -43,13 +42,12 @@ export const facetCodeWell = {
  * toggle beside Copy, shown only then, breaks the lines at the well's width
  * with their continuations hanging under their indent. A well capped by
  * `maxHeightClassName` fades at its foot above a grooved footer tray whose
- * button shows every line. With `copyText` the copy action is labelled in
- * words ("Copy source", "Copy CSS"), on a fixed 128px key so wells set one
- * after another give theirs the same weight and hit area, with Wrap moved
- * along to clear it; `copyLabel` is then what the key copies, for its name.
- * In a well under 448px the keys keep the lip's first line and the label
- * takes a line of its own under them, whole, since a path cut to its first
- * letters names no file. `lineNumbers` sets each line's number in a gutter
+ * button shows every line. Copy is the one icon key at the lip's far end,
+ * the same on every well, Wrap immediately before it; `copyLabel` is its
+ * accessible name and says what it copies ("Copy components/ui/button.tsx").
+ * A path too long for the lip breaks after a slash onto a second line
+ * rather than being cut, since a path cut to its first letters names no
+ * file. `lineNumbers` sets each line's number in a gutter
  * before it (hidden while wrapped, where a number would break the hanging
  * indent), and a capped well given a `preview` shows that part of the file
  * until it is expanded, numbered from its `startLine`, so a source file
@@ -86,7 +84,6 @@ export function FacetCodePanel({
   highlighted,
   copyLabel,
   copyTitle = "Copy code",
-  copyText,
   maxHeightClassName,
   preview,
   lineNumbers = false,
@@ -99,8 +96,6 @@ export function FacetCodePanel({
   highlighted?: ReactNode;
   copyLabel: string;
   copyTitle?: string;
-  /** Words on the copy key, in place of a bare icon. */
-  copyText?: string;
   maxHeightClassName?: string;
   /** What a capped well shows until expanded, and its first line's number. */
   preview?: { highlighted: ReactNode; startLine: number };
@@ -109,30 +104,22 @@ export function FacetCodePanel({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        facetCodeWell.root,
-        copyText &&
-          "@container/well [--well-copy-w:8rem] [--well-wrap-end:calc(var(--well-copy-w)+1.25rem)]",
-        className,
-      )}
-    >
+    <div className={cn(facetCodeWell.root, className)}>
       <p
         className={cn(
           facetCodeWell.header,
-          copyText &&
-            "pe-[calc(var(--well-copy-w)+1.25rem)] group-has-[[data-wrap-toggle]]/well:pe-[calc(var(--well-copy-w)+6.5rem)] @max-md/well:h-auto @max-md/well:items-start @max-md/well:pe-4 @max-md/well:pt-11 @max-md/well:pb-3 @max-md/well:group-has-[[data-wrap-toggle]]/well:pe-4",
+          // Grows to a second line for a long path; one line is 44px tall.
+          "h-auto min-h-11 items-start py-3.5",
         )}
       >
-        {icon ?? <FileCode className="size-3.5 shrink-0" aria-hidden="true" />}
-        <span
-          className={cn(
-            "truncate",
-            copyText &&
-              "@max-md/well:overflow-visible @max-md/well:break-all @max-md/well:whitespace-normal",
-          )}
-        >
-          {label}
+        {icon ?? (
+          <FileCode
+            className="size-3.5 shrink-0 translate-y-px"
+            aria-hidden="true"
+          />
+        )}
+        <span className="min-w-0">
+          {typeof label === "string" ? breakAfterSlashes(label) : label}
         </span>
       </p>
       <FacetCodeEdges wrappable>
@@ -175,22 +162,28 @@ export function FacetCodePanel({
           </pre>
         )}
       </FacetCodeEdges>
-      {copyText ? (
-        <FacetCopyAction
-          value={source}
-          label={copyText}
-          name={copyLabel}
-          className="absolute top-2 right-3 z-10 w-(--well-copy-w) justify-center"
-        />
-      ) : (
-        <CopyButton
-          value={source}
-          variant="ghost"
-          className={facetCodeWell.copy}
-          aria-label={copyLabel}
-          title={copyTitle}
-        />
-      )}
+      <CopyButton
+        value={source}
+        variant="ghost"
+        className={facetCodeWell.copy}
+        aria-label={copyLabel}
+        title={copyTitle}
+      />
     </div>
   );
+}
+
+/** A path that may break only after a slash, never inside a name. */
+function breakAfterSlashes(path: string) {
+  const parts = path.split("/");
+
+  return parts.map((part, index) => (
+    <Fragment key={index}>
+      <span className="whitespace-nowrap">
+        {part}
+        {index < parts.length - 1 ? "/" : null}
+      </span>
+      {index < parts.length - 1 ? <wbr /> : null}
+    </Fragment>
+  ));
 }
