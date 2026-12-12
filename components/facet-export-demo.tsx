@@ -46,9 +46,9 @@ const formats = [
 type Format = (typeof formats)[number]["value"];
 
 const rates = [
-  { value: "44.1", label: "44.1 kHz" },
-  { value: "48", label: "48 kHz" },
-  { value: "96", label: "96 kHz" },
+  { value: "44.1", label: "44.1\u00a0kHz" },
+  { value: "48", label: "48\u00a0kHz" },
+  { value: "96", label: "96\u00a0kHz" },
 ];
 
 const exportedDuration = 2400;
@@ -92,7 +92,9 @@ export function FacetExportDemo() {
           Rename it, pick a format, and send it to the mix.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4">
+      {/* Beside the hero text its rows close to 14px apart, so the card
+          stands about as tall as the text it is centred on. */}
+      <CardContent className="grid gap-4 lg:gap-3.5">
         <label className="grid gap-1.5 text-sm font-medium">
           Name
           <Input
@@ -100,52 +102,60 @@ export function FacetExportDemo() {
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <div className="grid grid-cols-[1fr_auto] items-end gap-3">
-          <div className="grid gap-1.5">
-            <span id={`${id}-format`} className="text-sm font-medium">
-              Format
-            </span>
-            <ToggleGroup
-              variant="outline"
-              spacing={0}
-              value={[format]}
-              onValueChange={(value) => {
-                const next = value[0];
-                if (next) setFormat(next as Format);
-              }}
-              aria-labelledby={`${id}-format`}
-              className="w-full"
+        {/* The joined toggles sit in a tray, taller than the Select, so the
+            labels share a row of their own and the controls center on one
+            line below them; aligning each column's bottom set the labels on
+            two heights. Under 480px the row splits two to one, so a phone
+            keeps both on one line and the export stays near the first
+            screen; under 360px Rate drops below the tray at full width. */}
+        <div className="grid items-center gap-x-2 gap-y-1.5 min-[360px]:grid-cols-[2fr_1fr] min-[480px]:grid-cols-[1fr_auto] min-[480px]:gap-x-3">
+          <span id={`${id}-format`} className="text-sm font-medium">
+            Format
+          </span>
+          <span
+            id={`${id}-rate`}
+            className="text-sm font-medium max-[359px]:order-1 max-[359px]:mt-2.5"
+          >
+            Rate
+          </span>
+          <ToggleGroup
+            variant="outline"
+            spacing={0}
+            value={[format]}
+            onValueChange={(value) => {
+              const next = value[0];
+              if (next) setFormat(next as Format);
+            }}
+            aria-labelledby={`${id}-format`}
+            className="w-full"
+          >
+            {formats.map((entry) => (
+              <ToggleGroupItem
+                key={entry.value}
+                value={entry.value}
+                className="flex-1"
+              >
+                {entry.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <Select items={rates} defaultValue="48">
+            <SelectTrigger
+              className="w-36 max-[479px]:w-full max-[359px]:order-1"
+              aria-labelledby={`${id}-rate`}
             >
-              {formats.map((entry) => (
-                <ToggleGroupItem
-                  key={entry.value}
-                  value={entry.value}
-                  className="flex-1"
-                >
-                  {entry.label}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
-          <div className="grid gap-1.5">
-            <span id={`${id}-rate`} className="text-sm font-medium">
-              Rate
-            </span>
-            <Select items={rates} defaultValue="48">
-              <SelectTrigger className="w-36" aria-labelledby={`${id}-rate`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {rates.map((rate) => (
-                    <SelectItem key={rate.value} value={rate.value}>
-                      {rate.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {rates.map((rate) => (
+                  <SelectItem key={rate.value} value={rate.value}>
+                    {rate.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </div>
         <Separator />
         <div className="grid gap-3 text-sm">

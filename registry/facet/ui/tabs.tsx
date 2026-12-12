@@ -1,9 +1,13 @@
 "use client";
 
 /**
- * The shadcn Tabs on Facet: the track is a well sunk into the page and the
- * active tab sits on a card-faced tile raised out of it, its facets the only
- * edge. The line variant stays flat and marks the active tab with a bar. The
+ * The shadcn Tabs on Facet: the track is a well sunk into the page
+ * (`--bevel-xs`) and the active tab sits on a card-faced tile raised out of
+ * it (`--bevel-sm`), its facets the only edge. `bevel` on the list sets the
+ * track's facet width. The line variant stays flat on a 1px rail and marks the active tab
+ * with a crimson bar laid on the rail, the color every Facet selection takes;
+ * vertical, the rail runs down the leading edge, where the raised tile's
+ * lamp sits too. The
  * tile or bar is one Base UI indicator that slides to the chosen tab, so the
  * selection travels instead of jumping. Tab labels are set like a Button's,
  * in caps with a little tracking.
@@ -48,8 +52,8 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "bevel-inset gap-0.5 bg-muted p-0.5",
-        line: "gap-1 bg-transparent",
+        default: "bevel-inset gap-0.5 bg-muted p-0.5 [--bevel:var(--bevel-xs)]",
+        line: "gap-1 bg-transparent group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-s",
       },
     },
     defaultVariants: {
@@ -58,13 +62,23 @@ const tabsListVariants = cva(
   },
 );
 
+// The raised tile takes the card face; in the dark a card sits too close to
+// the sunk track's floor, so it takes the lighter secondary face to read as
+// lifted at a glance. It carries a short crimson lamp, under the label
+// (beside it, vertical), so the choice reads as latched, apart from hover's
+// brighter label on an accent tint (a tab's label is flat, so it may
+// light) and focus's ring. Hover is carried mainly by ink, a muted label
+// rising to full foreground; the tint is 40% of the accent in light and 45%
+// in dark, where it lands about 0.27 L over the sunk floor, 0.06 under the
+// lifted tile's 0.33, so a hovered tab never reads as a second choice.
 const tabsIndicatorVariants = cva(
   "absolute top-0 left-0 -z-10 translate-x-(--active-tab-left) translate-y-(--active-tab-top) transition-[translate,width,height] duration-200 ease-out motion-reduce:transition-none",
   {
     variants: {
       variant: {
-        default: "bevel h-(--active-tab-height) w-(--active-tab-width) bg-card",
-        line: "bg-foreground group-data-horizontal/tabs:top-auto group-data-horizontal/tabs:-bottom-1 group-data-horizontal/tabs:h-0.5 group-data-horizontal/tabs:w-(--active-tab-width) group-data-horizontal/tabs:translate-y-0 group-data-vertical/tabs:-right-1 group-data-vertical/tabs:left-auto group-data-vertical/tabs:h-(--active-tab-height) group-data-vertical/tabs:w-0.5 group-data-vertical/tabs:translate-x-0",
+        default:
+          "bevel h-(--active-tab-height) w-(--active-tab-width) bg-card [--bevel:var(--bevel-sm)] not-dark:[--bevel-face:var(--card)] after:absolute after:bottom-[3px] after:left-1/2 after:h-0.5 after:w-6 after:-translate-x-1/2 after:bg-primary after:content-[''] group-data-vertical/tabs:after:top-1/2 group-data-vertical/tabs:after:bottom-auto group-data-vertical/tabs:after:left-[3px] group-data-vertical/tabs:after:h-4 group-data-vertical/tabs:after:w-0.5 group-data-vertical/tabs:after:translate-x-0 group-data-vertical/tabs:after:-translate-y-1/2 dark:bg-secondary",
+        line: "bg-primary group-data-horizontal/tabs:top-auto group-data-horizontal/tabs:-bottom-px group-data-horizontal/tabs:h-0.5 group-data-horizontal/tabs:w-(--active-tab-width) group-data-horizontal/tabs:translate-y-0 group-data-vertical/tabs:-left-px group-data-vertical/tabs:h-(--active-tab-height) group-data-vertical/tabs:w-0.5 group-data-vertical/tabs:translate-x-0",
       },
     },
     defaultVariants: {
@@ -73,19 +87,38 @@ const tabsIndicatorVariants = cva(
   },
 );
 
+// The facet widths a `bevel` prop picks, from the theme's scale. It is
+// applied after the component's own width, so it wins.
+const bevelWidths = {
+  none: "[--bevel:0px]",
+  xs: "[--bevel:var(--bevel-xs)]",
+  sm: "[--bevel:var(--bevel-sm)]",
+  md: "[--bevel:var(--bevel-md)]",
+  lg: "[--bevel:var(--bevel-lg)]",
+} as const;
+
 function TabsList({
   className,
   variant = "default",
   activateOnFocus = true,
+  bevel,
   children,
   ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
+}: TabsPrimitive.List.Props &
+  VariantProps<typeof tabsListVariants> & {
+    /** Facet width from the theme's scale, in place of the component's own. */
+    bevel?: keyof typeof bevelWidths;
+  }) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
       activateOnFocus={activateOnFocus}
-      className={cn(tabsListVariants({ variant }), className)}
+      className={cn(
+        tabsListVariants({ variant }),
+        bevel && bevelWidths[bevel],
+        className,
+      )}
       {...props}
     >
       {children}
@@ -103,7 +136,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase transition-colors duration-200 ease-out outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 hover:text-foreground hover:duration-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase transition-colors duration-200 ease-out outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground motion-reduce:transition-none dark:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

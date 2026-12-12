@@ -12,10 +12,8 @@ import { buttonVariants } from "@/registry/facet/ui/button";
  * zero duration, so `:active` coming and going underneath changes nothing.
  */
 const pressedClassName = {
-  default:
-    "data-pressed:bevel-inset data-pressed:translate-y-(--bevel-depth) data-pressed:duration-0",
-  outline:
-    "data-pressed:bevel-inset data-pressed:translate-y-(--bevel-depth) data-pressed:duration-0",
+  default: "data-pressed:bevel-pressed data-pressed:duration-0",
+  outline: "data-pressed:bevel-pressed data-pressed:duration-0",
 } as const;
 
 /**
@@ -25,8 +23,8 @@ const pressedClassName = {
 const clickGraceMs = 1000;
 
 /**
- * A Facet Button that navigates, and presses like one: it sinks while the
- * pointer is down and eases back up on release, whether or not the next page
+ * A Facet Button that navigates, and presses like one: it goes back into
+ * the page while the pointer is down and eases back out on release, whether or not the next page
  * has arrived. It is deliberately not held down until the route changes; a
  * slow page would leave it stuck down after the finger had lifted, which
  * reads as a jammed control rather than as progress.
@@ -41,6 +39,7 @@ const clickGraceMs = 1000;
 export function FacetLinkButton({
   href,
   variant = "default",
+  size = "default",
   className,
   onClick,
   onPointerDown,
@@ -51,6 +50,7 @@ export function FacetLinkButton({
 }: Omit<ComponentProps<typeof Link>, "href"> & {
   href: Route;
   variant?: keyof typeof pressedClassName;
+  size?: "default" | "lg";
 }) {
   const [pressed, setPressed] = useState(false);
   const graceTimer = useRef<number | undefined>(undefined);
@@ -109,7 +109,7 @@ export function FacetLinkButton({
         hold(false);
       }}
       className={cn(
-        buttonVariants({ variant }),
+        buttonVariants({ variant, size }),
         pressedClassName[variant],
         className,
       )}

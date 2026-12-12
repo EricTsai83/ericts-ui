@@ -1,30 +1,33 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Repeat } from "lucide-react";
 
+import { highlightFacetCode } from "@/lib/facet-code";
 import { getFacetComponentEntries } from "@/lib/facet-site-nav.server";
 import {
   facetFontVariables,
   facetRamp,
   getFacetThemeCss,
 } from "@/lib/facet-theme";
+import { facetType } from "@/lib/facet-type";
+import { facetStageGridLines } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
+import { FacetCodePanel } from "@/components/facet-code-panel";
 import { FacetExportDemo } from "@/components/facet-export-demo";
 import { FacetLinkButton } from "@/components/facet-link-button";
+import { FacetOverwriteNote } from "@/components/facet-overwrite-note";
+import { FacetStepHeading } from "@/components/facet-step-heading";
+import { FacetSummary } from "@/components/facet-summary";
 import {
   Cell,
   CellCaption,
   CellGrid,
   framedEyebrowClassName,
-  FramedPageHeader,
-  FramedSection,
   PagePager,
 } from "@/components/framed-page";
 import { RegistryInstallCommand } from "@/components/registry-install-command";
-import { CopyButton } from "@/registry/base/ui/copy-button";
-import { Button, buttonVariants } from "@/registry/facet/ui/button";
-import { Card } from "@/registry/facet/ui/card";
+import { buttonVariants } from "@/registry/facet/ui/button";
+import { Toggle } from "@/registry/facet/ui/toggle";
 
 export const metadata: Metadata = {
   title: "Facet",
@@ -35,8 +38,28 @@ export const metadata: Metadata = {
 const themeCss = getFacetThemeCss();
 
 /** How a Next.js project loads the faces the theme names. */
-const fontLoadingSource = `// app/layout.tsx
-import type { ReactNode } from "react";
+/**
+ * The lines that matter, narrow enough for a phone's code pane without a
+ * sideways scroll: the two faces under the theme's variable names, and the
+ * class that puts them on the page. The whole file is one disclosure away.
+ */
+const fontLoadingExcerpt = `const tektur = Tektur({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "${facetFontVariables.sans}",
+});
+const kodeMono = Kode_Mono({
+  subsets: ["latin"],
+  variable: "${facetFontVariables.mono}",
+});
+
+// on <html>
+className={[
+  tektur.variable,
+  kodeMono.variable,
+].join(" ")}`;
+
+const fontLoadingSource = `import type { ReactNode } from "react";
 import { Kode_Mono, Tektur } from "next/font/google";
 
 const tektur = Tektur({
@@ -49,147 +72,279 @@ const kodeMono = Kode_Mono({
   variable: "${facetFontVariables.mono}",
 });
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+const fonts = \`\${tektur.variable} \${kodeMono.variable}\`;
+
+export default function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return (
-    <html lang="en" className={\`\${tektur.variable} \${kodeMono.variable}\`}>
+    <html lang="en" className={fonts}>
       <body>{children}</body>
     </html>
   );
 }`;
 
-const cellClassName = "gap-6 p-4 sm:p-8";
-const cellPreviewClassName = "flex h-40 items-center justify-center";
+/**
+ * Every band starts its text on one vertical line: 16px, 32px, then 48px from
+ * the column's edge, the gutter the framed header and sections use. Cells in
+ * the right half keep the same inset from their own rule.
+ */
+const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
 
-export default function FacetPage() {
+/**
+ * Each swatch is cut as the surface it names sits: a well sunk, the page
+ * as the page itself, a flat face of its own color with no edge, set in a
+ * 6px mat of the well's color so its edge shows by contrast (in light the
+ * page alone all but vanished on the page), the face drawn with the
+ * stage's cutting-mat grid at half scale (12px), its lines at 40% of the
+ * border where a stage's are at 13% so a mat a few cells wide still shows,
+ * and so it reads as the surface everything sits on rather than as a gap,
+ * tiles raised as panels, and the faces a pointer presses raised as keys,
+ * so the swatches read apart by depth as well as by tone.
+ */
+const rampSurfaceClassName = {
+  sunk: "bevel-inset",
+  base: `${facetStageGridLines} bg-size-[12px_12px] bg-center shadow-[inset_0_0_0_6px_var(--muted)] [--stage-grid-line:color-mix(in_oklab,var(--border)_40%,transparent)]`,
+  raised: "bevel-panel not-dark:[--bevel-panel-face:var(--swatch)]",
+  interactive: "bevel not-dark:[--bevel-face:var(--swatch)]",
+} as const satisfies Record<(typeof facetRamp)[number]["group"], string>;
+
+/** The surfaces grouped in the order they are listed. */
+const rampGroups = facetRamp.reduce<
+  { group: string; steps: (typeof facetRamp)[number][] }[]
+>((groups, step) => {
+  const last = groups.at(-1);
+
+  if (last?.group === step.group) {
+    last.steps.push(step);
+  } else {
+    groups.push({ group: step.group, steps: [step] });
+  }
+
+  return groups;
+}, []);
+const cellPreviewClassName = "flex h-32 items-center justify-center sm:h-44";
+
+/** A part in a material cell, with a mono caption naming what it shows. */
+const specimenCaptionClassName =
+  "font-mono text-xs tracking-[0.02em] text-muted-foreground lowercase";
+
+/** The four facet widths, from `--bevel-xs` to `--bevel-lg`, and the parts
+ * each is cut for; `size` is the Button size that wears it. Each `parts` is
+ * short enough to hold one line in the band's narrowest cell. */
+const facetSizes = [
+  {
+    size: "xs",
+    name: "xs",
+    facet: "2px",
+    tile: "24px",
+    parts: "badges, checkboxes",
+  },
+  {
+    size: "sm",
+    name: "sm",
+    facet: "3px",
+    tile: "28px",
+    parts: "fields, menus",
+  },
+  {
+    size: "default",
+    name: "md",
+    facet: "4px",
+    tile: "32px",
+    parts: "buttons, dialogs",
+  },
+  {
+    size: "lg",
+    name: "lg",
+    facet: "5px",
+    tile: "36px",
+    parts: "large buttons",
+  },
+] as const;
+
+export default async function FacetPage() {
+  // Tokenized once on the server, for the install section's code wells.
+  const [themeCssCode, fontLoadingExcerptCode, fontLoadingSourceCode] =
+    await Promise.all([
+      highlightFacetCode(themeCss, "css"),
+      highlightFacetCode(fontLoadingExcerpt, "tsx"),
+      highlightFacetCode(fontLoadingSource, "tsx"),
+    ]);
+
   const components = getFacetComponentEntries();
 
   return (
     <main className="flex flex-1 flex-col">
-      <FramedPageHeader
-        eyebrow="A style for shadcn/ui"
-        title="Facet"
-        description="The shadcn components cut as tiles, each a flat face ringed by four beveled facets, in graphite, crimson and cream."
-      />
+      {/* The hero is the page's header: one eyebrow, one headline, one lede,
+          with the demo beside it, rather than a docs title over a second
+          headline that said the same thing again. Below lg the demo follows
+          the actions, so a phone reaches the strongest proof first. Beside
+          it, the demo is centred on the text from the eyebrow's cap to the
+          actions' foot (the 4px under the actions answers the eyebrow's
+          leading over its cap), and the text opens up so the two differ by
+          about 12px at each end. */}
+      <header className="grid gap-8 border-b px-4 py-8 sm:gap-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-x-12 lg:px-12 lg:py-16">
+        <div className="lg:pb-1">
+          <p className={framedEyebrowClassName}>
+            Facet · A style for shadcn/ui
+          </p>
+          <h1 className="mt-4 text-5xl leading-[0.92] font-black tracking-[0.01em] text-balance uppercase font-stretch-condensed bevel-text sm:text-6xl lg:mt-6">
+            Beveled edges,{" "}
+            <span className="text-primary [--bevel-ledge:var(--bevel-ledge-primary)] bevel-text">
+              flat faces.
+            </span>
+          </h1>
+          <p
+            className={cn(
+              facetType.lede,
+              "mt-5 max-w-[34rem] text-muted-foreground lg:mt-7",
+            )}
+          >
+            Facet cuts the shadcn components as tiles: a flat face ringed by
+            four beveled facets, in graphite, crimson and cream. Same props and
+            parts as the components you know; one theme decides where the light
+            falls.
+          </p>
+          {/* The page's two actions are its large keys, 28px under the
+              lede (36px beside the demo); on a phone each is a 44px key
+              across the column. */}
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 sm:mt-7 lg:mt-9">
+            <FacetLinkButton
+              href="/facet/components"
+              size="lg"
+              className="max-sm:h-11 max-sm:flex-1"
+            >
+              Browse {components.length} components
+              <ArrowRight data-icon="inline-end" aria-hidden="true" />
+            </FacetLinkButton>
+            {/* A plain anchor, so the browser jumps in the same task as the
+                click. Through Link the jump waited on the router's commit,
+                and landed partway through the Button rising. On a phone it
+                is a full-width outline key under the one action. */}
+            <a
+              href="#install"
+              className={buttonVariants({
+                variant: "outline",
+                size: "lg",
+                className: "max-sm:h-11 max-sm:w-full",
+              })}
+            >
+              Install the theme
+            </a>
+          </div>
+        </div>
+        <div className="flex justify-center lg:justify-end">
+          <FacetExportDemo />
+        </div>
+      </header>
+
+      {/* The four facet widths as the keys that wear them, a band under
+          both columns. Four columns from xl and two below, so its middle
+          rule lands on the two-column grid's under it, and no cell is
+          narrower than its longest caption. Each key is a real secondary
+          Button at that size, so it presses as one does; the keys share a
+          floor, so their captions start on one line. Every caption is three
+          lines that never wrap (facets, height, uses), so the cells match
+          at every width and no value parts from its unit. */}
+      <ul
+        aria-label="Facet sizes"
+        className="grid grid-cols-2 border-b xl:grid-cols-4"
+      >
+        {facetSizes.map(({ size, name, facet, tile, parts }, index) => (
+          <li
+            key={name}
+            className={cn(
+              "flex flex-col gap-3 px-4 py-4 max-[22.5rem]:px-3 sm:gap-4 sm:px-8 sm:py-6 lg:px-12",
+              index % 2 === 0 && "border-e",
+              index < 2 && "max-xl:border-b",
+              index === 1 && "xl:border-e",
+            )}
+          >
+            <div className="flex h-9 items-end" aria-hidden="true">
+              <span className={buttonVariants({ variant: "secondary", size })}>
+                {name}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 whitespace-nowrap">
+              <p className="font-mono text-sm tabular-nums">{facet} facets</p>
+              <p className={specimenCaptionClassName}>{tile} tall</p>
+              <p className={specimenCaptionClassName}>{parts}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
 
       <CellGrid className="border-b" listClassName="md:grid-cols-2">
-        <Cell className="gap-10 p-4 sm:p-8 md:col-span-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center lg:p-12">
-          <div>
-            <h2 className="max-w-md text-4xl leading-[0.95] font-black tracking-[0.01em] text-balance uppercase font-stretch-condensed bevel-text sm:text-5xl">
-              Beveled edges,{" "}
-              <span className="text-primary [--bevel-ledge:var(--bevel-ledge-primary)] bevel-text">
-                flat faces.
-              </span>
-            </h2>
-            <p className="mt-4 max-w-md text-pretty text-muted-foreground">
-              The facets catch the light; the text sits on one flat color, so it
-              reads as clearly as anywhere else. Same props and parts as the
-              components you already know, and one theme decides where the light
-              falls.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <FacetLinkButton href="/facet/components">
-                Browse components
-                <ArrowRight data-icon="inline-end" aria-hidden="true" />
-              </FacetLinkButton>
-              {/* A plain anchor, so the browser jumps in the same task as the
-                  click. Through Link the jump waited on the router's commit,
-                  and landed partway through the Button rising. */}
-              <a
-                href="#install"
-                className={buttonVariants({ variant: "outline" })}
-              >
-                Install the theme
-              </a>
-            </div>
-            <dl className="mt-10 grid max-w-sm grid-cols-3 gap-6 text-sm">
-              {[
-                [String(components.length), "components"],
-                ["1", "theme to install"],
-                ["AA", "tested contrast"],
-              ].map(([value, label]) => (
-                <div key={label} className="flex flex-col-reverse gap-1">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="text-2xl font-semibold tracking-tight tabular-nums">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="flex justify-center lg:justify-end">
-            <FacetExportDemo />
-          </div>
-        </Cell>
-
         <MaterialCell
           title="Four facets, one face"
           description="Every surface keeps one flat color under its content. Four facets ring it and meet on true diagonals, lit from the upper left."
         >
-          <div className="bevel relative size-24 bg-card [--bevel:14px]" />
+          <BevelAnatomy />
         </MaterialCell>
         <MaterialCell
           title="Raised or sunk"
-          description="Controls stand on a ledge and a press sinks them onto it, turning the tile inside out. Cards lie flat on the page; fields, tracks and wells sink into it."
+          description="Controls are keycaps: a press pushes one back into the page, smaller, its colors kept, and a toggle that is on locks in as a well. Cards lie flat on the page; fields, tracks and wells sink into it."
         >
-          <div className="flex items-center gap-4">
-            <div className="bevel relative size-16 bg-card [--bevel:8px]" />
-            <div className="bevel-inset relative size-16 bg-muted [--bevel:8px]" />
-            <Button variant="outline">Press</Button>
+          <div className="flex items-end gap-6">
+            {/* Raised and pressed are one control, as a Button draws it at
+                rest and held down, magnified; sunk takes the well's floor.
+                Its walls are magnified but its cast is a real well's, 3px
+                under a 3px lip: grown with the walls, the cast blurred 20px
+                round the floor and read as a gradient no real well has. */}
+            <MaterialSpecimen label="raised">
+              <div className="bevel relative size-20 bg-secondary [--bevel:10px] sm:size-24" />
+            </MaterialSpecimen>
+            <MaterialSpecimen label="pressed">
+              <div className="bevel relative size-20 bevel-pressed bg-secondary [--bevel:10px] sm:size-24" />
+            </MaterialSpecimen>
+            <MaterialSpecimen label="sunk">
+              <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] before:shadow-[inset_0_3px_6px_var(--bevel-cast)]! sm:size-24" />
+            </MaterialSpecimen>
           </div>
         </MaterialCell>
         <MaterialCell
           title="One action, one ring"
-          description="Crimson marks the action and a square ring marks focus. Every text pairing, tints included, is tested for contrast."
+          description="Crimson marks the action and the chosen tab; a square ring marks focus. Every text pairing, tints included, is tested for contrast."
         >
-          <div className="flex items-center gap-5">
-            <div className="bevel relative size-16 bg-primary [--bevel:8px]" />
-            <div className="bevel relative size-16 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel:8px]" />
+          <div className="flex items-end gap-6">
+            <MaterialSpecimen label="action">
+              <div className="bevel relative size-20 bg-primary [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px]" />
+            </MaterialSpecimen>
+            <MaterialSpecimen label="focus">
+              <div className="bevel relative size-20 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel:10px]" />
+            </MaterialSpecimen>
+            <MaterialSpecimen label="latched">
+              <Toggle
+                variant="outline"
+                size="lg"
+                defaultPressed
+                aria-label="Loop"
+                className="size-20"
+              >
+                <Repeat className="size-5" aria-hidden="true" />
+              </Toggle>
+            </MaterialSpecimen>
           </div>
         </MaterialCell>
         <Cell className={cellClassName}>
-          <div className="grid grid-cols-4 gap-2">
-            {facetRamp.map((step) => (
-              <Swatch
-                key={step.token}
-                role={step.role}
-                token={step.token}
-                className={step.token === "muted" ? "bevel-inset" : "bevel"}
-                style={{ background: `var(--${step.token})` }}
-              />
-            ))}
-            <Swatch
-              role="Action"
-              token="primary"
-              className="bevel bg-primary text-primary-foreground"
-              tokenClassName="text-primary-foreground"
-            />
-            <Swatch
-              role="Focus"
-              token="ring"
-              className="bevel bg-card outline-2 -outline-offset-5 outline-ring outline-solid"
-            />
-          </div>
-          <CellCaption
-            title="Colors"
-            description="A graphite ramp from well to highlight, one crimson for the action and a cream ring for focus."
-          />
-        </Cell>
-        <Cell className={cn(cellClassName, "md:col-span-2")}>
-          <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-end">
+          <div className="flex h-44 flex-col justify-center gap-6">
             <div>
               <p className="text-5xl leading-[0.9] font-black uppercase font-stretch-condensed bevel-text sm:text-6xl">
                 Tektur
               </p>
-              <p className="mt-3 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-                Headlines condensed · labels in caps
+              <p className={cn(specimenCaptionClassName, "mt-3")}>
+                headlines condensed · labels in caps
               </p>
             </div>
             <div>
               <p className="font-mono text-3xl tabular-nums sm:text-4xl">
-                −12.40 dB
+                −12.40&nbsp;dB
               </p>
-              <p className="mt-3 font-mono text-[0.6875rem] tracking-[0.2em] text-muted-foreground uppercase">
-                Kode Mono · labels, code, readings
+              <p className={cn(specimenCaptionClassName, "mt-3")}>
+                kode mono · labels, code, readings
               </p>
             </div>
           </div>
@@ -198,99 +353,289 @@ export default function FacetPage() {
             description="Tektur's corners are cut on the same diagonals as the facets, so the type and the tiles share one geometry. The theme names the faces; your project loads them."
           />
         </Cell>
+        <Cell className={cn(cellClassName, "md:col-span-2")}>
+          {/* The graphite surfaces in four groups by where they sit, each
+              group a stepped strip under its name, so the swatches read as
+              roles rather than one ramp; the two signal colors stand apart
+              from them as tiles, a whole row wide on two columns so their
+              tokens have room. Unlike the cells above, the caption leads:
+              the swatches are sorted into groups, and the groups mean
+              nothing until it says what they sort. */}
+          <CellCaption
+            className="max-w-[62ch]"
+            title="Colors"
+            description="Graphite surfaces by where they sit, sunk, page, raised and lit by the pointer; one crimson for the action and one ember for danger, kept apart from them in both modes."
+          />
+          {/* Every swatch sits on one shared grid, so the swatches of
+              every group line up with the ones above and below: two equal
+              tracks 16px apart on a phone, four from sm (sunk, base and
+              raised over interactive and signal), and the whole set on one
+              row at xl, eight tracks with an 8px spacer track between
+              groups so a group's swatches are 8px apart and the groups
+              24px. Each group is a subgrid of its swatches' tracks, its
+              name spanning them. A token is never broken: the last track,
+              `--destructive-fill`'s, is at least as wide as its token. */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[repeat(3,minmax(0,1fr))_minmax(max-content,1fr)] xl:grid-cols-[minmax(0,1fr)_0.5rem_minmax(0,1fr)_0.5rem_repeat(2,minmax(0,1fr))_0.5rem_repeat(2,minmax(0,1fr))_0.5rem_minmax(0,1fr)_minmax(max-content,1fr)] xl:gap-x-2">
+            {rampGroups.map(({ group, steps }) => (
+              <SwatchGroup
+                key={group}
+                name={group}
+                className={swatchGroupPlacement[group]}
+              >
+                {steps.map((step) => (
+                  <div
+                    key={step.token}
+                    className={cn(
+                      swatchClassName,
+                      "text-foreground",
+                      rampSurfaceClassName[step.group],
+                    )}
+                    style={
+                      {
+                        // The color only, so the Page swatch keeps its grid.
+                        backgroundColor: `var(--${step.token})`,
+                        "--swatch": `var(--${step.token})`,
+                      } as CSSProperties
+                    }
+                  >
+                    Aa
+                  </div>
+                ))}
+                {steps.map((step) => (
+                  <SwatchLabel
+                    key={step.token}
+                    role={step.role}
+                    token={step.token}
+                  />
+                ))}
+              </SwatchGroup>
+            ))}
+            <SwatchGroup name="signal" className={swatchGroupPlacement.signal}>
+              <div
+                className={cn(
+                  swatchClassName,
+                  "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)]",
+                )}
+              >
+                Aa
+              </div>
+              <div
+                className={cn(
+                  swatchClassName,
+                  "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)]",
+                )}
+              >
+                Aa
+              </div>
+              <SwatchLabel role="Action" token="primary" />
+              <SwatchLabel role="Danger" token="destructive-fill" />
+            </SwatchGroup>
+          </div>
+        </Cell>
       </CellGrid>
 
-      <FramedSection
-        id="components"
-        title="Components"
-        description={`${components.length} components, each installed over shadcn's file of the same name.`}
-        flush
-      >
-        <CellGrid listClassName="grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
-          {components.map((component) => (
-            <Cell key={component.name}>
-              <Link
-                href={component.href}
-                className="flex h-full flex-col gap-1.5 p-5 transition-colors duration-100 ease-out outline-none hover:bg-accent hover:duration-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid motion-reduce:transition-none"
-              >
-                <span className={cn(framedEyebrowClassName, "text-[0.65rem]")}>
-                  {component.category}
-                </span>
-                <span className="text-sm font-medium">{component.title}</span>
-              </Link>
-            </Cell>
-          ))}
-        </CellGrid>
-      </FramedSection>
-
-      <FramedSection
+      <section
         id="install"
-        title="Install"
-        description={
-          <>
-            Add the theme by name first. shadcn writes a theme&apos;s values
-            over the ones a project already has only when the theme is named in
-            the command; pulled in by a component, it keeps your colors, radius
-            and fonts. Named, it replaces them in{" "}
-            <code className="font-mono text-sm">:root</code>,{" "}
-            <code className="font-mono text-sm">.dark</code> and{" "}
-            <code className="font-mono text-sm">@theme</code>, points{" "}
-            <code className="font-mono text-sm">font-sans</code> and{" "}
-            <code className="font-mono text-sm">font-mono</code> at Tektur and
-            Kode Mono, and adds the bevel utilities. Every component page names
-            it in its command for the same reason.
-          </>
-        }
+        aria-labelledby="install-heading"
+        className="scroll-mt-14 border-b"
       >
-        <RegistryInstallCommand name="facet-theme" />
-        <p className="mt-6 max-w-2xl text-pretty text-muted-foreground">
-          Each component then installs over shadcn&apos;s file of the same name,{" "}
-          <code className="font-mono text-sm">button.tsx</code> or{" "}
-          <code className="font-mono text-sm">card.tsx</code>, and keeps its
-          exports, so every screen that imports it turns Facet without an edit.
-          They are built on Base UI, so start from a Base UI shadcn style.
-        </p>
-        <p className="mt-6 max-w-2xl text-pretty text-muted-foreground">
-          The theme names its faces but does not ship them. Load them in your
-          root layout under these variable names; until you do, text falls back
-          to the system sans and mono.
-        </p>
-        <Card className="mt-4 py-0">
-          <pre className="overflow-auto p-5 pe-14 font-mono text-xs leading-relaxed">
-            <code>{fontLoadingSource}</code>
-          </pre>
-          <CopyButton
-            value={fontLoadingSource}
-            variant="ghost"
-            className="absolute top-2 right-2"
-            aria-label="Copy the font setup"
-            title="Copy font setup"
-          />
-        </Card>
-        <details className="group mt-6">
-          <summary className="cursor-pointer text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
-            Or paste the CSS yourself
-          </summary>
-          <Card className="mt-4 py-0">
-            <pre className="max-h-[28rem] overflow-auto p-5 pe-14 font-mono text-xs leading-relaxed">
-              <code>{themeCss}</code>
-            </pre>
-            <CopyButton
-              value={themeCss}
-              variant="ghost"
-              className="absolute top-2 right-2"
-              aria-label="Copy the Facet theme"
-              title="Copy theme"
+        <div className="px-4 pt-10 pb-8 sm:px-8 sm:pt-12 lg:px-12">
+          <h2
+            id="install-heading"
+            className="text-2xl font-semibold tracking-[-0.03em]"
+          >
+            <a
+              href="#install"
+              className="decoration-border underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            >
+              Install
+            </a>
+          </h2>
+          <p
+            className={cn(
+              facetType.body,
+              "mt-2 max-w-2xl text-muted-foreground",
+            )}
+          >
+            Three steps on a Base UI shadcn project: the theme, the components
+            you want, and the two faces.
+          </p>
+        </div>
+        <ol className="divide-y border-t">
+          <InstallStep
+            number={1}
+            title="Theme"
+            description={
+              <>
+                Name the theme first. Named, shadcn writes its colors, radius
+                and fonts over yours in{" "}
+                <code className="font-mono text-[0.8125rem]">:root</code> and{" "}
+                <code className="font-mono text-[0.8125rem]">.dark</code>, and
+                adds the bevel utilities; pulled in by a component, it would
+                keep yours.
+              </>
+            }
+          >
+            <RegistryInstallCommand name="facet-theme" appearance="facet" />
+            <details className="group mt-4">
+              <FacetSummary>Or paste the CSS yourself</FacetSummary>
+              <FacetCodePanel
+                className="mt-4"
+                label="app/globals.css"
+                source={themeCss}
+                highlighted={themeCssCode}
+                fold="css"
+                copyLabel="Copy the Facet theme, app/globals.css"
+                copyTitle="Copy theme"
+              />
+            </details>
+          </InstallStep>
+          <InstallStep
+            number={2}
+            title="Components"
+            description={
+              <>
+                Each installs over shadcn&apos;s file of the same name,{" "}
+                <code className="font-mono text-[0.8125rem]">button.tsx</code>{" "}
+                or <code className="font-mono text-[0.8125rem]">card.tsx</code>,
+                and keeps its exports, so every screen that imports it turns
+                Facet without an edit.
+              </>
+            }
+          >
+            <RegistryInstallCommand
+              name="facet-button"
+              installWith={["facet-theme"]}
+              overwrite
+              appearance="facet"
+              note={<FacetOverwriteNote />}
             />
-          </Card>
-        </details>
-      </FramedSection>
+          </InstallStep>
+          <InstallStep
+            number={3}
+            title="Fonts"
+            description="The theme names Tektur and Kode Mono but does not ship them. Load them under these variable names; until you do, text falls back to the system faces."
+          >
+            <FacetCodePanel
+              label="app/layout.tsx"
+              source={fontLoadingExcerpt}
+              highlighted={fontLoadingExcerptCode}
+              copyLabel="Copy the font setup"
+              copyTitle="Copy font setup"
+            />
+            <details className="group mt-4">
+              <FacetSummary>The whole layout file</FacetSummary>
+              <FacetCodePanel
+                className="mt-4"
+                label="app/layout.tsx"
+                source={fontLoadingSource}
+                highlighted={fontLoadingSourceCode}
+                copyLabel="Copy the whole layout file"
+                copyTitle="Copy layout file"
+              />
+            </details>
+          </InstallStep>
+        </ol>
+      </section>
 
       <PagePager
         label="Facet pages"
         next={{ href: "/facet/components", label: "Components" }}
       />
     </main>
+  );
+}
+
+/**
+ * The tile the theme is named for, taken apart: the light, the lit and
+ * shaded facets, the face, and the shadow it lifts off the page on, each
+ * labelled in mono
+ * on a leader line. The tile is a real `bevel` at a display width.
+ */
+function BevelAnatomy() {
+  const label =
+    "absolute font-mono text-[0.6875rem] leading-none tracking-[0.12em] whitespace-nowrap text-muted-foreground uppercase";
+  // A leader runs from its label to the part it names and ends on it in a
+  // 3px mark, drawn stronger than the stage's grid so it reads over it. In
+  // light the muted ink faded into the cream tile and its grid, so there
+  // the line takes the foreground at 55% and its mark at 80%.
+  const leader =
+    "absolute h-px bg-muted-foreground/45 not-dark:bg-foreground/55 after:absolute after:top-1/2 after:size-[3px] after:-translate-y-1/2 after:bg-muted-foreground after:content-[''] not-dark:after:bg-foreground/80";
+  const fromLeft = cn(leader, "after:right-0");
+  const fromRight = cn(leader, "after:left-0");
+
+  // The stage is 288 by 144; the tile is 96 square, centered, so its edges
+  // fall at x 96 and 192 and y 24 and 120, its facets 14px inside them.
+  return (
+    <div className="relative h-36 w-72" aria-hidden="true">
+      <div className="bevel absolute top-6 left-24 size-24 bg-card [--bevel:14px]" />
+      <span className={cn(label, "top-1 left-0 flex items-center gap-1")}>
+        light
+        <ArrowDownRight className="size-3" />
+      </span>
+      <span className={cn(label, "top-[3.75rem] left-0")}>lit facet</span>
+      <span
+        className={cn(fromLeft, "top-[4.06rem] left-[4.75rem] w-[1.75rem]")}
+      />
+      <span className={cn(label, "top-[3.75rem] right-0")}>face</span>
+      <span
+        className={cn(fromRight, "top-[4.06rem] right-[2.5rem] w-[6rem]")}
+      />
+      <span className={cn(label, "top-[6.5rem] right-0")}>shaded</span>
+      <span
+        className={cn(fromRight, "top-[6.81rem] right-[3.75rem] w-[2.75rem]")}
+      />
+      <span className={cn(label, "top-[7.25rem] left-0")}>shadow</span>
+      <span
+        className={cn(fromLeft, "top-[7.56rem] left-[3.1rem] w-[2.9rem]")}
+      />
+    </div>
+  );
+}
+
+function MaterialSpecimen({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <figure className="flex flex-col items-center gap-3">
+      {children}
+      <figcaption className={specimenCaptionClassName}>{label}</figcaption>
+    </figure>
+  );
+}
+
+function InstallStep({
+  number,
+  title,
+  description,
+  children,
+}: {
+  number: number;
+  title: string;
+  description: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    // Numeral and title on one line at every width, and on desktop on the
+    // baseline of the paragraph's first line beside them.
+    <li className="grid gap-4 px-4 py-8 sm:px-8 md:grid-cols-[13rem_minmax(0,1fr)] md:items-baseline md:gap-0 lg:px-12">
+      <FacetStepHeading number={number} title={title} />
+      <div className="min-w-0">
+        <p
+          className={cn(
+            facetType.body,
+            "mb-4 max-w-[62ch] text-muted-foreground",
+          )}
+        >
+          {description}
+        </p>
+        {children}
+      </div>
+    </li>
   );
 }
 
@@ -311,34 +656,65 @@ function MaterialCell({
   );
 }
 
-function Swatch({
-  role,
-  token,
+/**
+ * A swatch is 56px tall on a phone, its label on one line under it, so the
+ * section is not a screen of solid tiles; 80px from sm. The colors and
+ * their finish are the same at every width.
+ */
+const swatchClassName =
+  "relative flex h-14 min-w-0 items-end p-2 font-mono text-xs sm:h-20";
+
+/**
+ * Where each swatch group sits on the shared grid: as many tracks as it
+ * has swatches, and at xl its own start line, past the spacer track that
+ * parts it from the group before.
+ */
+const swatchGroupPlacement: Record<string, string> = {
+  sunk: "col-span-1 xl:col-start-1",
+  base: "col-span-1 xl:col-start-3",
+  raised: "col-span-2 xl:col-start-5",
+  interactive: "col-span-2 xl:col-start-8",
+  signal: "col-span-2 xl:col-start-11",
+};
+
+/**
+ * A group of swatches on the shared grid: its name over its swatches, each
+ * swatch's label under it, all on the grid's own tracks (a subgrid), so a
+ * swatch is as wide as every other one in its column.
+ */
+function SwatchGroup({
+  name,
   className,
-  tokenClassName,
-  style,
+  children,
 }: {
-  role: string;
-  token: string;
+  name: string;
   className?: string;
-  tokenClassName?: string;
-  style?: CSSProperties;
+  children: ReactNode;
 }) {
   return (
     <div
       className={cn(
-        "relative flex aspect-[4/3] min-w-0 flex-col justify-end gap-0.5 p-2 text-xs",
+        "grid min-w-0 grid-cols-subgrid content-start gap-y-2",
         className,
       )}
-      style={style}
     >
-      <span className="truncate font-medium">{role}</span>
-      <code
-        className={cn(
-          "truncate font-mono text-[0.65rem] text-muted-foreground",
-          tokenClassName,
-        )}
-      >
+      <p className={cn(specimenCaptionClassName, "col-span-full")}>{name}</p>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A swatch's role over its token, the token in 10px mono on one line, never
+ * broken at a hyphen into a word that names no token. On a phone the role
+ * and its token share one line, the token dropping under the role only
+ * where a column is too narrow for both.
+ */
+function SwatchLabel({ role, token }: { role: string; token: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-1.5">
+      <span className="truncate text-xs font-medium">{role}</span>
+      <code className="font-mono text-[0.625rem] whitespace-nowrap text-muted-foreground">
         --{token}
       </code>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Terminal } from "lucide-react";
 
 import {
@@ -16,6 +17,7 @@ import {
 import { usePackageManager } from "@/lib/use-package-manager";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FacetCommandWell } from "@/components/facet-command-well";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 
 export function RegistryInstallCommand({
@@ -25,6 +27,8 @@ export function RegistryInstallCommand({
   mode = "namespace",
   overwrite = false,
   defaultPackageManager = DEFAULT_PACKAGE_MANAGER,
+  appearance = "default",
+  note,
 }: {
   name: string;
   /**
@@ -38,6 +42,13 @@ export function RegistryInstallCommand({
   /** Replace files the project already has instead of asking. */
   overwrite?: boolean;
   defaultPackageManager?: PackageManager;
+  /**
+   * `facet` sets the command in Facet's code well (`FacetCommandWell`). The
+   * copied text is the same either way.
+   */
+  appearance?: "default" | "facet";
+  /** On a Facet well, what to know before running it, over the command. */
+  note?: ReactNode;
 }) {
   const [packageManager, setPackageManager, isPackageManagerReady] =
     usePackageManager(defaultPackageManager);
@@ -47,6 +58,22 @@ export function RegistryInstallCommand({
   const command = getRegistryInstallCommand(installTarget, packageManager, {
     overwrite,
   });
+
+  if (appearance === "facet") {
+    return (
+      <FacetCommandWell
+        commandFor={(item) =>
+          getRegistryInstallCommand(installTarget, item, { overwrite })
+        }
+        packageManager={packageManager}
+        onPackageManagerChange={setPackageManager}
+        isPackageManagerReady={isPackageManagerReady}
+        copyLabel="Copy installation command"
+        note={note}
+        className={cn("text-sm", className)}
+      />
+    );
+  }
 
   return (
     <div
@@ -85,28 +112,24 @@ export function RegistryInstallCommand({
           </TabsList>
         </div>
         <div className="no-scrollbar overflow-x-auto">
-          {packageManagers.map((item) => {
-            const itemCommand = getRegistryInstallCommand(installTarget, item, {
-              overwrite,
-            });
-
-            return (
-              <TabsContent
-                key={item}
-                value={item}
-                className="mt-0 min-w-max px-4 py-3.5"
-              >
-                <pre>
-                  <code
-                    className="relative border-0 bg-transparent p-0 font-mono text-sm leading-none"
-                    data-language="bash"
-                  >
-                    {itemCommand}
-                  </code>
-                </pre>
-              </TabsContent>
-            );
-          })}
+          {packageManagers.map((item) => (
+            <TabsContent
+              key={item}
+              value={item}
+              className="mt-0 min-w-max px-4 py-3.5"
+            >
+              <pre>
+                <code
+                  className="relative border-0 bg-transparent p-0 font-mono text-sm leading-none"
+                  data-language="bash"
+                >
+                  {getRegistryInstallCommand(installTarget, item, {
+                    overwrite,
+                  })}
+                </code>
+              </pre>
+            </TabsContent>
+          ))}
         </div>
       </Tabs>
       <CopyButton

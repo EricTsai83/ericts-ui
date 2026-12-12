@@ -10,35 +10,37 @@ import {
   CardTitle,
 } from "@/registry/facet/ui/card";
 
+const details = [
+  ["Tempo", "92 BPM"],
+  ["Key", "F minor"],
+  ["Rate", "48\u00a0kHz"],
+];
+
 export default function Preview() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Recording settings</CardTitle>
-        <CardDescription>Applied to every take from now on.</CardDescription>
+        <CardTitle>Night drive</CardTitle>
+        <CardDescription>12 takes · edited 2 hours ago</CardDescription>
         <CardAction>
-          <Badge variant="secondary">Default</Badge>
+          <Badge variant="secondary">Mixing</Badge>
         </CardAction>
       </CardHeader>
       <CardContent>
-        <dl className="grid grid-cols-3 gap-2 text-sm">
-          {[
-            ["Rate", "48 kHz"],
-            ["Depth", "24-bit"],
-            ["Channels", "Mono"],
-          ].map(([term, value]) => (
+        <dl className="grid grid-cols-3 gap-2">
+          {details.map(([term, value]) => (
             <div key={term} className="grid gap-0.5">
               <dt className="text-xs text-muted-foreground">{term}</dt>
-              <dd className="font-medium">{value}</dd>
+              <dd className="font-mono tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
       </CardContent>
-      <CardFooter className="justify-end gap-2">
-        <Button size="sm" variant="ghost">
-          Reset
-        </Button>
-        <Button size="sm">Save</Button>
+      <CardFooter className="justify-between gap-4">
+        <p className="font-mono text-xs text-muted-foreground">
+          Last bounce · 2h ago
+        </p>
+        <Button size="sm">Open session</Button>
       </CardFooter>
     </Card>
   );

@@ -1,7 +1,8 @@
 /**
- * The shadcn Alert on Facet: a card face on the theme's facets, with no
- * border. The destructive variant keeps the card face and paints the title
+ * The shadcn Alert on Facet: a card face on the theme's facets
+ * (`--bevel-sm`; `bevel` picks another width), with no border. The destructive variant keeps the card face and paints the title
  * and icon in destructive, so its description stays fully legible.
+ * The description is set at 92% width, so a paragraph of Tektur reads easily.
  */
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -9,7 +10,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "group/alert bevel-panel relative grid w-full gap-0.5 rounded-none bg-card px-3.5 py-3 text-left text-sm text-card-foreground has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+  "group/alert bevel-panel relative grid w-full gap-0.5 rounded-none bg-card px-3.5 py-3 text-left text-sm text-card-foreground [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)] has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -24,16 +25,35 @@ const alertVariants = cva(
   },
 );
 
+// The facet widths a `bevel` prop picks, from the theme's scale. It is
+// applied after the component's own width, so it wins.
+const bevelWidths = {
+  none: "[--bevel:0px]",
+  xs: "[--bevel:var(--bevel-xs)]",
+  sm: "[--bevel:var(--bevel-sm)]",
+  md: "[--bevel:var(--bevel-md)]",
+  lg: "[--bevel:var(--bevel-lg)]",
+} as const;
+
 function Alert({
   className,
   variant,
+  bevel,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof alertVariants> & {
+    /** Facet width from the theme's scale, in place of the component's own. */
+    bevel?: keyof typeof bevelWidths;
+  }) {
   return (
     <div
       data-slot="alert"
       role="alert"
-      className={cn(alertVariants({ variant }), className)}
+      className={cn(
+        alertVariants({ variant }),
+        bevel && bevelWidths[bevel],
+        className,
+      )}
       {...props}
     />
   );
@@ -60,7 +80,7 @@ function AlertDescription({
     <div
       data-slot="alert-description"
       className={cn(
-        "text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+        "text-sm leading-normal text-pretty text-muted-foreground font-stretch-[92%] [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
         className,
       )}
       {...props}

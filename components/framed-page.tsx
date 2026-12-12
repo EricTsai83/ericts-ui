@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { facetType } from "@/lib/facet-type";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,28 +13,54 @@ import { cn } from "@/lib/utils";
  */
 export const framedGutterClassName = "px-4 sm:px-8 lg:px-12";
 
+/**
+ * The gutter of a page that is mostly a cell grid: the cells' own inset, so
+ * the header and pager start on the line the category bands and the cell
+ * names do rather than 16px in from it.
+ */
+export const framedCellGutterClassName = "px-4 sm:px-8";
+
 const focusRingClassName =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid";
 
+/** A header's jump link, to a section further down the page. */
+export const framedPageLinkClassName =
+  "inline-flex items-center gap-1.5 text-foreground decoration-border underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid";
+
+/**
+ * A header's row of in-page jumps: mono lowercase, 13px, on 32px rows. Lower
+ * case sets them apart from the mono caps of eyebrows and category labels,
+ * which name things rather than go to them.
+ */
+export const framedJumpListClassName =
+  "flex flex-wrap gap-x-6 font-mono text-[0.8125rem] text-muted-foreground lowercase";
+
 export const framedEyebrowClassName =
-  "font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase";
+  "font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase";
 
 export function FramedPageHeader({
   eyebrow,
   title,
   description,
+  className,
+  gutterClassName = framedGutterClassName,
   children,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
+  /** Classes for the band, e.g. a tighter foot over a demo. */
+  className?: string;
+  /** The band's side padding; a cell-grid page passes the cells' inset. */
+  gutterClassName?: string;
   children?: ReactNode;
 }) {
   return (
     <header
       className={cn(
-        "flex flex-col gap-4 border-b py-10 sm:py-14",
-        framedGutterClassName,
+        "flex flex-col gap-4 border-b py-8 sm:py-10",
+        gutterClassName,
+        className,
       )}
     >
       {eyebrow ? <p className={framedEyebrowClassName}>{eyebrow}</p> : null}
@@ -41,7 +68,7 @@ export function FramedPageHeader({
         {title}
       </h1>
       {description ? (
-        <p className="max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
+        <p className={cn(facetType.lede, "max-w-2xl text-muted-foreground")}>
           {description}
         </p>
       ) : null}
@@ -93,7 +120,12 @@ export function FramedSection({
           </a>
         </h2>
         {description ? (
-          <p className="mt-2 max-w-2xl text-pretty text-muted-foreground">
+          <p
+            className={cn(
+              facetType.body,
+              "mt-2 max-w-2xl text-muted-foreground",
+            )}
+          >
             {description}
           </p>
         ) : null}
@@ -163,9 +195,9 @@ export function CellCaption({
 }) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      <h3 className="text-base font-medium tracking-tight">{title}</h3>
+      <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
       {description ? (
-        <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+        <p className={cn(facetType.caption, "text-muted-foreground")}>
           {description}
         </p>
       ) : null}
@@ -178,61 +210,78 @@ export type PagerLink = {
   label: string;
 };
 
-/** Previous and next in the section's reading order, at the foot of a page. */
+/**
+ * Previous and next in the section's reading order, at the foot of a page:
+ * two halves of one ruled band, each a whole cell to click, cut like the
+ * index grid's cells so the page ends on the same material it lists items
+ * in. Only the neighbour's name is set loud; the direction is a mono
+ * eyebrow, and the arrow sits by it on the side the link goes. A link with
+ * no neighbour takes the whole band rather than leaving a dead half.
+ */
 export function PagePager({
   label,
   previous,
   next,
+  gutterClassName = framedGutterClassName,
 }: {
   label: string;
   previous?: PagerLink;
   next?: PagerLink;
+  /** The links' side padding; a cell-grid page passes the cells' inset. */
+  gutterClassName?: string;
 }) {
   if (!previous && !next) {
     return null;
   }
 
   const linkClassName = cn(
-    "group flex min-w-0 flex-col gap-1 py-2",
+    "group flex min-h-22 min-w-0 flex-col justify-center gap-1.5 py-5 transition-colors duration-100 ease-out hover:bg-muted/60 hover:duration-0 motion-reduce:transition-none",
+    gutterClassName,
     focusRingClassName,
+    "focus-visible:-outline-offset-2",
+  );
+  const eyebrowClassName = cn(
+    framedEyebrowClassName,
+    "inline-flex items-center gap-1 group-hover:text-foreground",
   );
   const titleClassName =
-    "inline-flex max-w-full items-center gap-1 text-base font-medium transition-colors duration-100 ease-out group-hover:text-muted-foreground group-hover:duration-0 motion-reduce:transition-none";
+    "max-w-full truncate text-xl font-semibold tracking-tight";
 
   return (
-    <nav
-      aria-label={label}
-      className={cn(
-        "grid grid-cols-2 gap-4 py-8 sm:py-10",
-        framedGutterClassName,
-      )}
-    >
+    <nav aria-label={label} className="grid grid-cols-2">
       {previous ? (
         <Link
           href={previous.href}
           rel="prev"
-          className={cn(linkClassName, "items-start")}
+          className={cn(
+            linkClassName,
+            "items-start",
+            // The last page has nothing after it, so Previous takes the band.
+            next ? "border-e" : "col-span-2",
+          )}
         >
-          <span className="text-xs text-muted-foreground">Previous</span>
-          <span className={titleClassName}>
-            <ChevronLeft className="size-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{previous.label}</span>
+          <span className={eyebrowClassName}>
+            <ChevronLeft className="size-3.5 shrink-0" aria-hidden="true" />
+            Previous
           </span>
+          <span className={titleClassName}>{previous.label}</span>
         </Link>
-      ) : (
-        <span aria-hidden="true" />
-      )}
+      ) : null}
       {next ? (
         <Link
           href={next.href}
           rel="next"
-          className={cn(linkClassName, "col-start-2 items-end text-end")}
+          className={cn(
+            linkClassName,
+            "items-end text-end",
+            !previous && "col-span-2",
+          )}
         >
-          <span className="text-xs text-muted-foreground">Next</span>
-          <span className={titleClassName}>
-            <span className="truncate">{next.label}</span>
-            <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+          <span className={eyebrowClassName}>
+            Next
+            <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
           </span>
+          <span className={titleClassName}>{next.label}</span>
         </Link>
       ) : null}
     </nav>

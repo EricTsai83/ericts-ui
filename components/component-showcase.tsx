@@ -1,9 +1,17 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
-import { Atom, Maximize2, Terminal } from "lucide-react";
+import { Atom, FileCode, Maximize2, Terminal } from "lucide-react";
 
+import { facetType } from "@/lib/facet-type";
 import { getRegistryBrowseHref } from "@/lib/registry-browse-order";
 import {
   DEFAULT_PACKAGE_MANAGER,
@@ -14,12 +22,23 @@ import {
   type PackageManager,
 } from "@/lib/registry-install-command";
 import { defaultRegistryStyle, type RegistryStyle } from "@/lib/registry-style";
-import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
+import {
+  registryStyleSurfaces,
+  type RegistryStyleSurfaces,
+} from "@/lib/registry-style-surfaces";
 import { usePackageManager } from "@/lib/use-package-manager";
 import { useRegistryBrowseOrder } from "@/lib/use-registry-browse-order";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  FacetCodePanel,
+  type FacetFoldPreview,
+} from "@/components/facet-code-panel";
+import { FacetCommandWell } from "@/components/facet-command-well";
+import { FacetOverwriteNote } from "@/components/facet-overwrite-note";
+import { FacetStepHeading } from "@/components/facet-step-heading";
+import { FacetSummary } from "@/components/facet-summary";
 import {
   PreviewViewportFrame,
   type PreviewDeviceId,
@@ -32,6 +51,10 @@ import {
 } from "@/components/registry-preview";
 import { CodeSnippet, InlineCode } from "@/components/registry-prose";
 import { CopyButton } from "@/registry/base/ui/copy-button";
+import {
+  Button as FacetButton,
+  buttonVariants as facetButtonVariants,
+} from "@/registry/facet/ui/button";
 
 export type ComponentCodeLanguage = "css" | "ts" | "tsx";
 
@@ -40,7 +63,21 @@ export type ComponentCodeFile = {
   language: ComponentCodeLanguage;
   source: string;
   highlighted?: ReactNode;
+  /** Tokenized for a Facet code well, on a Facet page. */
+  facetHighlighted?: ReactNode;
+  /**
+   * A Facet well's folded view of the file: from its first import, past the
+   * notes that open it, tokenized the same way; `startLine` is that line's
+   * number in the file, and `note` says what the fold left out above it.
+   */
+  facetPreview?: FacetFoldPreview;
 };
+
+/** A file the manual install has the reader create: where, and what to paste. */
+type ManualSourceFile = Pick<
+  ComponentCodeFile,
+  "name" | "source" | "facetHighlighted" | "facetPreview"
+>;
 
 export type ComponentCodeVariant = {
   value: string;
@@ -49,6 +86,13 @@ export type ComponentCodeVariant = {
 };
 
 type ManualInstallCommandFactory = (packageManager: PackageManager) => string;
+
+/**
+ * The manual steps are drawn in Facet's material on a Facet page: its code
+ * wells and square step marks. Read by the steps' leaves, so the flag is not
+ * threaded through every step.
+ */
+const FacetManualInstallContext = createContext(false);
 
 type ComponentShowcaseProps = {
   name: string;
@@ -70,6 +114,14 @@ type ComponentShowcaseProps = {
   replacesShadcnFile?: boolean;
   /** Themes the install command names before the item, so their values apply. */
   installWith?: string[];
+  /** Set right under the preview: how the component is used, in code. */
+  usage?: ReactNode;
+  /** Set between the preview and the installation, e.g. a specimen sheet. */
+  specimens?: ReactNode;
+  /** Set after the specimens: the props the component adds. */
+  reference?: ReactNode;
+  /** Extra classes for the demo's stage, for a demo that needs more room. */
+  stageClassName?: string;
 };
 
 export function ComponentShowcase({
@@ -87,19 +139,19 @@ export function ComponentShowcase({
   style = defaultRegistryStyle,
   replacesShadcnFile = false,
   installWith = [],
+  usage,
+  specimens,
+  reference,
+  stageClassName,
 }: ComponentShowcaseProps) {
   const browseOrder = useRegistryBrowseOrder();
   const fullscreenHref = sourceFullscreenHref
     ? getRegistryBrowseHref(sourceFullscreenHref, browseOrder)
     : undefined;
-  const cssOnlyFileNames =
-    codeVariants
-      .find((variant) => variant.value === "css-only")
-      ?.files.map((file) => file.name) ?? [];
-  const primaryFileNames =
-    codeVariants
-      .find((variant) => variant.value === "motion")
-      ?.files.map((file) => file.name) ?? [];
+  const cssOnlyFiles =
+    codeVariants.find((variant) => variant.value === "css-only")?.files ?? [];
+  const primaryFiles =
+    codeVariants.find((variant) => variant.value === "motion")?.files ?? [];
 
   if (type === "registry:hook") {
     return (
@@ -115,12 +167,13 @@ export function ComponentShowcase({
           dependencies={dependencies}
           registryDependencies={registryDependencies}
           hasCssOnlyVariant={false}
-          cssOnlyFileNames={[]}
-          primaryFileNames={primaryFileNames}
+          cssOnlyFiles={[]}
+          primaryFiles={primaryFiles}
           motionApiSnippets={motionApiSnippets}
           cssVariables={cssVariables}
           replacesShadcnFile={replacesShadcnFile}
           installWith={installWith}
+          style={style}
         />
       </div>
     );
@@ -134,7 +187,11 @@ export function ComponentShowcase({
         fullscreenHref={fullscreenHref}
         previewDevice={previewDevice}
         style={style}
+        stageClassName={stageClassName}
       />
+      {usage}
+      {specimens}
+      {reference}
       <RegistryGuide name={name} snippets={guideSnippets} />
       <InstallationPanel
         name={name}
@@ -144,12 +201,13 @@ export function ComponentShowcase({
         hasCssOnlyVariant={codeVariants.some(
           (variant) => variant.value === "css-only",
         )}
-        cssOnlyFileNames={cssOnlyFileNames}
-        primaryFileNames={primaryFileNames}
+        cssOnlyFiles={cssOnlyFiles}
+        primaryFiles={primaryFiles}
         motionApiSnippets={motionApiSnippets}
         cssVariables={cssVariables}
         replacesShadcnFile={replacesShadcnFile}
         installWith={installWith}
+        style={style}
       />
     </div>
   );
@@ -351,12 +409,14 @@ function ComponentPreviewCard({
   fullscreenHref,
   previewDevice,
   style,
+  stageClassName,
 }: {
   name: string;
   codeVariants: ComponentCodeVariant[];
   fullscreenHref?: string;
   previewDevice?: PreviewDeviceId;
   style: RegistryStyle;
+  stageClassName?: string;
 }) {
   const surfaces = registryStyleSurfaces[style];
   const variants: ComponentCodeVariant[] =
@@ -415,7 +475,8 @@ function ComponentPreviewCard({
               // A framed preview brings its own canvas — surface, height and
               // padding — so the card hands it the full width and stays out of
               // the way. Anything else keeps the card's own centered well.
-              previewDevice ? "" : "min-h-[288px] p-4 sm:p-10",
+              previewDevice ? "" : surfaces.stageSize,
+              stageClassName,
             )}
           >
             <PreviewCornerSlotProvider
@@ -462,7 +523,7 @@ function ComponentPreviewCard({
                 value={variant.value}
                 className="min-w-0"
               >
-                <CodeFileTabs files={variant.files} />
+                <CodeFileTabs files={variant.files} style={style} />
               </TabsContent>
             ))}
           </div>
@@ -528,7 +589,14 @@ function PreviewFullscreenAction({ href }: { href?: string }) {
   );
 }
 
-function CodeFileTabs({ files }: { files: ComponentCodeFile[] }) {
+function CodeFileTabs({
+  files,
+  style = defaultRegistryStyle,
+}: {
+  files: ComponentCodeFile[];
+  style?: RegistryStyle;
+}) {
+  const surfaces = registryStyleSurfaces[style];
   const resolvedFiles = useMemo<ComponentCodeFile[]>(
     () =>
       files.length > 0
@@ -537,9 +605,83 @@ function CodeFileTabs({ files }: { files: ComponentCodeFile[] }) {
     [files],
   );
   const [activeFile, setActiveFile] = useState(resolvedFiles[0].name);
+  const [isBarOpen, setIsBarOpen] = useState(false);
+  // Opening the bar replaces the button that was pressed, so focus moves to
+  // the file tab that stands in its place rather than falling to the body.
+  const shouldFocusTabRef = useRef(false);
+  const focusOpenedTab = (node: HTMLDivElement | null) => {
+    if (node && shouldFocusTabRef.current) {
+      shouldFocusTabRef.current = false;
+      node
+        .querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+        ?.focus();
+    }
+  };
   const activeFileValue = resolvedFiles.some((file) => file.name === activeFile)
     ? activeFile
     : resolvedFiles[0].name;
+
+  // Folded to one bar, the source shows only what opening it would show:
+  // the files and their length. Opened, it is the tabs and the full source.
+  if (surfaces.collapsedCode === "bar" && !isBarOpen) {
+    const lineCount = resolvedFiles.reduce(
+      (total, file) => total + file.source.trimEnd().split("\n").length,
+      0,
+    );
+
+    return (
+      <div className="flex min-h-14 items-center justify-between gap-4 px-4">
+        {/* View source sits on the file it opens, so it reads as that
+            file's source rather than as the Usage code under the demo;
+            Install is the raised key, the way from the demo to the
+            component in a project, one step from the preview rather than
+            past the whole specimen sheet. A plain anchor, so the jump lands
+            in the same task as the click. */}
+        <div className="flex min-w-0 items-center gap-3">
+          <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+            <FileTypeIcon
+              language={resolvedFiles[0].language}
+              glyph={surfaces.fileGlyph}
+              className={cn(surfaces.fileIcon, "shrink-0")}
+            />
+            {/* The length stays at every width, 12px before View source,
+                so on a phone the key never reads as the file's label. A
+                phone sets it under the name, and a name as long as
+                dropdown-menu.tsx breaks at its hyphen rather than being cut
+                short; wider, the length follows the name on its line. */}
+            <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
+              <span className="font-medium text-foreground sm:truncate">
+                {resolvedFiles.map((file) => file.name).join(", ")}
+              </span>
+              <span className="shrink-0 font-mono">{lineCount} lines</span>
+            </span>
+          </p>
+          <FacetButton
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="shrink-0"
+            onClick={() => {
+              shouldFocusTabRef.current = true;
+              setIsBarOpen(true);
+            }}
+          >
+            View source
+          </FacetButton>
+        </div>
+        <a
+          href="#installation"
+          className={facetButtonVariants({
+            variant: "outline",
+            size: "sm",
+            className: "shrink-0",
+          })}
+        >
+          Install
+        </a>
+      </div>
+    );
+  }
 
   return (
     <Tabs
@@ -551,7 +693,10 @@ function CodeFileTabs({ files }: { files: ComponentCodeFile[] }) {
       }}
       className="min-w-0 gap-0"
     >
-      <div className="flex min-h-10 max-w-full min-w-0 items-end border-b bg-muted/60">
+      <div
+        ref={focusOpenedTab}
+        className="flex min-h-10 max-w-full min-w-0 items-end border-b bg-muted/60"
+      >
         <TabsList
           aria-label={
             resolvedFiles.length > 1 ? "Code files" : "Current code file"
@@ -574,7 +719,11 @@ function CodeFileTabs({ files }: { files: ComponentCodeFile[] }) {
                 {isActive && hasPreviousFile ? (
                   <FileTabSeparator side="left" />
                 ) : null}
-                <FileTypeIcon language={file.language} />
+                <FileTypeIcon
+                  language={file.language}
+                  glyph={surfaces.fileGlyph}
+                  className={surfaces.fileIcon}
+                />
                 <span className="min-w-0 flex-1 truncate text-left">
                   {file.name}
                 </span>
@@ -588,7 +737,10 @@ function CodeFileTabs({ files }: { files: ComponentCodeFile[] }) {
       </div>
       {resolvedFiles.map((file) => (
         <TabsContent key={file.name} value={file.name} className="min-w-0">
-          <CodeFileBlock file={file} />
+          <CodeFileBlock
+            file={file}
+            defaultVisible={surfaces.collapsedCode === "bar"}
+          />
         </TabsContent>
       ))}
     </Tabs>
@@ -608,13 +760,34 @@ function FileTabSeparator({ side }: { side: "left" | "right" }) {
   );
 }
 
-function FileTypeIcon({ language }: { language: ComponentCodeLanguage }) {
+function FileTypeIcon({
+  language,
+  glyph,
+  className,
+}: {
+  language: ComponentCodeLanguage;
+  glyph: RegistryStyleSurfaces["fileGlyph"];
+  className: string;
+}) {
+  if (glyph === "file") {
+    return (
+      <FileCode
+        data-icon="inline-start"
+        aria-hidden="true"
+        className={cn("size-3.5 shrink-0", className)}
+      />
+    );
+  }
+
   if (language === "css") {
     return (
       <span
         data-icon="inline-start"
         aria-hidden="true"
-        className="w-4 shrink-0 text-center font-mono text-sm leading-none font-semibold text-sky-500"
+        className={cn(
+          "w-4 shrink-0 text-center font-mono text-sm leading-none font-semibold",
+          className,
+        )}
       >
         #
       </span>
@@ -623,11 +796,7 @@ function FileTypeIcon({ language }: { language: ComponentCodeLanguage }) {
 
   if (language === "tsx") {
     return (
-      <Atom
-        data-icon="inline-start"
-        aria-hidden="true"
-        className="text-sky-500"
-      />
+      <Atom data-icon="inline-start" aria-hidden="true" className={className} />
     );
   }
 
@@ -636,7 +805,10 @@ function FileTypeIcon({ language }: { language: ComponentCodeLanguage }) {
       <span
         data-icon="inline-start"
         aria-hidden="true"
-        className="w-4 shrink-0 text-center font-mono text-sm leading-none font-semibold text-sky-500"
+        className={cn(
+          "w-4 shrink-0 text-center font-mono text-sm leading-none font-semibold",
+          className,
+        )}
       >
         ts
       </span>
@@ -646,8 +818,15 @@ function FileTypeIcon({ language }: { language: ComponentCodeLanguage }) {
   return null;
 }
 
-function CodeFileBlock({ file }: { file: ComponentCodeFile }) {
-  const [isCodeVisible, setIsCodeVisible] = useState(false);
+function CodeFileBlock({
+  file,
+  defaultVisible = false,
+}: {
+  file: ComponentCodeFile;
+  /** Open from the start, for source already opened from a folded bar. */
+  defaultVisible?: boolean;
+}) {
+  const [isCodeVisible, setIsCodeVisible] = useState(defaultVisible);
   const code = useMemo(() => file.source.trimEnd(), [file.source]);
 
   return (
@@ -695,30 +874,53 @@ function InstallationPanel({
   dependencies,
   registryDependencies,
   hasCssOnlyVariant,
-  cssOnlyFileNames,
-  primaryFileNames,
+  cssOnlyFiles,
+  primaryFiles,
   motionApiSnippets,
   cssVariables,
   replacesShadcnFile,
   installWith,
+  style = defaultRegistryStyle,
 }: {
   name: string;
   targetPath: string;
   dependencies: string[];
   registryDependencies: string[];
   hasCssOnlyVariant: boolean;
-  cssOnlyFileNames: string[];
-  primaryFileNames: string[];
+  cssOnlyFiles: ManualSourceFile[];
+  primaryFiles: ManualSourceFile[];
   motionApiSnippets: ComponentCodeFile[];
   cssVariables?: ComponentCodeFile;
   replacesShadcnFile: boolean;
   installWith: string[];
+  style?: RegistryStyle;
 }) {
   return (
-    <section className="flex min-w-0 flex-col gap-5">
+    <section
+      id="installation"
+      className={cn(
+        "flex min-w-0 flex-col gap-5",
+        // A Facet page's jump links stick under the site header, 40px more.
+        style === "facet" ? "scroll-mt-26" : "scroll-mt-14",
+      )}
+    >
       <div className="flex max-w-3xl flex-col gap-2">
+        {/* On a Facet page it is a section like Usage and API, at their
+            24px, a step over the 18px of the specimen rows between them. */}
         <h2 className="text-2xl font-semibold tracking-tight">Installation</h2>
-        {replacesShadcnFile ? (
+        {replacesShadcnFile && style === "facet" ? (
+          // What the command replaces and what it needs, one paragraph
+          // read before the command rather than folded away under it. What
+          // to do before running it heads the command's own panel.
+          <p
+            className={cn(facetType.body, "max-w-[68ch] text-muted-foreground")}
+          >
+            Installs over <code className="font-mono">{targetPath}</code> and
+            keeps its exports, so everything that imports it changes with no
+            edits. Needs a Base UI shadcn style (one named{" "}
+            <code className="font-mono">base-*</code>).
+          </p>
+        ) : replacesShadcnFile ? (
           <p className="text-sm leading-6 text-foreground">
             The command replaces shadcn&apos;s{" "}
             <code className="font-mono">{targetPath}</code> and keeps its
@@ -738,41 +940,84 @@ function InstallationPanel({
           </p>
         ) : null}
       </div>
-      <Tabs defaultValue="command" className="min-w-0 gap-5">
-        <TabsList
-          variant="line"
-          aria-label="Installation options"
-          className="h-10 w-full justify-start gap-6 rounded-none border-b bg-transparent p-0 group-data-horizontal/tabs:h-10"
-        >
-          <TabsTrigger value="command" className="h-10 flex-none px-0 py-0">
-            Command
-          </TabsTrigger>
-          <TabsTrigger value="manual" className="h-10 flex-none px-0 py-0">
-            Manual
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="command" className="min-w-0">
-          <div className="flex min-w-0 flex-col gap-3">
-            <RegistryInstallCommand
-              name={name}
-              installWith={installWith}
-              overwrite={replacesShadcnFile}
-            />
-            {hasCssOnlyVariant ? <CssOnlyCommandNote /> : null}
-          </div>
-        </TabsContent>
-        <TabsContent value="manual" className="min-w-0">
-          <ManualInstall
-            targetPath={targetPath}
-            dependencies={dependencies}
-            registryDependencies={registryDependencies}
-            hasCssOnlyVariant={hasCssOnlyVariant}
-            cssOnlyFileNames={cssOnlyFileNames}
-            primaryFileNames={primaryFileNames}
-            cssVariables={cssVariables}
+      {style === "facet" ? (
+        // Facet: the command is the way in, so it stands alone, and copying
+        // the files by hand folds under it rather than sitting beside it as
+        // an equal tab; the package-manager tabs in the well are then the
+        // only tabs in the section.
+        <div className="flex min-w-0 flex-col gap-5">
+          <RegistryInstallCommand
+            name={name}
+            installWith={installWith}
+            overwrite={replacesShadcnFile}
+            appearance="facet"
+            note={
+              // The one instruction in the section, so it heads the
+              // command's own panel.
+              replacesShadcnFile ? <FacetOverwriteNote /> : undefined
+            }
           />
-        </TabsContent>
-      </Tabs>
+          <details className="group min-w-0">
+            {/* The site's one disclosure: a borderless mono summary, as on
+                the Facet home page, on a 44px row so it is easy to hit.
+                Opened, the steps sit on the page with their crimson numerals
+                as the only marker: a frame around them nested a frame
+                around every code well. */}
+            <FacetSummary className="min-h-11">
+              Install by hand instead
+            </FacetSummary>
+            <div className="mt-2">
+              <ManualInstall
+                targetPath={targetPath}
+                dependencies={dependencies}
+                registryDependencies={registryDependencies}
+                hasCssOnlyVariant={hasCssOnlyVariant}
+                cssOnlyFiles={cssOnlyFiles}
+                primaryFiles={primaryFiles}
+                cssVariables={cssVariables}
+                showHeading={false}
+                facet
+              />
+            </div>
+          </details>
+        </div>
+      ) : (
+        <Tabs defaultValue="command" className="min-w-0 gap-5">
+          <TabsList
+            variant="line"
+            aria-label="Installation options"
+            className="h-10 w-full justify-start gap-6 rounded-none border-b bg-transparent p-0 group-data-horizontal/tabs:h-10"
+          >
+            <TabsTrigger value="command" className="h-10 flex-none px-0 py-0">
+              Command
+            </TabsTrigger>
+            <TabsTrigger value="manual" className="h-10 flex-none px-0 py-0">
+              Manual
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="command" className="min-w-0">
+            <div className="flex min-w-0 flex-col gap-3">
+              <RegistryInstallCommand
+                name={name}
+                installWith={installWith}
+                overwrite={replacesShadcnFile}
+              />
+              {hasCssOnlyVariant ? <CssOnlyCommandNote /> : null}
+            </div>
+          </TabsContent>
+          <TabsContent value="manual" className="min-w-0">
+            <ManualInstall
+              targetPath={targetPath}
+              dependencies={dependencies}
+              registryDependencies={registryDependencies}
+              hasCssOnlyVariant={hasCssOnlyVariant}
+              cssOnlyFiles={cssOnlyFiles}
+              primaryFiles={primaryFiles}
+              cssVariables={cssVariables}
+            />
+          </TabsContent>
+        </Tabs>
+      )}
       {name === "use-reduced-motion" ? (
         <UseReducedMotionInstallationNotes snippets={motionApiSnippets} />
       ) : null}
@@ -845,26 +1090,40 @@ function ManualInstall({
   dependencies,
   registryDependencies,
   hasCssOnlyVariant,
-  cssOnlyFileNames,
-  primaryFileNames,
+  cssOnlyFiles,
+  primaryFiles,
   cssVariables,
+  showHeading = true,
+  facet = false,
 }: {
   targetPath: string;
   dependencies: string[];
   registryDependencies: string[];
   hasCssOnlyVariant: boolean;
-  cssOnlyFileNames: string[];
-  primaryFileNames: string[];
+  cssOnlyFiles: ManualSourceFile[];
+  primaryFiles: ManualSourceFile[];
   cssVariables?: ComponentCodeFile;
+  /** Off under a disclosure, whose summary already names the section. */
+  showHeading?: boolean;
+  /** Draw the steps in Facet's material. */
+  facet?: boolean;
 }) {
   const [packageManager, setPackageManager, isPackageManagerReady] =
     usePackageManager(DEFAULT_PACKAGE_MANAGER);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6 text-sm">
+    <div className={cn("flex flex-col gap-6 text-sm", !facet && "max-w-3xl")}>
       <div className="flex flex-col gap-2">
-        <h3 className="text-base font-semibold">Manual installation</h3>
-        <p className="leading-6 text-foreground">
+        {showHeading ? (
+          <h3 className="text-base font-semibold">Manual installation</h3>
+        ) : null}
+        <p
+          className={cn(
+            facet
+              ? [facetType.body, "max-w-[68ch] text-muted-foreground"]
+              : "leading-6 text-foreground",
+          )}
+        >
           Use this path when you want to review the source before adding it, or
           when the registry command is not available in your environment.
         </p>
@@ -875,18 +1134,20 @@ function ManualInstall({
           </p>
         ) : null}
       </div>
-      <ManualInstallSteps
-        targetPath={targetPath}
-        dependencies={dependencies}
-        registryDependencies={registryDependencies}
-        hasCssOnlyVariant={hasCssOnlyVariant}
-        cssOnlyFileNames={cssOnlyFileNames}
-        primaryFileNames={primaryFileNames}
-        cssVariables={cssVariables}
-        packageManager={packageManager}
-        onPackageManagerChange={setPackageManager}
-        isPackageManagerReady={isPackageManagerReady}
-      />
+      <FacetManualInstallContext value={facet}>
+        <ManualInstallSteps
+          targetPath={targetPath}
+          dependencies={dependencies}
+          registryDependencies={registryDependencies}
+          hasCssOnlyVariant={hasCssOnlyVariant}
+          cssOnlyFiles={cssOnlyFiles}
+          primaryFiles={primaryFiles}
+          cssVariables={cssVariables}
+          packageManager={packageManager}
+          onPackageManagerChange={setPackageManager}
+          isPackageManagerReady={isPackageManagerReady}
+        />
+      </FacetManualInstallContext>
     </div>
   );
 }
@@ -896,8 +1157,8 @@ function ManualInstallSteps({
   dependencies,
   registryDependencies,
   hasCssOnlyVariant,
-  cssOnlyFileNames,
-  primaryFileNames,
+  cssOnlyFiles,
+  primaryFiles,
   cssVariables,
   packageManager,
   onPackageManagerChange,
@@ -907,17 +1168,29 @@ function ManualInstallSteps({
   dependencies: string[];
   registryDependencies: string[];
   hasCssOnlyVariant: boolean;
-  cssOnlyFileNames: string[];
-  primaryFileNames: string[];
+  cssOnlyFiles: ManualSourceFile[];
+  primaryFiles: ManualSourceFile[];
   cssVariables?: ComponentCodeFile;
   packageManager: PackageManager;
   onPackageManagerChange: (packageManager: PackageManager) => void;
   isPackageManagerReady: boolean;
 }) {
+  const isFacet = use(FacetManualInstallContext);
+  // On Facet the linked items an item builds on come in by hand like the
+  // item itself, their files in the copy step and the theme's CSS in the
+  // CSS step, so the shadcn step adds only shadcn/ui primitives, as its
+  // title says.
+  const shadcnDependencies = isFacet
+    ? registryDependencies.filter(
+        (dependency) => !isRegistryItemUrl(dependency),
+      )
+    : registryDependencies;
+  const facetLinksByHand =
+    isFacet && shadcnDependencies.length < registryDependencies.length;
   const registryDependencyCommand =
-    registryDependencies.length > 0
+    shadcnDependencies.length > 0
       ? (item: PackageManager) =>
-          getRegistryInstallCommand(registryDependencies.join(" "), item)
+          getRegistryInstallCommand(shadcnDependencies.join(" "), item)
       : undefined;
   const packageDependencyCommand =
     dependencies.length > 0
@@ -933,7 +1206,7 @@ function ManualInstallSteps({
       : undefined;
   // Registry URLs point at linked registry items. Their Motion files come in
   // through this command, but the CSS-only path recreates them by hand in
-  // step 3 — so the CSS-only command must not install them.
+  // the copy step — so the CSS-only command must not install them.
   const linkedRegistryDependencies = registryDependencies.filter((dependency) =>
     isRegistryItemUrl(dependency),
   );
@@ -951,92 +1224,143 @@ function ManualInstallSteps({
   const showCssOnlyRegistryDependencyNote =
     hasCssOnlyVariant && linkedRegistryDependencies.length > 0;
 
+  // Only the steps the reader performs are numbered. A dependency step with
+  // nothing to run is said once, as a status line over the list, so the
+  // first numbered step is always one with an action.
+  const hasRegistryStep = Boolean(
+    registryDependencyCommand || showCssOnlyRegistryDependencyNote,
+  );
+  const hasPackageStep = Boolean(packageDependencyCommand || hasCssOnlyVariant);
+  const registryStep = 1;
+  const packageStep = registryStep + Number(hasRegistryStep);
+  const copyStep = packageStep + Number(hasPackageStep);
+  const cssStep = copyStep + 1;
+  const stepLabel = (step: number) =>
+    isFacet ? String(step).padStart(2, "0") : String(step);
+  const facetByHandNote = `The Facet theme and items it builds on come in by hand: their files in step ${stepLabel(copyStep)}${cssVariables ? `, the theme's CSS in step ${stepLabel(cssStep)}` : ""}.`;
+  const nothingToAdd = [
+    hasRegistryStep ? null : "shadcn/ui primitives",
+    hasPackageStep ? null : "runtime packages",
+  ].filter((part): part is string => part !== null);
+  const status =
+    nothingToAdd.length > 0
+      ? `No ${nothingToAdd.join(" or ")} to add${facetLinksByHand && !hasRegistryStep ? "; the Facet theme and the items it builds on come in by hand below" : ""}.`
+      : null;
+
   return (
-    <ol className="relative flex flex-col gap-0 before:absolute before:top-8 before:bottom-8 before:left-3.5 before:w-px before:bg-border">
-      <ManualInstallStep
-        number={1}
-        title="Install shadcn/ui dependencies"
-        description={
-          registryDependencyCommand && showCssOnlyRegistryDependencyNote
-            ? "The command below installs the Motion version of the linked registry items. For CSS-only, their files are created by hand in step 3 instead."
-            : registryDependencyCommand
-              ? "Add the shadcn/ui primitives this item imports."
-              : "This item does not require any shadcn/ui primitives."
-        }
-        command={registryDependencyCommand}
-        packageManager={packageManager}
-        onPackageManagerChange={onPackageManagerChange}
-        isPackageManagerReady={isPackageManagerReady}
+    <div className="flex flex-col">
+      {status ? (
+        <p
+          className={cn(
+            isFacet
+              ? [facetType.body, "text-muted-foreground"]
+              : "leading-6 text-foreground",
+          )}
+        >
+          {status}
+        </p>
+      ) : null}
+      <ol
+        className={cn(
+          "relative flex flex-col gap-0",
+          // Facet numbers its steps the way its home page does, crimson mono
+          // numerals, so the rail that joins round marks is left out.
+          !isFacet &&
+            "before:absolute before:top-8 before:bottom-8 before:left-3.5 before:w-px before:bg-border",
+        )}
       >
-        {showCssOnlyRegistryDependencyNote ? (
-          <CssOnlyRegistryDependencyNote
-            command={cssOnlyRegistryDependencyCommand}
+        {hasRegistryStep ? (
+          <ManualInstallStep
+            number={registryStep}
+            title="Install shadcn/ui dependencies"
+            description={
+              registryDependencyCommand && showCssOnlyRegistryDependencyNote
+                ? `The command below installs the Motion version of the linked registry items. For CSS-only, their files are created by hand in step ${stepLabel(copyStep)} instead.`
+                : facetLinksByHand && registryDependencyCommand
+                  ? `Add the shadcn/ui primitives this item imports. ${facetByHandNote}`
+                  : registryDependencyCommand
+                    ? "Add the shadcn/ui primitives this item imports."
+                    : "This item does not require any shadcn/ui primitives."
+            }
+            command={registryDependencyCommand}
             packageManager={packageManager}
             onPackageManagerChange={onPackageManagerChange}
             isPackageManagerReady={isPackageManagerReady}
-          />
+          >
+            {showCssOnlyRegistryDependencyNote ? (
+              <CssOnlyRegistryDependencyNote
+                command={cssOnlyRegistryDependencyCommand}
+                copyStep={stepLabel(copyStep)}
+                packageManager={packageManager}
+                onPackageManagerChange={onPackageManagerChange}
+                isPackageManagerReady={isPackageManagerReady}
+              />
+            ) : null}
+          </ManualInstallStep>
         ) : null}
-      </ManualInstallStep>
-      <ManualInstallStep
-        number={2}
-        title="Install package dependencies"
-        description={
-          packageDependencyCommand && hasCssOnlyVariant
-            ? "The command below matches the Motion source. For CSS-only, skip motion and install only the remaining package imports."
-            : packageDependencyCommand
-              ? "Add the runtime packages imported by the source."
-              : "This item does not require extra runtime packages."
-        }
-        command={packageDependencyCommand}
-        packageManager={packageManager}
-        onPackageManagerChange={onPackageManagerChange}
-        isPackageManagerReady={isPackageManagerReady}
-      >
-        {hasCssOnlyVariant ? (
-          <CssOnlyPackageDependencyNote
-            command={cssOnlyPackageDependencyCommand}
+        {hasPackageStep ? (
+          <ManualInstallStep
+            number={packageStep}
+            title="Install package dependencies"
+            description={
+              packageDependencyCommand && hasCssOnlyVariant
+                ? "The command below matches the Motion source. For CSS-only, skip motion and install only the remaining package imports."
+                : packageDependencyCommand
+                  ? "Add the runtime packages imported by the source."
+                  : "This item does not require extra runtime packages."
+            }
+            command={packageDependencyCommand}
             packageManager={packageManager}
             onPackageManagerChange={onPackageManagerChange}
             isPackageManagerReady={isPackageManagerReady}
-          />
+          >
+            {hasCssOnlyVariant ? (
+              <CssOnlyPackageDependencyNote
+                command={cssOnlyPackageDependencyCommand}
+                packageManager={packageManager}
+                onPackageManagerChange={onPackageManagerChange}
+                isPackageManagerReady={isPackageManagerReady}
+              />
+            ) : null}
+          </ManualInstallStep>
         ) : null}
-      </ManualInstallStep>
-      <ManualInstallStep
-        number={3}
-        title={
-          hasCssOnlyVariant || primaryFileNames.length > 1
-            ? "Copy the source files"
-            : "Copy the source file"
-        }
-        description={
-          <SourceCopyDescription
-            targetPath={targetPath}
-            hasCssOnlyVariant={hasCssOnlyVariant}
-            cssOnlyFileNames={cssOnlyFileNames}
-            primaryFileNames={primaryFileNames}
-          />
-        }
-        packageManager={packageManager}
-        onPackageManagerChange={onPackageManagerChange}
-        isPackageManagerReady={isPackageManagerReady}
-      />
-      {/* The command writes these into the project's stylesheet; copied
-          files alone leave the component's color variables undefined. */}
-      {cssVariables ? (
         <ManualInstallStep
-          number={4}
-          title="Add the CSS variables"
-          description="Add these theme variables to the global stylesheet that defines your shadcn/ui theme. The source reads its colors from them, so without them it renders uncolored."
+          number={copyStep}
+          title={
+            hasCssOnlyVariant || primaryFiles.length > 1
+              ? "Copy the source files"
+              : "Copy the source file"
+          }
+          description={
+            <SourceCopyDescription
+              targetPath={targetPath}
+              hasCssOnlyVariant={hasCssOnlyVariant}
+              cssOnlyFiles={cssOnlyFiles}
+              primaryFiles={primaryFiles}
+            />
+          }
           packageManager={packageManager}
           onPackageManagerChange={onPackageManagerChange}
           isPackageManagerReady={isPackageManagerReady}
-        >
-          <div className="mt-3 min-w-0">
-            <CodeSnippet snippet={cssVariables} />
-          </div>
-        </ManualInstallStep>
-      ) : null}
-    </ol>
+        />
+        {/* The command writes these into the project's stylesheet; copied
+            files alone leave the component's color variables undefined. */}
+        {cssVariables ? (
+          <ManualInstallStep
+            number={cssStep}
+            title="Add the CSS variables"
+            description="Add these theme variables to the global stylesheet that defines your shadcn/ui theme. The source reads its colors from them, so without them it renders uncolored."
+            packageManager={packageManager}
+            onPackageManagerChange={onPackageManagerChange}
+            isPackageManagerReady={isPackageManagerReady}
+          >
+            <div className="mt-3 min-w-0">
+              <ManualCssVariables snippet={cssVariables} />
+            </div>
+          </ManualInstallStep>
+        ) : null}
+      </ol>
+    </div>
   );
 }
 
@@ -1046,11 +1370,14 @@ function isRegistryItemUrl(dependency: string) {
 
 function CssOnlyRegistryDependencyNote({
   command,
+  copyStep,
   packageManager,
   onPackageManagerChange,
   isPackageManagerReady,
 }: {
   command?: ManualInstallCommandFactory;
+  /** The copy step's number as the list prints it. */
+  copyStep: string;
   packageManager: PackageManager;
   onPackageManagerChange: (packageManager: PackageManager) => void;
   isPackageManagerReady: boolean;
@@ -1070,7 +1397,7 @@ function CssOnlyRegistryDependencyNote({
       ) : (
         <p className="leading-6 text-foreground">
           No shadcn/ui command is needed for the CSS-only source — the files in
-          step 3 replace the linked registry items.
+          step {copyStep} replace the linked registry items.
         </p>
       )}
     </div>
@@ -1113,57 +1440,60 @@ function CssOnlyPackageDependencyNote({
 function SourceCopyDescription({
   targetPath,
   hasCssOnlyVariant,
-  cssOnlyFileNames,
-  primaryFileNames,
+  cssOnlyFiles,
+  primaryFiles,
 }: {
   targetPath: string;
   hasCssOnlyVariant: boolean;
-  cssOnlyFileNames: string[];
-  primaryFileNames: string[];
+  cssOnlyFiles: ManualSourceFile[];
+  primaryFiles: ManualSourceFile[];
 }) {
-  const primaryTargetPaths =
-    primaryFileNames.length > 0
-      ? primaryFileNames.map((fileName) =>
-          getSiblingTargetPath(targetPath, fileName),
-        )
-      : [targetPath];
-  const hasMultiplePrimaryFiles = primaryTargetPaths.length > 1;
+  const isFacet = use(FacetManualInstallContext);
+  // On Facet a destination is a code well like the CSS step's, its path on the
+  // well's top lip with the icon copy key at its end, the source capped under
+  // "Show all N lines"; a lone path is a one-line well sunk the same way.
+  const pathChipClassName = cn(
+    "max-w-full font-mono break-all text-foreground",
+    isFacet ? "min-w-0 flex-1" : "w-fit rounded-md bg-muted px-1.5 py-0.5",
+  );
+  // Each destination carries its own copy action, so the source goes from
+  // this step straight into the new file without a trip to the code panel.
+  // Without a known source (no Motion variant) the bare path stands alone.
+  const primaryTargets: ManualSourceTarget[] =
+    primaryFiles.length > 0
+      ? primaryFiles.map((file) => ({
+          path: getSiblingTargetPath(targetPath, file.name),
+          file,
+        }))
+      : [{ path: targetPath }];
+  const hasMultiplePrimaryFiles = primaryTargets.length > 1;
+  const cssOnlyTargets: ManualSourceTarget[] = cssOnlyFiles.map((file) => ({
+    path: getSiblingTargetPath(targetPath, file.name),
+    file,
+  }));
 
   return (
     <div className="flex flex-col gap-2">
       <span>
         {hasCssOnlyVariant
           ? hasMultiplePrimaryFiles
-            ? "For the Motion version, create these files and paste in the Motion source from the code panel."
-            : "For the Motion version, create this file and paste in the Motion source from the code panel."
+            ? "For the Motion version, create these files and paste in the Motion source."
+            : "For the Motion version, create this file and paste in the Motion source."
           : hasMultiplePrimaryFiles
-            ? "Create these files and paste in the source from the code panel."
-            : "Create this file and paste in the source from the code panel."}
+            ? "Create these files and paste in their source."
+            : "Create this file and paste in the source."}
       </span>
-      <ul className="flex flex-col gap-1">
-        {primaryTargetPaths.map((filePath) => (
-          <li key={filePath}>
-            <code className="w-fit max-w-full rounded-md bg-muted px-1.5 py-0.5 font-mono break-all text-foreground">
-              {filePath}
-            </code>
-          </li>
-        ))}
-      </ul>
+      <SourceTargetList
+        targets={primaryTargets}
+        chipClassName={pathChipClassName}
+      />
       {hasCssOnlyVariant ? (
         <>
-          <span>
-            For CSS-only, select the CSS only variant above, then create all
-            listed files.
-          </span>
-          <ul className="flex flex-col gap-1">
-            {cssOnlyFileNames.map((fileName) => (
-              <li key={fileName}>
-                <code className="w-fit max-w-full rounded-md bg-muted px-1.5 py-0.5 font-mono break-all text-foreground">
-                  {getSiblingTargetPath(targetPath, fileName)}
-                </code>
-              </li>
-            ))}
-          </ul>
+          <span>For CSS-only, create these files instead.</span>
+          <SourceTargetList
+            targets={cssOnlyTargets}
+            chipClassName={pathChipClassName}
+          />
           <span>
             Keep the local CSS import if the files stay together. If you move
             the CSS into your global stylesheet, remove or update that import.
@@ -1174,6 +1504,60 @@ function SourceCopyDescription({
         Keep destinations aligned with the aliases in components.json.
       </span>
     </div>
+  );
+}
+
+type ManualSourceTarget = { path: string; file?: ManualSourceFile };
+
+function SourceTargetList({
+  targets,
+  chipClassName,
+}: {
+  targets: ManualSourceTarget[];
+  chipClassName: string;
+}) {
+  const isFacet = use(FacetManualInstallContext);
+
+  return (
+    <ul className={cn("flex flex-col", isFacet ? "gap-3" : "gap-1.5")}>
+      {targets.map(({ path, file }) =>
+        isFacet && file ? (
+          <li key={path} className="min-w-0">
+            <FacetCodePanel
+              label={path}
+              source={file.source.trimEnd()}
+              highlighted={file.facetHighlighted}
+              preview={file.facetPreview}
+              lineNumbers
+              fold="source"
+              copyLabel={`Copy ${path}`}
+              copyTitle="Copy source"
+            />
+          </li>
+        ) : (
+          <li
+            key={path}
+            className={cn(
+              "flex min-w-0 items-center gap-1",
+              isFacet &&
+                "bevel-inset relative bg-muted py-1 pr-1 pl-2.5 [--bevel:var(--bevel-xs)]",
+            )}
+          >
+            <code className={chipClassName}>{path}</code>
+            {file ? (
+              <CopyButton
+                value={file.source.trimEnd()}
+                variant="ghost"
+                size="icon-sm"
+                className="shrink-0 text-muted-foreground hover:text-foreground"
+                aria-label={`Copy ${file.name} source`}
+                title="Copy source"
+              />
+            ) : null}
+          </li>
+        ),
+      )}
+    </ul>
   );
 }
 
@@ -1202,6 +1586,30 @@ function ManualInstallStep({
   isPackageManagerReady: boolean;
   children?: ReactNode;
 }) {
+  const isFacet = use(FacetManualInstallContext);
+
+  if (isFacet) {
+    // The home page's step head, numeral beside title, over the step's
+    // note and code, which run the full width of the panel.
+    return (
+      <li className="py-5">
+        <FacetStepHeading number={number} title={title} />
+        <div className={cn(facetType.body, "mt-1.5 text-muted-foreground")}>
+          {description}
+        </div>
+        {command ? (
+          <ManualInstallCommand
+            command={command}
+            packageManager={packageManager}
+            onPackageManagerChange={onPackageManagerChange}
+            isPackageManagerReady={isPackageManagerReady}
+          />
+        ) : null}
+        {children}
+      </li>
+    );
+  }
+
   return (
     <li className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-3 py-5">
       <span
@@ -1238,7 +1646,22 @@ function ManualInstallCommand({
   onPackageManagerChange: (packageManager: PackageManager) => void;
   isPackageManagerReady: boolean;
 }) {
+  const isFacet = use(FacetManualInstallContext);
   const selectedCommand = command(packageManager);
+
+  if (isFacet) {
+    return (
+      <FacetCommandWell
+        className="mt-3"
+        commandFor={command}
+        packageManager={packageManager}
+        onPackageManagerChange={onPackageManagerChange}
+        isPackageManagerReady={isPackageManagerReady}
+        tabsLabel="Manual install package manager"
+        copyLabel="Copy manual installation command"
+      />
+    );
+  }
 
   return (
     <div
@@ -1303,5 +1726,25 @@ function ManualInstallCommand({
         title="Copy command"
       />
     </div>
+  );
+}
+
+/** The theme variables to paste, in Facet's code well on a Facet page. */
+function ManualCssVariables({ snippet }: { snippet: ComponentCodeFile }) {
+  const isFacet = use(FacetManualInstallContext);
+
+  if (!isFacet) {
+    return <CodeSnippet snippet={snippet} />;
+  }
+
+  return (
+    <FacetCodePanel
+      label={snippet.name}
+      source={snippet.source}
+      highlighted={snippet.highlighted}
+      fold="css"
+      copyLabel={`Copy ${snippet.name}`}
+      copyTitle="Copy CSS"
+    />
   );
 }

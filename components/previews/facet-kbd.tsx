@@ -1,14 +1,15 @@
 import { Kbd, KbdGroup } from "@/registry/facet/ui/kbd";
 
 const shortcuts = [
-  { label: "Record", keys: ["⌘", "R"] },
-  { label: "Search", keys: ["⌘", "K"] },
-  { label: "Undo", keys: ["⌘", "⇧", "Z"] },
+  { label: "Play / stop", keys: ["Space"] },
+  { label: "Record", keys: ["R"] },
+  { label: "Loop selection", keys: ["L"] },
+  { label: "Undo take", keys: ["⌘", "Z"] },
 ];
 
 export default function Preview() {
   return (
-    <dl className="grid w-full max-w-56 gap-2.5 text-sm">
+    <dl className="grid w-full max-w-60 gap-2.5 text-sm">
       {shortcuts.map((shortcut) => (
         <div
           key={shortcut.label}

@@ -2,15 +2,19 @@
 
 /**
  * The shadcn Toggle Group on Facet, built from Facet Toggles, so each item
- * is a tile that sinks when pressed. With `spacing={0}` an outline group
- * reads as a row of keys: each item stays a raised key, set a narrow seam
- * apart in a tray sunk into the page, so the row holds together while every
- * key keeps its own height. A flat (default) group joins its items flush.
+ * is a keycap that goes back into the page while held and, once on, locks
+ * into the panel as a well. With `spacing={0}`
+ * an outline group reads as a row of keys: each item stays a raised key,
+ * set a narrow seam apart in a tray sunk into the page (`--bevel-xs`), so
+ * the row holds together while every key keeps its own height. A flat
+ * (default) group joins its items flush. `bevel` on the group sets the
+ * tray's facet width; each item takes `bevel`, `ledge` and `pressScale` as
+ * a Toggle does.
  *
  * A group that picks one item latches like a row of interlocked keys: the
- * pointer going down on an item sinks it and pops the pressed one up in the
- * same frame, so two items never sit down together. Letting go elsewhere
- * cancels, and the popped item drops back.
+ * pointer going down on an item presses it and pops the locked one back up
+ * in the same frame, so two items never sit sunk together. Letting go
+ * elsewhere cancels, and the popped item goes back.
  */
 import * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
@@ -99,6 +103,40 @@ function useInterlock(enabled: boolean) {
   );
 }
 
+// The facet widths a `bevel` prop picks, from the theme's scale. It is
+// applied after the component's own width, so it wins.
+const bevelWidths = {
+  none: "[--bevel:0px]",
+  xs: "[--bevel:var(--bevel-xs)]",
+  sm: "[--bevel:var(--bevel-sm)]",
+  md: "[--bevel:var(--bevel-md)]",
+  lg: "[--bevel:var(--bevel-lg)]",
+} as const;
+
+type StyleProp<State> =
+  | React.CSSProperties
+  | ((state: State) => React.CSSProperties | undefined)
+  | undefined;
+
+// Sets a control's own ledge and press depth as the custom properties the
+// bevel utilities read, under any style it was given.
+function withPress<State>(
+  style: StyleProp<State>,
+  ledge: number | string | undefined,
+  pressScale: number | undefined,
+): StyleProp<State> {
+  if (ledge === undefined && pressScale === undefined) return style;
+  const press = {
+    ...(ledge !== undefined && {
+      "--bevel-depth": typeof ledge === "number" ? `${ledge}px` : ledge,
+    }),
+    ...(pressScale !== undefined && { "--bevel-press-scale": pressScale }),
+  } as React.CSSProperties;
+  return typeof style === "function"
+    ? (state) => ({ ...press, ...style(state) })
+    : { ...press, ...style };
+}
+
 function ToggleGroup({
   className,
   variant,
@@ -107,12 +145,15 @@ function ToggleGroup({
   orientation = "horizontal",
   multiple,
   onPointerDown,
+  bevel,
   children,
   ...props
 }: ToggleGroupPrimitive.Props &
   VariantProps<typeof toggleVariants> & {
     spacing?: number;
     orientation?: "horizontal" | "vertical";
+    /** Facet width from the theme's scale, in place of the component's own. */
+    bevel?: keyof typeof bevelWidths;
   }) {
   const interlock = useInterlock(!multiple);
 
@@ -131,7 +172,8 @@ function ToggleGroup({
         "group/toggle-group relative flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-none data-vertical:flex-col data-vertical:items-stretch",
         spacing === 0 &&
           variant === "outline" &&
-          "bevel-inset gap-1 bg-muted p-1 data-[size=sm]:gap-[3px] data-[size=sm]:p-[3px] data-[size=sm]:[--bevel:var(--bevel-sm)]",
+          "bevel-inset gap-1 bg-muted p-1 [--bevel:var(--bevel-xs)] data-[size=sm]:gap-[3px] data-[size=sm]:p-[3px]",
+        bevel && bevelWidths[bevel],
         className,
       )}
       onPointerDown={(event) => {
@@ -154,12 +196,24 @@ function ToggleGroupItem({
   children,
   variant = "default",
   size = "default",
+  bevel,
+  ledge,
+  pressScale,
+  style,
   ...props
-}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
+}: TogglePrimitive.Props &
+  VariantProps<typeof toggleVariants> & {
+    /** Facet width from the theme's scale, in place of the size's own. */
+    bevel?: keyof typeof bevelWidths;
+    /** Height of the side the tile stands on, in px or any CSS length. */
+    ledge?: number | string;
+    /** Scale a press takes the tile to; 1 keeps it in place. */
+    pressScale?: number;
+  }) {
   const context = React.useContext(ToggleGroupContext);
   const resolvedVariant = context.variant || variant;
   // Outline items stay raised keys even when joined (the group sets them in
-  // a tray); flat joined items sit flush and only sink when pressed.
+  // a tray); flat joined items sit flush and only fill when pressed.
   const flush = context.spacing === 0 && resolvedVariant !== "outline";
   const variantKey = flush ? "default" : resolvedVariant;
 
@@ -175,14 +229,17 @@ function ToggleGroupItem({
           variant: variantKey,
           size: context.size || size,
         }),
-        // Popped by a press on a sibling: look released while still pressed.
-        // The doubled attribute outranks the pressed styles it undoes.
+        // Popped by a press on a sibling: look released while still on. The
+        // doubled attribute outranks the locked styles it undoes: the raised
+        // key's facets, shadow and face back.
         variantKey === "outline"
-          ? "data-pressed:data-releasing:bevel data-pressed:data-releasing:translate-y-0"
-          : "data-pressed:data-releasing:before:border-transparent data-pressed:data-releasing:before:[box-shadow:none]",
+          ? "data-pressed:data-releasing:bevel data-pressed:data-releasing:bg-card dark:data-pressed:data-releasing:bg-card"
+          : "data-pressed:data-releasing:bg-transparent",
         flush && "px-2",
+        bevel && bevelWidths[bevel],
         className,
       )}
+      style={withPress(style, ledge, pressScale)}
       {...props}
     >
       {children}

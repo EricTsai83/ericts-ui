@@ -1,0 +1,362 @@
+import type { ComponentProps, ReactNode } from "react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import {
+  AnnotatedRows,
+  Specimen,
+  SpecimenRow,
+  SpecimenSheet,
+} from "@/components/facet-specimens/specimen";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/facet/ui/select";
+
+const rates = [
+  { value: "44.1", label: "44.1\u00a0kHz" },
+  { value: "48", label: "48\u00a0kHz" },
+  { value: "96", label: "96\u00a0kHz" },
+];
+
+/*
+ * Facet Select's recipes, frozen in place: the classes of its trigger and
+ * list parts, with the popup's positioning and enter/exit motion left out.
+ * The parts' own data attributes (`data-popup-open`, `data-highlighted`,
+ * `data-disabled`) turn on their styles.
+ */
+const trigger =
+  "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none not-dark:[--bevel-face:var(--card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-placeholder:text-muted-foreground data-disabled:pointer-events-none data-disabled:bevel-disabled data-disabled:*:data-[slot=select-icon]:text-current data-popup-open:bevel-pressed data-[size=default]:h-8 data-[size=default]:[--bevel:var(--bevel-sm)] data-[size=sm]:h-7 data-[size=sm]:[--bevel:var(--bevel-xs)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+const content =
+  "bevel-popup relative not-dark:[--bevel-panel-face:var(--popover)] isolate min-w-36 [--bevel:var(--bevel-sm)] overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md dark:shadow-lg";
+const group = "scroll-my-1 p-1";
+const label =
+  "px-1.5 py-1 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase";
+const item =
+  "relative flex w-full cursor-default items-center gap-1.5 rounded-none py-1.5 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2";
+const separator =
+  "pointer-events-none mx-[calc(var(--bevel,0px)+0.125rem)] my-1 h-0.5 bevel-groove [--bevel-groove-lip:60%]";
+
+function RateSelect({
+  defaultValue = "48",
+  disabled,
+  ...props
+}: ComponentProps<typeof SelectTrigger> & { defaultValue?: string | null }) {
+  return (
+    <Select items={rates} defaultValue={defaultValue} disabled={disabled}>
+      <SelectTrigger aria-label="Sample rate" {...props}>
+        <SelectValue placeholder="Sample rate" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          <SelectLabel>Sample rate</SelectLabel>
+          {rates.slice(0, 2).map((rate) => (
+            <SelectItem key={rate.value} value={rate.value}>
+              {rate.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+        <SelectSeparator />
+        <SelectGroup>
+          <SelectLabel>High resolution</SelectLabel>
+          <SelectItem value={rates[2].value}>{rates[2].label}</SelectItem>
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+
+/** A trigger frozen open: it stays pressed back, like a pressed Button. */
+function OpenTrigger({
+  children = "48\u00a0kHz",
+  className,
+}: {
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      data-slot="select-trigger"
+      data-size="default"
+      data-popup-open=""
+      className={cn(trigger, "w-44", className)}
+    >
+      <span data-slot="select-value" className="flex flex-1 text-left">
+        {children}
+      </span>
+      <ChevronDownIcon
+        data-slot="select-icon"
+        aria-hidden="true"
+        className="pointer-events-none size-4 text-muted-foreground"
+      />
+    </div>
+  );
+}
+
+function List({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div data-slot="select-content" className={cn(content, className)}>
+      {children}
+    </div>
+  );
+}
+
+function Item({
+  selected = false,
+  highlighted = false,
+  disabled = false,
+  marksTrigger = false,
+  children,
+}: {
+  selected?: boolean;
+  highlighted?: boolean;
+  disabled?: boolean;
+  /**
+   * Outline where the hidden trigger sits, drawn inside the list's face:
+   * 2px in from the row, whose ends are 4px in, so the dashes clear the
+   * 3px facets by 3px and never cross them.
+   */
+  marksTrigger?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      data-slot="select-item"
+      data-highlighted={highlighted ? "" : undefined}
+      data-disabled={disabled ? "" : undefined}
+      className={item}
+    >
+      <span className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
+        {children}
+      </span>
+      {marksTrigger ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0.5 inset-y-0 outline-1 -outline-offset-1 outline-muted-foreground/60 outline-dashed"
+        />
+      ) : null}
+      {selected ? (
+        <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center text-current">
+          <CheckIcon aria-hidden="true" strokeWidth={2.5} />
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The list as it opens: the chosen rate checked and highlighted. Opened
+ * over its trigger, `marksTrigger` draws a dashed box where the covered
+ * trigger sits, so the value's alignment shows.
+ */
+function RateList({
+  marksTrigger = false,
+  className,
+}: {
+  marksTrigger?: boolean;
+  className?: string;
+}) {
+  return (
+    <List className={cn("w-44", className)}>
+      <div className={group}>
+        <div className={label}>Sample rate</div>
+        <Item>44.1&nbsp;kHz</Item>
+        <Item selected highlighted marksTrigger={marksTrigger}>
+          48&nbsp;kHz
+        </Item>
+      </div>
+      <div className={separator} />
+      <div className={group}>
+        <div className={label}>High resolution</div>
+        <Item>96&nbsp;kHz</Item>
+      </div>
+    </List>
+  );
+}
+
+/**
+ * The index's list: bit depth rather than the sample rate the Select page
+ * and the home hero show, so the index cell is a scene of its own. The same
+ * two groups over a groove, the chosen depth under the pointer.
+ */
+function BitDepthList({ className }: { className?: string }) {
+  return (
+    <List className={cn("w-44", className)}>
+      <div className={group}>
+        <div className={label}>Integer</div>
+        <Item>16-bit</Item>
+        <Item selected highlighted>
+          24-bit
+        </Item>
+      </div>
+      <div className={separator} />
+      <div className={group}>
+        <div className={label}>Floating point</div>
+        <Item>32-bit float</Item>
+      </div>
+    </List>
+  );
+}
+
+export default function SelectSpecimens() {
+  return (
+    <SpecimenSheet>
+      <SpecimenRow
+        title="Trigger"
+        description="A card-faced keycap that stays pressed back while its list is open."
+      >
+        <Specimen label="placeholder">
+          <RateSelect defaultValue={null} className="w-44" />
+        </Specimen>
+        <Specimen label="rest">
+          <RateSelect className="w-44" />
+        </Specimen>
+        <Specimen label="open" forced>
+          <OpenTrigger />
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="Focus & availability"
+        description="Focus rings the tile 2px off its edge; disabled powers the key off; invalid rings it in destructive."
+      >
+        <Specimen label="focus-visible" forced>
+          <RateSelect className="w-44 outline-2 outline-offset-2 outline-ring outline-solid" />
+        </Specimen>
+        <Specimen label="disabled">
+          <RateSelect disabled className="w-44" />
+        </Specimen>
+        <Specimen label="aria-invalid">
+          <RateSelect aria-invalid="true" className="w-44" />
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="Sizes"
+        align="end"
+        description="Small takes the narrowest facets, one step thinner than a Button its height."
+      >
+        {/* One width, 176px, on one floor: the two differ only in height
+            and facet, so the 4px step and the thinner facets read at the
+            top edge, where nothing else differs. */}
+        <Specimen label="sm · 28px">
+          <RateSelect size="sm" className="w-44" />
+        </Specimen>
+        <Specimen label="default · 32px">
+          <RateSelect className="w-44" />
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="List"
+        className="[--specimen-gap:3rem]"
+        description="It opens over the trigger, the chosen option laid on the value; off that, it drops 4px below. The dashed box marks the trigger it covers."
+      >
+        <Specimen captionTop label="over trigger" forced>
+          <RateList
+            marksTrigger
+            className="w-[calc(11rem*var(--bevel-press-scale,1))]"
+          />
+        </Specimen>
+        {/* Lined up by where the trigger is, not by top edge: dropped
+            as far as the chosen row sits into the list beside it (the
+            group's 4px, the label's 24px, a 32px row, half a row) less
+            half the 32px trigger, so its value and the 48 kHz row laid
+            over the other trigger share one line. Stacked on a phone, the
+            two no longer sit side by side, so nothing is dropped. */}
+        <Specimen captionTop label="below trigger" forced>
+          <div className="sm:pt-[calc(0.25rem+1.5rem+2rem+1rem-1rem)]">
+            <OpenSelect />
+          </div>
+        </Specimen>
+      </SpecimenRow>
+      <SpecimenRow
+        title="Items"
+        description="The highlighted option takes the accent; the chosen one carries a check."
+        compact
+      >
+        <AnnotatedRows
+          tileClassName={content}
+          rowsClassName="w-44"
+          rows={[
+            { label: "rest", node: <Item>32&nbsp;kHz</Item> },
+            {
+              label: "highlighted",
+              node: <Item highlighted>44.1&nbsp;kHz</Item>,
+            },
+            { label: "selected", node: <Item selected>48&nbsp;kHz</Item> },
+            {
+              label: "selected · highlighted",
+              node: (
+                <Item selected highlighted>
+                  88.2&nbsp;kHz
+                </Item>
+              ),
+            },
+            { label: "disabled", node: <Item disabled>192&nbsp;kHz</Item> },
+          ]}
+        />
+      </SpecimenRow>
+    </SpecimenSheet>
+  );
+}
+
+/**
+ * The rate select, frozen open with its list dropped below the trigger,
+ * as wide as the pressed trigger and centered under it, as the live list
+ * is: both 208px, the lead pair's width, so the value and the list have
+ * room. `label` sets the field label over it, as the live select beside it
+ * on the page has, so the two triggers and lists start on one line;
+ * `readout` sets the take's statistics after the label, where the list
+ * never covers it.
+ */
+export function OpenSelect({
+  label,
+  readout,
+}: {
+  label?: string;
+  readout?: string;
+}) {
+  const select = (
+    <div className="flex w-52 flex-col items-center gap-1">
+      <OpenTrigger className="w-52" />
+      <RateList className="w-[calc(13rem*var(--bevel-press-scale,1))]" />
+    </div>
+  );
+  if (!label) return select;
+  return (
+    <div className="flex flex-col items-start gap-1.5 text-sm">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <span className="font-medium">{label}</span>
+        {readout ? (
+          <span className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+            {readout}
+          </span>
+        ) : null}
+      </div>
+      {select}
+    </div>
+  );
+}
+
+/**
+ * A bit-depth Select frozen open, for the index cell: frozen the same way as
+ * `OpenSelect`, over a scene of its own.
+ */
+export function OpenBitDepthSelect() {
+  return (
+    <div className="flex w-44 flex-col items-center gap-1">
+      <OpenTrigger>24-bit</OpenTrigger>
+      <BitDepthList className="w-[calc(11rem*var(--bevel-press-scale,1))]" />
+    </div>
+  );
+}

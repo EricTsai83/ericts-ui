@@ -1,8 +1,10 @@
+import type { ComponentType } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 
+import { facetType } from "@/lib/facet-type";
 import { getRegistryItem } from "@/lib/registry";
 import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
 import { getRegistryDisplayItems } from "@/lib/registry-display";
@@ -12,12 +14,25 @@ import {
   registryKindSegments,
   type RegistryKind,
 } from "@/lib/registry-kind";
+import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
+import { OpenDialog } from "@/components/facet-specimens/dialog";
+import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
+import { ShortcutSheet } from "@/components/facet-specimens/kbd";
+import { OpenPopover } from "@/components/facet-specimens/popover";
+import { OpenBitDepthSelect } from "@/components/facet-specimens/select";
+import { OpenToasts } from "@/components/facet-specimens/sonner";
+import {
+  OpenTooltip,
+  OpenTooltipBar,
+} from "@/components/facet-specimens/tooltip";
 import {
   Cell,
   CellGrid,
-  framedEyebrowClassName,
+  framedCellGutterClassName,
+  framedJumpListClassName,
   FramedPageHeader,
+  framedPageLinkClassName,
   PagePager,
 } from "@/components/framed-page";
 import { RegistryPreview } from "@/components/registry-preview";
@@ -35,10 +50,44 @@ const kindTitles = {
 } as const satisfies Record<RegistryKind, string>;
 
 /**
- * Items whose demo needs a full row. Keep the rest an even count, so no
- * half-width cell is left alone on the last row.
+ * Items whose look is the popup they open. A grid can't hold several open at
+ * once, and closed they read as a row of buttons, so their cells show the
+ * popup frozen open, from the same class recipe as the live one; the demo
+ * on their page is the live one.
  */
-const wideItems = new Set(["facet-button", "facet-card"]);
+const openSpecimens: Partial<Record<string, ComponentType>> = {
+  "facet-dialog": FilledOpenDialog,
+  "facet-dropdown-menu": OpenDropdownMenu,
+  "facet-popover": OpenPopover,
+  "facet-select": OpenBitDepthSelect,
+  "facet-sonner": OpenToasts,
+  "facet-tooltip": OpenTooltip,
+};
+
+/**
+ * What a wide cell's stage shows in place of the cell demo, for items whose
+ * demo is a few small parts: a stage three fifths of the row left a lone
+ * tooltip or four keycaps adrift, so the wide stage gets a fuller scene from
+ * the item's own page.
+ */
+const wideSpecimens: Partial<Record<string, ComponentType>> = {
+  "facet-kbd": ShortcutSheet,
+  "facet-tooltip": OpenTooltipBar,
+};
+
+/**
+ * Frozen popups that fill their stage edge to edge and so have no height of
+ * their own: their stage holds a fixed height. Every other frozen popup
+ * sizes its stage, 32px above it and 32px below, the same inset a control
+ * has, so the popup hanging under its trigger sits as far from the caption
+ * and the stage's end as a centered control does.
+ */
+const fillOpenSpecimens = { "facet-dialog": true } as const;
+
+/** The dialog's scrim covers its stage edge to edge, as it covers a page, the tile centred on it. */
+function FilledOpenDialog() {
+  return <OpenDialog fill />;
+}
 
 export const dynamic = "error";
 export const dynamicParams = false;
@@ -78,46 +127,100 @@ export default async function FacetKindPage({ params }: PageProps) {
     notFound();
   }
 
-  // In taxonomy order, but as one grid: a style this size has a card or two
-  // per category, which would leave most of a grouped page empty.
-  const items = getStaticRegistryBrowseModel(kind, "facet").groups.flatMap(
-    (group) =>
-      group.items.flatMap((entry) => {
+  // One band per category, in taxonomy order, each heading named once so the
+  // cells under it don't repeat it.
+  const groups = getStaticRegistryBrowseModel(kind, "facet").groups.flatMap(
+    (group) => {
+      const items = group.items.flatMap((entry) => {
         const item = getRegistryItem(entry.name);
 
-        return item ? [{ item, categoryLabel: group.label }] : [];
-      }),
-  );
+        return item ? [item] : [];
+      });
 
-  const first = items[0]?.item;
+      return items.length > 0 ? [{ label: group.label, items }] : [];
+    },
+  );
+  const items = groups.flatMap((group) => group.items);
+  const first = items[0];
 
   return (
     <main className="flex flex-1 flex-col">
+      {/* The header and the pager take the cells' 32px inset, so the page
+          starts every line (title, bands, cell names, pager) on one edge. */}
       <FramedPageHeader
+        gutterClassName={framedCellGutterClassName}
         eyebrow={`Facet · ${items.length} ${kindTitles[kind].toLowerCase()}`}
         title={kindTitles[kind]}
         description="The shadcn components you know, cut as Facet tiles. Same props, same parts; each installs on its own and brings the Facet theme with it."
-      />
-
-      <CellGrid
-        className="border-b"
-        listClassName="grid-flow-row-dense md:grid-cols-2"
       >
-        {items.map(({ item, categoryLabel }) => (
-          <FacetItemCell
-            key={item.name}
-            name={item.name}
-            title={item.title ?? item.name}
-            description={item.description}
-            href={item.href}
-            categoryLabel={categoryLabel}
-            wide={wideItems.has(item.name)}
-          />
-        ))}
-      </CellGrid>
+        {/* One jump per category, so the index works as a lookup as well as
+            a gallery. */}
+        <nav aria-label="Categories">
+          <ul className={framedJumpListClassName}>
+            {groups.map((group) => (
+              <li key={group.label}>
+                <a
+                  href={`#${groupId(group.label)}`}
+                  className={cn(framedPageLinkClassName, "min-h-8")}
+                >
+                  <ArrowDown className="size-3.5" aria-hidden="true" />
+                  {group.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </FramedPageHeader>
+
+      {groups.map((group) => {
+        const sectionId = groupId(group.label);
+        const headingId = `${sectionId}-heading`;
+
+        return (
+          <section
+            key={group.label}
+            id={sectionId}
+            aria-labelledby={headingId}
+            className="scroll-mt-14 border-b"
+          >
+            {/* A category is a section heading, so it is set in Tektur like
+                every heading, at 28px on a 32px line, 14px above and below
+                it, a clear step over the cells' 20px names, which the band's
+                tint and full width rank it over too; its count is a reading,
+                in the muted mono of a specimen's caption. Dark takes the
+                whole muted step, 0.022 L over the page, since 60% of it
+                vanished there; light keeps 60%. */}
+            <h2
+              id={headingId}
+              className="flex items-baseline gap-3 border-b bg-muted/60 px-4 py-3.5 text-[1.75rem]/8 font-semibold tracking-tight text-foreground sm:px-8 dark:bg-muted"
+            >
+              {group.label}
+              <span className="font-mono text-[0.8125rem]/5 font-normal tracking-[0.01em] text-muted-foreground tabular-nums">
+                {String(group.items.length).padStart(2, "0")}
+              </span>
+            </h2>
+            <CellGrid listClassName="md:grid-cols-2">
+              {group.items.map((item, index) => (
+                <FacetItemCell
+                  key={item.name}
+                  name={item.name}
+                  title={item.title ?? item.name}
+                  description={item.description}
+                  href={item.href}
+                  wide={
+                    group.items.length % 2 === 1 &&
+                    index === group.items.length - 1
+                  }
+                />
+              ))}
+            </CellGrid>
+          </section>
+        );
+      })}
 
       <PagePager
         label="Facet pages"
+        gutterClassName={framedCellGutterClassName}
         previous={{ href: "/facet", label: "Introduction" }}
         next={
           first
@@ -132,57 +235,153 @@ export default async function FacetKindPage({ params }: PageProps) {
   );
 }
 
+/** The anchor of a category's section, linked from the header. */
+function groupId(label: string) {
+  return `group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+}
+
 function stripStylePrefix(title: string) {
   return title.replace(/^Facet /, "");
 }
 
 /**
- * The demo sits straight on the page, the way it would in an app, with the
- * caption under it. Only the caption is the link: the demo stays usable, and
- * hovering the link lights the whole cell so the target still reads as one.
+ * Every cell has one anatomy: the name and its description over a stage
+ * on the same
+ * faint grid the item's own page draws its demo on, the demo centered 32px
+ * in from its edges. The name, at 20px, is the strongest type in the cell
+ * and the first thing in it, so a scan down the page reads names, and finds
+ * one, before it reads demos. Two cells side by side share a caption row
+ * and a stage row (a subgrid over the list's rows), so their captions are
+ * as tall as the taller one and their stages start level with no space
+ * held for a second line neither has; a cell alone in its row, on one
+ * column, sizes to its own caption. Caption and stage share the stage's 32px
+ * inset. A stage is at least one height for controls; a popup frozen
+ * open sets its own, 32px above it and 32px below, the stage's one inset,
+ * and the frozen dialog, which fills its stage, a fixed taller one. Each stage stretches to its row, so
+ * the stages of a row end on one line. In a live cell only the caption is
+ * the link: the demo stays usable, and hovering the link lights the whole
+ * cell so the target still reads as one. A cell whose stage is a popup
+ * frozen open notes "frozen open" beside its name, in the mono, so a reader
+ * knows before clicking it that it will not answer; its picture does nothing
+ * of its own, so the whole cell is the link (the title's link stretched over
+ * the frozen stage), one tab stop with its focus ring on the cell's edge,
+ * and it keeps its face under the pointer, as a raised tile does.
+ *
+ * A category with an odd count ends on a `wide` cell spanning the row, so
+ * no half row is left empty. Where the row is two cells wide it sets its
+ * stage beside its caption, three fifths to two, rather than under it: a
+ * stage the width of the row left its few controls adrift in it, far from
+ * its caption; a rule ends the stage, so its grid meets an edge
+ * rather than stopping in the open. On one column it is a cell like any
+ * other.
  */
 function FacetItemCell({
   name,
   title,
   description,
   href,
-  categoryLabel,
-  wide,
+  wide = false,
 }: {
   name: string;
   title: string;
   description?: string;
   href: string;
-  categoryLabel: string;
-  wide: boolean;
+  wide?: boolean;
 }) {
+  const WideSpecimen = wide ? wideSpecimens[name] : undefined;
+  const OpenSpecimen = WideSpecimen ?? openSpecimens[name];
+  const fillStage = !WideSpecimen && name in fillOpenSpecimens;
+  const frozen = name in openSpecimens;
+
   return (
     <Cell
       className={cn(
-        "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 has-[[data-cell-link]:hover]:duration-0 motion-reduce:transition-none",
-        wide && "md:col-span-2",
+        !frozen &&
+          "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 has-[[data-cell-link]:hover]:duration-0 motion-reduce:transition-none",
+        wide
+          ? "md:col-span-2 md:grid md:grid-cols-[3fr_2fr]"
+          : "md:row-span-2 md:grid md:grid-rows-subgrid",
       )}
     >
-      <div className="flex h-60 items-center justify-center overflow-hidden p-4 sm:p-6">
-        <RegistryPreview name={name} />
-      </div>
-      <div className="relative flex flex-1 flex-col gap-1.5 px-4 pb-6 sm:px-8 sm:pb-8">
-        <span className={cn(framedEyebrowClassName, "text-[0.65rem]")}>
-          {categoryLabel}
-        </span>
-        <Link
-          href={href}
-          data-cell-link=""
-          className="inline-flex w-fit items-center gap-2 text-base font-medium tracking-tight outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-        >
-          {stripStylePrefix(title)}
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
+      <div
+        className={cn(
+          "flex flex-col gap-1.5 px-4 pt-6 pb-5 sm:px-8",
+          // A frozen cell's link reaches over the whole cell, so only a
+          // live cell's caption holds it.
+          !frozen && "relative",
+          wide && "md:order-last md:self-center md:py-8",
+        )}
+      >
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <Link
+            href={href}
+            data-cell-link=""
+            className={cn(
+              "inline-flex w-fit items-center gap-2 text-xl font-semibold tracking-tight outline-none after:absolute after:inset-0",
+              frozen
+                ? "after:z-10 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring focus-visible:after:outline-solid"
+                : "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+            )}
+          >
+            {stripStylePrefix(title)}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+          {frozen ? (
+            // The stage is a picture of the popup, inert, so the cell says
+            // so before a click on it gets no answer; the live one is on
+            // the item's page. Hidden with the stage it describes.
+            <span
+              aria-hidden="true"
+              className="font-mono text-xs text-muted-foreground lowercase"
+            >
+              frozen open
+            </span>
+          ) : null}
+        </div>
         {description ? (
-          <p className="line-clamp-2 text-sm text-pretty text-muted-foreground">
+          <p
+            className={cn(facetType.caption, "max-w-[52ch] text-foreground/75")}
+          >
             {description}
           </p>
         ) : null}
+      </div>
+      <div
+        className={cn(
+          "relative flex flex-1 items-center justify-center overflow-hidden",
+          "p-8",
+          fillStage ? "min-h-80" : "min-h-44",
+          registryStyleSurfaces.facet.stage,
+          wide && "md:border-e",
+        )}
+      >
+        {/* One measure per stage width, centred: two cells of a row pair
+            objects of one width, whatever each demo's own width is on its
+            page, so a live demo spans the measure. A frozen popup keeps its
+            own width, its footprint inside the measure. */}
+        <div
+          data-slot="cell-measure"
+          className={cn(
+            "flex w-full justify-center",
+            wide ? "max-w-[28rem]" : "max-w-[22rem]",
+            !frozen && "*:w-full *:max-w-none",
+          )}
+        >
+          {OpenSpecimen ? (
+            <div
+              inert
+              aria-hidden="true"
+              className={cn(
+                WideSpecimen && "flex justify-center *:max-w-none",
+                WideSpecimen && !frozen && "*:w-full",
+              )}
+            >
+              <OpenSpecimen />
+            </div>
+          ) : (
+            <RegistryPreview name={name} />
+          )}
+        </div>
       </div>
     </Cell>
   );

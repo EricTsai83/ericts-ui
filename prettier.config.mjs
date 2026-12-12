@@ -30,6 +30,29 @@ const config = {
   ],
   tailwindStylesheet: "./app/globals.css",
   tailwindFunctions: ["cn", "cva"],
+  overrides: [
+    {
+      // The Usage examples on the Facet pages are code a reader copies, set
+      // in a well about 100 characters wide: a prop such as
+      // `render={<Button … />}` stays on its line, and the imports stay one
+      // block, so a folded well counts them as one run.
+      files: ["lib/facet-usage/*.tsx"],
+      options: {
+        printWidth: 100,
+        importOrder: [
+          "^(react/(.*)$)|^(react$)",
+          "^(next/(.*)$)|^(next$)",
+          "<THIRD_PARTY_MODULES>",
+          "^@/lib/(.*)$",
+          "^@/hooks/(.*)$",
+          "^@/components/ui/(.*)$",
+          "^@/components/(.*)$",
+          "^@/(.*)$",
+          "^[./]",
+        ],
+      },
+    },
+  ],
 };
 
 export default config;
