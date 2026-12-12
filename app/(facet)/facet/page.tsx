@@ -392,6 +392,7 @@ export default async function FacetPage() {
               <SwatchGroup
                 key={group}
                 name={group}
+                members={steps.map((step) => step.role)}
                 className={swatchGroupPlacement[group]}
               >
                 {steps.map((step) => (
@@ -422,7 +423,11 @@ export default async function FacetPage() {
                 ))}
               </SwatchGroup>
             ))}
-            <SwatchGroup name="signal" className={swatchGroupPlacement.signal}>
+            <SwatchGroup
+              name="signal"
+              members={["Action", "Danger"]}
+              className={swatchGroupPlacement.signal}
+            >
               <div
                 className={cn(
                   swatchClassName,
@@ -687,17 +692,28 @@ const swatchGroupPlacement: Record<string, string> = {
 /**
  * A group of swatches on the shared grid: its name over its swatches, each
  * swatch's label under it, all on the grid's own tracks (a subgrid), so a
- * swatch is as wide as every other one in its column.
+ * swatch is as wide as every other one in its column. A group of several
+ * swatches names its members after its own name, `raised · card, overlay`,
+ * so the label reads as the group's over every swatch it heads rather than
+ * as the first one's; a group of one is its one word.
  */
 function SwatchGroup({
   name,
+  members,
   className,
   children,
 }: {
   name: string;
+  /** The roles of the group's swatches, in order. */
+  members: readonly string[];
   className?: string;
   children: ReactNode;
 }) {
+  const label =
+    members.length > 1
+      ? `${name} · ${members.map((member) => member.toLowerCase()).join(", ")}`
+      : name;
+
   return (
     <div
       className={cn(
@@ -705,7 +721,7 @@ function SwatchGroup({
         className,
       )}
     >
-      <p className={cn(specimenCaptionClassName, "col-span-full")}>{name}</p>
+      <p className={cn(specimenCaptionClassName, "col-span-full")}>{label}</p>
       {children}
     </div>
   );
