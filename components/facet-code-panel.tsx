@@ -17,14 +17,16 @@ import { CopyButton } from "@/registry/base/ui/copy-button";
  * bordered box, where the shaded walls inside the border's edge read as
  * sunk. In the light its shaded walls are paler still: at full strength they
  * ran the length of an 860px block as a grey bracket, the darkest edge on
- * the page. The parts are exported for a
+ * the page; at 0.16 with a cast they still outweighed the demo stage the
+ * code documents, so they sit at about half that with no cast, as near the
+ * page as the dark well's are. The parts are exported for a
  * well whose top lip holds controls of its own.
  */
 /** The code's own type in a well: 13.5px in the mono. */
 export const facetCodeType = "font-mono text-[0.84375rem]/[1.6]";
 
 export const facetCodeWell = {
-  root: "group/well relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] not-dark:[--bevel-bottom:oklch(0.2_0.02_268/0.16)] not-dark:[--bevel-right:oklch(0.2_0.02_268/0.12)] [--input:var(--border)]",
+  root: "group/well relative max-w-full min-w-0 bevel-field bg-muted [--bevel:var(--bevel-xs)] not-dark:[--bevel-bottom:oklch(0.2_0.02_268/0.09)] not-dark:[--bevel-cast:transparent] not-dark:[--bevel-right:oklch(0.2_0.02_268/0.07)] [--input:var(--border)]",
   /** 44px, so the 28px Copy sits 8px from its top and bottom. */
   header:
     "flex h-11 items-center gap-2 border-b ps-4 pe-12 font-mono text-xs text-muted-foreground group-has-[[data-wrap-toggle]]/well:pe-24",
