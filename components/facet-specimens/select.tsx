@@ -240,8 +240,11 @@ export default function SelectSpecimens() {
         align="end"
         description="Small takes the narrowest facets, one step thinner than a Button its height."
       >
+        {/* One width, 176px, on one floor: the two differ only in height
+            and facet, so the 4px step and the thinner facets read at the
+            top edge, where nothing else differs. */}
         <Specimen label="sm · 28px">
-          <RateSelect size="sm" className="w-36" />
+          <RateSelect size="sm" className="w-44" />
         </Specimen>
         <Specimen label="default · 32px">
           <RateSelect className="w-44" />
