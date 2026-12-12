@@ -297,7 +297,12 @@ export function AnnotatedRows({
           className="flex items-center gap-2 ps-2"
           style={{ gridColumn: 2, gridRow: index + 1 }}
         >
-          <span aria-hidden="true" className="h-px w-6 bg-border" />
+          {/* Half the caption's ink, its own neutral rather than the
+              border's, so the leader reads over the stage's grid. */}
+          <span
+            aria-hidden="true"
+            className="h-px w-6 bg-muted-foreground/50"
+          />
           <span className="font-mono text-[0.8125rem] tracking-[0.01em] whitespace-nowrap text-muted-foreground lowercase">
             {row.label}
           </span>
