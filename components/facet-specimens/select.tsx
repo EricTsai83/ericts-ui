@@ -261,8 +261,16 @@ export default function SelectSpecimens() {
             className="w-[calc(11rem*var(--bevel-press-scale,1))]"
           />
         </Specimen>
+        {/* Lined up by where the trigger is, not by top edge: dropped
+            as far as the chosen row sits into the list beside it (the
+            group's 4px, the label's 24px, a 32px row, half a row) less
+            half the 32px trigger, so its value and the 48 kHz row laid
+            over the other trigger share one line. Stacked on a phone, the
+            two no longer sit side by side, so nothing is dropped. */}
         <Specimen captionTop label="below trigger" forced>
-          <OpenSelect />
+          <div className="sm:pt-[calc(0.25rem+1.5rem+2rem+1rem-1rem)]">
+            <OpenSelect />
+          </div>
         </Specimen>
       </SpecimenRow>
       <SpecimenRow
