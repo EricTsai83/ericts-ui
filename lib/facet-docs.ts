@@ -781,12 +781,12 @@ export function TakeMenu() {
         render={
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon-lg"
             aria-label="Options for Take 7"
           />
         }
       >
-        <EllipsisIcon />
+        <EllipsisIcon className="size-4.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuGroup>

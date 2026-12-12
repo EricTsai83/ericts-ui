@@ -46,12 +46,12 @@ function TakeMenu({ name }: { name: string }) {
         render={
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon-lg"
             aria-label={`Options for ${name}`}
           />
         }
       >
-        <EllipsisIcon aria-hidden="true" />
+        <EllipsisIcon aria-hidden="true" className="size-4.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuGroup>
@@ -96,6 +96,11 @@ function TakeMenu({ name }: { name: string }) {
   );
 }
 
+/**
+ * The takes on a card, each row ending on its menu's key: a 36px ghost key
+ * with an 18px ellipsis, a target the size of a large Button rather than a
+ * glyph at the row's far edge.
+ */
 function Scene() {
   return (
     <ul className="bevel-panel relative grid w-full max-w-sm bg-card p-2 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">

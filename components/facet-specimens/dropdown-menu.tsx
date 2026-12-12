@@ -359,19 +359,21 @@ export default function DropdownMenuSpecimens() {
 
 /** The takes on the live demo's card, in its order. */
 const takes = [
-  { name: "Take 7", length: "3:42", rate: "48\u00a0kHz" },
-  { name: "Take 6", length: "3:39", rate: "48\u00a0kHz" },
-  { name: "Take 5", length: "0:48", rate: "44.1\u00a0kHz" },
+  { name: "Take 7", length: "3:42" },
+  { name: "Take 6", length: "3:39" },
+  { name: "Take 5", length: "0:48" },
 ];
 
 /**
  * The demo's menu, frozen open under its pressed trigger. On the index it
  * hangs from a "Take options" button. Beside the live demo, `trigger="icon"`
  * sets it in the demo's own scene: the same three-take card, the first
- * take's ellipsis key pressed at its row's end, and the menu dropped 4px
- * under that key, lined up with its end and laid over the rows below, with
- * Loop playback off as the live menu opens. The reference then reads as the
- * same menu opened on the same card.
+ * take's 36px ellipsis key pressed at its row's end, and the menu dropped
+ * 4px under that key, lined up with its end and laid over the rows below,
+ * with Loop playback off as the live menu opens. The reference then reads as
+ * the same menu opened on the same card. Its rows give only each take's
+ * length, not its rate, so their text ends well clear of the menu's start
+ * and the menu reads as laid over the card rather than cutting a row short.
  */
 export function OpenDropdownMenu({
   trigger = "button",
@@ -403,9 +405,9 @@ export function OpenDropdownMenu({
   if (trigger === "icon") {
     // The card and the menu share one grid cell, so the menu lies over the
     // card yet still counts toward the scene's height. Its top is the card's
-    // 8px padding, the first row's 4px, its 28px key and the 4px offset; its
+    // 8px padding, the first row's 4px, its 36px key and the 4px offset; its
     // end is the card's 8px padding, where the row's key ends. Both are taken
-    // in by the press, half of 6% of the 28px key on each side, so the menu
+    // in by the press, half of 6% of the 36px key on each side, so the menu
     // meets the key as it is drawn, as the live menu, measured, does.
     return (
       <div className="grid w-full max-w-sm">
@@ -414,21 +416,21 @@ export function OpenDropdownMenu({
             <li key={take.name} className="flex items-center gap-3 py-1 ps-2">
               <span className="font-medium">{take.name}</span>
               <span className="font-mono text-muted-foreground tabular-nums">
-                {take.length} · {take.rate}
+                {take.length}
               </span>
               <span className="ms-auto">
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon-lg"
                   aria-expanded={index === 0 ? "true" : undefined}
                 >
-                  <EllipsisIcon aria-hidden="true" />
+                  <EllipsisIcon aria-hidden="true" className="size-4.5" />
                 </Button>
               </span>
             </li>
           ))}
         </ul>
-        <div className="relative col-start-1 row-start-1 me-[calc(0.5rem+(1-var(--bevel-press-scale,1))*0.875rem)] justify-self-end pt-[calc(2.75rem-(1-var(--bevel-press-scale,1))*0.875rem)]">
+        <div className="relative col-start-1 row-start-1 me-[calc(0.5rem+(1-var(--bevel-press-scale,1))*1.125rem)] justify-self-end pt-[calc(3.25rem-(1-var(--bevel-press-scale,1))*1.125rem)]">
           {menu}
         </div>
       </div>
