@@ -41,7 +41,6 @@ export default function KbdSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="Groups"
-        narrow
         description="A chord sets its keys a gap apart in one KbdGroup."
       >
         <Specimen label="two keys">

@@ -114,17 +114,12 @@ export function specimenRowId(title: string) {
  * the column like every plate, so the right edges line up down the page,
  * and the diagram sits at its start rather than spread across it.
  *
- * Under 480px a plate of five or more parts sets them in two columns, so a
- * six-part row reads as three pairs instead of leaving one stranded.
- *
- * A `narrow` plate, one whose every part and caption is at most 112px wide
- * (a badge, a keycap, a small Button), sets three columns below sm, 12px
- * apart, each part and its caption on its column's line, so a phone shows
- * six small parts as two rows of three rather than three pairs down the
- * screen. A plate with any wider part keeps two. At 390px a column is about
- * 95px, so a plate is marked only where its parts and captions also fit
- * that, and its count fills the rows (three or six): a caption of 100px or
- * more ran into its neighbour's, and four parts left one stranded.
+ * Below sm every plate but a `compact` one sets its parts on the same two
+ * columns, half the plate each, 24px apart whatever gap the plate takes
+ * from sm, so down a phone's page every part and its caption starts on one
+ * of two column lines: two small keys sit as a pair, six as three pairs. A
+ * part wider than a column keeps its own width from the first line, and
+ * the next part wraps under it.
  */
 type SpecimenRowProps = {
   title: string;
@@ -137,8 +132,6 @@ type SpecimenRowProps = {
   align?: "start" | "end";
   /** One diagram, at the plate's start rather than spread across it. */
   compact?: boolean;
-  /** Every part and caption is at most 112px wide: three columns below sm. */
-  narrow?: boolean;
   /** Classes for the stage, e.g. to stack specimens or change the gap. */
   className?: string;
   children: ReactNode;
@@ -149,7 +142,6 @@ export function SpecimenRow({
   description,
   align = "end",
   compact = false,
-  narrow = false,
   className,
   children,
 }: SpecimenRowProps) {
@@ -179,16 +171,16 @@ export function SpecimenRow({
       </div>
       <div
         className={cn(
-          "flex flex-wrap items-stretch gap-x-(--specimen-gap) gap-y-8 border p-6 [--specimen-gap:1.5rem] [&>figure]:max-w-[calc((100%-(var(--specimen-columns,1)-1)*var(--specimen-gap))/var(--specimen-columns,1))] [&>figure]:min-w-min [&>figure]:flex-[1_1_0]",
+          "flex flex-wrap items-stretch gap-x-(--specimen-gap) gap-y-8 border p-6 [--specimen-gap:1.5rem] [&>figure]:min-w-min",
           "sm:p-8",
-          narrow
-            ? "max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:[&>figure]:max-w-none"
-            : !compact &&
-                count >= 5 &&
-                "max-[30rem]:grid max-[30rem]:grid-cols-2 max-[30rem]:[&>figure]:max-w-none",
-          !compact &&
-            count <= 2 &&
-            "[&>figure]:max-w-60 [&>figure]:flex-[0_1_15rem]",
+          compact
+            ? "[&>figure]:max-w-[calc((100%-(var(--specimen-columns,1)-1)*var(--specimen-gap))/var(--specimen-columns,1))] [&>figure]:flex-[1_1_0]"
+            : cn(
+                "max-sm:[--specimen-gap:1.5rem] max-sm:[&>figure]:flex-[0_0_calc((100%-var(--specimen-gap))/2)]",
+                "sm:[&>figure]:max-w-[calc((100%-(var(--specimen-columns,1)-1)*var(--specimen-gap))/var(--specimen-columns,1))] sm:[&>figure]:flex-[1_1_0]",
+                count <= 2 &&
+                  "sm:[&>figure]:max-w-60 sm:[&>figure]:flex-[0_1_15rem]",
+              ),
           registryStyleSurfaces.facet.stage,
           align === "end" && "[&>figure:not([data-caption-top])]:justify-end",
           className,
