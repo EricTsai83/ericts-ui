@@ -141,7 +141,8 @@
     border-style: solid;
     border-width: var(--bevel, 0px);
     border-color: var(--bevel-lit-top, var(--bevel-top, transparent))
-      var(--bevel-right, transparent) var(--bevel-bottom, transparent)
+      var(--bevel-popup-right, var(--bevel-right, transparent))
+      var(--bevel-popup-bottom, var(--bevel-bottom, transparent))
       var(--bevel-lit-left, var(--bevel-left, transparent));
     box-shadow:
       0 2px 0 0 var(--bevel-popup-edge, transparent),

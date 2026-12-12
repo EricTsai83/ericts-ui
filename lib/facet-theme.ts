@@ -132,6 +132,15 @@ import {
  * the popover's own hue dropped first so the mix holds the destructive's,
  * and its chroma doubled; its label stays over 4.5:1 on it.
  *
+ * An anchored popup (`bevel-popup`: a menu, a popover, a list, a toast)
+ * shades its right and bottom facets with `--bevel-popup-right` and
+ * `--bevel-popup-bottom`. In light they are the tile's own. In dark the
+ * tile's black at 48% and 60% fell to about the page's lightness, so a
+ * popup's lower-right edge vanished where it hung over the page; at 30% and
+ * 43% they sit 0.03 lighter, a step over the page and still under the card,
+ * and the short cast under them stays. A tooltip, inverted, unsets them for
+ * its own.
+ *
  * A code well lies on `--bevel-code-floor`. In light it is 0.01 over the
  * muted well, so a block of code under its pale walls reads as a groove
  * cut in the page, not the heaviest slab on it; in dark it is the muted
@@ -214,6 +223,8 @@ const dark = {
   "bevel-far": "oklch(0 0 0 / 0.1)",
   "bevel-popup-edge": "oklch(0 0 0 / 0.55)",
   "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
+  "bevel-popup-right": "oklch(0 0 0 / 0.3)",
+  "bevel-popup-bottom": "oklch(0 0 0 / 0.43)",
   "bevel-cast": "oklch(0 0 0 / 0.85)",
   "bevel-well-lit": "100%",
   "bevel-latch-top": "oklch(1 0 0 / 0.48)",
@@ -289,6 +300,8 @@ const light = {
   "bevel-far": "oklch(0.2 0.02 268 / 0.02)",
   "bevel-popup-edge": "transparent",
   "bevel-popup-cast": "oklch(0.2 0.02 268 / 0.04)",
+  "bevel-popup-right": "oklch(0.2 0.02 268 / 0.2)",
+  "bevel-popup-bottom": "oklch(0.2 0.02 268 / 0.42)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
   "bevel-latch-top": "oklch(1 0 0 / 0.38)",
@@ -451,6 +464,13 @@ const raisedFacetColor = (side: string) =>
     ? `var(--bevel-lit-${side}, ${facetColor(side)})`
     : facetColor(side);
 
+// An anchored popup's facets: its shaded right and bottom ones its own
+// (`--bevel-popup-right`, `--bevel-popup-bottom`), falling back to the tile's.
+const popupFacetColor = (side: string) =>
+  side === "right" || side === "bottom"
+    ? `var(--bevel-popup-${side}, ${facetColor(side)})`
+    : raisedFacetColor(side);
+
 // A disabled tile's facets, at a little over half their light.
 const offFacetColor = (side: string) =>
   `color-mix(in oklab, ${facetColor(side)} 55%, transparent)`;
@@ -567,7 +587,7 @@ export const bevelUtilities = {
   "@utility bevel-popup": facetOverlay(
     ["top", "right", "bottom", "left"],
     popupShadow,
-    raisedFacetColor,
+    popupFacetColor,
     litFaceDeclarations("--bevel-panel-face"),
   ),
   // A keycap pressed back into the page, set on a `bevel` tile while it is
