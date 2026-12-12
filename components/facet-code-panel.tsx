@@ -68,13 +68,60 @@ export const facetFoldLines = { usage: 28, source: 12, css: 12 } as const;
 
 export type FacetFoldKind = keyof typeof facetFoldLines;
 
+/** How many lines a fold may grow or shrink by to end on a statement. */
+const foldSlack = 3;
+
+/**
+ * How many lines a fold of this kind shows of these lines (the note line
+ * first, where there is one). Where a top-level statement closes within
+ * `foldSlack` lines of the kind's height, the window ends on the blank
+ * line after it, so the 24px fade lies on that blank line and the closing
+ * line (a component's `}`) stands whole above it; nearest first, the
+ * longer window on a tie. Elsewhere it is the kind's height. `statement`
+ * says the window ends on a statement, and so has no bottom padding: the
+ * blank line is the foot, and no sliver of the next statement shows.
+ */
+function getFoldLines(kind: FacetFoldKind, viewLines: readonly string[]) {
+  const cap = facetFoldLines[kind];
+  let best: number = cap;
+  let statement = false;
+  let bestDistance = Number.POSITIVE_INFINITY;
+
+  for (let lines = cap - foldSlack; lines <= cap + foldSlack; lines += 1) {
+    if (lines < 2 || lines >= viewLines.length) continue;
+    const blank = viewLines[lines - 1];
+    const closer = viewLines[lines - 2];
+    if (blank.trim() !== "" || closer.trim() === "" || /^\s/.test(closer)) {
+      continue;
+    }
+    const distance = Math.abs(lines - cap);
+    if (
+      distance < bestDistance ||
+      (distance === bestDistance && lines > best)
+    ) {
+      best = lines;
+      bestDistance = distance;
+      statement = true;
+    }
+  }
+
+  return { lines: best, statement };
+}
+
 /**
  * A fold's height: its lines of 21.6px between the 14px top and bottom
  * padding, so an excerpt of exactly that many lines fits whole, padding
- * and all, and draws no fade.
+ * and all, and draws no fade; one that ends on a statement drops the
+ * bottom padding (see `getFoldLines`).
  */
-function getFoldHeight(kind: FacetFoldKind) {
-  return `${2 * 0.875 + facetFoldLines[kind] * 1.35}rem`;
+function getFoldHeight({
+  lines,
+  statement,
+}: {
+  lines: number;
+  statement: boolean;
+}) {
+  return `${(statement ? 1 : 2) * 0.875 + lines * 1.35}rem`;
 }
 
 /** The note over a folded view: one line in the code's own type. */
@@ -166,7 +213,16 @@ export function FacetCodePanel({
   lineNumbers?: boolean;
   className?: string;
 }) {
-  const lineCount = source.trimEnd().split("\n").length;
+  const sourceLines = source.trimEnd().split("\n");
+  const lineCount = sourceLines.length;
+  // What the fold shows before it is expanded: the note and the excerpt,
+  // or the file from its top.
+  const viewLines = preview
+    ? ["// note", ...sourceLines.slice(preview.startLine - 1)]
+    : sourceLines;
+  const foldWindow = fold
+    ? getFoldLines(fold, viewLines)
+    : { lines: 0, statement: false };
 
   return (
     <div className={cn(facetCodeWell.root, className)}>
@@ -191,10 +247,9 @@ export function FacetCodePanel({
         {fold ? (
           <FacetCappedCode
             lineCount={lineCount}
-            maxHeight={getFoldHeight(fold)}
+            maxHeight={getFoldHeight(foldWindow)}
             clipped={
-              (preview ? preview.lineCount + 1 : lineCount) >
-              facetFoldLines[fold]
+              (preview ? preview.lineCount + 1 : lineCount) > foldWindow.lines
             }
             note={
               preview

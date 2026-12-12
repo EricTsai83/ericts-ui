@@ -20,7 +20,8 @@ export type FacetCappedNote = {
  * from its first import, say), under `note`, a line saying what it left
  * out above.
  *
- * While the cap clips the excerpt, its foot fades, and a grooved footer
+ * While the cap clips the excerpt, its foot fades over 24px, about the
+ * bottom padding and one line, and a grooved footer
  * tray under the code, cut like a card's footer, holds a "Show all N
  * lines" button, so the cut reads as more to come rather than a clipped
  * file and the button never sits on the code it hides. Expanded, the cap
@@ -134,7 +135,7 @@ export function FacetCappedCode({
         {capped && clipped ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-(--bevel-code-floor)"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-(--bevel-code-floor)"
           />
         ) : null}
       </div>
