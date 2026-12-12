@@ -138,7 +138,8 @@ function splitUnion(type: string) {
 /**
  * One part's props under its name, a heading in Tektur semibold at 16px
  * like every heading, so it reads over the mono prop names it heads; the
- * link to its primitive's props is underlined as a link. A row each in two
+ * link to its primitive's props names where they live ("Base UI Button
+ * props") and is underlined as a link. A row each in two
  * lines: the name (14px), its type and its default (13px on a 20px line) on
  * the first, the default floated to the right edge of the first line so a
  * column of them can be scanned, and the description under them. A prop
@@ -168,7 +169,7 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
             rel="noreferrer"
             className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground underline decoration-muted-foreground/50 underline-offset-4 outline-none hover:text-foreground hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
-            + {part.primitive} props
+            Base UI {part.primitive} props
             <ArrowUpRight className="size-3" aria-hidden="true" />
           </a>
         ) : null}
