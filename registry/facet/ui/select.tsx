@@ -10,7 +10,9 @@
  * and `bevel` one list. The list always eases in: when it opens over the trigger (Base
  * UI's `alignItemWithTrigger`, `data-side="none"`) it only fades, so the
  * measured overlap never moves; placed beside the trigger it also grows from
- * it. The highlighted option takes the accent; the chosen one carries a
+ * it. The list is as wide as the trigger is drawn while pressed: Base UI
+ * measures the anchor as drawn, so `--anchor-width` already carries the
+ * press. The highlighted option takes the accent; the chosen one carries a
  * check in the text color, so it holds contrast on any row. A group label is
  * set in the theme's mono, in spaced caps, like a Dropdown Menu's.
  */
@@ -159,7 +161,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "bevel-popup relative isolate z-50 max-h-(--available-height) w-[calc(var(--anchor-width)*var(--bevel-press-scale,1))] min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md duration-100 ease-out [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--popover)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=none]:zoom-in-100 data-[side=none]:zoom-out-100 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none dark:shadow-lg",
+            "bevel-popup relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-none bg-popover text-popover-foreground shadow-md duration-100 ease-out [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--popover)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=none]:zoom-in-100 data-[side=none]:zoom-out-100 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none dark:shadow-lg",
             bevel && bevelWidths[bevel],
             className,
           )}

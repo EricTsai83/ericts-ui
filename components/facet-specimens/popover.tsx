@@ -137,7 +137,19 @@ export function OpenPopover({
         align === "end" && "items-end",
       )}
     >
-      <Button variant="outline" aria-expanded="true">
+      {/* Pressed, the trigger draws in from its edges; a live popup lines up
+          with the edge it draws, so the frozen trigger steps out by that
+          inset to meet its popup's start or end. */}
+      <Button
+        variant="outline"
+        aria-expanded="true"
+        className={cn(
+          align === "start" &&
+            "-translate-x-[calc((1-var(--bevel-press-scale,1))*50%)]",
+          align === "end" &&
+            "translate-x-[calc((1-var(--bevel-press-scale,1))*50%)]",
+        )}
+      >
         <TriggerLabel />
       </Button>
       <Surface>
