@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
-import { highlightFacetCode } from "@/lib/facet-code";
+import { highlightFacetWell } from "@/lib/facet-code";
 import type { FacetApiPart, FacetDoc } from "@/lib/facet-docs";
 import { facetType } from "@/lib/facet-type";
 import { getFacetUsageSource } from "@/lib/facet-usage.server";
@@ -50,76 +50,24 @@ function getUsageFileName(source: string) {
 }
 
 /**
- * A usage file longer than this folds (`facetFoldLines.usage`); one up to it
- * stays open, since folding a 35-line file would hide only a few lines.
- */
-const usageFoldAfterLines = 35;
-
-/**
- * The lines of the import block a file opens on, through its last import
- * statement, multi-line ones included; 0 when it opens on anything else.
- */
-function getImportBlockLength(lines: string[]) {
-  let end = 0;
-  let index = 0;
-
-  while (index < lines.length) {
-    if (lines[index].trim() === "") {
-      index += 1;
-      continue;
-    }
-    if (!/^import\s/.test(lines[index])) break;
-    // A statement runs on until the line that ends it.
-    while (index < lines.length && !/;\s*$/.test(lines[index])) index += 1;
-    index += 1;
-    end = index;
-  }
-
-  return end;
-}
-
-/**
  * How the component is used, as code that imports it from the path shadcn's
  * file already has. Tokenized on the server in the site's two Shiki themes,
- * and set in the well's own type: the lines bring their side padding. A
- * long file folds to the Usage height, its import block collapsed to one
- * muted line that counts them, so the fold is spent on the component's
- * markup; that line opens the imports in place when the markup fits, and
- * "Show all N lines" sets the file out in order when it does not. Copy
- * copies the whole file either way.
+ * and set in the well's own type: the lines bring their side padding. It
+ * folds by the rules every well does (`lib/facet-code-fold.ts`): an import
+ * block of 4 lines or more stands as one row that opens it in place, and a
+ * file that still runs past the Usage height is cut there over a `show all
+ * N lines` row. Copy copies the whole file either way.
  */
 export async function FacetUsage({ name }: { name: string }) {
   const source = await getFacetUsageSource(name);
-  const highlighted = await highlightFacetCode(source, "tsx");
-  const lines = source.split("\n");
-  const folds = lines.length > usageFoldAfterLines;
-  const importLines = folds ? getImportBlockLength(lines) : 0;
-  let bodyStart = importLines;
-  while (bodyStart < lines.length && lines[bodyStart].trim() === "") {
-    bodyStart += 1;
-  }
-  const preview =
-    importLines > 1 && bodyStart < lines.length
-      ? {
-          highlighted: await highlightFacetCode(
-            lines.slice(bodyStart).join("\n"),
-            "tsx",
-          ),
-          startLine: bodyStart + 1,
-          lineCount: lines.length - bodyStart,
-          note: `import … · ${importLines} lines`,
-          disclosure: { label: "import …", lines: importLines },
-        }
-      : undefined;
 
   return (
     <FacetDocSection id="usage" title="Usage">
       <FacetCodePanel
         label={getUsageFileName(source)}
         source={source}
-        highlighted={highlighted}
-        fold={folds ? "usage" : undefined}
-        preview={preview}
+        code={await highlightFacetWell(source, "tsx")}
+        fold="usage"
         copyLabel="Copy usage example"
       />
     </FacetDocSection>

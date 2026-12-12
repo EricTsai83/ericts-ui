@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import { ArrowDownRight, ArrowRight, Repeat } from "lucide-react";
 
-import { highlightFacetCode } from "@/lib/facet-code";
+import { highlightFacetWell } from "@/lib/facet-code";
 import { getFacetComponentEntries } from "@/lib/facet-site-nav.server";
 import {
   facetFontVariables,
@@ -169,9 +169,9 @@ export default async function FacetPage() {
   // Tokenized once on the server, for the install section's code wells.
   const [themeCssCode, fontLoadingExcerptCode, fontLoadingSourceCode] =
     await Promise.all([
-      highlightFacetCode(themeCss, "css"),
-      highlightFacetCode(fontLoadingExcerpt, "tsx"),
-      highlightFacetCode(fontLoadingSource, "tsx"),
+      highlightFacetWell(themeCss, "css"),
+      highlightFacetWell(fontLoadingExcerpt, "tsx"),
+      highlightFacetWell(fontLoadingSource, "tsx"),
     ]);
 
   const components = getFacetComponentEntries();
@@ -483,7 +483,7 @@ export default async function FacetPage() {
                 className="mt-4"
                 label="app/globals.css"
                 source={themeCss}
-                highlighted={themeCssCode}
+                code={themeCssCode}
                 fold="css"
                 copyLabel="Copy the Facet theme, app/globals.css"
                 copyTitle="Copy theme"
@@ -519,7 +519,7 @@ export default async function FacetPage() {
             <FacetCodePanel
               label="app/layout.tsx"
               source={fontLoadingExcerpt}
-              highlighted={fontLoadingExcerptCode}
+              code={fontLoadingExcerptCode}
               copyLabel="Copy the font setup"
               copyTitle="Copy font setup"
             />
@@ -529,7 +529,7 @@ export default async function FacetPage() {
                 className="mt-4"
                 label="app/layout.tsx"
                 source={fontLoadingSource}
-                highlighted={fontLoadingSourceCode}
+                code={fontLoadingSourceCode}
                 copyLabel="Copy the whole layout file"
                 copyTitle="Copy layout file"
               />

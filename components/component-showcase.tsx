@@ -33,7 +33,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   FacetCodePanel,
-  type FacetFoldPreview,
+  type FacetWellCode,
 } from "@/components/facet-code-panel";
 import { FacetCommandWell } from "@/components/facet-command-well";
 import { FacetOverwriteNote } from "@/components/facet-overwrite-note";
@@ -63,20 +63,17 @@ export type ComponentCodeFile = {
   language: ComponentCodeLanguage;
   source: string;
   highlighted?: ReactNode;
-  /** Tokenized for a Facet code well, on a Facet page. */
-  facetHighlighted?: ReactNode;
   /**
-   * A Facet well's folded view of the file: from its first import, past the
-   * notes that open it, tokenized the same way; `startLine` is that line's
-   * number in the file, and `note` says what the fold left out above it.
+   * Tokenized for a Facet code well, on a Facet page, with the parts the
+   * well folds by (`highlightFacetWell`).
    */
-  facetPreview?: FacetFoldPreview;
+  facetCode?: FacetWellCode;
 };
 
 /** A file the manual install has the reader create: where, and what to paste. */
 type ManualSourceFile = Pick<
   ComponentCodeFile,
-  "name" | "source" | "facetHighlighted" | "facetPreview"
+  "name" | "source" | "facetCode"
 >;
 
 export type ComponentCodeVariant = {
@@ -1526,9 +1523,7 @@ function SourceTargetList({
             <FacetCodePanel
               label={path}
               source={file.source.trimEnd()}
-              highlighted={file.facetHighlighted}
-              preview={file.facetPreview}
-              lineNumbers
+              code={file.facetCode}
               fold="source"
               copyLabel={`Copy ${path}`}
               copyTitle="Copy source"
@@ -1741,7 +1736,7 @@ function ManualCssVariables({ snippet }: { snippet: ComponentCodeFile }) {
     <FacetCodePanel
       label={snippet.name}
       source={snippet.source}
-      highlighted={snippet.highlighted}
+      code={snippet.facetCode}
       fold="css"
       copyLabel={`Copy ${snippet.name}`}
       copyTitle="Copy CSS"
