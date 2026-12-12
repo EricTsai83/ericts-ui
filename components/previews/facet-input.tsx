@@ -61,6 +61,24 @@ export default function Preview() {
           ? "Name the take to save it."
           : `${file}-take-${takeNumber}.wav`}
       </p>
+      <label
+        htmlFor={`${id}-folder`}
+        className="mt-3 font-medium sm:col-span-2"
+      >
+        Folder
+      </label>
+      <Input
+        id={`${id}-folder`}
+        defaultValue="Bounces / Night drive"
+        aria-describedby={`${id}-folder-hint`}
+        className="sm:col-span-2"
+      />
+      <p
+        id={`${id}-folder-hint`}
+        className="text-xs text-muted-foreground sm:col-span-2"
+      >
+        Saved beside the session file.
+      </p>
     </div>
   );
 }

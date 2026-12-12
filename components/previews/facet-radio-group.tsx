@@ -13,6 +13,12 @@ const formats = [
     size: "24.6\u00a0MB",
   },
   { value: "mp3", label: "MP3", detail: "320\u00a0kbps", size: "8.4\u00a0MB" },
+  {
+    value: "opus",
+    label: "OPUS",
+    detail: "160\u00a0kbps",
+    size: "4.2\u00a0MB",
+  },
 ];
 
 export default function Preview() {
