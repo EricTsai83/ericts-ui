@@ -39,11 +39,13 @@ export const registryStyleSurfaces = {
   // The demo lies on the page itself, inside one hairline, over a faint
   // 24px grid like a cutting mat: the components bring all the bevels, so the
   // frame brings none, and the page's own color keeps every facet as clear
-  // as it is anywhere else on the site.
+  // as it is anywhere else on the site. The lines are a fifth of the
+  // border's strength, so they measure the stage without competing with a
+  // small demo set in the middle of it.
   facet: {
     frame: "border bg-background",
     stage:
-      "bg-[image:linear-gradient(to_right,color-mix(in_oklab,var(--border)_28%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--border)_28%,transparent)_1px,transparent_1px)] bg-size-[24px_24px] bg-center",
+      "bg-[image:linear-gradient(to_right,color-mix(in_oklab,var(--border)_21%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--border)_21%,transparent)_1px,transparent_1px)] bg-size-[24px_24px] bg-center",
     // Sized to the demo, a composed scene, rather than a fixed tall canvas.
     stageSize: "min-h-44 px-4 py-10 sm:px-10",
     toolbar: "border-b",
