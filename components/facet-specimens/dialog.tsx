@@ -107,10 +107,11 @@ export default function DialogSpecimens() {
             </DialogContent>
           </Dialog>
         </Specimen>
-        {/* The open dialog's scrim runs out to the plate's top, end and
-            bottom edges, through the plate's padding, and half the gap back
-            toward the closed one: the dimmed part of the plate is the
-            viewport the dialog opened over. */}
+        {/* The open dialog's scrim runs out through the plate's padding to
+            16px short of its top, end and bottom edges, and half the gap
+            back toward the closed one: the dimmed part of the plate is the
+            viewport the dialog opened over, with the plate's grid still
+            showing round it. */}
         <Specimen
           captionTop
           label="open"
@@ -121,7 +122,7 @@ export default function DialogSpecimens() {
             aria-hidden="true"
             className={cn(
               scrimClassName,
-              "-inset-y-6 -start-3 -end-6 sm:-inset-y-8 sm:-end-8",
+              "-inset-y-2 -start-3 -end-2 sm:-inset-y-4 sm:-end-4",
             )}
           />
           <OpenDialog />
@@ -163,23 +164,26 @@ export default function DialogSpecimens() {
 }
 
 /**
- * The scrim recipe of `DialogOverlay` (`bg-foreground/18`, black at 60% in
- * dark), translucent so the stage's grid shows through it the way a page
- * shows through the real one.
+ * The scrim the open specimen lays. Dark keeps `DialogOverlay`'s black at
+ * 60%; light is ink at 11% rather than the overlay's 18%, since a page-sized
+ * dim cut down to a plate was the heaviest thing on a cream page.
+ * Translucent, so the stage's grid shows through it the way a page shows
+ * through the real one.
  */
-const scrimClassName = "absolute -z-10 bg-foreground/18 dark:bg-black/60";
+const scrimClassName = "absolute -z-10 bg-foreground/11 dark:bg-black/60";
 
 /**
- * The scrim a filled stage lays: lighter than the real one, so a dialog
- * frozen open in a grid of other cells dims its own cell without reading as
- * the heaviest block on the page, and the stage's grid still shows.
+ * The scrim a filled stage lays: ink at 11% in light, black at 50% in dark,
+ * so a dialog frozen open in a grid of other cells dims its own cell without
+ * reading as the heaviest block on the page. It stops 16px short of the
+ * stage's edges, so the stage's grid frames it.
  */
-const stageScrimClassName = "absolute -z-10 bg-foreground/12 dark:bg-black/50";
+const stageScrimClassName = "absolute -z-10 bg-foreground/11 dark:bg-black/50";
 
 /**
  * The demo's dialog, frozen open over its scrim. With `fill` a lighter
- * scrim covers the nearest positioned box edge to edge, as the real one
- * covers the viewport, and the tile sits centred on it; otherwise it is the tile
+ * scrim covers the nearest positioned box to 16px short of its edges, as
+ * the real one covers the viewport, and the tile sits centred on it; otherwise it is the tile
  * alone, for a specimen that lays its own scrim (see `DialogSpecimens`).
  * A hard-edged dim, never a feathered one: a soft shape was the one
  * out-of-focus thing in a system of hard edges and read as a smudge.
@@ -196,7 +200,7 @@ export function OpenDialog({ fill = false }: { fill?: boolean }) {
       {fill ? (
         <div
           aria-hidden="true"
-          className={cn(stageScrimClassName, "inset-0")}
+          className={cn(stageScrimClassName, "inset-4")}
         />
       ) : null}
       <Surface>

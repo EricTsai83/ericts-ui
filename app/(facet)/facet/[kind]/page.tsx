@@ -87,7 +87,7 @@ const fillOpenSpecimens = { "facet-dialog": true } as const;
 /** Frozen popups small enough for a control's compact stage. */
 const compactOpenSpecimens = new Set(["facet-tooltip"]);
 
-/** The dialog's scrim covers its whole cell, the way it covers a page. */
+/** The dialog's scrim covers its cell to 16px short of the edges, as it covers a page. */
 function FilledOpenDialog() {
   return <OpenDialog fill />;
 }
