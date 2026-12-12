@@ -130,13 +130,24 @@ const rampGroups = facetRamp.reduce<
 }, []);
 /**
  * A material cell's art starts on the text inset, the same line as the H3
- * under it, at every width. From md each sits on one floor, 40px above the
- * H3 (16px here and the cell's 24px gap), so the four art blocks of the two
- * rows share a baseline whatever their heights; the stage is 192px there,
- * the tallest block's (Type's two specimens) plus that foot.
+ * under it, at every width. From md each sits on its row's floor, 40px above
+ * the H3 (16px here and the cell's 24px gap), and the stage is as tall as
+ * the row's tallest art, 2px over it and that foot under it: the two cells
+ * of a row share their stage and caption tracks (`materialCellClassName`),
+ * so each row's tallest piece starts its ink 48px under the rule at lg (the
+ * cell's 40px, the 2px, and the ~6px over Tektur's caps or the light
+ * label's), rather than on a stage sized once for the tallest art on the
+ * page, which left the Four facets row opening ~45px lower than Type's.
  */
 const cellPreviewClassName =
-  "flex h-32 items-center justify-start sm:h-44 md:h-48 md:items-end md:pb-4";
+  "flex h-32 items-center justify-start sm:h-44 md:h-auto md:items-end md:pt-0.5 md:pb-4";
+
+/**
+ * From md a material cell is a subgrid of two rows of the cell grid, stage
+ * over caption, so the stage track takes the taller of the row's two arts
+ * and both captions start on one line under it.
+ */
+const materialCellClassName = "md:row-span-2 md:grid md:grid-rows-subgrid";
 
 /**
  * The pitch Raised or sunk and One action, one ring lay their three tiles
@@ -357,7 +368,7 @@ export default async function FacetPage() {
             </MaterialSpecimen>
           </div>
         </MaterialCell>
-        <Cell className={cellClassName}>
+        <Cell className={cn(cellClassName, materialCellClassName)}>
           {/* Type's two specimens are taller than a phone's 128px stage,
               so its stage keeps 176px there. */}
           <div className={cn(cellPreviewClassName, "h-44")}>
@@ -703,7 +714,7 @@ function MaterialCell({
   children: ReactNode;
 }) {
   return (
-    <Cell className={cellClassName}>
+    <Cell className={cn(cellClassName, materialCellClassName)}>
       <div className={cellPreviewClassName}>{children}</div>
       <CellCaption title={title} description={description} />
     </Cell>
