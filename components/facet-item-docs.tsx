@@ -136,6 +136,11 @@ function splitUnion(type: string) {
  * A long type union wraps under the name across the row's full width, and
  * only before a `|`, so each member keeps its separator in front of it and
  * no line ends on one.
+ *
+ * Under 640px there is no room for three things on a line, so the row
+ * stacks: the name, the type on its own lines with every wrapped member's
+ * `|` hanging in a 2ch margin so the members line up under the first, the
+ * default as a line of its own, then the description.
  */
 function FacetApiTable({ part }: { part: FacetApiPart }) {
   return (
@@ -157,17 +162,17 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
       <dl className="divide-y">
         {part.props.map((prop) => (
           <div key={prop.name} className="flex flex-col gap-1 px-4 py-2.5">
-            <dt className="flow-root font-mono text-xs/5 text-muted-foreground">
+            <dt className="flex flex-col gap-0.5 font-mono text-xs/5 text-muted-foreground sm:flow-root">
               {prop.default ? (
-                <span className="float-right ms-4 whitespace-nowrap">
+                <span className="order-last whitespace-nowrap sm:float-right sm:ms-4">
                   default{" "}
                   <code className="text-foreground">{prop.default}</code>
                 </span>
               ) : null}
-              <code className="me-3 text-[0.84375rem] font-medium text-foreground">
+              <code className="text-[0.84375rem] font-medium text-foreground sm:me-3">
                 {prop.name}
               </code>
-              <code className="break-words">
+              <code className="indent-[2ch] break-words sm:indent-0">
                 {splitUnion(prop.type).map((member, index) => (
                   <Fragment key={index}>
                     {index > 0 ? " " : null}
