@@ -66,7 +66,14 @@ export function SpecimenSheet({
     <section
       id="specimens"
       aria-labelledby="specimens-heading"
-      className={cn("flex flex-col gap-5", facetJumpTargetClassName)}
+      className={cn(
+        "flex flex-col",
+        // A heading alone sits 20px over its content, as every docs section
+        // does; under the jump strip the first row takes the 32px the rows
+        // keep between themselves, so navigation parts from content.
+        rows.length > 1 ? "gap-8" : "gap-5",
+        facetJumpTargetClassName,
+      )}
       data-slot="specimen-sheet"
       style={style}
     >
