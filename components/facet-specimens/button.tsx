@@ -67,7 +67,7 @@ export default function ButtonSpecimens() {
           </Button>
         </Specimen>
         <Specimen label="with icons">
-          <Button>
+          <Button variant="outline">
             <Download data-icon="inline-start" aria-hidden="true" />
             Export
             <ArrowRight data-icon="inline-end" aria-hidden="true" />
