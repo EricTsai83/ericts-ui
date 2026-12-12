@@ -235,20 +235,20 @@ export function Specimen({
 }
 
 /**
- * A faint dashed box 2px outside a frameless part (a ghost or link button, a toggle at
- * rest), drawn where its hit area is, so the part has an edge its caption
- * aligns to; the same mark the select sheet uses for a covered trigger.
- * The part stands 3px in from its specimen's start, the box's 2px offset and
- * 1px line, so the dashed box, the edge the eye takes for the part's, sits
- * on the column line like a raised tile's facets.
+ * A faint dashed box drawn exactly on a frameless part's own box (a ghost
+ * or link button, a toggle at rest), where its hit area is, so the part has
+ * an edge its caption aligns to. The 1px dashes sit on the box's outermost
+ * pixels, never outside them, so the mark is the key's footprint: as tall
+ * as a raised key beside it, on the same floor, and starting on the column
+ * line like a raised tile's facets.
  */
 export function HitArea({ children }: { children: ReactNode }) {
   return (
-    <span className="relative mx-[3px] inline-flex">
+    <span className="relative inline-flex">
       {children}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 outline-1 outline-offset-2 outline-muted-foreground/40 outline-dashed"
+        className="pointer-events-none absolute inset-0 outline-1 -outline-offset-1 outline-foreground/35 outline-dashed"
       />
     </span>
   );
