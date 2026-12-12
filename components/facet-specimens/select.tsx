@@ -20,9 +20,9 @@ import {
 } from "@/registry/facet/ui/select";
 
 const rates = [
-  { value: "44.1", label: "44.1 kHz" },
-  { value: "48", label: "48 kHz" },
-  { value: "96", label: "96 kHz" },
+  { value: "44.1", label: "44.1\u00a0kHz" },
+  { value: "48", label: "48\u00a0kHz" },
+  { value: "96", label: "96\u00a0kHz" },
 ];
 
 /*
@@ -82,7 +82,7 @@ function OpenTrigger() {
       className={cn(trigger, "w-44")}
     >
       <span data-slot="select-value" className="flex flex-1 text-left">
-        48 kHz
+        48&nbsp;kHz
       </span>
       <ChevronDownIcon
         aria-hidden="true"
@@ -161,15 +161,15 @@ function RateList({
     <List className={cn("w-44", className)}>
       <div className={group}>
         <div className={label}>Sample rate</div>
-        <Item>44.1 kHz</Item>
+        <Item>44.1&nbsp;kHz</Item>
         <Item selected highlighted marksTrigger={marksTrigger}>
-          48 kHz
+          48&nbsp;kHz
         </Item>
       </div>
       <div className={separator} />
       <div className={group}>
         <div className={label}>High resolution</div>
-        <Item>96 kHz</Item>
+        <Item>96&nbsp;kHz</Item>
       </div>
     </List>
   );
@@ -239,18 +239,21 @@ export default function SelectSpecimens() {
           tileClassName={content}
           rowsClassName="w-44"
           rows={[
-            { label: "rest", node: <Item>32 kHz</Item> },
-            { label: "highlighted", node: <Item highlighted>44.1 kHz</Item> },
-            { label: "selected", node: <Item selected>48 kHz</Item> },
+            { label: "rest", node: <Item>32&nbsp;kHz</Item> },
+            {
+              label: "highlighted",
+              node: <Item highlighted>44.1&nbsp;kHz</Item>,
+            },
+            { label: "selected", node: <Item selected>48&nbsp;kHz</Item> },
             {
               label: "selected · highlighted",
               node: (
                 <Item selected highlighted>
-                  88.2 kHz
+                  88.2&nbsp;kHz
                 </Item>
               ),
             },
-            { label: "disabled", node: <Item disabled>192 kHz</Item> },
+            { label: "disabled", node: <Item disabled>192&nbsp;kHz</Item> },
           ]}
         />
       </SpecimenRow>

@@ -359,9 +359,9 @@ export default function DropdownMenuSpecimens() {
 
 /** The takes on the live demo's card, in its order. */
 const takes = [
-  { name: "Take 7", length: "3:42", rate: "48 kHz" },
-  { name: "Take 6", length: "3:39", rate: "48 kHz" },
-  { name: "Take 5", length: "0:48", rate: "44.1 kHz" },
+  { name: "Take 7", length: "3:42", rate: "48\u00a0kHz" },
+  { name: "Take 6", length: "3:39", rate: "48\u00a0kHz" },
+  { name: "Take 5", length: "0:48", rate: "44.1\u00a0kHz" },
 ];
 
 /**

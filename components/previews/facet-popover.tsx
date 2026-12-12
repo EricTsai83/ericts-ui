@@ -42,7 +42,9 @@ function Scene() {
     <div className="bevel-panel relative flex w-full max-w-sm items-center gap-4 bg-card p-4 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
       <div className="grid min-w-0 gap-1">
         <p className="font-medium">Night drive</p>
-        <p className="text-muted-foreground">Session · you, Maya, Theo</p>
+        <p className="text-pretty text-muted-foreground">
+          Session · you, Maya, Theo
+        </p>
       </div>
       <Popover>
         <PopoverTrigger

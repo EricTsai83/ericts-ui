@@ -324,7 +324,7 @@ export default async function FacetPage() {
             </div>
             <div>
               <p className="font-mono text-3xl tabular-nums sm:text-4xl">
-                −12.40 dB
+                −12.40&nbsp;dB
               </p>
               <p className={cn(specimenCaptionClassName, "mt-3")}>
                 kode mono · labels, code, readings

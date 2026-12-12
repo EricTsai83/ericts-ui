@@ -5,14 +5,14 @@ import { useId } from "react";
 import { RadioGroup, RadioGroupItem } from "@/registry/facet/ui/radio-group";
 
 const formats = [
-  { value: "wav", label: "WAV", detail: "Lossless", size: "41.2 MB" },
+  { value: "wav", label: "WAV", detail: "Lossless", size: "41.2\u00a0MB" },
   {
     value: "flac",
     label: "FLAC",
     detail: "Lossless, compressed",
-    size: "24.6 MB",
+    size: "24.6\u00a0MB",
   },
-  { value: "mp3", label: "MP3", detail: "320 kbps", size: "8.4 MB" },
+  { value: "mp3", label: "MP3", detail: "320\u00a0kbps", size: "8.4\u00a0MB" },
 ];
 
 export default function Preview() {

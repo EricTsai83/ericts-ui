@@ -34,7 +34,7 @@ function Scene() {
       <div className="grid min-w-0 gap-1">
         <p className="truncate font-medium">{name}</p>
         <p className="font-mono text-muted-foreground tabular-nums">
-          Take 7 · 3:42 · 48 kHz
+          Take 7 · 3:42 · 48&nbsp;kHz
         </p>
       </div>
       <Dialog

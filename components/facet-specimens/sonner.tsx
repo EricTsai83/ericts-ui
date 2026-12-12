@@ -94,7 +94,7 @@ export default function SonnerSpecimens() {
           <Toast
             icon={icons.success}
             title="Night drive.flac exported"
-            description="24.6 MB, sent to the mix."
+            description="24.6&nbsp;MB, sent to the mix."
           />
         </Specimen>
         <Specimen label="info" forced>
@@ -115,7 +115,7 @@ export default function SonnerSpecimens() {
           <Toast
             icon={icons.error}
             title="Export failed"
-            description="The disk is full. Free up 2.4 GB and try again."
+            description="The disk is full. Free up 2.4&nbsp;GB and try again."
           />
         </Specimen>
         <Specimen label="loading" forced>
@@ -130,7 +130,7 @@ export default function SonnerSpecimens() {
           <Toast
             icon={icons.success}
             title="Night drive.flac exported"
-            description="24.6 MB, sent to the mix."
+            description="24.6&nbsp;MB, sent to the mix."
             action="Undo"
           />
         </Specimen>
@@ -138,7 +138,7 @@ export default function SonnerSpecimens() {
           <Toast
             icon={icons.success}
             title="Night drive.flac exported"
-            description="24.6 MB, sent to the mix."
+            description="24.6&nbsp;MB, sent to the mix."
             cancel="Dismiss"
           />
         </Specimen>
@@ -146,7 +146,7 @@ export default function SonnerSpecimens() {
           <Toast
             icon={icons.success}
             title="Night drive.flac exported"
-            description="24.6 MB, sent to the mix."
+            description="24.6&nbsp;MB, sent to the mix."
             cancel="Dismiss"
             action="Undo"
           />
@@ -178,7 +178,7 @@ export function OpenToasts() {
         <Toast
           icon={icons.success}
           title="Night drive.flac exported"
-          description="24.6 MB, sent to the mix."
+          description="24.6&nbsp;MB, sent to the mix."
         />
       </div>
     </div>

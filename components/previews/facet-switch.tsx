@@ -7,7 +7,7 @@ import { Switch } from "@/registry/facet/ui/switch";
 const settings = [
   { id: "monitor", label: "Input monitoring", checked: true },
   { id: "phantom", label: "Phantom power", detail: "48 V", checked: true },
-  { id: "lowcut", label: "Low cut", detail: "80 Hz", checked: false },
+  { id: "lowcut", label: "Low cut", detail: "80\u00a0Hz", checked: false },
 ];
 
 export default function Preview() {

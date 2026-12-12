@@ -10,7 +10,7 @@ function Take() {
   return (
     <div className="grid gap-1">
       <p className="font-medium">Night drive</p>
-      <p className="text-muted-foreground">Take 7 · 3:42 · 48 kHz</p>
+      <p className="text-muted-foreground">Take 7 · 3:42 · 48&nbsp;kHz</p>
     </div>
   );
 }

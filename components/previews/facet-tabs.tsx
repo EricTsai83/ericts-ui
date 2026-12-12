@@ -14,7 +14,7 @@ const takes = [
 ];
 
 const mix = [
-  ["Loudness", "-14 LUFS"],
+  ["Loudness", "-14\u00a0LUFS"],
   ["Peak", "-1.0 dBTP"],
   ["Bounced", "2h ago"],
 ];

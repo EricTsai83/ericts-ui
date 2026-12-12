@@ -28,7 +28,7 @@ export default function AlertSpecimens() {
               <CircleAlert aria-hidden="true" />
               <AlertTitle>Disk almost full</AlertTitle>
               <AlertDescription>
-                Free up 2.4 GB before the next take.
+                Free up 2.4&nbsp;GB before the next take.
               </AlertDescription>
             </Alert>
           </Specimen>
@@ -47,7 +47,7 @@ export default function AlertSpecimens() {
           <Alert className="w-72">
             <AlertTitle>Disk almost full</AlertTitle>
             <AlertDescription>
-              Free up 2.4 GB before the next take.
+              Free up 2.4&nbsp;GB before the next take.
             </AlertDescription>
           </Alert>
         </Specimen>
@@ -56,7 +56,7 @@ export default function AlertSpecimens() {
             <CircleAlert aria-hidden="true" />
             <AlertTitle>Disk almost full</AlertTitle>
             <AlertDescription>
-              Free up 2.4 GB before the next take.
+              Free up 2.4&nbsp;GB before the next take.
             </AlertDescription>
           </Alert>
         </Specimen>
@@ -65,7 +65,7 @@ export default function AlertSpecimens() {
             <CircleAlert aria-hidden="true" />
             <AlertTitle>Disk almost full</AlertTitle>
             <AlertDescription>
-              Free up 2.4 GB before the next take.
+              Free up 2.4&nbsp;GB before the next take.
             </AlertDescription>
             <AlertAction>
               <Button size="xs" variant="outline">

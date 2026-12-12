@@ -16,10 +16,10 @@ import {
 } from "@/registry/facet/ui/select";
 
 const standardRates = [
-  { value: "44.1", label: "44.1 kHz" },
-  { value: "48", label: "48 kHz" },
+  { value: "44.1", label: "44.1\u00a0kHz" },
+  { value: "48", label: "48\u00a0kHz" },
 ];
-const highRates = [{ value: "96", label: "96 kHz" }];
+const highRates = [{ value: "96", label: "96\u00a0kHz" }];
 const rates = [...standardRates, ...highRates];
 
 /** Seconds in the 3:42 take the readout sizes. */

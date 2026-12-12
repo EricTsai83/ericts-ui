@@ -20,7 +20,8 @@ export default function Preview() {
       <CircleAlert aria-hidden="true" />
       <AlertTitle>Export failed</AlertTitle>
       <AlertDescription>
-        Night drive.wav needs 41.2 MB and the scratch disk has 12 MB left.
+        Night drive.wav needs 41.2&nbsp;MB and the scratch disk has 12&nbsp;MB
+        left.
       </AlertDescription>
       <AlertAction className="static col-start-2 mt-2.5">
         <Button size="xs" variant="outline">

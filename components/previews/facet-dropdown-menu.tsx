@@ -31,9 +31,9 @@ import {
 } from "@/registry/facet/ui/dropdown-menu";
 
 const takes = [
-  { name: "Take 7", length: "3:42", rate: "48 kHz" },
-  { name: "Take 6", length: "3:39", rate: "48 kHz" },
-  { name: "Take 5", length: "0:48", rate: "44.1 kHz" },
+  { name: "Take 7", length: "3:42", rate: "48\u00a0kHz" },
+  { name: "Take 6", length: "3:39", rate: "48\u00a0kHz" },
+  { name: "Take 5", length: "0:48", rate: "44.1\u00a0kHz" },
 ];
 
 function TakeMenu({ name }: { name: string }) {

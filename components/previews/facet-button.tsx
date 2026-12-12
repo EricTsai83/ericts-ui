@@ -8,7 +8,7 @@ export default function Preview() {
       <div className="grid gap-1">
         <p className="font-medium">Bounce “Night drive”</p>
         <p className="font-mono text-muted-foreground tabular-nums">
-          WAV · 48 kHz · 24-bit · 41.2 MB
+          WAV · 48&nbsp;kHz · 24-bit · 41.2&nbsp;MB
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">

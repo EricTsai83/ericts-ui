@@ -13,7 +13,7 @@ import {
 const details = [
   ["Tempo", "92 BPM"],
   ["Key", "F minor"],
-  ["Rate", "48 kHz"],
+  ["Rate", "48\u00a0kHz"],
 ];
 
 export default function Preview() {

@@ -16,7 +16,7 @@ import {
 } from "@/registry/facet/ui/card";
 
 const settings = [
-  ["Rate", "48 kHz"],
+  ["Rate", "48\u00a0kHz"],
   ["Depth", "24-bit"],
   ["Channels", "Mono"],
 ] as const;

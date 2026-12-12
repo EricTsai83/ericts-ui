@@ -1,6 +1,6 @@
 import { Separator } from "@/registry/facet/ui/separator";
 
-const details = ["92 BPM", "F minor", "48 kHz"];
+const details = ["92\u00a0BPM", "F minor", "48\u00a0kHz"];
 
 export default function Preview() {
   return (
