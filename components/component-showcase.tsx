@@ -617,43 +617,50 @@ function CodeFileTabs({
 
     return (
       <div className="flex min-h-14 items-center justify-between gap-4 px-4">
-        <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-          <FileTypeIcon
-            language={resolvedFiles[0].language}
-            className={surfaces.fileIcon}
-          />
-          <span className="truncate font-medium text-foreground">
-            {resolvedFiles.map((file) => file.name).join(", ")}
-          </span>
-          {/* The length is the first thing to go on a narrow bar: the file
-              name it describes keeps the room. */}
-          <span className="hidden shrink-0 font-mono sm:inline">
-            {lineCount} lines
-          </span>
-        </p>
-        {/* Install sits beside View code, so the way from the demo to the
-            component in a project is one step from the preview rather than
+        {/* View source sits on the file it opens, so it reads as that
+            file's source rather than as the Usage code under the demo;
+            Install is the raised key, the way from the demo to the
+            component in a project, one step from the preview rather than
             past the whole specimen sheet. A plain anchor, so the jump lands
             in the same task as the click. */}
-        <div className="flex shrink-0 items-center gap-2">
-          <a
-            href="#installation"
-            className={facetButtonVariants({ variant: "ghost", size: "sm" })}
-          >
-            Install
-          </a>
+        <div className="flex min-w-0 items-center gap-2">
+          <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+            <FileTypeIcon
+              language={resolvedFiles[0].language}
+              className={surfaces.fileIcon}
+            />
+            <span className="truncate font-medium text-foreground">
+              {resolvedFiles.map((file) => file.name).join(", ")}
+            </span>
+            {/* The length is the first thing to go on a narrow bar: the file
+                name it describes keeps the room. */}
+            <span className="hidden shrink-0 font-mono sm:inline">
+              {lineCount} lines
+            </span>
+          </p>
           <FacetButton
             type="button"
-            variant="outline"
+            variant="ghost"
             size="sm"
+            className="shrink-0"
             onClick={() => {
               shouldFocusTabRef.current = true;
               setIsBarOpen(true);
             }}
           >
-            View code
+            View source
           </FacetButton>
         </div>
+        <a
+          href="#installation"
+          className={facetButtonVariants({
+            variant: "outline",
+            size: "sm",
+            className: "shrink-0",
+          })}
+        >
+          Install
+        </a>
       </div>
     );
   }
