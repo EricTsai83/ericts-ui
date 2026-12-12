@@ -115,24 +115,9 @@ export default function DialogSpecimens() {
             </DialogContent>
           </Dialog>
         </Specimen>
-        {/* The open dialog's scrim runs out through the plate's padding to
-            16px short of its top, end and bottom edges, and half the gap
-            back toward the closed one: the dimmed part of the plate is the
-            viewport the dialog opened over, with the plate's grid still
-            showing round it. */}
-        <Specimen
-          captionTop
-          label="open"
-          forced
-          className="relative isolate ps-7"
-        >
-          <div
-            aria-hidden="true"
-            className={cn(
-              scrimClassName,
-              "-inset-y-2 -start-3 -end-2 sm:-inset-y-4 sm:-end-4",
-            )}
-          />
+        {/* The open dialog lays its own scrim, 24px proud of the tile on
+            every side, with the caption over it. */}
+        <Specimen captionTop label="open" forced>
           <OpenDialog />
         </Specimen>
       </SpecimenRow>
@@ -178,39 +163,34 @@ export default function DialogSpecimens() {
  * Translucent, so the stage's grid shows through it the way a page shows
  * through the real one.
  */
-const scrimClassName = "absolute -z-10 bg-foreground/11 dark:bg-black/60";
+const scrimClassName = "bg-foreground/11 dark:bg-black/60";
 
 /**
  * The scrim a filled stage lays: ink at 11% in light, black at 50% in dark,
  * so a dialog frozen open in a grid of other cells dims its own cell without
- * reading as the heaviest block on the page. It stops 16px short of the
- * stage's edges, so the stage's grid frames it.
+ * reading as the heaviest block on the page.
  */
-const stageScrimClassName = "absolute -z-10 bg-foreground/11 dark:bg-black/50";
+const stageScrimClassName = "bg-foreground/11 dark:bg-black/50";
 
 /**
- * The demo's dialog, frozen open over its scrim. With `fill` a lighter
- * scrim covers the nearest positioned box to 16px short of its edges, as
- * the real one covers the viewport, and the tile sits centred on it; otherwise it is the tile
- * alone, for a specimen that lays its own scrim (see `DialogSpecimens`).
+ * The demo's dialog, frozen open over its scrim. The scrim is a box 24px
+ * proud of the tile on every side, so the tile sits square in the middle of
+ * it whatever the plate or stage around it measures, and the grid shows
+ * round it. With `fill` the box is centred in the nearest positioned box
+ * (an index cell's stage) and takes that stage's lighter scrim.
  * A hard-edged dim, never a feathered one: a soft shape was the one
  * out-of-focus thing in a system of hard edges and read as a smudge.
  */
 export function OpenDialog({ fill = false }: { fill?: boolean }) {
-  return (
-    <div
-      className={
-        fill
-          ? "absolute inset-0 isolate flex items-center justify-center p-10"
-          : "relative"
-      }
-    >
-      {fill ? (
-        <div
-          aria-hidden="true"
-          className={cn(stageScrimClassName, "inset-4")}
-        />
-      ) : null}
+  const scrimmed = (
+    <div className="relative isolate p-6">
+      <div
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 -z-10",
+          fill ? stageScrimClassName : scrimClassName,
+        )}
+      />
       <Surface>
         <Header />
         <NameField />
@@ -220,5 +200,13 @@ export function OpenDialog({ fill = false }: { fill?: boolean }) {
         </DialogFooter>
       </Surface>
     </div>
+  );
+
+  return fill ? (
+    <div className="absolute inset-0 flex items-center justify-center">
+      {scrimmed}
+    </div>
+  ) : (
+    scrimmed
   );
 }
