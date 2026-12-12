@@ -38,11 +38,11 @@ export default function Preview() {
     <TooltipProvider>
       {/* One 448px transport panel, a fragment of a recorder: the readout
           at its start and the keys 8px apart at its end, each tooltip
-          centred 6px over its key. The panel's 32px top holds the 24px
-          tooltip inside it, 4px under its 3px lit top facet, so the tooltip
+          centred 6px over its key. The panel's 44px top holds the 30px
+          tooltip and offset with 14px over them, its side inset, so the tooltip
           never lies across the panel's bevel. Below the panel's measure the
           keys wrap under the readout rather than crush it. */}
-      <div className="bevel-panel relative flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 bg-card px-3.5 pt-8 pb-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+      <div className="bevel-panel relative flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 bg-card px-3.5 pt-11 pb-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
         <div className="grid gap-0.5 font-mono tabular-nums">
           <span className="text-base">00:00.0</span>
           <span className="text-xs text-muted-foreground">Take 8 · armed</span>

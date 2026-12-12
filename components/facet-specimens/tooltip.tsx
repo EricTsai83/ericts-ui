@@ -156,15 +156,15 @@ export function OpenTooltip() {
  * it labels rather than over one lone trigger. Same 448px panel, readout,
  * keys, offset and keycap as the live demo: the readout at the panel's
  * start, the keys 8px apart at its end, the tooltip 6px over Play and
- * centred on it. The panel's 32px top holds the 24px tooltip inside it,
- * 4px under its 3px lit top facet, so the tooltip never lies across the
+ * centred on it. The panel's 44px top holds the tooltip and its 6px offset
+ * with 14px to spare, the panel's own side inset, so the tooltip never lies across the
  * panel's bevel and a stage centering the panel centers the tooltip with
  * it.
  */
 export function OpenTooltipBar() {
   return (
     <div className="flex w-full justify-center">
-      <div className="bevel-panel relative flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 bg-card px-3.5 pt-8 pb-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+      <div className="bevel-panel relative flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 bg-card px-3.5 pt-11 pb-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
         <div className="grid gap-0.5 font-mono tabular-nums">
           <span className="text-base">00:00.0</span>
           <span className="text-xs text-muted-foreground">Take 8 · armed</span>
