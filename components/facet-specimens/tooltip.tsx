@@ -53,27 +53,44 @@ const sides = ["top", "right", "bottom", "left"] as const;
 
 /**
  * A frozen tooltip on one side of its trigger, 6px off it (`sideOffset`).
- * Every side gets a 112px-tall box with its trigger on the middle row, so the
- * four triggers sit on one line and the captions share a baseline; each box
- * is as wide as what it shows, so the cluster the eye sees, tooltip and
- * trigger together, starts on the column line like every other plate's
- * specimen. Above and below, the tooltip is centred on its trigger, as it
- * opens.
+ * Every side gets the same 112px-tall, three-by-three box with its trigger
+ * in the middle cell, so the four triggers stand on one floor and at the
+ * same x in their columns, and the tooltip grows out on whichever side it
+ * opens: the left column always holds the tooltip's width, unseen unless
+ * it opens there, so a trigger never shifts to make room. Above and below,
+ * the tooltip is centred on its trigger, as it opens, overflowing its
+ * zero-width cell rather than widening the trigger's column. The captions
+ * stay on the column line under the box.
  */
 function SideSpecimen({ side }: { side: (typeof sides)[number] }) {
   const tooltip = <Surface className="whitespace-nowrap">Save take</Surface>;
+  const across = "col-start-2 flex w-0 justify-center justify-self-center";
+
   return (
-    <div className="grid h-28 w-fit grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] justify-items-center">
+    <div className="grid h-28 w-fit grid-cols-[auto_auto_auto] grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1.5">
       {side === "top" ? (
-        <div className="row-start-1 self-end pb-1.5">{tooltip}</div>
+        <div className={cn(across, "row-start-1 self-end pb-1.5")}>
+          {tooltip}
+        </div>
       ) : null}
-      <div className="row-start-2 flex items-center gap-1.5">
-        {side === "left" ? tooltip : null}
-        <HoveredTrigger />
-        {side === "right" ? tooltip : null}
+      <div
+        className={cn(
+          "col-start-1 row-start-2",
+          side !== "left" && "invisible",
+        )}
+      >
+        {tooltip}
       </div>
+      <div className="col-start-2 row-start-2 flex">
+        <HoveredTrigger />
+      </div>
+      {side === "right" ? (
+        <div className="col-start-3 row-start-2">{tooltip}</div>
+      ) : null}
       {side === "bottom" ? (
-        <div className="row-start-3 self-start pt-1.5">{tooltip}</div>
+        <div className={cn(across, "row-start-3 self-start pt-1.5")}>
+          {tooltip}
+        </div>
       ) : null}
     </div>
   );
