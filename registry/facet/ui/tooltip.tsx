@@ -4,11 +4,12 @@
  * The shadcn Tooltip on Facet: a small inverted tile on the narrowest facets
  * (`--bevel-xs`; `bevel` picks another width),
  * square like every Facet surface, its facets the theme's
- * `--bevel-tooltip-*`. In light its ink face is lit by its own color turned
- * around, the top and left facets lighter than the ink and the shaded ones
- * darker, so it reads as a small key and not a flat black label. In dark its
- * face is the foreground a step toward the page and its shaded facets are
- * softer, so it is not the brightest thing on screen. It eases in from the side it opens on and
+ * `--bevel-tooltip-*`, face and facets. In light its face is the ink's hue
+ * a step off the ink, lit by its own color turned around, the top and left
+ * facets lighter than the face and the shaded ones a little darker, so it
+ * reads as a small key and not a flat black label. In dark its face is the
+ * foreground a step toward the page and its shaded facets are softer, so
+ * it is not the brightest thing on screen. It eases in from the side it opens on and
  * fades out, and drops the motion when reduced motion is asked for.
  */
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
@@ -94,7 +95,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "bevel-popup relative z-50 w-fit origin-(--transform-origin) rounded-none bg-foreground px-2 py-1 text-xs text-background outline-hidden duration-100 ease-out [--bevel-bottom:var(--bevel-tooltip-bottom)] [--bevel-left:var(--bevel-tooltip-left)] [--bevel-panel-face:initial] [--bevel-popup-bottom:initial] [--bevel-popup-right:initial] [--bevel-right:var(--bevel-tooltip-right)] [--bevel-top:var(--bevel-tooltip-top)] [--bevel:var(--bevel-xs)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 motion-reduce:animate-none dark:bg-[color-mix(in_oklab,var(--foreground)_89%,var(--background))]",
+            "bevel-popup relative z-50 w-fit origin-(--transform-origin) rounded-none bg-(--bevel-tooltip-face) px-2 py-1 text-xs text-background outline-hidden duration-100 ease-out [--bevel-bottom:var(--bevel-tooltip-bottom)] [--bevel-left:var(--bevel-tooltip-left)] [--bevel-panel-face:initial] [--bevel-popup-bottom:initial] [--bevel-popup-right:initial] [--bevel-right:var(--bevel-tooltip-right)] [--bevel-top:var(--bevel-tooltip-top)] [--bevel:var(--bevel-xs)] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 motion-reduce:animate-none",
             bevel && bevelWidths[bevel],
             className,
           )}

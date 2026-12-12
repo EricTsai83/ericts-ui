@@ -112,13 +112,17 @@ import {
  * card or an overlay names its face in `--bevel-panel-face` the same way, a
  * name of its own so the keys on it never take it up.
  *
- * The tooltip is the one inverted tile, so it names its own four facets,
- * `--bevel-tooltip-*`. In light its face is the ink, and the white tints and
- * ink shades every other tile takes vanished on it, leaving a flat black
+ * The tooltip is the one inverted tile, so it names its own face and four
+ * facets, `--bevel-tooltip-*`. In light its face is 0.26, the ink's hue a
+ * step off the ink's 0.2, which read as the heaviest thing on the page at a
+ * tooltip's size; the cream label holds over 4.5:1 on it. The white tints
+ * and ink shades every other tile takes vanished on it, leaving a flat
  * label; there it is lit by its own face turned around, the top facet 0.12
- * and the left 0.10 lighter than the ink and the shaded sides 0.05 darker,
- * hue and chroma kept. In dark it keeps the white tints and the near
- * shadow's black on its shaded sides, which read on its pale face.
+ * and the left 0.10 lighter than the face and the shaded sides 0.035
+ * darker, softer than a tile's so its edge does not ink it in, hue and
+ * chroma kept. In dark its face is the foreground a step toward the page,
+ * and it keeps the white tints and the near shadow's black on its shaded
+ * sides, which read on its pale face.
  *
  * A dialog's scrim is `--bevel-scrim`, shared by the live overlay and the
  * frozen ones the docs draw. In light it is the ink's own cool hue at 15%:
@@ -233,6 +237,8 @@ const dark = {
   "bevel-latch-cast": "oklch(0 0 0 / 0.85)",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
+  "bevel-tooltip-face":
+    "color-mix(in oklab, var(--foreground) 89%, var(--background))",
   "bevel-tooltip-top": "oklch(1 0 0 / 0.34)",
   "bevel-tooltip-left": "oklch(1 0 0 / 0.12)",
   "bevel-tooltip-right": "oklch(0 0 0 / 0.42)",
@@ -310,10 +316,11 @@ const light = {
   "bevel-latch-cast": "oklch(0.2 0.012 268 / 0.22)",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
-  "bevel-tooltip-top": "oklch(0.32 0.012 268)",
-  "bevel-tooltip-left": "oklch(0.3 0.012 268)",
-  "bevel-tooltip-right": "oklch(0.15 0.012 268)",
-  "bevel-tooltip-bottom": "oklch(0.15 0.012 268)",
+  "bevel-tooltip-face": "oklch(0.26 0.012 268)",
+  "bevel-tooltip-top": "oklch(0.38 0.012 268)",
+  "bevel-tooltip-left": "oklch(0.36 0.012 268)",
+  "bevel-tooltip-right": "oklch(0.225 0.012 268)",
+  "bevel-tooltip-bottom": "oklch(0.225 0.012 268)",
   "bevel-scrim": "oklch(0.2 0.012 268 / 0.15)",
   "bevel-destructive-highlight":
     "color-mix(in oklab, var(--destructive) 14%, transparent)",
