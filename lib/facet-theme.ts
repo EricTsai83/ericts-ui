@@ -109,6 +109,14 @@ import {
  * card or an overlay names its face in `--bevel-panel-face` the same way, a
  * name of its own so the keys on it never take it up.
  *
+ * The tooltip is the one inverted tile, so it names its own four facets,
+ * `--bevel-tooltip-*`. In light its face is the ink, and the white tints and
+ * ink shades every other tile takes vanished on it, leaving a flat black
+ * label; there it is lit by its own face turned around, the top facet 0.12
+ * and the left 0.10 lighter than the ink and the shaded sides 0.05 darker,
+ * hue and chroma kept. In dark it keeps the white tints and the near
+ * shadow's black on its shaded sides, which read on its pale face.
+ *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
  *
@@ -181,6 +189,10 @@ const dark = {
   "bevel-latch-floor": "color-mix(in oklab, var(--background) 78%, black)",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
+  "bevel-tooltip-top": "oklch(1 0 0 / 0.34)",
+  "bevel-tooltip-left": "oklch(1 0 0 / 0.12)",
+  "bevel-tooltip-right": "oklch(0 0 0 / 0.42)",
+  "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -245,6 +257,10 @@ const light = {
   "bevel-latch-floor": "oklch(0.895 0.007 90)",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
+  "bevel-tooltip-top": "oklch(0.32 0.012 268)",
+  "bevel-tooltip-left": "oklch(0.3 0.012 268)",
+  "bevel-tooltip-right": "oklch(0.15 0.012 268)",
+  "bevel-tooltip-bottom": "oklch(0.15 0.012 268)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;
