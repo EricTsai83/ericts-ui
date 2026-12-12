@@ -100,22 +100,18 @@ export default function DialogSpecimens() {
         description="A raised tile over a scrim; the footer is a tray below a groove."
         className="[&>figure:last-child]:max-w-none [&>figure:last-child]:flex-[1_1_auto]"
       >
-        {/* The closed trigger is centred in its column on the open
-            tile's centre line: the column stretches to the row, its
-            caption takes the open one's 20px line, and a 32px foot matches
-            the space under the open tile, so the auto margins set the
-            trigger where the tile's middle is. On a phone the open one
-            wraps under it and there is no line to share. */}
+        {/* Each part starts under its caption, as on every plate and as
+            Popover's States plate sets its closed trigger: the closed
+            trigger 12px under its caption at the top of its column, not
+            centred down the open tile's height, where it sat on the plate's
+            floor far from the caption naming it. */}
         <Specimen
           captionTop
           label="closed"
-          className="sm:pb-8 [&>figcaption]:leading-5"
+          className="self-start [&>figcaption]:leading-5"
         >
           <Dialog>
-            <DialogTrigger
-              render={<Button variant="outline" />}
-              className="sm:my-auto"
-            >
+            <DialogTrigger render={<Button variant="outline" />}>
               Rename take
             </DialogTrigger>
             <DialogContent>
