@@ -94,16 +94,18 @@ const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
 
 /**
  * Each swatch is cut as the surface it names sits: a well sunk, the page
- * as the page itself, its own color with no edge, drawn with the stage's
- * cutting-mat grid at half scale (12px), its lines at 40% of the border
- * where a stage's are at 13% so a mat a few cells wide still shows, and so
- * it reads as the surface everything sits on rather than as a gap, tiles raised as panels, and the
- * faces a pointer presses raised as keys, so the swatches read apart by
- * depth as well as by tone.
+ * as the page itself, a flat face of its own color with no edge, set in a
+ * 6px mat of the well's color so its edge shows by contrast (in light the
+ * page alone all but vanished on the page), the face drawn with the
+ * stage's cutting-mat grid at half scale (12px), its lines at 40% of the
+ * border where a stage's are at 13% so a mat a few cells wide still shows,
+ * and so it reads as the surface everything sits on rather than as a gap,
+ * tiles raised as panels, and the faces a pointer presses raised as keys,
+ * so the swatches read apart by depth as well as by tone.
  */
 const rampSurfaceClassName = {
   sunk: "bevel-inset",
-  base: `${facetStageGridLines} bg-size-[12px_12px] bg-center [--stage-grid-line:color-mix(in_oklab,var(--border)_40%,transparent)]`,
+  base: `${facetStageGridLines} bg-size-[12px_12px] bg-center shadow-[inset_0_0_0_6px_var(--muted)] [--stage-grid-line:color-mix(in_oklab,var(--border)_40%,transparent)]`,
   raised: "bevel-panel not-dark:[--bevel-panel-face:var(--swatch)]",
   interactive: "bevel not-dark:[--bevel-face:var(--swatch)]",
 } as const satisfies Record<(typeof facetRamp)[number]["group"], string>;
@@ -652,8 +654,13 @@ function MaterialCell({
   );
 }
 
+/**
+ * A swatch is 56px tall on a phone, its label on one line under it, so the
+ * section is not a screen of solid tiles; 80px from sm. The colors and
+ * their finish are the same at every width.
+ */
 const swatchClassName =
-  "relative flex h-16 min-w-0 items-end p-2 font-mono text-xs sm:h-20";
+  "relative flex h-14 min-w-0 items-end p-2 font-mono text-xs sm:h-20";
 
 /**
  * Where each swatch group sits on the shared grid: as many tracks as it
@@ -697,11 +704,13 @@ function SwatchGroup({
 
 /**
  * A swatch's role over its token, the token in 10px mono on one line, never
- * broken at a hyphen into a word that names no token.
+ * broken at a hyphen into a word that names no token. On a phone the role
+ * and its token share one line, the token dropping under the role only
+ * where a column is too narrow for both.
  */
 function SwatchLabel({ role, token }: { role: string; token: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
+    <div className="flex min-w-0 flex-col gap-0.5 max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-1.5">
       <span className="truncate text-xs font-medium">{role}</span>
       <code className="font-mono text-[0.625rem] whitespace-nowrap text-muted-foreground">
         --{token}
