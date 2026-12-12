@@ -296,6 +296,70 @@ const light = {
 export const facetTheme = { light, dark } as const;
 
 /**
+ * One color a code well sets code in: `token` at `percent`, mixed in oklab
+ * toward `toward` (another token), or toward transparent where none is named,
+ * so it lies over the well's floor at that strength.
+ */
+export type FacetSyntaxColor = {
+  token: string;
+  percent: number;
+  toward?: string;
+};
+
+/**
+ * The colors a Facet code well sets code in, built only from the theme's
+ * own signals, so a block of code reads as part of the panel rather than a
+ * borrowed editor theme. Keywords take the crimson action, held 15% toward
+ * the ink so they stay a word rather than a button's face; strings the ink
+ * at 80%; a JSX component's name the full ink, since it is what a reader
+ * scans for; native tags and attribute names (and a stylesheet's property
+ * names and selectors) the muted ink; numbers, booleans and other literals
+ * the destructive tile's vermilion 30% toward the ink, an ember that sits
+ * apart from the crimson; punctuation, operators and comments the muted ink
+ * at 75%, the one step that recedes. The rest, identifiers and calls, is
+ * the plain ink. Each holds 4.5:1 on the well's floor in both modes,
+ * punctuation and comments 3:1. The same mixes serve both modes: each
+ * names tokens, so it resolves to the mode it sits in.
+ */
+export const facetSyntax = {
+  keyword: { token: "primary", percent: 85, toward: "foreground" },
+  string: { token: "foreground", percent: 80 },
+  component: { token: "foreground", percent: 100 },
+  tag: { token: "muted-foreground", percent: 100 },
+  literal: { token: "destructive-fill", percent: 70, toward: "foreground" },
+  punctuation: { token: "muted-foreground", percent: 75 },
+} as const satisfies Record<string, FacetSyntaxColor>;
+
+export type FacetSyntaxRole = keyof typeof facetSyntax;
+
+/** The custom property a code well's tokens read one role's color from. */
+export function getFacetSyntaxVariable(role: FacetSyntaxRole) {
+  return `--facet-syntax-${role}`;
+}
+
+function serializeSyntaxColor({ token, percent, toward }: FacetSyntaxColor) {
+  if (percent === 100) return `var(--${token})`;
+
+  return `color-mix(in oklab, var(--${token}) ${percent}%, ${toward ? `var(--${toward})` : "transparent"})`;
+}
+
+/**
+ * The syntax colors as declarations for `scope`. They name the theme's
+ * tokens, so they are declared again wherever the tokens are (a section
+ * pinned to dark inside the scope), and resolve there.
+ */
+export function getFacetSyntaxCss(scope: string) {
+  const declarations = Object.entries(facetSyntax)
+    .map(
+      ([role, color]) =>
+        `  ${getFacetSyntaxVariable(role as FacetSyntaxRole)}: ${serializeSyntaxColor(color)};`,
+    )
+    .join("\n");
+
+  return `${scope}, ${scope} .dark {\n${declarations}\n}`;
+}
+
+/**
  * The type: Tektur, whose corners are cut on the same diagonals as the
  * facets, and Kode Mono for labels, code and readings. Controls set their
  * labels in Tektur caps with a little tracking, as a panel is printed; the

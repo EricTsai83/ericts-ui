@@ -1,20 +1,20 @@
 import { highlight } from "fumadocs-core/highlight";
 
-import { facetWellColorReplacements } from "@/lib/facet-code-colors";
+import { facetSyntaxTheme } from "@/lib/facet-code-theme";
 import { cn } from "@/lib/utils";
 import { facetCodeType } from "@/components/facet-code-panel";
 
 /**
- * Source tokenized on the server in the site's two Shiki themes, for a
- * Facet code well: set in the well's type, with the well's top and bottom
- * padding, and its lines bringing their own side padding (Shiki's `.line`).
- * Token colors are held to 4.5:1 on the well (`facetWellColorReplacements`).
+ * Source tokenized on the server for a Facet code well: set in the well's
+ * type, with the well's top and bottom padding, and its lines bringing their
+ * own side padding (Shiki's `.line`). Tokens take the theme's syntax palette
+ * (`facetSyntaxTheme`), which names custom properties rather than colors,
+ * so one tokenizing follows the mode the well sits in.
  */
 export function highlightFacetCode(source: string, lang: "css" | "tsx") {
   return highlight(source.trimEnd(), {
     lang,
-    defaultColor: false,
-    colorReplacements: facetWellColorReplacements,
+    theme: facetSyntaxTheme,
     components: {
       pre: ({ className, ...props }) => (
         <pre

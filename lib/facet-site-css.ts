@@ -2,6 +2,7 @@ import {
   facetFonts,
   facetFontVariables,
   getFacetScopedCss,
+  getFacetSyntaxCss,
 } from "@/lib/facet-theme";
 
 /** The font-family strings `next/font` resolved for the theme's two faces. */
@@ -12,7 +13,8 @@ export type FacetSiteFaces = {
 
 /**
  * Everything the site needs to show its own chrome in Facet under `scope`:
- * the theme's tokens, a square radius scale, and the theme's faces.
+ * the theme's tokens, a square radius scale, the theme's faces, and the
+ * colors its code wells set code in.
  *
  * The site's radius scale is resolved once at :root from the default
  * `--radius`, so scoping `--radius: 0` alone would leave the chrome inside
@@ -34,6 +36,7 @@ export function getFacetSiteCss(scope: string, faces: FacetSiteFaces) {
 
   return [
     getFacetScopedCss(scope),
+    getFacetSyntaxCss(scope),
     `${scope} { ${radius} }`,
     `${scope} {
   ${facetFontVariables.sans}: ${faces.sans};

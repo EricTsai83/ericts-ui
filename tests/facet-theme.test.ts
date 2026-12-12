@@ -7,6 +7,7 @@ import {
   bevelUtilitiesCss,
   facetFonts,
   facetRamp,
+  facetSyntax,
   facetTheme,
   getFacetScopedCss,
   getFacetThemeCss,
@@ -32,10 +33,23 @@ function parseOklch(value: string): Oklch {
   return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
 
+type Oklab = [number, number, number];
+
+function toOklab([L, C, h]: Oklch): Oklab {
+  return [
+    L,
+    C * Math.cos((h * Math.PI) / 180),
+    C * Math.sin((h * Math.PI) / 180),
+  ];
+}
+
 /** Linear sRGB channels of an oklch color, clamped to the gamut. */
-function linearRgb([L, C, h]: Oklch): [number, number, number] {
-  const a = C * Math.cos((h * Math.PI) / 180);
-  const b = C * Math.sin((h * Math.PI) / 180);
+function linearRgb(color: Oklch): [number, number, number] {
+  return linearRgbOfLab(toOklab(color));
+}
+
+/** Linear sRGB channels of an oklab color, clamped to the gamut. */
+function linearRgbOfLab([L, a, b]: Oklab): [number, number, number] {
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
@@ -327,6 +341,37 @@ describe("Facet theme", () => {
       }
       expect(lightness("accent")).not.toBe(lightness("secondary"));
     });
+  }
+
+  for (const mode of modes) {
+    it.each(Object.entries(facetSyntax))(
+      `${mode}: code in the %s color holds its contrast on the code well`,
+      (role, color) => {
+        const tokens: Record<string, string> = facetTheme[mode];
+        const resolve = (value: string) =>
+          value.replace(/^var\(--([\w-]+)\)$/, (_, name) => tokens[name]);
+        const floor = resolve(tokens["bevel-code-floor"]);
+        const base = toOklab(parseOklch(tokens[color.token]));
+        const share = color.percent / 100;
+        // Mixed toward another token in oklab, or laid over the floor at
+        // that strength when mixed toward transparent.
+        const toward = "toward" in color ? color.toward : undefined;
+        const text = toward
+          ? linearRgbOfLab(
+              base.map(
+                (channel, index) =>
+                  channel * share +
+                  toOklab(parseOklch(tokens[toward]))[index] * (1 - share),
+              ) as Oklab,
+            )
+          : composite(tokens[color.token], share, floor);
+        const minimum = role === "punctuation" ? 3 : 4.5;
+
+        expect(
+          ratio(luminanceOf(text), luminance(floor)),
+        ).toBeGreaterThanOrEqual(minimum);
+      },
+    );
   }
 
   it("prints every token into both snippets", () => {

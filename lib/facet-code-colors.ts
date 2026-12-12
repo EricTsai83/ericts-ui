@@ -3,8 +3,9 @@
  * well (`--muted`: cream in light, graphite in dark), each replaced by the
  * same hue darkened (light) or lifted (dark) until it holds 4.5:1. Comments,
  * keywords, tags, variables and links in light; comments in dark. Shiki
- * applies them per theme, so every Facet well, the stylesheet and the
- * component source alike, tokenizes with them.
+ * applies them per theme to a Facet item's source in the site's default code
+ * block; a Facet well sets code in the theme's own palette instead
+ * (`facetSyntaxTheme`).
  */
 export const facetWellColorReplacements = {
   "github-light": {
