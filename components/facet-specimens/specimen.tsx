@@ -1,8 +1,14 @@
-import { Children, type CSSProperties, type ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { facetType } from "@/lib/facet-type";
 import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
+import { FacetJumpLinks } from "@/components/facet-page-links";
 
 /**
  * The specimen sheet under a Facet component's demo: the component laid out
@@ -18,8 +24,10 @@ import { cn } from "@/lib/utils";
  * Specimens sit on one floor, each captioned just under its own box, so
  * every caption in a row shares a baseline and a short part still sits
  * right above its name; a pair whose footprints differ by a whole popup
- * captions over the part instead and hangs from the top line. Rows sit 48px
- * apart, the gap between every section of the page.
+ * captions over the part instead and hangs from the top line. Rows sit 32px
+ * apart, closer than the 48px between the page's sections, so they read as
+ * parts of one section. The heading lists them as jump links, which the
+ * page header leaves to it.
  *
  * Each plate splits into as many equal columns as it has specimens, so no
  * plate is left with an empty column at its end; `columns` caps that count
@@ -37,6 +45,16 @@ export function SpecimenSheet({
     columns === undefined
       ? undefined
       : ({ "--specimen-max-columns": columns } as CSSProperties);
+  const rows = Children.toArray(children).flatMap((child) =>
+    isValidElement<SpecimenRowProps>(child) && child.type === SpecimenRow
+      ? [
+          {
+            href: `#${specimenRowId(child.props.title)}`,
+            label: child.props.title,
+          },
+        ]
+      : [],
+  );
 
   return (
     <section
@@ -53,12 +71,11 @@ export function SpecimenSheet({
         >
           Specimens
         </h2>
-        <p className={cn(facetType.body, "max-w-[68ch] text-muted-foreground")}>
-          Each row changes one thing, a variant, a size or a state, and captions
-          every part with the prop or state that made it.
-        </p>
+        {rows.length > 1 ? (
+          <FacetJumpLinks label="Specimen rows" links={rows} />
+        ) : null}
       </div>
-      <div className="flex flex-col gap-12">{children}</div>
+      <div className="flex flex-col gap-8">{children}</div>
     </section>
   );
 }

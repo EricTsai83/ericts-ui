@@ -1,52 +1,30 @@
-"use client";
-
-import { useSyncExternalStore } from "react";
 import { ArrowDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { specimenRowId } from "@/components/facet-specimens/specimen";
 import {
   framedJumpListClassName,
   framedPageLinkClassName,
 } from "@/components/framed-page";
 
-// The sheet is server-rendered and never changes on the page, so its row
-// titles are read once from the DOM; nothing needs a subscription.
-const subscribe = () => () => {};
-const readTitles = () =>
-  Array.from(
-    document.querySelectorAll("#specimens [data-specimen-title]"),
-    (node) => node.textContent ?? "",
-  ).join("\n");
-const readNoTitles = () => "";
+type JumpLink = { href: string; label: string };
 
 /**
- * Jump links under a component page's header, in the page's order: Usage,
- * one per row of its specimen sheet, API, then Installation, so every part
- * of the page is a click from the first screen. The sheet names its own
- * rows, so the links follow it; before hydration only the rows are missing.
+ * A row of in-page jumps in the header's mono lowercase, each on a 32px
+ * row behind a down arrow. The page header holds one for the page's
+ * sections and the specimen sheet one for its rows, so both read the same.
  */
-export function FacetPageLinks({
-  docs = false,
+export function FacetJumpLinks({
+  label,
+  links,
   className,
 }: {
-  /** The page has the Usage and API sections. */
-  docs?: boolean;
+  /** The nav's accessible name. */
+  label: string;
+  links: JumpLink[];
   className?: string;
 }) {
-  const titles = useSyncExternalStore(subscribe, readTitles, readNoTitles);
-  const links = [
-    ...(docs ? [{ href: "#usage", label: "Usage" }] : []),
-    ...(titles ? titles.split("\n") : []).map((title) => ({
-      href: `#${specimenRowId(title)}`,
-      label: title,
-    })),
-    ...(docs ? [{ href: "#api", label: "API" }] : []),
-    { href: "#installation", label: "Installation" },
-  ];
-
   return (
-    <nav aria-label="On this page" className={className}>
+    <nav aria-label={label} className={className}>
       <ul className={framedJumpListClassName}>
         {links.map((link) => (
           <li key={link.href}>
@@ -61,5 +39,31 @@ export function FacetPageLinks({
         ))}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * Jump links under a component page's header: its sections in page order,
+ * Usage, Specimens, API, then Installation. The specimen rows are listed
+ * under the Specimens heading rather than here, so the header names the
+ * page's four parts and the sheet reads as one of them.
+ */
+export function FacetPageLinks({
+  docs = false,
+  className,
+}: {
+  /** The page has the Usage and API sections. */
+  docs?: boolean;
+  className?: string;
+}) {
+  const links = [
+    ...(docs ? [{ href: "#usage", label: "Usage" }] : []),
+    { href: "#specimens", label: "Specimens" },
+    ...(docs ? [{ href: "#api", label: "API" }] : []),
+    { href: "#installation", label: "Installation" },
+  ];
+
+  return (
+    <FacetJumpLinks label="On this page" links={links} className={className} />
   );
 }
