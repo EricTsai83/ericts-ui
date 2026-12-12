@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowRight } from "lucide-react";
 
+import { getFacetShape } from "@/lib/facet-shape.server";
 import { facetType } from "@/lib/facet-type";
 import { getRegistryItem } from "@/lib/registry";
 import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
@@ -271,9 +272,12 @@ function stripStylePrefix(title: string) {
  * no half row is left empty. Where the row is two cells wide it sets its
  * stage beside its caption, three fifths to two, rather than under it: a
  * stage the width of the row left its few controls adrift in it, far from
- * its caption; a rule ends the stage, so its grid meets an edge
- * rather than stopping in the open. On one column it is a cell like any
- * other.
+ * its caption. The caption top-aligns on the stage's 32px inset; a rule ends the stage, so its grid meets an edge
+ * rather than stopping in the open. Under its description it gives the
+ * component's shape in one muted mono line, `6 variants · 8 sizes`, read
+ * from its registry file (`getFacetShape`) so it stays true: the wide
+ * caption has the room, and the line says what the one scene beside it
+ * leaves out. On one column it is a cell like any other.
  */
 function FacetItemCell({
   name,
@@ -289,6 +293,7 @@ function FacetItemCell({
   wide?: boolean;
 }) {
   const WideSpecimen = wide ? wideSpecimens[name] : undefined;
+  const shape = wide ? getFacetShape(name) : "";
   const OpenSpecimen = WideSpecimen ?? openSpecimens[name];
   const fillStage = !WideSpecimen && name in fillOpenSpecimens;
   const frozen = name in openSpecimens;
@@ -309,7 +314,10 @@ function FacetItemCell({
           // A frozen cell's link reaches over the whole cell, so only a
           // live cell's caption holds it.
           !frozen && "relative",
-          wide && "md:order-last md:self-center md:py-8",
+          // Beside a wide stage, the caption starts on the stage's 32px
+          // inset, level with the top of what the stage holds, rather
+          // than centred down the row.
+          wide && "md:order-last md:self-start md:py-8",
         )}
       >
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -343,6 +351,11 @@ function FacetItemCell({
             className={cn(facetType.caption, "max-w-[52ch] text-foreground/75")}
           >
             {description}
+          </p>
+        ) : null}
+        {shape ? (
+          <p className="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
+            {shape}
           </p>
         ) : null}
       </div>

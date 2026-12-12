@@ -306,6 +306,28 @@ describe("Facet theme", () => {
     ).toBeGreaterThanOrEqual(7);
   });
 
+  it("sets the light tooltip a step off the ink, its cream label over 4.5:1", () => {
+    // The inverted tile: lifted from the ink so it is not the heaviest
+    // thing on the page, lit above and to the left, shaded softly below.
+    const { light } = facetTheme;
+    const face = parseOklch(light["bevel-tooltip-face"])[0];
+
+    expect(face - parseOklch(light.foreground)[0]).toBeGreaterThanOrEqual(0.05);
+    expect(
+      contrast(light.background, light["bevel-tooltip-face"]),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(parseOklch(light["bevel-tooltip-top"])[0]).toBeGreaterThan(face);
+    expect(parseOklch(light["bevel-tooltip-left"])[0]).toBeGreaterThan(face);
+    for (const side of [
+      "bevel-tooltip-right",
+      "bevel-tooltip-bottom",
+    ] as const) {
+      const shade = face - parseOklch(light[side])[0];
+      expect(shade, side).toBeGreaterThan(0);
+      expect(shade, side).toBeLessThanOrEqual(0.04);
+    }
+  });
+
   it("gives every raised and sunk overlay the same shadow layers", () => {
     // A press lays `bevel-pressed` over `bevel`, and a tile can change
     // between raised, panel and sunk; box-shadow only interpolates between

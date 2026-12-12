@@ -1,18 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { FacetJumpLinks, type JumpLink } from "@/components/facet-page-links";
 import { framedGutterClassName } from "@/components/framed-page";
 
-/**
- * Where the strip ends: the 56px site header, the strip's 40px and its rule. The
- * sections' `scroll-mt-26` lands a jump 8px under it, so a section counts as
- * being read once its top is within 16px of this line.
- */
-const stripBottom = 97;
-const readingLine = stripBottom + 16;
+/** The 56px site header the strip sticks under. */
+const siteHeaderHeight = 56;
+
+/** Keys that scroll the page, which end a clicked link's hold. */
+const scrollKeys = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+  " ",
+]);
 
 /**
  * Jump links under a component page's header: its sections in page order,
@@ -21,13 +27,19 @@ const readingLine = stripBottom + 16;
  * page's four parts and the sheet reads as one of them.
  *
  * The row is the foot of the header band, and it sticks under the site
- * header as a 40px strip once the page scrolls to it, always one line so
- * the sections' scroll margins clear it: 16px apart on a phone, where the
- * four fit at 390px, and scrolling sideways if a narrower screen cannot, so the way to the
- * other sections stays in view down a long page. The band's rule runs
+ * header once the page scrolls to it, so the way to the other sections
+ * stays in view down a long page: from sm up one 40px line, scrolling
+ * sideways if it must; below sm a 2×2 grid read in page order (usage,
+ * specimens / api, installation), each link a 44px tap target and the rows
+ * 8px apart. Its measured height (`--facet-strip`) sets the sections'
+ * scroll margins however it stands. The band's rule runs
  * under it, so stuck it still ends on the rule the band always had. The
  * section being read is marked: the last one whose top has passed the
  * strip, found with an IntersectionObserver rather than a scroll handler.
+ * The last section may be too short to scroll its heading under the strip,
+ * so at the foot of the page (within 4px, checked when a scroll ends) the
+ * last section is marked, and a link that was clicked stays marked until
+ * the reader scrolls on their own (wheel, touch or a key).
  */
 export function FacetPageLinks({
   docs = false,
@@ -46,8 +58,31 @@ export function FacetPageLinks({
   const ids = links.map((link) => link.href.slice(1));
   const idsKey = ids.join(" ");
   const [current, setCurrent] = useState<string>();
+  const [stripHeight, setStripHeight] = useState(41);
+  const stripRef = useRef<HTMLElement>(null);
+
+  // The strip's height, for the sections' scroll margins and the line a
+  // section is read from.
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      const height = strip.getBoundingClientRect().height;
+      root.style.setProperty("--facet-strip", `${height}px`);
+      setStripHeight(height);
+    });
+    observer.observe(strip);
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--facet-strip");
+    };
+  }, []);
 
   useEffect(() => {
+    const stripBottom = siteHeaderHeight + stripHeight;
+    const readingLine = stripBottom + 16;
     const sections = idsKey
       .split(" ")
       .map((id) => document.getElementById(id))
@@ -57,21 +92,59 @@ export function FacetPageLinks({
       return;
     }
 
+    // A clicked link, held until the reader scrolls themselves.
+    let pinned: string | undefined;
+
     // Recomputed from every section's position whenever a heading crosses
     // the line, so a jump that skips a section still lands on the right one.
     const update = () => {
-      let reading: string | undefined;
+      if (pinned) {
+        setCurrent(pinned);
+        return;
+      }
 
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top <= readingLine) {
-          reading = section.id;
+      let reading: string | undefined;
+      const root = document.documentElement;
+
+      if (window.scrollY + window.innerHeight >= root.scrollHeight - 4) {
+        reading = sections[sections.length - 1].id;
+      } else {
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= readingLine) {
+            reading = section.id;
+          }
         }
       }
 
       setCurrent(reading ? `#${reading}` : undefined);
     };
+    const onClick = (event: MouseEvent) => {
+      const link =
+        event.target instanceof Element
+          ? event.target.closest<HTMLAnchorElement>("a[href^='#']")
+          : null;
+      if (!link) return;
+      pinned = link.getAttribute("href") ?? undefined;
+      update();
+    };
+    const release = () => {
+      if (!pinned) return;
+      pinned = undefined;
+      update();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (scrollKeys.has(event.key)) release();
+    };
+    const strip = stripRef.current;
+    strip?.addEventListener("click", onClick);
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchmove", release, { passive: true });
+    window.addEventListener("keydown", onKeyDown);
+    // Once per scroll, not per frame: the foot of the page is never a
+    // heading crossing the line.
+    window.addEventListener("scrollend", update);
     const observer = new IntersectionObserver(update, {
-      rootMargin: `-${stripBottom}px 0px 0px 0px`,
+      rootMargin: `-${Math.round(stripBottom)}px 0px 0px 0px`,
       threshold: [0, 1],
     });
 
@@ -82,17 +155,26 @@ export function FacetPageLinks({
     }
     update();
 
-    return () => observer.disconnect();
-  }, [idsKey]);
+    return () => {
+      observer.disconnect();
+      strip?.removeEventListener("click", onClick);
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchmove", release);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scrollend", update);
+    };
+  }, [idsKey, stripHeight]);
 
   return (
     <FacetJumpLinks
+      ref={stripRef}
       label="On this page"
       links={links}
       current={current}
-      listClassName="no-scrollbar flex-nowrap gap-x-4 overflow-x-auto whitespace-nowrap sm:gap-x-6"
+      listClassName="max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:gap-x-5 max-sm:gap-y-2 sm:no-scrollbar sm:flex-nowrap sm:gap-x-6 sm:overflow-x-auto sm:whitespace-nowrap"
+      linkClassName="min-h-10 max-sm:min-h-11 max-sm:gap-1"
       className={cn(
-        "sticky top-14 z-30 flex min-h-10 items-center border-b bg-background py-1",
+        "sticky top-14 z-30 flex min-h-10 items-center border-b bg-background",
         framedGutterClassName,
         className,
       )}

@@ -112,13 +112,17 @@ import {
  * card or an overlay names its face in `--bevel-panel-face` the same way, a
  * name of its own so the keys on it never take it up.
  *
- * The tooltip is the one inverted tile, so it names its own four facets,
- * `--bevel-tooltip-*`. In light its face is the ink, and the white tints and
- * ink shades every other tile takes vanished on it, leaving a flat black
+ * The tooltip is the one inverted tile, so it names its own face and four
+ * facets, `--bevel-tooltip-*`. In light its face is 0.26, the ink's hue a
+ * step off the ink's 0.2, which read as the heaviest thing on the page at a
+ * tooltip's size; the cream label holds over 4.5:1 on it. The white tints
+ * and ink shades every other tile takes vanished on it, leaving a flat
  * label; there it is lit by its own face turned around, the top facet 0.12
- * and the left 0.10 lighter than the ink and the shaded sides 0.05 darker,
- * hue and chroma kept. In dark it keeps the white tints and the near
- * shadow's black on its shaded sides, which read on its pale face.
+ * and the left 0.10 lighter than the face and the shaded sides 0.035
+ * darker, softer than a tile's so its edge does not ink it in, hue and
+ * chroma kept. In dark its face is the foreground a step toward the page,
+ * and it keeps the white tints and the near shadow's black on its shaded
+ * sides, which read on its pale face.
  *
  * A dialog's scrim is `--bevel-scrim`, shared by the live overlay and the
  * frozen ones the docs draw. In light it is the ink's own cool hue at 15%:
@@ -131,6 +135,15 @@ import {
  * it is an opaque face built from `--destructive` at 18% over the popover's,
  * the popover's own hue dropped first so the mix holds the destructive's,
  * and its chroma doubled; its label stays over 4.5:1 on it.
+ *
+ * An anchored popup (`bevel-popup`: a menu, a popover, a list, a toast)
+ * shades its right and bottom facets with `--bevel-popup-right` and
+ * `--bevel-popup-bottom`. In light they are the tile's own. In dark the
+ * tile's black at 48% and 60% fell to about the page's lightness, so a
+ * popup's lower-right edge vanished where it hung over the page; at 30% and
+ * 43% they sit 0.03 lighter, a step over the page and still under the card,
+ * and the short cast under them stays. A tooltip, inverted, unsets them for
+ * its own.
  *
  * A code well lies on `--bevel-code-floor`. In light it is 0.01 over the
  * muted well, so a block of code under its pale walls reads as a groove
@@ -214,6 +227,8 @@ const dark = {
   "bevel-far": "oklch(0 0 0 / 0.1)",
   "bevel-popup-edge": "oklch(0 0 0 / 0.55)",
   "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
+  "bevel-popup-right": "oklch(0 0 0 / 0.3)",
+  "bevel-popup-bottom": "oklch(0 0 0 / 0.43)",
   "bevel-cast": "oklch(0 0 0 / 0.85)",
   "bevel-well-lit": "100%",
   "bevel-latch-top": "oklch(1 0 0 / 0.48)",
@@ -222,6 +237,8 @@ const dark = {
   "bevel-latch-cast": "oklch(0 0 0 / 0.85)",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
+  "bevel-tooltip-face":
+    "color-mix(in oklab, var(--foreground) 89%, var(--background))",
   "bevel-tooltip-top": "oklch(1 0 0 / 0.34)",
   "bevel-tooltip-left": "oklch(1 0 0 / 0.12)",
   "bevel-tooltip-right": "oklch(0 0 0 / 0.42)",
@@ -289,6 +306,8 @@ const light = {
   "bevel-far": "oklch(0.2 0.02 268 / 0.02)",
   "bevel-popup-edge": "transparent",
   "bevel-popup-cast": "oklch(0.2 0.02 268 / 0.04)",
+  "bevel-popup-right": "oklch(0.2 0.02 268 / 0.2)",
+  "bevel-popup-bottom": "oklch(0.2 0.02 268 / 0.42)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
   "bevel-latch-top": "oklch(1 0 0 / 0.38)",
@@ -297,10 +316,11 @@ const light = {
   "bevel-latch-cast": "oklch(0.2 0.012 268 / 0.22)",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
-  "bevel-tooltip-top": "oklch(0.32 0.012 268)",
-  "bevel-tooltip-left": "oklch(0.3 0.012 268)",
-  "bevel-tooltip-right": "oklch(0.15 0.012 268)",
-  "bevel-tooltip-bottom": "oklch(0.15 0.012 268)",
+  "bevel-tooltip-face": "oklch(0.26 0.012 268)",
+  "bevel-tooltip-top": "oklch(0.38 0.012 268)",
+  "bevel-tooltip-left": "oklch(0.36 0.012 268)",
+  "bevel-tooltip-right": "oklch(0.225 0.012 268)",
+  "bevel-tooltip-bottom": "oklch(0.225 0.012 268)",
   "bevel-scrim": "oklch(0.2 0.012 268 / 0.15)",
   "bevel-destructive-highlight":
     "color-mix(in oklab, var(--destructive) 14%, transparent)",
@@ -332,7 +352,8 @@ export type FacetSyntaxColor = {
  * names and selectors) the muted ink; numbers, booleans and other literals
  * the destructive tile's vermilion 30% toward the ink, an ember that sits
  * apart from the crimson; punctuation, operators and comments the muted ink
- * at 75%, the one step that recedes. The rest, identifiers and calls, is
+ * at 90%, the one step that recedes, held near the muted ink so a brace or
+ * a comment still reads at a glance. The rest, identifiers and calls, is
  * the plain ink. Each holds 4.5:1 on the well's floor in both modes,
  * punctuation and comments 3:1. The same mixes serve both modes: each
  * names tokens, so it resolves to the mode it sits in.
@@ -343,7 +364,7 @@ export const facetSyntax = {
   component: { token: "foreground", percent: 100 },
   tag: { token: "muted-foreground", percent: 100 },
   literal: { token: "destructive-fill", percent: 70, toward: "foreground" },
-  punctuation: { token: "muted-foreground", percent: 75 },
+  punctuation: { token: "muted-foreground", percent: 90 },
 } as const satisfies Record<string, FacetSyntaxColor>;
 
 export type FacetSyntaxRole = keyof typeof facetSyntax;
@@ -383,8 +404,9 @@ export function getFacetSyntaxCss(scope: string) {
  * heading is Tektur, whatever it heads. Kode Mono sets values and code as
  * they are, notes on a part (a specimen's caption, a jump link) in
  * lowercase, and where-you-are labels (an eyebrow, a nav or menu group) in
- * spaced caps. A
- * component's description (a dialog's, a popover's, an alert's, a card's, a
+ * spaced caps. Inline disclosures are notes on the part they extend, set
+ * in lowercase Kode Mono with a trailing chevron. A component's
+ * description (a dialog's, a popover's, an alert's, a card's, a
  * toast's) is set a little narrow, at 92% (`font-stretch-[92%]`), with a
  * looser leading: at full width Tektur's wide letters made a paragraph slow
  * to read and wrapped a short line onto three. The face needs its width
@@ -450,6 +472,13 @@ const raisedFacetColor = (side: string) =>
   (litFaceSides as readonly string[]).includes(side)
     ? `var(--bevel-lit-${side}, ${facetColor(side)})`
     : facetColor(side);
+
+// An anchored popup's facets: its shaded right and bottom ones its own
+// (`--bevel-popup-right`, `--bevel-popup-bottom`), falling back to the tile's.
+const popupFacetColor = (side: string) =>
+  side === "right" || side === "bottom"
+    ? `var(--bevel-popup-${side}, ${facetColor(side)})`
+    : raisedFacetColor(side);
 
 // A disabled tile's facets, at a little over half their light.
 const offFacetColor = (side: string) =>
@@ -567,7 +596,7 @@ export const bevelUtilities = {
   "@utility bevel-popup": facetOverlay(
     ["top", "right", "bottom", "left"],
     popupShadow,
-    raisedFacetColor,
+    popupFacetColor,
     litFaceDeclarations("--bevel-panel-face"),
   ),
   // A keycap pressed back into the page, set on a `bevel` tile while it is

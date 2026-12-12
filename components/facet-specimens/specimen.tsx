@@ -1,5 +1,6 @@
 import {
   Children,
+  Fragment,
   isValidElement,
   type CSSProperties,
   type ReactNode,
@@ -8,7 +9,10 @@ import {
 import { facetType } from "@/lib/facet-type";
 import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
-import { FacetJumpLinks } from "@/components/facet-page-links";
+import {
+  FacetJumpLinks,
+  facetJumpTargetClassName,
+} from "@/components/facet-page-links";
 
 /**
  * The specimen sheet under a Facet component's demo: the component laid out
@@ -62,7 +66,7 @@ export function SpecimenSheet({
     <section
       id="specimens"
       aria-labelledby="specimens-heading"
-      className="flex scroll-mt-26 flex-col gap-5"
+      className={cn("flex flex-col gap-5", facetJumpTargetClassName)}
       data-slot="specimen-sheet"
       style={style}
     >
@@ -112,6 +116,15 @@ export function specimenRowId(title: string) {
  *
  * Under 480px a plate of five or more parts sets them in two columns, so a
  * six-part row reads as three pairs instead of leaving one stranded.
+ *
+ * A `narrow` plate, one whose every part and caption is at most 112px wide
+ * (a badge, a keycap, a small Button), sets three columns below sm, 12px
+ * apart, each part and its caption on its column's line, so a phone shows
+ * six small parts as two rows of three rather than three pairs down the
+ * screen. A plate with any wider part keeps two. At 390px a column is about
+ * 95px, so a plate is marked only where its parts and captions also fit
+ * that, and its count fills the rows (three or six): a caption of 100px or
+ * more ran into its neighbour's, and four parts left one stranded.
  */
 type SpecimenRowProps = {
   title: string;
@@ -124,6 +137,8 @@ type SpecimenRowProps = {
   align?: "start" | "end";
   /** One diagram, at the plate's start rather than spread across it. */
   compact?: boolean;
+  /** Every part and caption is at most 112px wide: three columns below sm. */
+  narrow?: boolean;
   /** Classes for the stage, e.g. to stack specimens or change the gap. */
   className?: string;
   children: ReactNode;
@@ -134,6 +149,7 @@ export function SpecimenRow({
   description,
   align = "end",
   compact = false,
+  narrow = false,
   className,
   children,
 }: SpecimenRowProps) {
@@ -145,7 +161,7 @@ export function SpecimenRow({
   return (
     <div
       id={specimenRowId(title)}
-      className="scroll-mt-26 px-4 sm:px-8 lg:px-12"
+      className={cn("px-4 sm:px-8 lg:px-12", facetJumpTargetClassName)}
       style={style}
     >
       <div className="mb-5 flex flex-col gap-1">
@@ -165,9 +181,11 @@ export function SpecimenRow({
         className={cn(
           "flex flex-wrap items-stretch gap-x-(--specimen-gap) gap-y-8 border p-6 [--specimen-gap:1.5rem] [&>figure]:max-w-[calc((100%-(var(--specimen-columns,1)-1)*var(--specimen-gap))/var(--specimen-columns,1))] [&>figure]:min-w-min [&>figure]:flex-[1_1_0]",
           "sm:p-8",
-          !compact &&
-            count >= 5 &&
-            "max-[30rem]:grid max-[30rem]:grid-cols-2 max-[30rem]:[&>figure]:max-w-none",
+          narrow
+            ? "max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:[&>figure]:max-w-none"
+            : !compact &&
+                count >= 5 &&
+                "max-[30rem]:grid max-[30rem]:grid-cols-2 max-[30rem]:[&>figure]:max-w-none",
           !compact &&
             count <= 2 &&
             "[&>figure]:max-w-60 [&>figure]:flex-[0_1_15rem]",
@@ -276,7 +294,7 @@ export function AnnotatedRows({
     <div
       inert
       aria-hidden="true"
-      className="grid grid-cols-[auto_auto] items-center p-1"
+      className="grid max-w-full grid-cols-[auto_minmax(0,max-content)] items-center p-1"
     >
       <div
         className={cn(
@@ -297,17 +315,25 @@ export function AnnotatedRows({
       {rows.map((row, index) => (
         <div
           key={row.label}
-          className="flex items-center gap-2 ps-2"
+          className="flex min-w-0 items-center gap-2 ps-2 max-sm:gap-1.5 max-sm:ps-1.5"
           style={{ gridColumn: 2, gridRow: index + 1 }}
         >
           {/* Half the caption's ink, its own neutral rather than the
               border's, so the leader reads over the stage's grid. */}
           <span
             aria-hidden="true"
-            className="h-px w-6 bg-muted-foreground/50"
+            className="h-px w-6 shrink-0 bg-muted-foreground/50 max-sm:w-3"
           />
-          <span className="font-mono text-[0.8125rem] tracking-[0.01em] whitespace-nowrap text-muted-foreground lowercase">
-            {row.label}
+          {/* Where the plate is too narrow for a label, it breaks after a
+              `·`, never inside a term, its two lines on a 14px leading so
+              they stay inside their 28px row. */}
+          <span className="min-w-0 font-mono text-[0.8125rem]/[0.875rem] tracking-[0.01em] text-muted-foreground lowercase">
+            {row.label.split(" · ").map((term, termIndex) => (
+              <Fragment key={term}>
+                {termIndex > 0 ? "\u00a0· " : null}
+                <span className="whitespace-nowrap">{term}</span>
+              </Fragment>
+            ))}
           </span>
         </div>
       ))}

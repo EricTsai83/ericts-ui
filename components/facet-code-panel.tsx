@@ -1,11 +1,16 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { FileCode } from "lucide-react";
 
-import { cn } from "@/lib/utils";
 import {
-  FacetCappedCode,
-  type FacetCappedDisclosure,
-} from "@/components/facet-capped-code";
+  foldsAt,
+  getFacetSourceParts,
+  getFacetView,
+  getFoldHeightRem,
+  getFoldWindow,
+  type FacetFoldKind,
+} from "@/lib/facet-code-fold";
+import { cn } from "@/lib/utils";
+import { FacetCappedCode } from "@/components/facet-capped-code";
 import { FacetCodeEdges } from "@/components/facet-code-edges";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 
@@ -37,201 +42,72 @@ export const facetCodeWell = {
 } as const;
 
 /**
- * A labelled well of code with a Copy button. `highlighted` is the source
- * already tokenized on the server, set without padding of its own; without
- * it the source is set as plain text. Lines keep their indentation and
- * scroll: a 20px fade on an edge while code is hidden past it says a line
- * runs on, since a phone hides the scrollbar until a drag, and a Wrap
- * toggle beside Copy, shown only then, breaks the lines at the well's width
- * with their continuations hanging under their indent. A well capped by
- * `fold` that clips its code fades at its foot above a grooved footer tray
- * whose button shows every line; one whose excerpt fits opens what the
- * fold left out from its note line instead. Copy is the one icon key at the lip's far end,
- * the same on every well, Wrap immediately before it; `copyLabel` is its
- * accessible name and says what it copies ("Copy components/ui/button.tsx").
- * A path too long for the lip breaks after a slash onto a second line
- * rather than being cut, since a path cut to its first letters names no
- * file. `lineNumbers` sets each line's number in a gutter
- * before it (hidden while wrapped, where a number would break the hanging
- * indent). A well given a `fold` is capped at that kind's height
- * (`facetFoldLines`), and given a `preview` too it shows that part of the
- * file until it is expanded, under its `note` on what the fold left out
- * and numbered from its `startLine`; expanded, it shows the file in order.
- * Copy always copies the whole source.
+ * A source tokenized for a well (`highlightFacetWell`): the whole file, and
+ * the parts the fold rules may set apart, where the file has them: its
+ * leading import block and the body after it, or, for a file that opens on
+ * notes but keeps its imports, the file from its first import.
  */
-/**
- * How many lines a folded well shows, one height per kind of well: a Usage
- * file folds to 28 lines, enough for the component's markup once its
- * imports are collapsed to one line; a manual-install source file and a
- * stylesheet fold to 12, a glimpse of the file under its install step, so
- * a page of several of them stays a list rather than a wall. A note line
- * over a folded view counts as one of the lines.
- */
-export const facetFoldLines = { usage: 28, source: 12, css: 12 } as const;
-
-export type FacetFoldKind = keyof typeof facetFoldLines;
-
-/** How many lines a fold may grow or shrink by to end on a statement. */
-const foldSlack = 3;
-
-/**
- * How many lines a fold of this kind shows of these lines (the note line
- * first, where there is one). Where a top-level statement closes within
- * `foldSlack` lines of the kind's height, the window ends on the blank
- * line after it, so the 24px fade lies on that blank line and the closing
- * line (a component's `}`) stands whole above it; nearest first, the
- * longer window on a tie. Elsewhere it is the kind's height. `statement`
- * says the window ends on a statement, and so has no bottom padding: the
- * blank line is the foot, and no sliver of the next statement shows.
- */
-function getFoldLines(kind: FacetFoldKind, viewLines: readonly string[]) {
-  const cap = facetFoldLines[kind];
-  let best: number = cap;
-  let statement = false;
-  let bestDistance = Number.POSITIVE_INFINITY;
-
-  for (let lines = cap - foldSlack; lines <= cap + foldSlack; lines += 1) {
-    if (lines < 2 || lines >= viewLines.length) continue;
-    const blank = viewLines[lines - 1];
-    const closer = viewLines[lines - 2];
-    if (blank.trim() !== "" || closer.trim() === "" || /^\s/.test(closer)) {
-      continue;
-    }
-    const distance = Math.abs(lines - cap);
-    if (
-      distance < bestDistance ||
-      (distance === bestDistance && lines > best)
-    ) {
-      best = lines;
-      bestDistance = distance;
-      statement = true;
-    }
-  }
-
-  return { lines: best, statement };
-}
-
-/**
- * A fold's height: its lines of 21.6px between the 14px top and bottom
- * padding, so an excerpt of exactly that many lines fits whole, padding
- * and all, and draws no fade; one that ends on a statement drops the
- * bottom padding (see `getFoldLines`).
- */
-function getFoldHeight({
-  lines,
-  statement,
-}: {
-  lines: number;
-  statement: boolean;
-}) {
-  return `${(statement ? 1 : 2) * 0.875 + lines * 1.35}rem`;
-}
-
-/** The note over a folded view: one line in the code's own type. */
-const foldNoteClassName = cn(facetCodeType, "px-4 pt-3.5 text-pretty");
-
-/**
- * A folded well's excerpt, set under the note line (see `FacetCappedCode`),
- * so it drops its own top padding to sit on the note's grid.
- */
-function FoldedView({
-  lineNumbers,
-  startLine,
-  children,
-}: {
-  lineNumbers: boolean;
-  startLine: number;
-  children: ReactNode;
-}) {
-  return (
-    <div className="[&_pre]:pt-0">
-      <Numbered enabled={lineNumbers} startLine={startLine}>
-        {children}
-      </Numbered>
-    </div>
-  );
-}
-
-const lineNumberClassName =
-  "[counter-reset:line_var(--line-start,0)] [&_.line]:[counter-increment:line] [&_.line]:before:me-[2ch] [&_.line]:before:inline-block [&_.line]:before:w-[3ch] [&_.line]:before:text-end [&_.line]:before:text-muted-foreground/60 [&_.line]:before:content-[counter(line)] in-data-wrapped:[&_.line]:before:hidden";
-
-function Numbered({
-  enabled,
-  startLine = 1,
-  children,
-}: {
-  enabled: boolean;
-  startLine?: number;
-  children: ReactNode;
-}) {
-  if (!enabled) return children;
-  return (
-    <div
-      className={lineNumberClassName}
-      style={{ "--line-start": startLine - 1 } as CSSProperties}
-    >
-      {children}
-    </div>
-  );
-}
-
-/**
- * A folded well's excerpt, where it starts, how many lines it runs, and
- * what it left out.
- */
-export type FacetFoldPreview = {
+export type FacetWellCode = {
   highlighted: ReactNode;
-  startLine: number;
-  lineCount: number;
-  note: ReactNode;
-  /**
-   * What the note line says when it is itself the disclosure (the excerpt
-   * fits, and only the left-out lines are hidden): what it left out and
-   * how many lines, read as "import … · show 10 lines".
-   */
-  disclosure?: FacetCappedDisclosure;
+  imports?: ReactNode;
+  body?: ReactNode;
+  excerpt?: ReactNode;
 };
 
+/**
+ * A labelled well of code with a Copy button. `code` is the source already
+ * tokenized on the server (`highlightFacetWell`); without it the source is
+ * set as plain text. Lines keep their indentation and scroll: a Wrap toggle
+ * beside Copy, shown only while a line runs past the well's edge, breaks
+ * the lines at the well's width with their continuations hanging under
+ * their indent. Copy is the one icon key at the lip's far end, the same on
+ * every well, Wrap immediately before it; `copyLabel` is its accessible
+ * name and says what it copies ("Copy components/ui/button.tsx"). A path
+ * too long for the lip breaks after a slash onto a second line rather than
+ * being cut, since a path cut to its first letters names no file.
+ *
+ * Every well folds by the one set of rules in `lib/facet-code-fold.ts`,
+ * worked out here from the source: a leading import block of 4 lines or
+ * more stands as one `import … · show N lines` row, and a well given a
+ * `fold` kind that runs past its height is cut there, drops the notes the
+ * file opens on (a band says which lines), and ends on a `show all N
+ * lines` row (see `FacetCappedCode`). Copy always copies the whole source.
+ */
 export function FacetCodePanel({
   label,
   icon,
   source,
-  highlighted,
+  code,
   copyLabel,
   copyTitle = "Copy code",
   fold,
-  preview,
-  lineNumbers = false,
   className,
 }: {
   label: ReactNode;
   /** Before the label; a file icon unless given. */
   icon?: ReactNode;
   source: string;
-  highlighted?: ReactNode;
+  code?: FacetWellCode;
   copyLabel: string;
   copyTitle?: string;
-  /** Caps the well at this kind's fold height, with a key to show all. */
+  /** Caps the well at this kind's fold height when it runs past it. */
   fold?: FacetFoldKind;
-  /**
-   * What a folded well shows until expanded: an excerpt, its first line's
-   * number in the file, and a note on what the fold left out above it.
-   */
-  preview?: FacetFoldPreview;
-  /** Numbers the lines in a gutter. */
-  lineNumbers?: boolean;
   className?: string;
 }) {
-  const sourceLines = source.trimEnd().split("\n");
-  const lineCount = sourceLines.length;
-  // What the fold shows before it is expanded: the note and the excerpt,
-  // or the file from its top.
-  const viewLines = preview
-    ? ["// note", ...sourceLines.slice(preview.startLine - 1)]
-    : sourceLines;
-  const foldWindow = fold
-    ? getFoldLines(fold, viewLines)
-    : { lines: 0, statement: false };
+  const parts = getFacetSourceParts(source);
+  let view = getFacetView(parts, fold !== undefined);
+  const folds = fold !== undefined && foldsAt(fold, view.lines.length);
+  // A well that shows whole keeps its notes.
+  if (!folds && view.skipsNotes) view = getFacetView(parts, false);
+  const foldWindow = folds ? getFoldWindow(fold, view.lines) : undefined;
+
+  const full = code?.highlighted ?? plainCode(parts.lines);
+  let body: ReactNode = full;
+  if (view.collapsed) {
+    body = code?.body ?? plainCode(parts.lines.slice(parts.bodyStart));
+  } else if (view.skipsNotes) {
+    body = code?.excerpt ?? plainCode(parts.lines.slice(parts.notes));
+  }
 
   return (
     <div className={cn(facetCodeWell.root, className)}>
@@ -253,59 +129,40 @@ export function FacetCodePanel({
         </span>
       </p>
       <FacetCodeEdges wrappable>
-        {fold ? (
-          <FacetCappedCode
-            lineCount={lineCount}
-            maxHeight={getFoldHeight(foldWindow)}
-            clipped={
-              (preview ? preview.lineCount + 1 : lineCount) > foldWindow.lines
-            }
-            note={
-              preview
-                ? {
-                    label: preview.note,
-                    disclosure: preview.disclosure,
-                    className: foldNoteClassName,
-                  }
-                : undefined
-            }
-            folded={
-              preview ? (
-                <FoldedView
-                  lineNumbers={lineNumbers}
-                  startLine={preview.startLine}
-                >
-                  {preview.highlighted}
-                </FoldedView>
-              ) : undefined
-            }
-          >
-            <Numbered enabled={lineNumbers}>
-              {highlighted ?? (
-                <pre className={facetCodeWell.body}>
-                  <code>{source}</code>
-                </pre>
-              )}
-            </Numbered>
-          </FacetCappedCode>
-        ) : highlighted ? (
-          <div
-            data-code-scroll=""
-            className="[scrollbar-width:thin] overflow-auto"
-          >
-            {highlighted}
-          </div>
-        ) : (
-          <pre
-            data-code-scroll=""
-            className={cn(
-              "[scrollbar-width:thin] overflow-auto",
-              facetCodeWell.body,
-            )}
-          >
-            <code>{source}</code>
-          </pre>
-        )}
+        <FacetCappedCode
+          full={full}
+          imports={
+            view.collapsed
+              ? {
+                  code:
+                    code?.imports ??
+                    plainCode(
+                      parts.lines.slice(
+                        parts.notes,
+                        parts.notes + parts.imports,
+                      ),
+                    ),
+                  lines: parts.imports,
+                }
+              : undefined
+          }
+          skipped={
+            view.skipsNotes
+              ? { lines: parts.notes, total: parts.lines.length }
+              : undefined
+          }
+          fold={
+            foldWindow
+              ? {
+                  heightRem: getFoldHeightRem(foldWindow),
+                  clipped: view.lines.length > foldWindow.lines,
+                  lineCount: parts.lines.length,
+                }
+              : undefined
+          }
+        >
+          {body}
+        </FacetCappedCode>
       </FacetCodeEdges>
       <CopyButton
         value={source}
@@ -315,6 +172,15 @@ export function FacetCodePanel({
         title={copyTitle}
       />
     </div>
+  );
+}
+
+/** Lines set as plain text, for a well given no tokenized code. */
+function plainCode(lines: readonly string[]) {
+  return (
+    <pre className={cn("w-max min-w-full", facetCodeWell.body)}>
+      <code>{lines.join("\n")}</code>
+    </pre>
   );
 }
 

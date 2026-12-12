@@ -1,9 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { LeadPair } from "@/components/facet-specimens/lead-pair";
-import { OpenSelect } from "@/components/facet-specimens/select";
+import { SelectScene } from "@/components/facet-specimens/select";
 import {
   Select,
   SelectContent,
@@ -36,42 +36,42 @@ function readout(rate: string) {
 
 function Scene() {
   const id = useId();
+  const [rate, setRate] = useState<string | null>("48");
 
   return (
-    // The live half is the field alone: the take's statistics are said
-    // once, over the reference's list, rather than twice across the pair.
-    <div className="flex w-full max-w-sm flex-col items-start gap-1.5 text-sm">
-      <span id={`${id}-label`} className="font-medium">
-        Sample rate
-      </span>
-      <Select items={rates} defaultValue="48">
-        <SelectTrigger className="w-52" aria-labelledby={`${id}-label`}>
-          <SelectValue />
-        </SelectTrigger>
-        {/* Below the trigger, so the label and the pressed trigger stay
-            in view while the list is open. The same groups as the frozen
-            list beside it, so the two differ only in being live. */}
-        <SelectContent alignItemWithTrigger={false}>
-          <SelectGroup>
-            <SelectLabel>Sample rate</SelectLabel>
-            {standardRates.map((entry) => (
-              <SelectItem key={entry.value} value={entry.value}>
-                {entry.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-          <SelectSeparator />
-          <SelectGroup>
-            <SelectLabel>High resolution</SelectLabel>
-            {highRates.map((entry) => (
-              <SelectItem key={entry.value} value={entry.value}>
-                {entry.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-    </div>
+    // The same scene as the frozen half, the readout sized at the chosen
+    // rate, and the list opening as Select does by default, over the
+    // trigger with the chosen row on the value.
+    <SelectScene
+      labelId={`${id}-label`}
+      readout={readout(rate ?? "48")}
+      trigger={
+        <Select items={rates} value={rate} onValueChange={setRate}>
+          <SelectTrigger className="w-52" aria-labelledby={`${id}-label`}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Sample rate</SelectLabel>
+              {standardRates.map((entry) => (
+                <SelectItem key={entry.value} value={entry.value}>
+                  {entry.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+            <SelectSeparator />
+            <SelectGroup>
+              <SelectLabel>High resolution</SelectLabel>
+              {highRates.map((entry) => (
+                <SelectItem key={entry.value} value={entry.value}>
+                  {entry.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      }
+    />
   );
 }
 
@@ -80,8 +80,7 @@ export default function Preview() {
     <LeadPair
       live={<Scene />}
       action="choose a sample rate"
-      open={<OpenSelect label="Sample rate" readout={readout("48")} />}
-      note="alignItemWithTrigger={false}"
+      open={<SelectScene readout={readout("48")} />}
     />
   );
 }

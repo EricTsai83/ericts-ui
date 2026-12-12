@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, TriangleAlert } from "lucide-react";
 
-import { highlightFacetCode } from "@/lib/facet-code";
+import { highlightFacetWell } from "@/lib/facet-code";
 import { facetDocs } from "@/lib/facet-docs";
 import { styleNavItems } from "@/lib/navigation";
 import {
@@ -112,47 +112,27 @@ export async function RegistryItemPage({
     style === "facet" && codeModel.cssVariables
       ? {
           ...codeModel.cssVariables,
-          highlighted: await highlightFacetCode(
+          facetCode: await highlightFacetWell(
             codeModel.cssVariables.source,
             "css",
           ),
         }
       : codeModel.cssVariables;
   // The manual install sets each source file in the same well, so a Facet
-  // page tokenizes the files for it too.
+  // page tokenizes the files for it too, in the parts the well folds by.
   const codeVariants =
     style === "facet"
       ? await Promise.all(
           codeModel.variants.map(async (variant) => ({
             ...variant,
             files: await Promise.all(
-              variant.files.map(async (file) => {
-                const lang = file.language === "css" ? "css" : "tsx";
-                const source = file.source.trimEnd();
-                // Folded, the well starts at the first import, so a file
-                // that opens on a long note shows its code rather than
-                // prose; the note is in the full file a click away, and a
-                // muted line over the excerpt says which lines it folds.
-                const lines = source.split("\n");
-                const start = lines.findIndex((line) => /^import\s/.test(line));
-
-                return {
-                  ...file,
-                  facetHighlighted: await highlightFacetCode(source, lang),
-                  facetPreview:
-                    start > 0
-                      ? {
-                          highlighted: await highlightFacetCode(
-                            lines.slice(start).join("\n"),
-                            lang,
-                          ),
-                          startLine: start + 1,
-                          lineCount: lines.length - start,
-                          note: `// lines 1–${start}: notes · copy takes all ${lines.length}`,
-                        }
-                      : undefined,
-                };
-              }),
+              variant.files.map(async (file) => ({
+                ...file,
+                facetCode: await highlightFacetWell(
+                  file.source,
+                  file.language === "css" ? "css" : "tsx",
+                ),
+              })),
             ),
           })),
         )

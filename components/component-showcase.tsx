@@ -33,12 +33,13 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   FacetCodePanel,
-  type FacetFoldPreview,
+  type FacetWellCode,
 } from "@/components/facet-code-panel";
 import { FacetCommandWell } from "@/components/facet-command-well";
+import { FacetDisclosure } from "@/components/facet-disclosure";
 import { FacetOverwriteNote } from "@/components/facet-overwrite-note";
+import { facetJumpTargetClassName } from "@/components/facet-page-links";
 import { FacetStepHeading } from "@/components/facet-step-heading";
-import { FacetSummary } from "@/components/facet-summary";
 import {
   PreviewViewportFrame,
   type PreviewDeviceId,
@@ -63,20 +64,17 @@ export type ComponentCodeFile = {
   language: ComponentCodeLanguage;
   source: string;
   highlighted?: ReactNode;
-  /** Tokenized for a Facet code well, on a Facet page. */
-  facetHighlighted?: ReactNode;
   /**
-   * A Facet well's folded view of the file: from its first import, past the
-   * notes that open it, tokenized the same way; `startLine` is that line's
-   * number in the file, and `note` says what the fold left out above it.
+   * Tokenized for a Facet code well, on a Facet page, with the parts the
+   * well folds by (`highlightFacetWell`).
    */
-  facetPreview?: FacetFoldPreview;
+  facetCode?: FacetWellCode;
 };
 
 /** A file the manual install has the reader create: where, and what to paste. */
 type ManualSourceFile = Pick<
   ComponentCodeFile,
-  "name" | "source" | "facetHighlighted" | "facetPreview"
+  "name" | "source" | "facetCode"
 >;
 
 export type ComponentCodeVariant = {
@@ -630,7 +628,7 @@ function CodeFileTabs({
     );
 
     return (
-      <div className="flex min-h-14 items-center justify-between gap-4 px-4">
+      <div className="flex min-h-11 items-center justify-between gap-4 px-4 sm:min-h-14">
         {/* View source sits on the file it opens, so it reads as that
             file's source rather than as the Usage code under the demo;
             Install is the raised key, the way from the demo to the
@@ -644,16 +642,18 @@ function CodeFileTabs({
               glyph={surfaces.fileGlyph}
               className={cn(surfaces.fileIcon, "shrink-0")}
             />
-            {/* The length stays at every width, 12px before View source,
-                so on a phone the key never reads as the file's label. A
-                phone sets it under the name, and a name as long as
-                dropdown-menu.tsx breaks at its hyphen rather than being cut
-                short; wider, the length follows the name on its line. */}
-            <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
-              <span className="font-medium text-foreground sm:truncate">
+            {/* The file's meta is one line at every width. Wider, the
+                length follows the name; a phone drops the length, so the
+                name, View source and Install share one 44px row and one
+                centre line, the name cut short with an ellipsis only where
+                it truly must be. */}
+            <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+              <span className="truncate font-medium text-foreground">
                 {resolvedFiles.map((file) => file.name).join(", ")}
               </span>
-              <span className="shrink-0 font-mono">{lineCount} lines</span>
+              <span className="shrink-0 font-mono max-sm:hidden">
+                {lineCount} lines
+              </span>
             </span>
           </p>
           <FacetButton
@@ -901,7 +901,7 @@ function InstallationPanel({
       className={cn(
         "flex min-w-0 flex-col gap-5",
         // A Facet page's jump links stick under the site header, 40px more.
-        style === "facet" ? "scroll-mt-26" : "scroll-mt-14",
+        style === "facet" ? facetJumpTargetClassName : "scroll-mt-14",
       )}
     >
       <div className="flex max-w-3xl flex-col gap-2">
@@ -945,7 +945,7 @@ function InstallationPanel({
         // the files by hand folds under it rather than sitting beside it as
         // an equal tab; the package-manager tabs in the well are then the
         // only tabs in the section.
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col">
           <RegistryInstallCommand
             name={name}
             installWith={installWith}
@@ -957,29 +957,23 @@ function InstallationPanel({
               replacesShadcnFile ? <FacetOverwriteNote /> : undefined
             }
           />
-          <details className="group min-w-0">
-            {/* The site's one disclosure: a borderless mono summary, as on
-                the Facet home page, on a 44px row so it is easy to hit.
-                Opened, the steps sit on the page with their crimson numerals
-                as the only marker: a frame around them nested a frame
-                around every code well. */}
-            <FacetSummary className="min-h-11">
-              Install by hand instead
-            </FacetSummary>
-            <div className="mt-2">
-              <ManualInstall
-                targetPath={targetPath}
-                dependencies={dependencies}
-                registryDependencies={registryDependencies}
-                hasCssOnlyVariant={hasCssOnlyVariant}
-                cssOnlyFiles={cssOnlyFiles}
-                primaryFiles={primaryFiles}
-                cssVariables={cssVariables}
-                showHeading={false}
-                facet
-              />
-            </div>
-          </details>
+          {/* Facet's one disclosure, 12px under the command it extends.
+              Opened, the steps sit on the page with their crimson numerals
+              as the only marker: a frame around them nested a frame around
+              every code well. */}
+          <FacetDisclosure label="install by hand instead">
+            <ManualInstall
+              targetPath={targetPath}
+              dependencies={dependencies}
+              registryDependencies={registryDependencies}
+              hasCssOnlyVariant={hasCssOnlyVariant}
+              cssOnlyFiles={cssOnlyFiles}
+              primaryFiles={primaryFiles}
+              cssVariables={cssVariables}
+              showHeading={false}
+              facet
+            />
+          </FacetDisclosure>
         </div>
       ) : (
         <Tabs defaultValue="command" className="min-w-0 gap-5">
@@ -1112,28 +1106,26 @@ function ManualInstall({
     usePackageManager(DEFAULT_PACKAGE_MANAGER);
 
   return (
-    <div className={cn("flex flex-col gap-6 text-sm", !facet && "max-w-3xl")}>
-      <div className="flex flex-col gap-2">
-        {showHeading ? (
-          <h3 className="text-base font-semibold">Manual installation</h3>
-        ) : null}
-        <p
-          className={cn(
-            facet
-              ? [facetType.body, "max-w-[68ch] text-muted-foreground"]
-              : "leading-6 text-foreground",
-          )}
-        >
-          Use this path when you want to review the source before adding it, or
-          when the registry command is not available in your environment.
-        </p>
-        {hasCssOnlyVariant ? (
+    <div className={cn("flex flex-col text-sm", !facet && "max-w-3xl gap-6")}>
+      {/* On Facet why to take this path and what it leaves out are one
+          lede, set over the steps by `ManualInstallSteps`. */}
+      {facet ? null : (
+        <div className="flex flex-col gap-2">
+          {showHeading ? (
+            <h3 className="text-base font-semibold">Manual installation</h3>
+          ) : null}
           <p className="leading-6 text-foreground">
-            For CSS-only, select the CSS only code variant above before copying
-            files.
+            Use this path when you want to review the source before adding it,
+            or when the registry command is not available in your environment.
           </p>
-        ) : null}
-      </div>
+          {hasCssOnlyVariant ? (
+            <p className="leading-6 text-foreground">
+              For CSS-only, select the CSS only code variant above before
+              copying files.
+            </p>
+          ) : null}
+        </div>
+      )}
       <FacetManualInstallContext value={facet}>
         <ManualInstallSteps
           targetPath={targetPath}
@@ -1249,16 +1241,17 @@ function ManualInstallSteps({
 
   return (
     <div className="flex flex-col">
-      {status ? (
+      {isFacet ? (
+        // One lede directly under the disclosure, 16px over the first
+        // step: when to take this path, then what it leaves out.
         <p
-          className={cn(
-            isFacet
-              ? [facetType.body, "text-muted-foreground"]
-              : "leading-6 text-foreground",
-          )}
+          className={cn(facetType.body, "mb-4 max-w-3xl text-muted-foreground")}
         >
-          {status}
+          For reviewing the source first, or where the registry command
+          can&apos;t run.{status ? ` ${status}` : null}
         </p>
+      ) : status ? (
+        <p className="leading-6 text-foreground">{status}</p>
       ) : null}
       <ol
         className={cn(
@@ -1526,9 +1519,7 @@ function SourceTargetList({
             <FacetCodePanel
               label={path}
               source={file.source.trimEnd()}
-              highlighted={file.facetHighlighted}
-              preview={file.facetPreview}
-              lineNumbers
+              code={file.facetCode}
               fold="source"
               copyLabel={`Copy ${path}`}
               copyTitle="Copy source"
@@ -1592,7 +1583,7 @@ function ManualInstallStep({
     // The home page's step head, numeral beside title, over the step's
     // note and code, which run the full width of the panel.
     return (
-      <li className="py-5">
+      <li className="py-5 first:pt-0">
         <FacetStepHeading number={number} title={title} />
         <div className={cn(facetType.body, "mt-1.5 text-muted-foreground")}>
           {description}
@@ -1741,7 +1732,7 @@ function ManualCssVariables({ snippet }: { snippet: ComponentCodeFile }) {
     <FacetCodePanel
       label={snippet.name}
       source={snippet.source}
-      highlighted={snippet.highlighted}
+      code={snippet.facetCode}
       fold="css"
       copyLabel={`Copy ${snippet.name}`}
       copyTitle="Copy CSS"

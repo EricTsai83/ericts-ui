@@ -1,8 +1,12 @@
 import { highlight } from "fumadocs-core/highlight";
 
+import { collapsesImports, getFacetSourceParts } from "@/lib/facet-code-fold";
 import { facetSyntaxTheme } from "@/lib/facet-code-theme";
 import { cn } from "@/lib/utils";
-import { facetCodeType } from "@/components/facet-code-panel";
+import {
+  facetCodeType,
+  type FacetWellCode,
+} from "@/components/facet-code-panel";
 
 /**
  * Source tokenized on the server for a Facet code well: set in the well's
@@ -24,4 +28,34 @@ export function highlightFacetCode(source: string, lang: "css" | "tsx") {
       ),
     },
   });
+}
+
+/**
+ * A source tokenized for `FacetCodePanel`: the whole file, and the parts the
+ * fold rules (`lib/facet-code-fold.ts`) may set apart, so every well folds
+ * the same way whichever page it sits on. Only the parts a file has are
+ * tokenized.
+ */
+export async function highlightFacetWell(
+  source: string,
+  lang: "css" | "tsx",
+): Promise<FacetWellCode> {
+  const parts = getFacetSourceParts(source);
+  const { lines, notes, imports, bodyStart } = parts;
+  const collapses = collapsesImports(parts);
+
+  const [highlighted, importsCode, body, excerpt] = await Promise.all([
+    highlightFacetCode(source, lang),
+    collapses
+      ? highlightFacetCode(lines.slice(notes, notes + imports).join("\n"), lang)
+      : undefined,
+    collapses
+      ? highlightFacetCode(lines.slice(bodyStart).join("\n"), lang)
+      : undefined,
+    notes > 0 && !collapses
+      ? highlightFacetCode(lines.slice(notes).join("\n"), lang)
+      : undefined,
+  ]);
+
+  return { highlighted, imports: importsCode, body, excerpt };
 }
