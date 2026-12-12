@@ -20,24 +20,32 @@ import { Toggle } from "@/registry/facet/ui/toggle";
  * the last characters as two signals for one fact. It still scrolls
  * sideways by drag, wheel or trackpad.
  * Wrapped, each line breaks at the well's width and its continuation hangs
- * two characters past the line's own indent, so a broken line never reads
- * as the next one. Only the view changes: Copy still copies the source.
+ * two characters past the line's own indent (the `--code-indent` each
+ * tokenized line carries), so a broken line never reads as the next one.
+ * Only the view changes: Copy still copies the source. `defaultWrapped`
+ * opens the well wrapped, its key shown on while a line breaks, so a
+ * folded excerpt holds whole lines; the key still unwraps it.
  * Place it directly in a `relative` well, after the well's header.
  */
 export function FacetCodeEdges({
   wrappable = false,
+  defaultWrapped = false,
   className,
   children,
 }: {
   /** Offer a Wrap toggle while a line runs past the well's edge. */
   wrappable?: boolean;
+  /** Open wrapped; only with `wrappable`. */
+  defaultWrapped?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
+  // Whether a line runs past the well's edge: one that scrolls, or, while
+  // wrapped, one that breaks.
   const [overflows, setOverflows] = useState(false);
-  const [wrapped, setWrapped] = useState(false);
+  const [wrapped, setWrapped] = useState(wrappable && defaultWrapped);
 
   useEffect(() => {
     const scroller =
@@ -55,7 +63,7 @@ export function FacetCodeEdges({
           ? current
           : { start, end },
       );
-      setOverflows(hidden > 1);
+      setOverflows(wrapped ? breaksLine(scroller) : hidden > 1);
     };
 
     update();
@@ -68,23 +76,16 @@ export function FacetCodeEdges({
       scroller.removeEventListener("scroll", update);
       observer.disconnect();
     };
-  }, []);
-
-  // Each line's own indent, in characters, for its continuation to hang from.
-  useEffect(() => {
-    if (!wrapped) return;
-    const lines = ref.current?.querySelectorAll<HTMLElement>(
-      "[data-code-scroll] .line",
-    );
-    lines?.forEach((line) => {
-      const indent = /^ */.exec(line.textContent ?? "")?.[0].length ?? 0;
-      line.style.setProperty("--code-indent", `${indent}ch`);
-    });
   }, [wrapped]);
+
+  // A well opened wrapped shows its key only while a line breaks; one the
+  // reader wrapped keeps it, to unwrap.
+  const showsToggle =
+    wrappable && (overflows || (wrapped && wrapped !== defaultWrapped));
 
   return (
     <>
-      {wrappable && (overflows || wrapped) ? (
+      {showsToggle ? (
         <Toggle
           size="sm"
           data-wrap-toggle=""
@@ -114,4 +115,24 @@ export function FacetCodeEdges({
       </div>
     </>
   );
+}
+
+/**
+ * Whether a wrapped scroller breaks any line: a block of code set on more
+ * rows than it has lines.
+ */
+function breaksLine(scroller: HTMLElement) {
+  return Array.from(scroller.querySelectorAll("pre")).some((pre) => {
+    const style = getComputedStyle(pre);
+    const row = Number.parseFloat(style.lineHeight);
+    if (!(row > 0)) return false;
+    const rows =
+      (pre.clientHeight -
+        Number.parseFloat(style.paddingTop) -
+        Number.parseFloat(style.paddingBottom)) /
+      row;
+    const lines = (pre.textContent ?? "").split("\n").length;
+
+    return rows > lines + 0.5;
+  });
 }

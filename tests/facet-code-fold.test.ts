@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  facetFoldLines,
+  facetFoldWrapped,
   foldsAt,
   getFacetSourceParts,
   getFacetView,
+  getFoldWindow,
 } from "@/lib/facet-code-fold";
 
 const notes = ["// A note on the file.", "// Another line.", ""];
@@ -79,5 +82,30 @@ describe("Facet code fold rules", () => {
     expect(foldsAt("usage", 36)).toBe(true);
     expect(foldsAt("source", 15)).toBe(false);
     expect(foldsAt("css", 16)).toBe(true);
+  });
+
+  it("opens only a source file's well wrapped, and folds it at its height in rows", () => {
+    expect(facetFoldWrapped).toEqual({
+      usage: false,
+      source: true,
+      css: false,
+    });
+
+    // A statement closing two lines short of the height: an unwrapped kind
+    // ends on the blank line after it, a wrapped one keeps its height.
+    const lines = [
+      ...Array.from({ length: 8 }, () => "  a,"),
+      "}",
+      "",
+      ...Array.from({ length: 10 }, () => "  b,"),
+    ];
+    expect(getFoldWindow("css", lines)).toEqual({
+      lines: 10,
+      statement: true,
+    });
+    expect(getFoldWindow("source", lines)).toEqual({
+      lines: facetFoldLines.source,
+      statement: false,
+    });
   });
 });

@@ -27,6 +27,19 @@ export const facetFoldLines = { usage: 28, source: 12, css: 12 } as const;
 
 export type FacetFoldKind = keyof typeof facetFoldLines;
 
+/**
+ * Which kinds of well open with Wrap on: a source file, whose cva class
+ * strings ran past the well's edge, so its folded excerpt holds whole
+ * lines. Its fold counts rows, not source lines, since a broken line
+ * takes several (see `getFoldWindow`). Usage and stylesheets open
+ * unwrapped.
+ */
+export const facetFoldWrapped = {
+  usage: false,
+  source: true,
+  css: false,
+} as const satisfies Record<FacetFoldKind, boolean>;
+
 /** The shortest import block a well collapses to its one-line row. */
 export const importCollapseMinLines = 4;
 
@@ -153,7 +166,9 @@ export function foldsAt(kind: FacetFoldKind, viewLines: number) {
  * it; nearest first, the longer window on a tie. Elsewhere it is the kind's
  * height. `statement` says the window ends on a statement, and so has no
  * bottom padding: the blank line is the foot, and no sliver of the next
- * statement shows.
+ * statement shows. A kind that opens wrapped (`facetFoldWrapped`) folds at
+ * its height in rows: where a statement closes depends on how its lines
+ * break at the well's width, so there is no source line to end on.
  */
 export function getFoldWindow(
   kind: FacetFoldKind,
@@ -162,6 +177,7 @@ export function getFoldWindow(
   const cap = facetFoldLines[kind];
   let best: number = cap;
   let statement = false;
+  if (facetFoldWrapped[kind]) return { lines: best, statement };
   let bestDistance = Number.POSITIVE_INFINITY;
 
   for (let lines = cap - foldSlack; lines <= cap + foldSlack; lines += 1) {

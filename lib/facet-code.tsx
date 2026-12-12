@@ -13,12 +13,30 @@ import {
  * type, with the well's top and bottom padding, and its lines bringing their
  * own side padding (Shiki's `.line`). Tokens take the theme's syntax palette
  * (`facetSyntaxTheme`), which names custom properties rather than colors,
- * so one tokenizing follows the mode the well sits in.
+ * so one tokenizing follows the mode the well sits in. Each line carries
+ * its own indent, in characters, as `--code-indent`, so a wrapped well
+ * (`FacetCodeEdges`) hangs a broken line's continuation from it from the
+ * first paint, whichever part of the file the well sets out.
  */
 export function highlightFacetCode(source: string, lang: "css" | "tsx") {
-  return highlight(source.trimEnd(), {
+  const code = source.trimEnd();
+  const indents = code
+    .split("\n")
+    .map((line) => /^ */.exec(line)?.[0].length ?? 0);
+
+  return highlight(code, {
     lang,
     theme: facetSyntaxTheme,
+    transformers: [
+      {
+        line(node, line) {
+          const indent = indents[line - 1] ?? 0;
+          if (indent > 0) {
+            node.properties.style = `--code-indent:${indent}ch`;
+          }
+        },
+      },
+    ],
     components: {
       pre: ({ className, ...props }) => (
         <pre
