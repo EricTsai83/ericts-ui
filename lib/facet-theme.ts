@@ -126,6 +126,12 @@ import {
  * and it keeps the white tints and the near shadow's black on its shaded
  * sides, which read on its pale face.
  *
+ * A keycap inside a tooltip lies on `--bevel-tooltip-kbd`, its label the
+ * tooltip's own ink. In light it is the page at 20% over the dark face. In
+ * dark the page at 10% left a pale cap on the pale face, so it is an opaque
+ * face 0.057 under the tooltip's 0.882, the face's near-neutral hue kept,
+ * and the ink label holds over 4.5:1 on it.
+ *
  * A dialog's scrim is `--bevel-scrim`, shared by the live overlay and the
  * frozen ones the docs draw. In light it is the ink's own cool hue at 15%:
  * a heavier or warmer wash turned the cream page to a mud-grey slab. In dark
@@ -254,6 +260,7 @@ const dark = {
   "bevel-tooltip-left": "oklch(1 0 0 / 0.12)",
   "bevel-tooltip-right": "oklch(0 0 0 / 0.42)",
   "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
+  "bevel-tooltip-kbd": "oklch(0.825 0.003 97)",
   "bevel-scrim": "oklch(0 0 0 / 0.6)",
   "bevel-destructive-highlight":
     "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) calc(l - 0.035) calc(c * 2) h)",
@@ -332,6 +339,8 @@ const light = {
   "bevel-tooltip-left": "oklch(0.36 0.012 268)",
   "bevel-tooltip-right": "oklch(0.225 0.012 268)",
   "bevel-tooltip-bottom": "oklch(0.225 0.012 268)",
+  "bevel-tooltip-kbd":
+    "color-mix(in oklab, var(--background) 20%, transparent)",
   "bevel-scrim": "oklch(0.2 0.012 268 / 0.15)",
   "bevel-destructive-highlight":
     "color-mix(in oklab, var(--destructive) 10%, transparent)",

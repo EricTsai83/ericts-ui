@@ -423,6 +423,39 @@ describe("Facet theme", () => {
     }
   });
 
+  it("sets a dark tooltip's keycap a step under its face, the ink label over 4.5:1", () => {
+    // The dark tooltip is the foreground mixed toward the page; a keycap in
+    // it lies on its own opaque face 0.05 to 0.06 darker, so it reads as a
+    // cap rather than a pale smudge on the pale tile, and keeps the
+    // tooltip's ink for its label.
+    const { dark, light } = facetTheme;
+    const mix =
+      /^color-mix\(in oklab, var\(--foreground\) ([\d.]+)%, var\(--background\)\)$/.exec(
+        dark["bevel-tooltip-face"],
+      );
+
+    expect(mix).not.toBeNull();
+
+    const share = Number(mix![1]) / 100;
+    const ink = toOklab(parseOklch(dark.foreground));
+    const page = toOklab(parseOklch(dark.background));
+    const face = ink.map(
+      (channel, index) => channel * share + page[index] * (1 - share),
+    ) as Oklab;
+    const cap = parseOklch(dark["bevel-tooltip-kbd"]);
+    const step = face[0] - cap[0];
+
+    expect(step).toBeGreaterThanOrEqual(0.05);
+    expect(step).toBeLessThanOrEqual(0.06);
+    expect(
+      ratio(luminance(dark.background), luminanceOf(linearRgb(cap))),
+    ).toBeGreaterThanOrEqual(4.5);
+    // Light keeps the page's wash over its dark tooltip face.
+    expect(light["bevel-tooltip-kbd"]).toBe(
+      "color-mix(in oklab, var(--background) 20%, transparent)",
+    );
+  });
+
   it("gives every raised and sunk overlay the same shadow layers", () => {
     // A press lays `bevel-pressed` over `bevel`, and a tile can change
     // between raised, panel and sunk; box-shadow only interpolates between
