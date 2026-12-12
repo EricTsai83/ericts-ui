@@ -1,5 +1,6 @@
 import {
   Children,
+  Fragment,
   isValidElement,
   type CSSProperties,
   type ReactNode,
@@ -293,7 +294,7 @@ export function AnnotatedRows({
     <div
       inert
       aria-hidden="true"
-      className="grid grid-cols-[auto_auto] items-center p-1"
+      className="grid max-w-full grid-cols-[auto_minmax(0,max-content)] items-center p-1"
     >
       <div
         className={cn(
@@ -314,17 +315,25 @@ export function AnnotatedRows({
       {rows.map((row, index) => (
         <div
           key={row.label}
-          className="flex items-center gap-2 ps-2"
+          className="flex min-w-0 items-center gap-2 ps-2 max-sm:gap-1.5 max-sm:ps-1.5"
           style={{ gridColumn: 2, gridRow: index + 1 }}
         >
           {/* Half the caption's ink, its own neutral rather than the
               border's, so the leader reads over the stage's grid. */}
           <span
             aria-hidden="true"
-            className="h-px w-6 bg-muted-foreground/50"
+            className="h-px w-6 shrink-0 bg-muted-foreground/50 max-sm:w-3"
           />
-          <span className="font-mono text-[0.8125rem] tracking-[0.01em] whitespace-nowrap text-muted-foreground lowercase">
-            {row.label}
+          {/* Where the plate is too narrow for a label, it breaks after a
+              `·`, never inside a term, its two lines on a 14px leading so
+              they stay inside their 28px row. */}
+          <span className="min-w-0 font-mono text-[0.8125rem]/[0.875rem] tracking-[0.01em] text-muted-foreground lowercase">
+            {row.label.split(" · ").map((term, termIndex) => (
+              <Fragment key={term}>
+                {termIndex > 0 ? "\u00a0· " : null}
+                <span className="whitespace-nowrap">{term}</span>
+              </Fragment>
+            ))}
           </span>
         </div>
       ))}
