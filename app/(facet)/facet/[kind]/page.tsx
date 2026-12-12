@@ -20,7 +20,7 @@ import { OpenDialog } from "@/components/facet-specimens/dialog";
 import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
 import { ShortcutSheet } from "@/components/facet-specimens/kbd";
 import { OpenPopover } from "@/components/facet-specimens/popover";
-import { OpenSelect } from "@/components/facet-specimens/select";
+import { OpenBitDepthSelect } from "@/components/facet-specimens/select";
 import { OpenToasts } from "@/components/facet-specimens/sonner";
 import {
   OpenTooltip,
@@ -59,7 +59,7 @@ const openSpecimens: Partial<Record<string, ComponentType>> = {
   "facet-dialog": FilledOpenDialog,
   "facet-dropdown-menu": OpenDropdownMenu,
   "facet-popover": OpenPopover,
-  "facet-select": OpenSelect,
+  "facet-select": OpenBitDepthSelect,
   "facet-sonner": OpenToasts,
   "facet-tooltip": OpenTooltip,
 };

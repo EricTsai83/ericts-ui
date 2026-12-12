@@ -73,7 +73,7 @@ function RateSelect({
 }
 
 /** A trigger frozen open: it stays pressed back, like a pressed Button. */
-function OpenTrigger() {
+function OpenTrigger({ children = "48\u00a0kHz" }: { children?: ReactNode }) {
   return (
     <div
       data-slot="select-trigger"
@@ -82,7 +82,7 @@ function OpenTrigger() {
       className={cn(trigger, "w-44")}
     >
       <span data-slot="select-value" className="flex flex-1 text-left">
-        48&nbsp;kHz
+        {children}
       </span>
       <ChevronDownIcon
         aria-hidden="true"
@@ -170,6 +170,30 @@ function RateList({
       <div className={group}>
         <div className={label}>High resolution</div>
         <Item>96&nbsp;kHz</Item>
+      </div>
+    </List>
+  );
+}
+
+/**
+ * The index's list: bit depth rather than the sample rate the Select page
+ * and the home hero show, so the index cell is a scene of its own. The same
+ * two groups over a groove, the chosen depth under the pointer.
+ */
+function BitDepthList({ className }: { className?: string }) {
+  return (
+    <List className={cn("w-44", className)}>
+      <div className={group}>
+        <div className={label}>Integer</div>
+        <Item>16-bit</Item>
+        <Item selected highlighted>
+          24-bit
+        </Item>
+      </div>
+      <div className={separator} />
+      <div className={group}>
+        <div className={label}>Floating point</div>
+        <Item>32-bit float</Item>
       </div>
     </List>
   );
@@ -294,6 +318,19 @@ export function OpenSelect({
         ) : null}
       </div>
       {select}
+    </div>
+  );
+}
+
+/**
+ * A bit-depth Select frozen open, for the index cell: frozen the same way as
+ * `OpenSelect`, over a scene of its own.
+ */
+export function OpenBitDepthSelect() {
+  return (
+    <div className="flex w-44 flex-col items-center gap-1">
+      <OpenTrigger>24-bit</OpenTrigger>
+      <BitDepthList className="w-[calc(11rem*var(--bevel-press-scale,1))]" />
     </div>
   );
 }
