@@ -319,12 +319,15 @@ export default async function FacetPage() {
           title="One action, one ring"
           description="Crimson marks the action and the chosen tab; a square ring marks focus. Every text pairing, tints included, is tested for contrast."
         >
+          {/* The same 80px tiles on a phone and 96px from sm as Raised or
+              sunk's beside it, so the two rows read as one scale; the ring
+              keeps its 2px offset and the latched glyph its 20px. */}
           <div className="flex items-end gap-6">
             <MaterialSpecimen label="action">
-              <div className="bevel relative size-20 bg-primary [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px]" />
+              <div className="bevel relative size-20 bg-primary [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="focus">
-              <div className="bevel relative size-20 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel:10px]" />
+              <div className="bevel relative size-20 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="latched">
               <Toggle
@@ -332,7 +335,7 @@ export default async function FacetPage() {
                 size="lg"
                 defaultPressed
                 aria-label="Loop"
-                className="size-20"
+                className="size-20 sm:size-24"
               >
                 <Repeat className="size-5" aria-hidden="true" />
               </Toggle>
