@@ -76,6 +76,17 @@ adding an item. The rules that a validator cannot check:
 
 If a tradeoff is required, choose correctness and robustness over short-term convenience.
 
+## Design Review
+
+When a UI change is judged by AI design reviewers, use two independent judges
+per round, and count the round as passing only when both score 9.5 or higher:
+
+- Claude: `claude-opus-5-5`, effort `high`.
+- GPT (Codex): `gpt-6.1-sol`, reasoning effort `high`.
+
+Name these models explicitly rather than relying on a provider default. If one
+is unavailable, say so; do not switch to another model unless asked.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
