@@ -20,7 +20,9 @@ export default function Preview() {
   const milliseconds = Math.round((60000 / tempo) * (4 / Number(grid)));
 
   return (
-    <div className="grid w-full max-w-xs gap-1.5 text-sm">
+    // A row of the same transport panel the Toggle demo stands on, so the
+    // two cells of the row read as two fragments of one surface.
+    <div className="bevel-panel relative grid w-full max-w-xs gap-1.5 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
       <div className="flex items-baseline justify-between gap-4">
         <span id={`${id}-label`} className="font-medium">
           Snap to grid

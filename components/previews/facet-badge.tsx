@@ -10,9 +10,12 @@ const takes = [
 
 export default function Preview() {
   return (
-    // Three columns sized to their content, so each badge sits just past
-    // its take's length rather than across an empty row from it.
-    <ul className="grid grid-cols-[auto_auto_auto] items-center gap-x-5 gap-y-3 text-sm">
+    // The take list on a card as wide as the Alert beside it, with the
+    // Alert's padding, so the row reads as two specimens of one surface.
+    // The length and badge are sized to their content at the card's end, so
+    // each badge sits just past its take's length rather than across an
+    // empty row from it.
+    <ul className="bevel-panel relative grid w-full max-w-md grid-cols-[1fr_auto_auto] items-center gap-x-5 gap-y-3 bg-card px-3.5 py-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
       {takes.map((take) => (
         <li
           key={take.name}

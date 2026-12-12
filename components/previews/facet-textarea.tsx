@@ -11,7 +11,9 @@ export default function Preview() {
   const [note, setNote] = useState("Bring the vocal up in the second chorus.");
 
   return (
-    <div className="grid w-full max-w-sm gap-1.5 text-sm">
+    // A note on the mixer panel the Switch channel strip is cut from, on the
+    // same card, so the row reads as two fragments of one surface.
+    <div className="bevel-panel relative grid w-full max-w-sm gap-1.5 bg-card p-4 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
       <label htmlFor={`${id}-note`} className="font-medium">
         Note for the mix
       </label>
