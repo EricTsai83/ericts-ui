@@ -123,6 +123,39 @@ const cellPreviewClassName = "flex h-32 items-center justify-center sm:h-44";
 const specimenCaptionClassName =
   "font-mono text-xs tracking-[0.02em] text-muted-foreground lowercase";
 
+/** The four facet widths, from `--bevel-xs` to `--bevel-lg`, and the parts
+ * each is cut for; `size` is the Button size that wears it. */
+const facetSizes = [
+  {
+    size: "xs",
+    name: "xs",
+    facet: "2px",
+    tile: "24px",
+    parts: "badges, checkboxes",
+  },
+  {
+    size: "sm",
+    name: "sm",
+    facet: "3px",
+    tile: "28px",
+    parts: "fields, panels, menus",
+  },
+  {
+    size: "default",
+    name: "md",
+    facet: "4px",
+    tile: "32px",
+    parts: "buttons, dialogs",
+  },
+  {
+    size: "lg",
+    name: "lg",
+    facet: "5px",
+    tile: "36px",
+    parts: "large buttons",
+  },
+] as const;
+
 export default async function FacetPage() {
   // Tokenized once on the server, for the install section's code wells.
   const [themeCssCode, fontLoadingExcerptCode, fontLoadingSourceCode] =
@@ -190,40 +223,39 @@ export default async function FacetPage() {
         </div>
       </header>
 
-      {/* What a team weighs before adopting the style, as a band under both
-          columns rather than a footnote to one of them. Four columns, so its
-          middle rule lands on the two-column grid's under it; each figure is
-          set large with its unit muted, as a spec sheet reads. */}
-      <dl className="grid grid-cols-2 border-b md:grid-cols-4">
-        {(
-          [
-            [String(components.length), "", "components"],
-            ["0", "", "import changes"],
-            ["2", " modes", "light + dark"],
-            ["7", ":1", "body text contrast"],
-          ] as const
-        ).map(([figure, unit, label], index) => (
-          <div
-            key={label}
+      {/* The four facet widths as the keys that wear them, a band under
+          both columns. Four columns, so its middle rule lands on the
+          two-column grid's under it. Each key is a real secondary Button at
+          that size, so it presses as one does; the keys share a floor, so
+          their captions start on one line. */}
+      <ul
+        aria-label="Facet sizes"
+        className="grid grid-cols-2 border-b md:grid-cols-4"
+      >
+        {facetSizes.map(({ size, name, facet, tile, parts }, index) => (
+          <li
+            key={name}
             className={cn(
-              "flex flex-col-reverse justify-end gap-1 px-4 py-4 sm:gap-1.5 sm:px-8 sm:py-6 lg:px-12",
+              "flex flex-col gap-3 px-4 py-4 sm:gap-4 sm:px-8 sm:py-6 lg:px-12",
               index % 2 === 0 && "border-e",
               index < 2 && "max-md:border-b",
               index === 1 && "md:border-e",
             )}
           >
-            <dt className={specimenCaptionClassName}>{label}</dt>
-            <dd className="font-mono text-2xl tracking-tight tabular-nums sm:text-4xl">
-              {figure}
-              {unit ? (
-                <span className="text-base text-muted-foreground sm:text-lg">
-                  {unit}
-                </span>
-              ) : null}
-            </dd>
-          </div>
+            <div className="flex h-9 items-end" aria-hidden="true">
+              <span className={buttonVariants({ variant: "secondary", size })}>
+                {name}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <p className="font-mono text-sm tabular-nums">{facet} facets</p>
+              <p className={cn(specimenCaptionClassName, "text-pretty")}>
+                {tile} · {parts}
+              </p>
+            </div>
+          </li>
         ))}
-      </dl>
+      </ul>
 
       <CellGrid className="border-b" listClassName="md:grid-cols-2">
         <MaterialCell
