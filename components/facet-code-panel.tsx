@@ -67,9 +67,13 @@ export const facetFoldLines = { usage: 28, source: 12, css: 12 } as const;
 
 export type FacetFoldKind = keyof typeof facetFoldLines;
 
-/** A fold's height: the 14px top padding and its lines of 21.6px. */
+/**
+ * A fold's height: its lines of 21.6px between the 14px top and bottom
+ * padding, so an excerpt of exactly that many lines fits whole, padding
+ * and all, and draws no fade.
+ */
 function getFoldHeight(kind: FacetFoldKind) {
-  return `${0.875 + facetFoldLines[kind] * 1.35}rem`;
+  return `${2 * 0.875 + facetFoldLines[kind] * 1.35}rem`;
 }
 
 /**
