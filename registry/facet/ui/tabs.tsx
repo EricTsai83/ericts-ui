@@ -64,8 +64,10 @@ const tabsListVariants = cva(
 
 // The raised tile takes the card face; in the dark a card sits too close to
 // the sunk track's floor, so it takes the lighter secondary face to read as
-// lifted at a glance. It carries a short crimson lamp, under the label
-// (beside it, vertical), so the choice reads as latched, apart from hover's
+// lifted at a glance. It carries a short crimson lamp sized to the label,
+// 24px wide under it, or vertical 12px tall (the label's caps) and 6px before
+// it, the vertical label set in to 16px to make room on the face rather
+// than on the tile's edge, so the choice reads as latched, apart from hover's
 // brighter label on an accent tint (a tab's label is flat, so it may
 // light) and focus's ring. Hover is carried mainly by ink, a muted label
 // rising to full foreground; the tint is 40% of the accent in light and 45%
@@ -77,7 +79,7 @@ const tabsIndicatorVariants = cva(
     variants: {
       variant: {
         default:
-          "bevel h-(--active-tab-height) w-(--active-tab-width) bg-card [--bevel:var(--bevel-sm)] not-dark:[--bevel-face:var(--card)] after:absolute after:bottom-[3px] after:left-1/2 after:h-0.5 after:w-6 after:-translate-x-1/2 after:bg-primary after:content-[''] group-data-vertical/tabs:after:top-1/2 group-data-vertical/tabs:after:bottom-auto group-data-vertical/tabs:after:left-[3px] group-data-vertical/tabs:after:h-4 group-data-vertical/tabs:after:w-0.5 group-data-vertical/tabs:after:translate-x-0 group-data-vertical/tabs:after:-translate-y-1/2 dark:bg-secondary",
+          "bevel h-(--active-tab-height) w-(--active-tab-width) bg-card [--bevel:var(--bevel-sm)] not-dark:[--bevel-face:var(--card)] after:absolute after:bottom-[3px] after:left-1/2 after:h-0.5 after:w-6 after:-translate-x-1/2 after:bg-primary after:content-[''] group-data-vertical/tabs:after:top-1/2 group-data-vertical/tabs:after:bottom-auto group-data-vertical/tabs:after:left-2 group-data-vertical/tabs:after:h-3 group-data-vertical/tabs:after:w-0.5 group-data-vertical/tabs:after:translate-x-0 group-data-vertical/tabs:after:-translate-y-1/2 dark:bg-secondary",
         line: "bg-primary group-data-horizontal/tabs:top-auto group-data-horizontal/tabs:-bottom-px group-data-horizontal/tabs:h-0.5 group-data-horizontal/tabs:w-(--active-tab-width) group-data-horizontal/tabs:translate-y-0 group-data-vertical/tabs:-left-px group-data-vertical/tabs:h-(--active-tab-height) group-data-vertical/tabs:w-0.5 group-data-vertical/tabs:translate-x-0",
       },
     },
@@ -136,7 +138,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase transition-colors duration-200 ease-out outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground motion-reduce:transition-none dark:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase transition-colors duration-200 ease-out outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-vertical/tabs:group-data-[variant=default]/tabs-list:pl-4 hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground motion-reduce:transition-none dark:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
