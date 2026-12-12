@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 
 import { LeadPair } from "@/components/facet-specimens/lead-pair";
 import { OpenSelect } from "@/components/facet-specimens/select";
@@ -36,32 +36,16 @@ function readout(rate: string) {
 
 function Scene() {
   const id = useId();
-  const [rate, setRate] = useState("48");
 
   return (
+    // The live half is the field alone: the take's statistics are said
+    // once, over the reference's list, rather than twice across the pair.
     <div className="flex w-full max-w-sm flex-col items-start gap-1.5 text-sm">
-      {/* The readout follows the label, on its line, so it reads as the
-          field's result and the list opening below the trigger never
-          covers it, at any width. */}
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-        <span id={`${id}-label`} className="font-medium">
-          Sample rate
-        </span>
-        <p
-          aria-live="polite"
-          className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums"
-        >
-          {readout(rate)}
-        </p>
-      </div>
-      <Select
-        items={rates}
-        value={rate}
-        onValueChange={(value) => {
-          if (value) setRate(value);
-        }}
-      >
-        <SelectTrigger className="w-44" aria-labelledby={`${id}-label`}>
+      <span id={`${id}-label`} className="font-medium">
+        Sample rate
+      </span>
+      <Select items={rates} defaultValue="48">
+        <SelectTrigger className="w-52" aria-labelledby={`${id}-label`}>
           <SelectValue />
         </SelectTrigger>
         {/* Below the trigger, so the label and the pressed trigger stay

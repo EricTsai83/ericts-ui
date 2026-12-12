@@ -73,13 +73,19 @@ function RateSelect({
 }
 
 /** A trigger frozen open: it stays pressed back, like a pressed Button. */
-function OpenTrigger({ children = "48\u00a0kHz" }: { children?: ReactNode }) {
+function OpenTrigger({
+  children = "48\u00a0kHz",
+  className,
+}: {
+  children?: ReactNode;
+  className?: string;
+}) {
   return (
     <div
       data-slot="select-trigger"
       data-size="default"
       data-popup-open=""
-      className={cn(trigger, "w-44")}
+      className={cn(trigger, "w-44", className)}
     >
       <span data-slot="select-value" className="flex flex-1 text-left">
         {children}
@@ -307,10 +313,11 @@ export default function SelectSpecimens() {
 /**
  * The rate select, frozen open with its list dropped below the trigger,
  * as wide as the pressed trigger and centered under it, as the live list
- * is. `label` sets the field label over it, as the live select beside it on the
- * page has, so the two triggers and lists start on one line; `readout` sets
- * the live demo's readout after the label, in the slot it has there, where
- * the list never covers it.
+ * is: both 208px, the lead pair's width, so the value and the list have
+ * room. `label` sets the field label over it, as the live select beside it
+ * on the page has, so the two triggers and lists start on one line;
+ * `readout` sets the take's statistics after the label, where the list
+ * never covers it.
  */
 export function OpenSelect({
   label,
@@ -320,9 +327,9 @@ export function OpenSelect({
   readout?: string;
 }) {
   const select = (
-    <div className="flex w-44 flex-col items-center gap-1">
-      <OpenTrigger />
-      <RateList className="w-[calc(11rem*var(--bevel-press-scale,1))]" />
+    <div className="flex w-52 flex-col items-center gap-1">
+      <OpenTrigger className="w-52" />
+      <RateList className="w-[calc(13rem*var(--bevel-press-scale,1))]" />
     </div>
   );
   if (!label) return select;
