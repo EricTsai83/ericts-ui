@@ -92,6 +92,7 @@ export default function DialogSpecimens() {
       <SpecimenRow
         title="States"
         description="A raised tile over a scrim; the footer is a tray below a groove."
+        className="[&>figure:last-child]:max-w-none [&>figure:last-child]:flex-[1_1_auto]"
       >
         <Specimen captionTop label="closed">
           <Dialog>
@@ -115,10 +116,31 @@ export default function DialogSpecimens() {
             </DialogContent>
           </Dialog>
         </Specimen>
-        {/* The open dialog lays its own scrim, 24px proud of the tile on
-            every side, with the caption over it. */}
-        <Specimen captionTop label="open" forced>
-          <OpenDialog />
+        {/* The open specimen takes the rest of the plate, and its scrim runs
+            out through the plate's padding to 16px short of its top, end and
+            bottom edges, and half the gap back toward the closed one: the
+            dimmed part of the plate is the viewport the dialog opened over,
+            with the plate's grid showing round it. The tile is centred on
+            the scrim both ways: the space under it matches the caption's
+            20px line and 12px gap over it, and it is nudged by half the
+            difference between the scrim's start and end overhangs. On a
+            phone it narrows to the plate rather than run off it. */}
+        <Specimen
+          captionTop
+          label="open"
+          forced
+          className="relative isolate pb-8 [&>figcaption]:leading-5"
+        >
+          <div
+            aria-hidden="true"
+            className={cn(
+              scrimClassName,
+              "absolute -inset-y-2 -start-3 -end-2 -z-10 sm:-inset-y-4 sm:-end-4",
+            )}
+          />
+          <div className="w-full max-w-80 self-center *:data-[slot=dialog-content]:w-full max-sm:me-1 sm:ms-1">
+            <OpenDialog />
+          </div>
         </Specimen>
       </SpecimenRow>
       <SpecimenRow
@@ -173,40 +195,35 @@ const scrimClassName = "bg-foreground/11 dark:bg-black/60";
 const stageScrimClassName = "bg-foreground/11 dark:bg-black/50";
 
 /**
- * The demo's dialog, frozen open over its scrim. The scrim is a box 24px
- * proud of the tile on every side, so the tile sits square in the middle of
- * it whatever the plate or stage around it measures, and the grid shows
- * round it. With `fill` the box is centred in the nearest positioned box
- * (an index cell's stage) and takes that stage's lighter scrim.
+ * The demo's dialog, frozen open. With `fill` a lighter scrim covers the
+ * nearest positioned box (an index cell's stage) to 16px short of its edges,
+ * as the real one covers the viewport, and the tile sits centred on it both
+ * ways; otherwise it is the tile alone, for a specimen that lays its own
+ * scrim over its plate cell (see `DialogSpecimens`).
  * A hard-edged dim, never a feathered one: a soft shape was the one
  * out-of-focus thing in a system of hard edges and read as a smudge.
  */
 export function OpenDialog({ fill = false }: { fill?: boolean }) {
-  const scrimmed = (
-    <div className="relative isolate p-6">
-      <div
-        aria-hidden="true"
-        className={cn(
-          "absolute inset-0 -z-10",
-          fill ? stageScrimClassName : scrimClassName,
-        )}
-      />
-      <Surface>
-        <Header />
-        <NameField />
-        <DialogFooter>
-          <Button variant="ghost">Cancel</Button>
-          <Button>Save</Button>
-        </DialogFooter>
-      </Surface>
-    </div>
+  const tile = (
+    <Surface>
+      <Header />
+      <NameField />
+      <DialogFooter>
+        <Button variant="ghost">Cancel</Button>
+        <Button>Save</Button>
+      </DialogFooter>
+    </Surface>
   );
 
   return fill ? (
-    <div className="absolute inset-0 flex items-center justify-center">
-      {scrimmed}
+    <div className="absolute inset-0 isolate flex items-center justify-center p-10">
+      <div
+        aria-hidden="true"
+        className={cn(stageScrimClassName, "absolute inset-4 -z-10")}
+      />
+      {tile}
     </div>
   ) : (
-    scrimmed
+    tile
   );
 }
