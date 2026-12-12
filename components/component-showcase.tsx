@@ -1143,8 +1143,9 @@ function ManualInstallSteps({
 }) {
   const isFacet = use(FacetManualInstallContext);
   // On Facet the linked items an item builds on come in by hand like the
-  // item itself, their files in step 03 and the theme's CSS in step 04, so
-  // step 01 adds only shadcn/ui primitives, as its title says.
+  // item itself, their files in the copy step and the theme's CSS in the
+  // CSS step, so the shadcn step adds only shadcn/ui primitives, as its
+  // title says.
   const shadcnDependencies = isFacet
     ? registryDependencies.filter(
         (dependency) => !isRegistryItemUrl(dependency),
@@ -1171,7 +1172,7 @@ function ManualInstallSteps({
       : undefined;
   // Registry URLs point at linked registry items. Their Motion files come in
   // through this command, but the CSS-only path recreates them by hand in
-  // step 3 — so the CSS-only command must not install them.
+  // the copy step — so the CSS-only command must not install them.
   const linkedRegistryDependencies = registryDependencies.filter((dependency) =>
     isRegistryItemUrl(dependency),
   );
@@ -1189,104 +1190,143 @@ function ManualInstallSteps({
   const showCssOnlyRegistryDependencyNote =
     hasCssOnlyVariant && linkedRegistryDependencies.length > 0;
 
+  // Only the steps the reader performs are numbered. A dependency step with
+  // nothing to run is said once, as a status line over the list, so the
+  // first numbered step is always one with an action.
+  const hasRegistryStep = Boolean(
+    registryDependencyCommand || showCssOnlyRegistryDependencyNote,
+  );
+  const hasPackageStep = Boolean(packageDependencyCommand || hasCssOnlyVariant);
+  const registryStep = 1;
+  const packageStep = registryStep + Number(hasRegistryStep);
+  const copyStep = packageStep + Number(hasPackageStep);
+  const cssStep = copyStep + 1;
+  const stepLabel = (step: number) =>
+    isFacet ? String(step).padStart(2, "0") : String(step);
+  const facetByHandNote = `The Facet theme and items it builds on come in by hand: their files in step ${stepLabel(copyStep)}${cssVariables ? `, the theme's CSS in step ${stepLabel(cssStep)}` : ""}.`;
+  const nothingToAdd = [
+    hasRegistryStep ? null : "shadcn/ui primitives",
+    hasPackageStep ? null : "runtime packages",
+  ].filter((part): part is string => part !== null);
+  const status =
+    nothingToAdd.length > 0
+      ? `No ${nothingToAdd.join(" or ")} to add${facetLinksByHand && !hasRegistryStep ? "; the Facet theme and the items it builds on come in by hand below" : ""}.`
+      : null;
+
   return (
-    <ol
-      className={cn(
-        "relative flex flex-col gap-0",
-        // Facet numbers its steps the way its home page does, crimson mono
-        // numerals, so the rail that joins round marks is left out.
-        !isFacet &&
-          "before:absolute before:top-8 before:bottom-8 before:left-3.5 before:w-px before:bg-border",
-      )}
-    >
-      <ManualInstallStep
-        number={1}
-        title="Install shadcn/ui dependencies"
-        description={
-          registryDependencyCommand && showCssOnlyRegistryDependencyNote
-            ? "The command below installs the Motion version of the linked registry items. For CSS-only, their files are created by hand in step 3 instead."
-            : facetLinksByHand
-              ? registryDependencyCommand
-                ? "Add the shadcn/ui primitives this item imports. The Facet theme and items it builds on come in by hand: their files in step 03, the theme's CSS in step 04."
-                : "No shadcn/ui primitives to add. The Facet theme and items it builds on come in by hand: their files in step 03, the theme's CSS in step 04."
-              : registryDependencyCommand
-                ? "Add the shadcn/ui primitives this item imports."
-                : "This item does not require any shadcn/ui primitives."
-        }
-        command={registryDependencyCommand}
-        packageManager={packageManager}
-        onPackageManagerChange={onPackageManagerChange}
-        isPackageManagerReady={isPackageManagerReady}
+    <div className="flex flex-col">
+      {status ? (
+        <p
+          className={cn(
+            isFacet
+              ? [facetType.body, "text-muted-foreground"]
+              : "leading-6 text-foreground",
+          )}
+        >
+          {status}
+        </p>
+      ) : null}
+      <ol
+        className={cn(
+          "relative flex flex-col gap-0",
+          // Facet numbers its steps the way its home page does, crimson mono
+          // numerals, so the rail that joins round marks is left out.
+          !isFacet &&
+            "before:absolute before:top-8 before:bottom-8 before:left-3.5 before:w-px before:bg-border",
+        )}
       >
-        {showCssOnlyRegistryDependencyNote ? (
-          <CssOnlyRegistryDependencyNote
-            command={cssOnlyRegistryDependencyCommand}
+        {hasRegistryStep ? (
+          <ManualInstallStep
+            number={registryStep}
+            title="Install shadcn/ui dependencies"
+            description={
+              registryDependencyCommand && showCssOnlyRegistryDependencyNote
+                ? `The command below installs the Motion version of the linked registry items. For CSS-only, their files are created by hand in step ${stepLabel(copyStep)} instead.`
+                : facetLinksByHand && registryDependencyCommand
+                  ? `Add the shadcn/ui primitives this item imports. ${facetByHandNote}`
+                  : registryDependencyCommand
+                    ? "Add the shadcn/ui primitives this item imports."
+                    : "This item does not require any shadcn/ui primitives."
+            }
+            command={registryDependencyCommand}
             packageManager={packageManager}
             onPackageManagerChange={onPackageManagerChange}
             isPackageManagerReady={isPackageManagerReady}
-          />
+          >
+            {showCssOnlyRegistryDependencyNote ? (
+              <CssOnlyRegistryDependencyNote
+                command={cssOnlyRegistryDependencyCommand}
+                copyStep={stepLabel(copyStep)}
+                packageManager={packageManager}
+                onPackageManagerChange={onPackageManagerChange}
+                isPackageManagerReady={isPackageManagerReady}
+              />
+            ) : null}
+          </ManualInstallStep>
         ) : null}
-      </ManualInstallStep>
-      <ManualInstallStep
-        number={2}
-        title="Install package dependencies"
-        description={
-          packageDependencyCommand && hasCssOnlyVariant
-            ? "The command below matches the Motion source. For CSS-only, skip motion and install only the remaining package imports."
-            : packageDependencyCommand
-              ? "Add the runtime packages imported by the source."
-              : "This item does not require extra runtime packages."
-        }
-        command={packageDependencyCommand}
-        packageManager={packageManager}
-        onPackageManagerChange={onPackageManagerChange}
-        isPackageManagerReady={isPackageManagerReady}
-      >
-        {hasCssOnlyVariant ? (
-          <CssOnlyPackageDependencyNote
-            command={cssOnlyPackageDependencyCommand}
+        {hasPackageStep ? (
+          <ManualInstallStep
+            number={packageStep}
+            title="Install package dependencies"
+            description={
+              packageDependencyCommand && hasCssOnlyVariant
+                ? "The command below matches the Motion source. For CSS-only, skip motion and install only the remaining package imports."
+                : packageDependencyCommand
+                  ? "Add the runtime packages imported by the source."
+                  : "This item does not require extra runtime packages."
+            }
+            command={packageDependencyCommand}
             packageManager={packageManager}
             onPackageManagerChange={onPackageManagerChange}
             isPackageManagerReady={isPackageManagerReady}
-          />
+          >
+            {hasCssOnlyVariant ? (
+              <CssOnlyPackageDependencyNote
+                command={cssOnlyPackageDependencyCommand}
+                packageManager={packageManager}
+                onPackageManagerChange={onPackageManagerChange}
+                isPackageManagerReady={isPackageManagerReady}
+              />
+            ) : null}
+          </ManualInstallStep>
         ) : null}
-      </ManualInstallStep>
-      <ManualInstallStep
-        number={3}
-        title={
-          hasCssOnlyVariant || primaryFiles.length > 1
-            ? "Copy the source files"
-            : "Copy the source file"
-        }
-        description={
-          <SourceCopyDescription
-            targetPath={targetPath}
-            hasCssOnlyVariant={hasCssOnlyVariant}
-            cssOnlyFiles={cssOnlyFiles}
-            primaryFiles={primaryFiles}
-          />
-        }
-        packageManager={packageManager}
-        onPackageManagerChange={onPackageManagerChange}
-        isPackageManagerReady={isPackageManagerReady}
-      />
-      {/* The command writes these into the project's stylesheet; copied
-          files alone leave the component's color variables undefined. */}
-      {cssVariables ? (
         <ManualInstallStep
-          number={4}
-          title="Add the CSS variables"
-          description="Add these theme variables to the global stylesheet that defines your shadcn/ui theme. The source reads its colors from them, so without them it renders uncolored."
+          number={copyStep}
+          title={
+            hasCssOnlyVariant || primaryFiles.length > 1
+              ? "Copy the source files"
+              : "Copy the source file"
+          }
+          description={
+            <SourceCopyDescription
+              targetPath={targetPath}
+              hasCssOnlyVariant={hasCssOnlyVariant}
+              cssOnlyFiles={cssOnlyFiles}
+              primaryFiles={primaryFiles}
+            />
+          }
           packageManager={packageManager}
           onPackageManagerChange={onPackageManagerChange}
           isPackageManagerReady={isPackageManagerReady}
-        >
-          <div className="mt-3 min-w-0">
-            <ManualCssVariables snippet={cssVariables} />
-          </div>
-        </ManualInstallStep>
-      ) : null}
-    </ol>
+        />
+        {/* The command writes these into the project's stylesheet; copied
+            files alone leave the component's color variables undefined. */}
+        {cssVariables ? (
+          <ManualInstallStep
+            number={cssStep}
+            title="Add the CSS variables"
+            description="Add these theme variables to the global stylesheet that defines your shadcn/ui theme. The source reads its colors from them, so without them it renders uncolored."
+            packageManager={packageManager}
+            onPackageManagerChange={onPackageManagerChange}
+            isPackageManagerReady={isPackageManagerReady}
+          >
+            <div className="mt-3 min-w-0">
+              <ManualCssVariables snippet={cssVariables} />
+            </div>
+          </ManualInstallStep>
+        ) : null}
+      </ol>
+    </div>
   );
 }
 
@@ -1296,11 +1336,14 @@ function isRegistryItemUrl(dependency: string) {
 
 function CssOnlyRegistryDependencyNote({
   command,
+  copyStep,
   packageManager,
   onPackageManagerChange,
   isPackageManagerReady,
 }: {
   command?: ManualInstallCommandFactory;
+  /** The copy step's number as the list prints it. */
+  copyStep: string;
   packageManager: PackageManager;
   onPackageManagerChange: (packageManager: PackageManager) => void;
   isPackageManagerReady: boolean;
@@ -1320,7 +1363,7 @@ function CssOnlyRegistryDependencyNote({
       ) : (
         <p className="leading-6 text-foreground">
           No shadcn/ui command is needed for the CSS-only source — the files in
-          step 3 replace the linked registry items.
+          step {copyStep} replace the linked registry items.
         </p>
       )}
     </div>
@@ -1372,7 +1415,7 @@ function SourceCopyDescription({
   primaryFiles: ManualSourceFile[];
 }) {
   const isFacet = use(FacetManualInstallContext);
-  // On Facet a destination is a code well like step 04's, its path on the
+  // On Facet a destination is a code well like the CSS step's, its path on the
   // well's top lip with a labelled copy key, the source capped under "Show
   // all N lines"; a lone path is a one-line well sunk the same way.
   const pathChipClassName = cn(

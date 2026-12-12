@@ -183,6 +183,26 @@ describe("ComponentShowcase manual installation", () => {
     expect(screen.getByText("pnpm add lucide-react")).toBeTruthy();
   });
 
+  it("states a dependency step with nothing to run instead of numbering it", () => {
+    render(
+      <ComponentShowcase
+        name="example-item"
+        codeVariants={[]}
+        targetPath="components/ui/example-item.tsx"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: "Manual" }));
+
+    expect(
+      screen.getByText("No shadcn/ui primitives or runtime packages to add."),
+    ).toBeTruthy();
+    expect(screen.queryByText("Install shadcn/ui dependencies")).toBeNull();
+    expect(screen.queryByText("Install package dependencies")).toBeNull();
+    const steps = screen.getAllByRole("listitem");
+    expect(steps[0]?.textContent).toMatch(/^1Copy the source file/);
+  });
+
   it("adds a CSS variables step only for items that need theme variables", () => {
     const source = ":root {\n  --ericts-example: oklch(0.6 0.2 20);\n}\n";
     const { rerender } = render(
