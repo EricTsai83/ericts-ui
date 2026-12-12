@@ -257,10 +257,14 @@ function stripStylePrefix(title: string) {
  * inset. A stage is at least one height for controls; a popup frozen
  * open sets its own, 32px above it and 32px below, the stage's one inset,
  * and the frozen dialog, which fills its stage, a fixed taller one. Each stage stretches to its row, so
- * the stages of a row end on one line. Only the caption is the link: the demo stays usable, and hovering
- * the link lights the whole cell so the target still reads as one. A cell
- * whose stage is a popup frozen open notes "frozen open" beside its name, in
- * the mono, so a reader knows before clicking it that it will not answer.
+ * the stages of a row end on one line. In a live cell only the caption is
+ * the link: the demo stays usable, and hovering the link lights the whole
+ * cell so the target still reads as one. A cell whose stage is a popup
+ * frozen open notes "frozen open" beside its name, in the mono, so a reader
+ * knows before clicking it that it will not answer; its picture does nothing
+ * of its own, so the whole cell is the link (the title's link stretched over
+ * the frozen stage), one tab stop with its focus ring on the cell's edge,
+ * and it keeps its face under the pointer, as a raised tile does.
  *
  * A category with an odd count ends on a `wide` cell spanning the row, so
  * no half row is left empty. Where the row is two cells wide it sets its
@@ -291,7 +295,8 @@ function FacetItemCell({
   return (
     <Cell
       className={cn(
-        "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 has-[[data-cell-link]:hover]:duration-0 motion-reduce:transition-none",
+        !frozen &&
+          "transition-colors duration-100 ease-out has-[[data-cell-link]:hover]:bg-accent/40 has-[[data-cell-link]:hover]:duration-0 motion-reduce:transition-none",
         wide
           ? "md:col-span-2 md:grid md:grid-cols-[3fr_2fr]"
           : "md:row-span-2 md:grid md:grid-rows-subgrid",
@@ -299,7 +304,10 @@ function FacetItemCell({
     >
       <div
         className={cn(
-          "relative flex flex-col gap-1.5 px-4 pt-6 pb-5 sm:px-8",
+          "flex flex-col gap-1.5 px-4 pt-6 pb-5 sm:px-8",
+          // A frozen cell's link reaches over the whole cell, so only a
+          // live cell's caption holds it.
+          !frozen && "relative",
           wide && "md:order-last md:self-center md:py-8",
         )}
       >
@@ -307,7 +315,12 @@ function FacetItemCell({
           <Link
             href={href}
             data-cell-link=""
-            className="inline-flex w-fit items-center gap-2 text-xl font-semibold tracking-tight outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className={cn(
+              "inline-flex w-fit items-center gap-2 text-xl font-semibold tracking-tight outline-none after:absolute after:inset-0",
+              frozen
+                ? "after:z-10 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring focus-visible:after:outline-solid"
+                : "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+            )}
           >
             {stripStylePrefix(title)}
             <ArrowRight className="size-4" aria-hidden="true" />
