@@ -642,20 +642,17 @@ function InstallStep({
 }) {
   return (
     // Numeral and title on one line at every width, and on desktop on the
-    // baseline of the paragraph's first line beside them.
-    <li className="grid gap-4 px-4 py-8 sm:px-8 md:grid-cols-[13rem_minmax(0,1fr)] md:items-baseline md:gap-0 lg:px-12">
+    // baseline of the paragraph's first line beside them. The step's panels
+    // run the full content width under that row, from the gutter to the
+    // section's end, as a component page's install panels do, so a command
+    // like step 02's holds one line rather than leaving its last flag alone
+    // on a second.
+    <li className="grid gap-4 px-4 py-8 sm:px-8 md:grid-cols-[13rem_minmax(0,1fr)] md:items-baseline md:gap-x-0 lg:px-12">
       <FacetStepHeading number={number} title={title} />
-      <div className="min-w-0">
-        <p
-          className={cn(
-            facetType.body,
-            "mb-4 max-w-[62ch] text-muted-foreground",
-          )}
-        >
-          {description}
-        </p>
-        {children}
-      </div>
+      <p className={cn(facetType.body, "max-w-[62ch] text-muted-foreground")}>
+        {description}
+      </p>
+      <div className="min-w-0 md:col-span-2">{children}</div>
     </li>
   );
 }
