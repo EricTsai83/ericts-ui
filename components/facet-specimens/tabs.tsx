@@ -91,7 +91,7 @@ export default function TabsSpecimens() {
           <SessionTabs />
         </Specimen>
         <Specimen label="edit · hover" forced>
-          <SessionTabs editClassName="bg-accent/40 text-foreground" />
+          <SessionTabs editClassName="bg-accent/40 text-foreground dark:bg-accent/60" />
         </Specimen>
         <Specimen label="edit · focus-visible" forced>
           <SessionTabs editClassName="z-10 outline-2 outline-offset-2 outline-ring outline-solid" />
