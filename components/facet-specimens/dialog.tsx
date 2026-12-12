@@ -167,15 +167,14 @@ export default function DialogSpecimens() {
       <SpecimenRow
         title="Close button"
         description="showCloseButton sets a ghost button in the corner; on the footer, a Close in the tray."
-        // One shared 320px tile for all three, so they differ only in their
-        // close affordance; two up where the plate holds two, the third
-        // wrapping under the first, and on a phone one column, the three
-        // then as wide as the plate allows. The sm max width is the row's
-        // per-column cap, lifted so a tile is never cut to a third.
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] [&>figure]:max-w-none [&>figure]:min-w-0 sm:[&>figure]:max-w-none"
+        // One shared width for all three, each tile filling its column, so
+        // they differ only in their close affordance and stand in one row
+        // where the plate holds three; on a phone, one column. The sm max
+        // width is the row's per-column cap, lifted so the grid sets it.
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] [&>figure]:max-w-none [&>figure]:min-w-0 sm:[&>figure]:max-w-none"
       >
         <Specimen label="corner" forced>
-          <Surface className="w-80 max-w-full">
+          <Surface className="w-full">
             <Header description={false} />
             <DialogFooter>
               <Button>Save</Button>
@@ -183,7 +182,7 @@ export default function DialogSpecimens() {
           </Surface>
         </Specimen>
         <Specimen label="footer" forced>
-          <Surface closeButton={false} className="w-80 max-w-full">
+          <Surface closeButton={false} className="w-full">
             <Header description={false} />
             <DialogFooter>
               <Button variant="outline">Close</Button>
@@ -192,7 +191,7 @@ export default function DialogSpecimens() {
           </Surface>
         </Specimen>
         <Specimen label="none" forced>
-          <Surface closeButton={false} className="w-80 max-w-full">
+          <Surface closeButton={false} className="w-full">
             <Header description={false} />
             <DialogFooter>
               <Button>Save</Button>
