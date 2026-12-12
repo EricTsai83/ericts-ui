@@ -32,15 +32,14 @@ import {
  * A control is a keycap seen from straight above. At rest it lifts off the
  * page on a faint layered shadow (`--bevel-crease`, `--bevel-near`,
  * `--bevel-far`), tighter than a panel's. A press pushes it back into the
- * page: it shrinks to `--bevel-press-scale` about its center and its shadow
- * goes, while its face and facets keep their color, as a key's do: a
+ * page: its face and facets draw in to `--bevel-press-scale` about the
+ * center and its shadow goes, while they keep their color, as a key's do: a
  * momentary key has nothing to say by changing color, its depth already
  * moves. Going back rather than down keeps the tile in its place, so
- * nothing beside it shifts. A pressable tile is its own compositor layer
- * (`will-change`), so its label scales with the cap as one printed piece;
- * scaled in place, each glyph snapped to the pixel grid on its own and the
- * caps shimmered on every press. A trigger whose menu is open holds the
- * press.
+ * nothing beside it shifts. The label stays where it is, pixel for pixel:
+ * scaled with the cap it went soft on a 1x screen or shimmered as each
+ * glyph snapped to the grid, and a legend that holds still reads as printed
+ * on the key. A trigger whose menu is open holds the press.
  *
  * A control that stays on (a pressed toggle) is not held down but locked
  * into the panel: it sinks into a well (`bevel-inset` on the `bevel` tile,
@@ -398,6 +397,10 @@ const sunkOverlayShadow = [
   noShadow,
   `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) var(--bevel-cast, transparent)`,
 ].join(", ");
+// How far a press draws a tile's face in from each side: half of what
+// `--bevel-press-scale` takes off, of the width on the left and right and of
+// the height above and below, so the face keeps the tile's proportions.
+const pressInset = "calc((1 - var(--bevel-press-scale, 1)) * 50%)";
 const fieldShadow = `inset 0 ${bevelWidth} ${bevelWidth} color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent)`;
 
 /**
@@ -425,12 +428,17 @@ export const bevelUtilities = {
     litFaceDeclarations("--bevel-panel-face"),
   ),
   // A keycap pressed back into the page, set on a `bevel` tile while it is
-  // held down or its menu is open: smaller about its center, its shadow
-  // gone, its face and facets as they were. `scale` is its own property, so
-  // a tile's own translate or transform still applies.
+  // held down or its menu is open: its face and facets drawn smaller about
+  // the center, to `--bevel-press-scale` of the tile, its shadow gone, its
+  // colors as they were. The face is clipped and the facets inset by the
+  // same share of each side, so the label is never transformed: scaled, it
+  // went soft on a 1x screen as a bitmap, or each glyph snapped to the pixel
+  // grid on its own. Both change at once, in and out, since a clip cannot
+  // ease from none; the shadow still returns over the tile's transition.
   "@utility bevel-pressed": {
-    scale: "var(--bevel-press-scale, 1)",
+    "clip-path": `inset(${pressInset})`,
     "&::before": {
+      inset: pressInset,
       "box-shadow": pressedShadow,
     },
   },

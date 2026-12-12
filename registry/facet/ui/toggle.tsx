@@ -3,8 +3,8 @@
 /**
  * The shadcn Toggle on Facet. The outline variant is a card-faced keycap on
  * four facets. Held down, it goes back into the page the way a Button's
- * press does: a little smaller about its center, its shadow gone, its colors
- * kept. Turned on, it locks into the panel: it sinks into a well with the
+ * press does: its face and facets a little smaller about its center, the
+ * label in place, its shadow gone, its colors kept. Turned on, it locks into the panel: it sinks into a well with the
  * well's `--muted` floor (in dark, a floor a step below the page: the muted
  * floor and the page both sat too close to the card face to read at a
  * glance; the theme's `bevel-inset` over its `bevel`), its
@@ -34,7 +34,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const toggleVariants = cva(
-  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,outline-color,box-shadow,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:bevel-pressed active:duration-0 disabled:pointer-events-none aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,outline-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:bevel-pressed active:duration-0 disabled:pointer-events-none aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

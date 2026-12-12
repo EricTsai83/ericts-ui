@@ -1,13 +1,12 @@
 /**
  * The shadcn Button on Facet: the same variants, sizes and props. The solid
  * variants are keycaps on four beveled facets, seen from straight above.
- * Pressing pushes the tile back into the page, all at once: it shrinks a
- * little about its center and loses its shadow, its face and facets
- * unchanged, since a key that springs back has nothing to say in color;
- * letting go eases it back. The tile is its own compositor layer, so the
- * label scales with it as one printed piece rather than shimmering glyph by
- * glyph. A trigger stays pressed while the menu or popover it opened is
- * showing. A raised tile has no hover color:
+ * Pressing pushes the tile back into the page, all at once: its face and
+ * facets draw in a little about its center and it loses its shadow, its
+ * colors unchanged, since a key that springs back has nothing to say in
+ * color; letting go brings the shadow back. The label holds still, pixel
+ * for pixel, so it stays sharp and never shimmers. A trigger stays pressed
+ * while the menu or popover it opened is showing. A raised tile has no hover color:
  * the facets already say it can be pressed. Ghost has no facets, so it
  * lights on hover and fills while pressed or open; link stays flat. The
  * facets are the only edge a tile has, so no variant paints a border, and
@@ -56,7 +55,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition duration-100 ease-out will-change-transform outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
