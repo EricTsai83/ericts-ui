@@ -888,8 +888,9 @@ function InstallationPanel({
             24px, a step over the 18px of the specimen rows between them. */}
         <h2 className="text-2xl font-semibold tracking-tight">Installation</h2>
         {replacesShadcnFile && style === "facet" ? (
-          // What the command needs and what it overwrites, read before the
-          // command rather than folded away under it.
+          // What the command replaces and what it needs, read before the
+          // command rather than folded away under it. What to do before
+          // running it stands apart, over the command itself.
           <div
             className={cn(
               facetType.body,
@@ -903,9 +904,7 @@ function InstallationPanel({
             </p>
             <p>
               Needs a Base UI shadcn style (one named{" "}
-              <code className="font-mono">base-*</code>). Edits to the replaced
-              files are lost, so commit first, or add{" "}
-              <code className="font-mono">--dry-run</code> to list them.
+              <code className="font-mono">base-*</code>).
             </p>
           </div>
         ) : replacesShadcnFile ? (
@@ -934,12 +933,24 @@ function InstallationPanel({
         // an equal tab; the package-manager tabs in the well are then the
         // only tabs in the section.
         <div className="flex min-w-0 flex-col gap-5">
-          <RegistryInstallCommand
-            name={name}
-            installWith={installWith}
-            overwrite={replacesShadcnFile}
-            appearance="facet"
-          />
+          <div className="flex min-w-0 flex-col gap-3">
+            {replacesShadcnFile ? (
+              // The one instruction in the section, so it is its own line
+              // in the body's ink, directly over the command it is about,
+              // its flags set in the mono the command is.
+              <p className={cn(facetType.body, "max-w-[68ch] text-foreground")}>
+                <code className="font-mono">--overwrite</code> replaces the
+                files, and edits made to them are lost: commit first, or add{" "}
+                <code className="font-mono">--dry-run</code> to list them.
+              </p>
+            ) : null}
+            <RegistryInstallCommand
+              name={name}
+              installWith={installWith}
+              overwrite={replacesShadcnFile}
+              appearance="facet"
+            />
+          </div>
           <details className="group min-w-0">
             {/* The site's one disclosure: a borderless mono summary, as on
                 the Facet home page, on a 44px row so it is easy to hit.
