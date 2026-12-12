@@ -77,14 +77,11 @@ const wideSpecimens: Partial<Record<string, ComponentType>> = {
 /**
  * Frozen popups that fill their stage edge to edge and so have no height of
  * their own: their stage holds a fixed height. Every other frozen popup
- * sizes its stage, 40px above it and 64px below, so the popup hanging under
- * its trigger clears the caption as far as a centered control does, and a
- * row with one beside a control keeps the control's name close under it.
+ * sizes its stage, 32px above it and 32px below, the same inset a control
+ * has, so the popup hanging under its trigger sits as far from the caption
+ * and the stage's end as a centered control does.
  */
 const fillOpenSpecimens = { "facet-dialog": true } as const;
-
-/** Frozen popups small enough for a control's compact stage. */
-const compactOpenSpecimens = new Set(["facet-tooltip"]);
 
 /** The dialog's scrim covers its stage to 16px short of the edges, as it covers a page, the tile centred on it. */
 function FilledOpenDialog() {
@@ -246,9 +243,8 @@ function stripStylePrefix(title: string) {
  * and the first thing in it, so a scan down the page reads names, and finds
  * one, before it reads demos; caption and stage share the stage's 32px
  * inset. A stage is at least one height for controls; a popup frozen
- * open sets its own, 40px above it (the air a control has over it) and
- * 64px below, and the frozen dialog, which
- * fills its stage, a fixed taller one. Each stage stretches to its row, so
+ * open sets its own, 32px above it and 32px below, the stage's one inset,
+ * and the frozen dialog, which fills its stage, a fixed taller one. Each stage stretches to its row, so
  * the stages of a row end on one line. Only the caption is the link: the demo stays usable, and hovering
  * the link lights the whole cell so the target still reads as one.
  *
@@ -276,8 +272,6 @@ function FacetItemCell({
   const WideSpecimen = wide ? wideSpecimens[name] : undefined;
   const OpenSpecimen = WideSpecimen ?? openSpecimens[name];
   const fillStage = !WideSpecimen && name in fillOpenSpecimens;
-  const openStage =
-    !WideSpecimen && openSpecimens[name] && !compactOpenSpecimens.has(name);
 
   return (
     <Cell
@@ -314,7 +308,7 @@ function FacetItemCell({
       <div
         className={cn(
           "relative flex flex-1 items-center justify-center overflow-hidden",
-          openStage ? "px-8 pt-10 pb-16" : "p-8",
+          "p-8",
           fillStage ? "min-h-80" : "min-h-44",
           registryStyleSurfaces.facet.stage,
           wide && "md:border-e",
