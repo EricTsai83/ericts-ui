@@ -888,25 +888,17 @@ function InstallationPanel({
             24px, a step over the 18px of the specimen rows between them. */}
         <h2 className="text-2xl font-semibold tracking-tight">Installation</h2>
         {replacesShadcnFile && style === "facet" ? (
-          // What the command replaces and what it needs, read before the
-          // command rather than folded away under it. What to do before
-          // running it stands apart, over the command itself.
-          <div
-            className={cn(
-              facetType.body,
-              "flex max-w-[68ch] flex-col gap-2 text-muted-foreground",
-            )}
+          // What the command replaces and what it needs, one paragraph
+          // read before the command rather than folded away under it. What
+          // to do before running it heads the command's own panel.
+          <p
+            className={cn(facetType.body, "max-w-[68ch] text-muted-foreground")}
           >
-            <p>
-              Installs over <code className="font-mono">{targetPath}</code> and
-              keeps its exports, so everything that imports it changes with no
-              edits.
-            </p>
-            <p>
-              Needs a Base UI shadcn style (one named{" "}
-              <code className="font-mono">base-*</code>).
-            </p>
-          </div>
+            Installs over <code className="font-mono">{targetPath}</code> and
+            keeps its exports, so everything that imports it changes with no
+            edits. Needs a Base UI shadcn style (one named{" "}
+            <code className="font-mono">base-*</code>).
+          </p>
         ) : replacesShadcnFile ? (
           <p className="text-sm leading-6 text-foreground">
             The command replaces shadcn&apos;s{" "}
@@ -933,24 +925,27 @@ function InstallationPanel({
         // an equal tab; the package-manager tabs in the well are then the
         // only tabs in the section.
         <div className="flex min-w-0 flex-col gap-5">
-          <div className="flex min-w-0 flex-col gap-3">
-            {replacesShadcnFile ? (
-              // The one instruction in the section, so it is its own line
-              // in the body's ink, directly over the command it is about,
-              // its flags set in the mono the command is.
-              <p className={cn(facetType.body, "max-w-[68ch] text-foreground")}>
-                <code className="font-mono">--overwrite</code> replaces the
-                files, and edits made to them are lost: commit first, or add{" "}
-                <code className="font-mono">--dry-run</code> to list them.
-              </p>
-            ) : null}
-            <RegistryInstallCommand
-              name={name}
-              installWith={installWith}
-              overwrite={replacesShadcnFile}
-              appearance="facet"
-            />
-          </div>
+          <RegistryInstallCommand
+            name={name}
+            installWith={installWith}
+            overwrite={replacesShadcnFile}
+            appearance="facet"
+            note={
+              replacesShadcnFile ? (
+                // The one instruction in the section, so it heads the
+                // command's own panel, its flags in the mono the command is.
+                <>
+                  <code className="font-mono whitespace-nowrap">
+                    --overwrite
+                  </code>{" "}
+                  replaces the files, and edits made to them are lost: commit
+                  first, or add{" "}
+                  <code className="font-mono whitespace-nowrap">--dry-run</code>{" "}
+                  to list them.
+                </>
+              ) : undefined
+            }
+          />
           <details className="group min-w-0">
             {/* The site's one disclosure: a borderless mono summary, as on
                 the Facet home page, on a 44px row so it is easy to hit.
