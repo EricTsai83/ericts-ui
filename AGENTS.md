@@ -87,6 +87,13 @@ per round, and count the round as passing only when both score 9.5 or higher:
 Name these models explicitly rather than relying on a provider default. If one
 is unavailable, say so; do not switch to another model unless asked.
 
+Every round after the first is a verification round. Each judge's brief lists
+the previous round's findings and what was done about each. A judge then holds
+the score under 9.5 only for a prior finding left unresolved or made worse, or
+for a new material defect: something a user would notice as broken, misaligned
+or inconsistent. Nudges under about 4px, caption wording, matters of taste and
+decisions already settled in the brief do not count against the score.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
