@@ -49,20 +49,35 @@ function HoveredTrigger() {
   );
 }
 
+const sides = ["top", "right", "bottom", "left"] as const;
+
 /**
  * A frozen tooltip on one side of its trigger, 6px off it (`sideOffset`).
- * Every side gets the same 208×112 box with its trigger at the centre, wide
- * enough for a tooltip beside it, so the four triggers sit on one line at the
- * same place in their columns, the captions share a baseline, and only the
- * tooltip moves.
+ * Every side gets a 112px-tall box with its trigger on the middle row, so the
+ * four triggers sit on one line and the captions share a baseline; each box
+ * is as wide as what it shows, so the cluster the eye sees, tooltip and
+ * trigger together, starts on the column line like every other plate's
+ * specimen. Above and below, the tooltip is centred on its trigger, as it
+ * opens.
  */
-const sideTooltipClassName = {
-  top: "bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2",
-  right: "top-1/2 left-[calc(100%+6px)] -translate-y-1/2",
-  bottom: "top-[calc(100%+6px)] left-1/2 -translate-x-1/2",
-  left: "top-1/2 right-[calc(100%+6px)] -translate-y-1/2",
-} as const;
-const sides = ["top", "right", "bottom", "left"] as const;
+function SideSpecimen({ side }: { side: (typeof sides)[number] }) {
+  const tooltip = <Surface className="whitespace-nowrap">Save take</Surface>;
+  return (
+    <div className="grid h-28 w-fit grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] justify-items-center">
+      {side === "top" ? (
+        <div className="row-start-1 self-end pb-1.5">{tooltip}</div>
+      ) : null}
+      <div className="row-start-2 flex items-center gap-1.5">
+        {side === "left" ? tooltip : null}
+        <HoveredTrigger />
+        {side === "right" ? tooltip : null}
+      </div>
+      {side === "bottom" ? (
+        <div className="row-start-3 self-start pt-1.5">{tooltip}</div>
+      ) : null}
+    </div>
+  );
+}
 
 export default function TooltipSpecimens() {
   return (
@@ -106,19 +121,7 @@ export default function TooltipSpecimens() {
       >
         {sides.map((side) => (
           <Specimen key={side} label={side} forced>
-            <div className="grid h-28 w-52 place-items-center">
-              <div className="relative">
-                <HoveredTrigger />
-                <Surface
-                  className={cn(
-                    "absolute whitespace-nowrap",
-                    sideTooltipClassName[side],
-                  )}
-                >
-                  Save take
-                </Surface>
-              </div>
-            </div>
+            <SideSpecimen side={side} />
           </Specimen>
         ))}
       </SpecimenRow>
