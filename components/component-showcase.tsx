@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { Atom, Maximize2, Terminal } from "lucide-react";
+import { Atom, FileCode, Maximize2, Terminal } from "lucide-react";
 
 import { facetType } from "@/lib/facet-type";
 import { getRegistryBrowseHref } from "@/lib/registry-browse-order";
@@ -22,7 +22,10 @@ import {
   type PackageManager,
 } from "@/lib/registry-install-command";
 import { defaultRegistryStyle, type RegistryStyle } from "@/lib/registry-style";
-import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
+import {
+  registryStyleSurfaces,
+  type RegistryStyleSurfaces,
+} from "@/lib/registry-style-surfaces";
 import { usePackageManager } from "@/lib/use-package-manager";
 import { useRegistryBrowseOrder } from "@/lib/use-registry-browse-order";
 import { cn } from "@/lib/utils";
@@ -637,6 +640,7 @@ function CodeFileTabs({
           <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
             <FileTypeIcon
               language={resolvedFiles[0].language}
+              glyph={surfaces.fileGlyph}
               className={cn(surfaces.fileIcon, "shrink-0")}
             />
             {/* The length stays at every width, 12px before View source,
@@ -716,6 +720,7 @@ function CodeFileTabs({
                 ) : null}
                 <FileTypeIcon
                   language={file.language}
+                  glyph={surfaces.fileGlyph}
                   className={surfaces.fileIcon}
                 />
                 <span className="min-w-0 flex-1 truncate text-left">
@@ -756,11 +761,23 @@ function FileTabSeparator({ side }: { side: "left" | "right" }) {
 
 function FileTypeIcon({
   language,
+  glyph,
   className,
 }: {
   language: ComponentCodeLanguage;
+  glyph: RegistryStyleSurfaces["fileGlyph"];
   className: string;
 }) {
+  if (glyph === "file") {
+    return (
+      <FileCode
+        data-icon="inline-start"
+        aria-hidden="true"
+        className={cn("size-3.5 shrink-0", className)}
+      />
+    );
+  }
+
   if (language === "css") {
     return (
       <span

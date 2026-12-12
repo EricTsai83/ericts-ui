@@ -19,6 +19,12 @@ export type RegistryStyleSurfaces = {
   /** The color of the file-type icon on a source tab. */
   fileIcon: string;
   /**
+   * What marks a source file: `language`, a glyph per language (an atom
+   * for TSX); `file`, one outlined file-code glyph at 14px for every file,
+   * the one Facet's code panels head their files with.
+   */
+  fileGlyph: "language" | "file";
+  /**
    * How hidden source shows: `peek` fades its first lines under the button
    * that opens it, `bar` folds it to one row with the file's length and the
    * button, for a style whose material has no soft fades.
@@ -44,6 +50,7 @@ export const registryStyleSurfaces = {
     toolbar: "border-b bg-muted/30",
     code: "border-t bg-muted/30",
     fileIcon: "text-sky-500",
+    fileGlyph: "language",
     collapsedCode: "peek",
   },
   // The demo lies on the page itself, inside one hairline, over a faint
@@ -61,6 +68,7 @@ export const registryStyleSurfaces = {
     toolbar: "border-b",
     code: "border-t bg-card",
     fileIcon: "text-muted-foreground",
+    fileGlyph: "file",
     collapsedCode: "bar",
   },
 } as const satisfies Record<RegistryStyle, RegistryStyleSurfaces>;
