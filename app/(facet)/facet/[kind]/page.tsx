@@ -277,7 +277,9 @@ function stripStylePrefix(title: string) {
  * (`getFacetShape`) so it stays true: the wide caption has the room, and
  * the line says what the one scene beside it leaves out. Beside the stage
  * that line sits on the cell's bottom inset, 32px up, so the caption column
- * frames the stage top and bottom; on one column it follows the
+ * frames the stage top and bottom, and every wide stage is at least 240px,
+ * a 176px scene inside the inset, so the line lands there in each; on one
+ * column it follows the
  * description, and the cell is a cell like any other.
  */
 function FacetItemCell({
@@ -367,7 +369,11 @@ function FacetItemCell({
           "p-8",
           fillStage ? "min-h-80" : "min-h-44",
           registryStyleSurfaces.facet.stage,
-          wide && "md:border-e",
+          // Every wide stage beside its caption is one height at least, a
+          // 176px scene inside the 32px inset, so the caption column's
+          // shape line lands on the bottom inset in each of them, the
+          // short scenes (Button, Tooltip) as well as the tall ones.
+          wide && "md:min-h-60 md:border-e",
         )}
       >
         {/* One measure per stage width, centred: two cells of a row pair
