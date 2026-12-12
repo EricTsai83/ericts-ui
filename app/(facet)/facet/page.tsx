@@ -95,9 +95,12 @@ const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
 
 /**
  * Each swatch is cut as the surface it names sits: a well sunk, the page
- * as the page itself, a flat face of its own color with no edge, set in a
- * 6px mat of the well's color so its edge shows by contrast (in light the
- * page alone all but vanished on the page), the face drawn with the
+ * as the page itself, a flat plate of its own color framed by the theme's
+ * groove, a 1px shaded line round it with a 1px lit line inside (in light
+ * the page alone all but vanished on the page, and in a mat of the well's
+ * color it read as an empty slot between the well and the card), so it
+ * reads as a plate cut level with the page, apart from the sunk well and
+ * the raised card, the face drawn with the
  * stage's cutting-mat grid at half scale (12px), its lines at 40% of the
  * border where a stage's are at 13% so a mat a few cells wide still shows,
  * and so it reads as the surface everything sits on rather than as a gap,
@@ -106,7 +109,7 @@ const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
  */
 const rampSurfaceClassName = {
   sunk: "bevel-inset",
-  base: `${facetStageGridLines} bg-size-[12px_12px] bg-center shadow-[inset_0_0_0_6px_var(--muted)] [--stage-grid-line:color-mix(in_oklab,var(--border)_40%,transparent)]`,
+  base: `${facetStageGridLines} bg-size-[12px_12px] bg-center shadow-[inset_0_0_0_1px_var(--bevel-bottom),inset_0_0_0_2px_var(--bevel-top)] [--stage-grid-line:color-mix(in_oklab,var(--border)_40%,transparent)]`,
   raised: "bevel-panel not-dark:[--bevel-panel-face:var(--swatch)]",
   interactive: "bevel not-dark:[--bevel-face:var(--swatch)]",
 } as const satisfies Record<(typeof facetRamp)[number]["group"], string>;
@@ -127,13 +130,35 @@ const rampGroups = facetRamp.reduce<
 }, []);
 /**
  * A material cell's art starts on the text inset, the same line as the H3
- * under it, at every width. From md each sits on one floor, 40px above the
- * H3 (16px here and the cell's 24px gap), so the four art blocks of the two
- * rows share a baseline whatever their heights; the stage is 192px there,
- * the tallest block's (Type's two specimens) plus that foot.
+ * under it, at every width. From md each sits on its row's floor, 40px above
+ * the H3 (16px here and the cell's 24px gap), and the stage is as tall as
+ * the row's tallest art, 2px over it and that foot under it: the two cells
+ * of a row share their stage and caption tracks (`materialCellClassName`),
+ * so each row's tallest piece starts its ink 48px under the rule at lg (the
+ * cell's 40px, the 2px, and the ~6px over Tektur's caps or the light
+ * label's), rather than on a stage sized once for the tallest art on the
+ * page, which left the Four facets row opening ~45px lower than Type's.
  */
 const cellPreviewClassName =
-  "flex h-32 items-center justify-start sm:h-44 md:h-48 md:items-end md:pb-4";
+  "flex h-32 items-center justify-start sm:h-44 md:h-auto md:items-end md:pt-0.5 md:pb-4";
+
+/**
+ * From md a material cell is a subgrid of two rows of the cell grid, stage
+ * over caption, so the stage track takes the taller of the row's two arts
+ * and both captions start on one line under it.
+ */
+const materialCellClassName = "md:row-span-2 md:grid md:grid-rows-subgrid";
+
+/**
+ * The pitch Raised or sunk and One action, one ring lay their three tiles
+ * on: a tile-wide track each, 80px on a phone and 96px from sm, a tile
+ * starting every 100px or 120px, measured from the tiles' unscaled
+ * footprints. The tracks fix the pitch rather than the tiles' boxes, so the
+ * 0.94 pressed tile, a ring or a caption wider than its tile cannot move a
+ * column, and the two rows' captions start at the same x.
+ */
+const materialRowClassName =
+  "grid grid-cols-[repeat(3,5rem)] items-end gap-x-5 sm:grid-cols-[repeat(3,6rem)] sm:gap-x-6";
 
 /** A part in a material cell, with a mono caption naming what it shows. */
 const specimenCaptionClassName =
@@ -298,7 +323,7 @@ export default async function FacetPage() {
           title="Raised or sunk"
           description="Controls are keycaps: a press pushes one back into the page, smaller, its colors kept, and a toggle that is on locks in as a well. Cards lie flat on the page; fields, tracks and wells sink into it."
         >
-          <div className="flex items-end gap-6">
+          <div className={materialRowClassName}>
             {/* Raised and pressed are one control, as a Button draws it at
                 rest and held down, magnified; sunk takes the well's floor.
                 Its walls are magnified but its cast is a real well's, 3px
@@ -320,9 +345,10 @@ export default async function FacetPage() {
           description="Crimson marks the action and the chosen tab; a square ring marks focus. Every text pairing, tints included, is tested for contrast."
         >
           {/* The same 80px tiles on a phone and 96px from sm as Raised or
-              sunk's beside it, so the two rows read as one scale; the ring
-              keeps its 2px offset and the latched glyph its 20px. */}
-          <div className="flex items-end gap-6">
+              sunk's beside it, on its pitch, so the two rows read as one
+              scale; the ring keeps its 2px offset and the latched glyph its
+              20px. */}
+          <div className={materialRowClassName}>
             <MaterialSpecimen label="action">
               <div className="bevel relative size-20 bg-primary [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
@@ -342,7 +368,7 @@ export default async function FacetPage() {
             </MaterialSpecimen>
           </div>
         </MaterialCell>
-        <Cell className={cellClassName}>
+        <Cell className={cn(cellClassName, materialCellClassName)}>
           {/* Type's two specimens are taller than a phone's 128px stage,
               so its stage keeps 176px there. */}
           <div className={cn(cellPreviewClassName, "h-44")}>
@@ -583,17 +609,23 @@ function BevelAnatomy() {
   const fromRight = cn(leader, "after:left-0");
 
   // The block is 288 wide, its left edge the leftmost labels', and ends on
-  // the foot of its lowest label, `shadow` (7.25rem down, 11px tall), so it
+  // the foot of its lowest label, `shadow` (118px down, 11px tall), so it
   // sits on the cells' shared floor by what it draws rather than by empty
   // space under it. The tile is 96 square, centered across the block, so its
   // edges fall at x 96 and 192 and y 24 and 120, its facets 14px inside them.
   // In dark a raised tile's shadow vanished into the graphite page, leaving
   // the `shadow` leader pointing at nothing, so there the tile stands as an
   // anchored popup does, on the hard 2px `--bevel-popup-edge` and the short
-  // `--bevel-popup-cast`, and the leader runs 8px under the tile to end on
-  // that edge.
+  // `--bevel-popup-cast`. The light falls from the upper left, so the cast
+  // is deepest under the tile's right half: `shadow` is labelled from the
+  // right, its leader at y 123, 3px under the bottom edge (just under the
+  // dark edge), ending 66px across the tile (69%) on the cast rather than on
+  // the bottom-left corner, where the cast is thinnest. `shaded` moves up
+  // the right facet, to its middle at y 90, so the two right-hand labels
+  // stand apart, the face's, the shaded facet's and the shadow's leaders
+  // stepping down the tile's right side.
   return (
-    <div className="relative h-[7.9375rem] w-72" aria-hidden="true">
+    <div className="relative h-[8.0625rem] w-72" aria-hidden="true">
       <div className="bevel absolute top-6 left-24 size-24 bg-card [--bevel:14px] dark:before:shadow-[0_2px_0_0_var(--bevel-popup-edge),0_1px_1px_0_var(--bevel-crease),0_1px_3px_0_var(--bevel-near),0_2px_6px_0_var(--bevel-near),0_6px_14px_-4px_var(--bevel-popup-cast)]!" />
       <span className={cn(label, "top-1 left-0 flex items-center gap-1")}>
         light
@@ -607,21 +639,26 @@ function BevelAnatomy() {
       <span
         className={cn(fromRight, "top-[4.06rem] right-[2.5rem] w-[6rem]")}
       />
-      <span className={cn(label, "top-[6.5rem] right-0")}>shaded</span>
+      <span className={cn(label, "top-[5.3125rem] right-0")}>shaded</span>
       <span
-        className={cn(fromRight, "top-[6.81rem] right-[3.75rem] w-[2.75rem]")}
+        className={cn(fromRight, "top-[5.625rem] right-[3.75rem] w-[2.75rem]")}
       />
-      <span className={cn(label, "top-[7.25rem] left-0")}>shadow</span>
+      <span className={cn(label, "top-[7.375rem] right-0")}>shadow</span>
       <span
         className={cn(
-          fromLeft,
-          "top-[7.56rem] left-[3.1rem] w-[2.9rem] dark:w-[3.4rem]",
+          fromRight,
+          "top-[7.6875rem] right-[3.75rem] w-[4.125rem]",
         )}
       />
     </div>
   );
 }
 
+/**
+ * A tile over its caption, which starts on the tile's left edge, 12px under
+ * it, as every specimen caption in the style starts on its column line; a
+ * pressed tile's caption keeps to its footprint's edge, not the 0.94 shrink.
+ */
 function MaterialSpecimen({
   label,
   children,
@@ -630,7 +667,7 @@ function MaterialSpecimen({
   children: ReactNode;
 }) {
   return (
-    <figure className="flex flex-col items-center gap-3">
+    <figure className="flex flex-col items-start gap-3">
       {children}
       <figcaption className={specimenCaptionClassName}>{label}</figcaption>
     </figure>
@@ -683,7 +720,7 @@ function MaterialCell({
   children: ReactNode;
 }) {
   return (
-    <Cell className={cellClassName}>
+    <Cell className={cn(cellClassName, materialCellClassName)}>
       <div className={cellPreviewClassName}>{children}</div>
       <CellCaption title={title} description={description} />
     </Cell>

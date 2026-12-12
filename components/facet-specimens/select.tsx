@@ -427,9 +427,12 @@ export function SelectScene({
  * A bit-depth Select frozen open, for the index cell: frozen the same way as
  * `FrozenSelect` over its trigger, as Select opens by default and as the
  * page's lead reference shows it, over a scene of its own. It is a settings
- * row on the cell's 352px measure, the width of the Radio Group beside it,
- * set bare on the stage as that group is: the field's label at its start,
- * the 176px trigger at its end, and the list over the trigger, as wide and
+ * row inside the cell's 352px measure, set bare on the stage as the Radio
+ * Group beside it is: the field's label as wide as its words, the 176px
+ * trigger 12px after it, so the open list reads as the label's rather than
+ * hanging a column away from it (a 96px label column left ~50px between the
+ * words and the tile), label and list centred on the stage as one group,
+ * and the list over the trigger, as wide and
  * on its edges, the chosen 24-bit row laid on the value. The list holds the
  * flow, so the stage pads 32px above and below the list itself; the
  * trigger lies under it, as far down as the chosen row's centre sits into
@@ -439,9 +442,9 @@ export function OpenBitDepthSelect() {
   const triggerTop = `calc(${chosenRowCentre} - 1rem)`;
 
   return (
-    <div className="flex w-full max-w-[22rem] items-start justify-between gap-4 text-sm">
+    <div className="flex w-full max-w-[22rem] items-start justify-center gap-3 text-sm">
       <span
-        className="flex h-8 items-center font-medium"
+        className="flex h-8 shrink-0 items-center font-medium whitespace-nowrap"
         style={{ marginTop: triggerTop }}
       >
         Bit depth

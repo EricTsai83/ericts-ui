@@ -6,7 +6,6 @@ import { Separator } from "@/components/ui/separator";
 
 export function FormatChoice() {
   const [value, setValue] = useState("flac");
-  const chosen = formats.find((format) => format.value === value) ?? formats[0];
 
   return (
     <div className="grid w-full max-w-xs gap-3 text-sm">
@@ -24,10 +23,7 @@ export function FormatChoice() {
         ))}
       </RadioGroup>
       <Separator className="mt-1" />
-      <p className="flex justify-between gap-4 font-mono">
-        <span className="text-muted-foreground">night-drive.{chosen.value}</span>
-        {chosen.size}
-      </p>
+      <p className="font-mono text-muted-foreground">night-drive.{value}</p>
     </div>
   );
 }

@@ -57,11 +57,16 @@ export function FramedPageHeader({
       )}
     >
       {eyebrow ? <p className={framedEyebrowClassName}>{eyebrow}</p> : null}
-      <h1 className="text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-5xl">
+      {/* Tektur's headline cut: 87.5% of its width on the font's own wdth
+          axis, as the home Type cell describes it; H2s and H3s stay at
+          full width. */}
+      <h1 className="text-4xl font-semibold tracking-[-0.04em] text-balance font-stretch-semi-condensed sm:text-5xl">
         {title}
       </h1>
+      {/* The lede runs to 72ch (~810px), so a component page's one-line
+          description stays one line and every page's header is one height. */}
       {description ? (
-        <p className={cn(facetType.lede, "max-w-2xl text-muted-foreground")}>
+        <p className={cn(facetType.lede, "max-w-[72ch] text-muted-foreground")}>
           {description}
         </p>
       ) : null}

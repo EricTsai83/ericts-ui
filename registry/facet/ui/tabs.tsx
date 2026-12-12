@@ -21,6 +21,11 @@
  * leaving goes dim as the tile slides out from under it and the label
  * arriving lights as the tile reaches it; on a faster clock both read half
  * lit while the tile sits between them, a flash. Hover lands at once.
+ *
+ * A focused tab's ring is drawn inside its own footprint in the sunk track
+ * (2px wide, -2px off its edge), so it lies on the tab and clears the
+ * track's facets rather than standing 2px proud of the track; the line
+ * variant, with no track to clear, keeps the ring 2px off the tab.
  */
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -140,7 +145,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase transition-colors duration-200 ease-out outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-vertical/tabs:group-data-[variant=default]/tabs-list:pr-[calc(var(--bevel-sm)+0.75rem)] group-data-vertical/tabs:group-data-[variant=default]/tabs-list:pl-[calc(var(--bevel-sm)+0.75rem)] hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground motion-reduce:transition-none dark:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase transition-colors duration-200 ease-out outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-vertical/tabs:group-data-[variant=default]/tabs-list:pr-[calc(var(--bevel-sm)+0.75rem)] group-data-vertical/tabs:group-data-[variant=default]/tabs-list:pl-[calc(var(--bevel-sm)+0.75rem)] hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid group-data-[variant=default]/tabs-list:focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground motion-reduce:transition-none dark:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

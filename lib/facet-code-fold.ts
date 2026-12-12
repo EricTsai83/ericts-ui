@@ -18,12 +18,12 @@
 
 /**
  * How many lines a folded well shows, one height per kind of well: a Usage
- * file folds to 28 lines, enough for the component's markup once its
+ * file folds to 24 lines, enough for the component's markup once its
  * imports are collapsed to one line; a manual-install source file and a
  * stylesheet fold to 12, a glimpse of the file under its install step, so
  * a page of several of them stays a list rather than a wall.
  */
-export const facetFoldLines = { usage: 28, source: 12, css: 12 } as const;
+export const facetFoldLines = { usage: 24, source: 12, css: 12 } as const;
 
 export type FacetFoldKind = keyof typeof facetFoldLines;
 
@@ -48,7 +48,7 @@ export const foldSlack = 3;
 
 /**
  * How far past its kind's height a view may run and still show whole, as a
- * share of that height: a Usage file of up to 35 lines, a source file or a
+ * share of that height: a Usage file of up to 30 lines, a source file or a
  * stylesheet of up to 15. Cutting a file a few lines short of its end hides
  * almost nothing.
  */
