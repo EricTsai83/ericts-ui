@@ -117,6 +117,11 @@ import {
  * hue and chroma kept. In dark it keeps the white tints and the near
  * shadow's black on its shaded sides, which read on its pale face.
  *
+ * A dialog's scrim is `--bevel-scrim`, shared by the live overlay and the
+ * frozen ones the docs draw. In light it is the ink's own cool hue at 15%:
+ * a heavier or warmer wash turned the cream page to a mud-grey slab. In dark
+ * it is black at 60%, since a graphite page barely dims under less.
+ *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
  *
@@ -193,6 +198,7 @@ const dark = {
   "bevel-tooltip-left": "oklch(1 0 0 / 0.12)",
   "bevel-tooltip-right": "oklch(0 0 0 / 0.42)",
   "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
+  "bevel-scrim": "oklch(0 0 0 / 0.6)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -261,6 +267,7 @@ const light = {
   "bevel-tooltip-left": "oklch(0.3 0.012 268)",
   "bevel-tooltip-right": "oklch(0.15 0.012 268)",
   "bevel-tooltip-bottom": "oklch(0.15 0.012 268)",
+  "bevel-scrim": "oklch(0.2 0.012 268 / 0.15)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;

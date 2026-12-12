@@ -5,9 +5,9 @@
  * (`--bevel-md`, as wide as a default control's; `bevel` picks another)
  * above a scrim, with a drop shadow to lift it off the page. The footer is a
  * tray below a groove, like Facet Card's, and the close button is a ghost
- * Facet Button. The scrim is the theme's own ink at 18% in light mode and
- * black at 60% in dark: one black wash turned a cream page to mud and barely
- * touched a graphite one, and ink at a quarter still left a grey slab.
+ * Facet Button. The scrim is the theme's `--bevel-scrim`: the ink's cool
+ * hue at 15% in light mode and black at 60% in dark, since one black wash
+ * turned a cream page to mud and barely touched a graphite one.
  * The description is set at 92% width, so a paragraph of Tektur reads easily.
  * The title keeps a gutter clear of the corner close only when that close
  * is drawn, and only on its own line: the description below it runs the
@@ -45,7 +45,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-foreground/18 duration-150 data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0 motion-reduce:animate-none dark:bg-black/60",
+        "fixed inset-0 isolate z-50 bg-(--bevel-scrim) duration-150 data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0 motion-reduce:animate-none",
         className,
       )}
       {...props}

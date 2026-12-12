@@ -1974,7 +1974,8 @@
           "bevel-tooltip-top": "oklch(0.32 0.012 268)",
           "bevel-tooltip-left": "oklch(0.3 0.012 268)",
           "bevel-tooltip-right": "oklch(0.15 0.012 268)",
-          "bevel-tooltip-bottom": "oklch(0.15 0.012 268)"
+          "bevel-tooltip-bottom": "oklch(0.15 0.012 268)",
+          "bevel-scrim": "oklch(0.2 0.012 268 / 0.15)"
         },
         "dark": {
           "radius": "0rem",
@@ -2041,7 +2042,8 @@
           "bevel-tooltip-top": "oklch(1 0 0 / 0.34)",
           "bevel-tooltip-left": "oklch(1 0 0 / 0.12)",
           "bevel-tooltip-right": "oklch(0 0 0 / 0.42)",
-          "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)"
+          "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
+          "bevel-scrim": "oklch(0 0 0 / 0.6)"
         }
       },
       "css": {

@@ -183,12 +183,12 @@ export default function DialogSpecimens() {
 }
 
 /**
- * The scrim a frozen dialog lays, at `DialogOverlay`'s own strength (ink at
- * 18% in light, black at 60% in dark), so the frozen one dims its stage as
- * the real one dims the page. Translucent, so the stage's grid shows
+ * The scrim a frozen dialog lays, `DialogOverlay`'s own `--bevel-scrim`
+ * (the ink's hue at 15% in light, black at 60% in dark), so the frozen one
+ * dims its stage as the real one dims the page. Translucent, so the stage's grid shows
  * through it the way a page shows through the real one.
  */
-const scrimClassName = "bg-foreground/18 dark:bg-black/60";
+const scrimClassName = "bg-(--bevel-scrim)";
 
 /**
  * The demo's dialog, frozen open. With `fill` the scrim covers the nearest
