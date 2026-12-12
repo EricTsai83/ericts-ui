@@ -28,7 +28,7 @@ import { Input } from "@/registry/facet/ui/input";
  * motion.
  */
 const surface =
-  "bevel-panel relative not-dark:[--bevel-panel-face:var(--popover)] grid [&:has(>[data-corner])>[data-slot=dialog-header]]:pr-8 w-80 [--bevel:var(--bevel-md)] gap-4 rounded-none bg-popover p-5 text-sm text-popover-foreground shadow-xl dark:shadow-2xl outline-none";
+  "bevel-panel relative not-dark:[--bevel-panel-face:var(--popover)] grid [&:has(>[data-corner])_[data-slot=dialog-title]]:pe-8 w-80 [--bevel:var(--bevel-md)] gap-4 rounded-none bg-popover p-5 text-sm text-popover-foreground shadow-xl dark:shadow-2xl outline-none";
 
 function Surface({
   closeButton = true,
@@ -61,8 +61,16 @@ function Surface({
 function Header() {
   return (
     <DialogHeader>
-      <div className="text-base leading-none font-semibold">Rename take</div>
-      <div className="text-sm leading-normal text-pretty text-muted-foreground font-stretch-[92%]">
+      <div
+        data-slot="dialog-title"
+        className="text-base leading-none font-semibold"
+      >
+        Rename take
+      </div>
+      <div
+        data-slot="dialog-description"
+        className="text-sm leading-normal text-pretty text-muted-foreground font-stretch-[92%]"
+      >
         The new name shows everywhere this take is used.
       </div>
     </DialogHeader>
