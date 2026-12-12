@@ -96,7 +96,7 @@ export default function PopoverSpecimens() {
           </Popover>
         </Specimen>
         <Specimen captionTop label="open" forced>
-          <OpenPopover align="end" />
+          <OpenPopover />
         </Specimen>
       </SpecimenRow>
       <SpecimenRow
@@ -120,11 +120,13 @@ export default function PopoverSpecimens() {
 }
 
 /**
- * The demo's popover, frozen open under its pressed trigger. On the sheet it
- * ends at the trigger's end, as the demo's does, so the two read alike.
+ * The demo's popover, frozen open under its pressed trigger. It ends at the
+ * trigger's end, as the demo's does, on the sheet and in the index cell
+ * alike, so the frozen one and the live one read as one arrangement; a
+ * stage centres the whole footprint, popup and trigger together.
  */
 export function OpenPopover({
-  align = "center",
+  align = "end",
 }: {
   align?: "center" | "start" | "end";
 }) {
