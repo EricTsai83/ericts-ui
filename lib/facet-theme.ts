@@ -137,6 +137,12 @@ import {
  * cut in the page, not the heaviest slab on it; in dark it is the muted
  * well itself.
  *
+ * A flat control that stays on (a default Toggle, a Toggle Group item)
+ * fills with `--bevel-flat-on`. In dark it is the accent. In light the
+ * accent sat 0.85, the latched well's own floor, so a flat "on" and an
+ * outline "on" read as the same grey; there it is lifted to 0.90, toward
+ * the card, a fill rather than a well.
+ *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
  *
@@ -218,6 +224,7 @@ const dark = {
   "bevel-destructive-highlight":
     "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) l calc(c * 2) h)",
   "bevel-code-floor": "var(--muted)",
+  "bevel-flat-on": "var(--accent)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -291,6 +298,7 @@ const light = {
   "bevel-destructive-highlight":
     "color-mix(in oklab, var(--destructive) 14%, transparent)",
   "bevel-code-floor": "oklch(0.925 0.007 90)",
+  "bevel-flat-on": "oklch(0.9 0.008 90)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;

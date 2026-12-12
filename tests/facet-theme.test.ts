@@ -279,6 +279,20 @@ describe("Facet theme", () => {
     }
   });
 
+  it("sets a flat key's on fill a step clear of the latched well in light", () => {
+    // A default Toggle that is on and an outline one that is on must not
+    // read as the same grey.
+    const { light } = facetTheme;
+    const step =
+      parseOklch(light["bevel-flat-on"])[0] -
+      parseOklch(light["bevel-latch-floor"])[0];
+
+    expect(step).toBeGreaterThanOrEqual(0.05);
+    expect(
+      contrast(light.foreground, light["bevel-flat-on"]),
+    ).toBeGreaterThanOrEqual(7);
+  });
+
   it("gives every raised and sunk overlay the same shadow layers", () => {
     // A press lays `bevel-pressed` over `bevel`, and a tile can change
     // between raised, panel and sunk; box-shadow only interpolates between
