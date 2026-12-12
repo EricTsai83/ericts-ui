@@ -92,13 +92,13 @@ const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
 
 /**
  * Each swatch is cut as the surface it names sits: a well sunk, the page
- * flat in a hairline, tiles raised as panels, and the faces a pointer
- * presses raised as keys, so the swatches read apart by depth as well as by
- * tone.
+ * bare, the page color with no edge at all, tiles raised as panels, and the
+ * faces a pointer presses raised as keys, so the swatches read apart by
+ * depth as well as by tone.
  */
 const rampSurfaceClassName = {
   sunk: "bevel-inset",
-  base: "border",
+  base: "",
   raised: "bevel-panel not-dark:[--bevel-panel-face:var(--swatch)]",
   interactive: "bevel not-dark:[--bevel-face:var(--swatch)]",
 } as const satisfies Record<(typeof facetRamp)[number]["group"], string>;
@@ -349,19 +349,19 @@ export default async function FacetPage() {
             title="Colors"
             description="Graphite surfaces by where they sit, sunk, page, raised and lit by the pointer; one crimson for the action and one ember for danger, kept apart from them in both modes."
           />
-          {/* At xl the groups share one row, 24px apart: each group grows
-              by its swatch count from a basis of its own 8px inner gaps, so
-              a lone swatch and a pair's two are the same module, and none
-              narrows below its tokens, so every caption keeps one line.
-              Below xl the row is too narrow for eight one-line tokens: the
-              signal pair takes a row of its own, as wide as its two tokens,
-              and on a phone the whole row. */}
-          <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[1fr_1fr_2fr_2fr] xl:flex xl:gap-6">
+          {/* Every swatch is one width, groups 24px apart and a group's
+              swatches 8px apart: the row is divided into equal swatch
+              units, eight across at xl, six below it (the signal pair
+              wrapping to a row of its own) and two on a phone, and each
+              group is as many units wide as it has swatches, plus its inner
+              gaps. A unit is a pixel short so rounding never wraps a group.
+              A token too long for its swatch breaks after a hyphen. */}
+          <div className="flex flex-wrap gap-x-6 gap-y-5 [--swatch-unit:calc((100%-1.5rem-1px)/2)] sm:[--swatch-unit:calc((100%-5.5rem-1px)/6)] xl:[--swatch-unit:calc((100%-7.5rem-1px)/8)]">
             {rampGroups.map(({ group, steps }) => (
               <div
                 key={group}
-                className="flex min-w-0 flex-col gap-2 xl:min-w-max"
-                style={swatchGroupFlex(steps.length)}
+                className="flex min-w-0 flex-col gap-2"
+                style={swatchGroupWidth(steps.length)}
               >
                 <p className={specimenCaptionClassName}>{group}</p>
                 <div className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-2">
@@ -395,8 +395,8 @@ export default async function FacetPage() {
               </div>
             ))}
             <div
-              className="col-span-2 flex min-w-0 flex-col gap-2 sm:col-span-full sm:w-max xl:w-auto xl:min-w-max"
-              style={swatchGroupFlex(2)}
+              className="flex min-w-0 flex-col gap-2"
+              style={swatchGroupWidth(2)}
             >
               <p className={specimenCaptionClassName}>signal</p>
               <div className="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-2">
@@ -639,12 +639,14 @@ function MaterialCell({
 }
 
 /**
- * The flex of a swatch group in the xl row: it grows by its swatch count
- * from a basis of its own inner gaps, so every swatch in the row comes out
- * one width whatever its group's size, unless a group's tokens need more.
+ * The width of a swatch group: its swatch count in the row's swatch units
+ * plus its 8px inner gaps, so every swatch comes out one width whatever its
+ * group's size.
  */
-function swatchGroupFlex(count: number) {
-  return { flex: `${count} 1 ${(count - 1) * 0.5}rem` };
+function swatchGroupWidth(count: number): CSSProperties {
+  return {
+    width: `calc(${count} * var(--swatch-unit) + ${(count - 1) * 0.5}rem)`,
+  };
 }
 
 /**
