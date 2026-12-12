@@ -138,6 +138,17 @@ const rampGroups = facetRamp.reduce<
 const cellPreviewClassName =
   "flex h-32 items-center justify-start sm:h-44 md:h-48 md:items-end md:pb-4";
 
+/**
+ * The pitch Raised or sunk and One action, one ring lay their three tiles
+ * on: a tile-wide track each, 80px on a phone and 96px from sm, a tile
+ * starting every 100px or 120px, measured from the tiles' unscaled
+ * footprints. The tracks fix the pitch rather than the tiles' boxes, so the
+ * 0.94 pressed tile, a ring or a caption wider than its tile cannot move a
+ * column, and the two rows' captions start at the same x.
+ */
+const materialRowClassName =
+  "grid grid-cols-[repeat(3,5rem)] items-end gap-x-5 sm:grid-cols-[repeat(3,6rem)] sm:gap-x-6";
+
 /** A part in a material cell, with a mono caption naming what it shows. */
 const specimenCaptionClassName =
   "font-mono text-xs tracking-[0.02em] text-muted-foreground lowercase";
@@ -301,7 +312,7 @@ export default async function FacetPage() {
           title="Raised or sunk"
           description="Controls are keycaps: a press pushes one back into the page, smaller, its colors kept, and a toggle that is on locks in as a well. Cards lie flat on the page; fields, tracks and wells sink into it."
         >
-          <div className="flex items-end gap-6">
+          <div className={materialRowClassName}>
             {/* Raised and pressed are one control, as a Button draws it at
                 rest and held down, magnified; sunk takes the well's floor.
                 Its walls are magnified but its cast is a real well's, 3px
@@ -323,9 +334,10 @@ export default async function FacetPage() {
           description="Crimson marks the action and the chosen tab; a square ring marks focus. Every text pairing, tints included, is tested for contrast."
         >
           {/* The same 80px tiles on a phone and 96px from sm as Raised or
-              sunk's beside it, so the two rows read as one scale; the ring
-              keeps its 2px offset and the latched glyph its 20px. */}
-          <div className="flex items-end gap-6">
+              sunk's beside it, on its pitch, so the two rows read as one
+              scale; the ring keeps its 2px offset and the latched glyph its
+              20px. */}
+          <div className={materialRowClassName}>
             <MaterialSpecimen label="action">
               <div className="bevel relative size-20 bg-primary [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
