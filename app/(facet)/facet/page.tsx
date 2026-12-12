@@ -653,7 +653,7 @@ function MaterialCell({
 }
 
 /**
- * A swatch is 56px tall on a phone, its label on one line under it, so the
+ * A swatch is 56px tall on a phone, its label under it, so the
  * section is not a screen of solid tiles; 80px from sm. The colors and
  * their finish are the same at every width.
  */
@@ -697,16 +697,15 @@ function SwatchGroup({
 }
 
 /**
- * A swatch's role over its token, the token in 12px mono on a 16px line,
- * the role's size, on one line, never
- * broken at a hyphen into a word that names no token. On a phone the role
- * and its token share one line, the token dropping under the role only
- * where a column is too narrow for both.
+ * A swatch's role over its token, at every width: two lines of one height,
+ * the role at 12px on a 16px line and the token in 12px mono on a 16px
+ * line, never broken at a hyphen into a word that names no token, so every
+ * caption has the same shape.
  */
 function SwatchLabel({ role, token }: { role: string; token: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-1.5">
-      <span className="truncate text-xs font-medium">{role}</span>
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className="truncate text-xs/4 font-medium">{role}</span>
       <code className="font-mono text-xs/4 whitespace-nowrap text-muted-foreground">
         --{token}
       </code>
