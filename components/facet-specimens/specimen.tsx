@@ -170,11 +170,14 @@ export function SpecimenRow({
         >
           {title}
         </h3>
+        {/* A note runs to 76ch (~705px): every current note up to about 110
+            characters sets on one line at desktop; a longer one balances
+            into two. */}
         {description ? (
           <p
             className={cn(
               facetType.body,
-              "max-w-[62ch] text-balance text-foreground/75",
+              "max-w-[76ch] text-balance text-foreground/75",
             )}
           >
             {description}
