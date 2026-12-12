@@ -3,7 +3,6 @@
 import {
   createContext,
   use,
-  useEffect,
   useMemo,
   useRef,
   useState,
