@@ -109,7 +109,7 @@ export default function PopoverSpecimens() {
         title="Content"
         description="A raised tile with a drop shadow; parts stack 10px apart."
       >
-        <Specimen label="popover-header" forced>
+        <Specimen label="header" forced>
           <Surface>
             <Header />
           </Surface>
