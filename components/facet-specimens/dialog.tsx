@@ -61,7 +61,7 @@ function Header() {
   return (
     <DialogHeader>
       <div className="text-base leading-none font-semibold">Rename take</div>
-      <div className="text-sm leading-normal text-muted-foreground">
+      <div className="text-sm leading-normal text-pretty text-muted-foreground">
         The new name shows everywhere this take is used.
       </div>
     </DialogHeader>

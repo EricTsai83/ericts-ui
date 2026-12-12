@@ -115,7 +115,10 @@ function PopoverDescription({
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
-      className={cn("leading-normal text-muted-foreground", className)}
+      className={cn(
+        "leading-normal text-pretty text-muted-foreground",
+        className,
+      )}
       {...props}
     />
   );

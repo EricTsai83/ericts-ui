@@ -26,7 +26,7 @@ const classNames = {
     "bevel-popup relative not-dark:[--bevel-panel-face:var(--popover)] flex w-88 [--bevel:var(--bevel-sm)] items-start gap-2.5 rounded-none bg-popover p-3.5 font-sans text-sm text-popover-foreground shadow-md dark:shadow-lg",
   content: "flex flex-1 flex-col gap-0.5",
   title: "font-medium",
-  description: "leading-normal text-muted-foreground",
+  description: "leading-normal text-pretty text-muted-foreground",
   icon: "mt-0.5 flex size-4 shrink-0 items-center justify-center",
   actionButton: buttonVariants({ size: "xs" }),
   cancelButton: buttonVariants({ variant: "ghost", size: "xs" }),
