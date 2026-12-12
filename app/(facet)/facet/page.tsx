@@ -324,8 +324,11 @@ export default async function FacetPage() {
           description="Controls are keycaps: a press pushes one back into the page, smaller, its colors kept, and a toggle that is on locks in as a well. Cards lie flat on the page; fields, tracks and wells sink into it."
         >
           <div className={materialRowClassName}>
-            {/* Raised and pressed are one control, as a Button draws it at
-                rest and held down, magnified; sunk takes the well's floor.
+            {/* Raised, pressed and sunk are one control, magnified: a key
+                at rest, held down, and locked in as a Toggle that is on
+                draws it, on the latched floor with the latched walls and
+                lip (the deep walls, as on any 4px facet and up), so sunk
+                reads as the FLAC key in the hero and every latched toggle.
                 Its walls are magnified but its cast is a real well's, 3px
                 under a 3px lip: grown with the walls, the cast blurred 20px
                 round the floor and read as a gradient no real well has. */}
@@ -336,7 +339,7 @@ export default async function FacetPage() {
               <div className="bevel relative size-20 bevel-pressed bg-secondary [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="sunk">
-              <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] before:shadow-[inset_0_3px_6px_var(--bevel-cast)]! sm:size-24" />
+              <div className="bevel bevel-inset relative size-20 bg-(--bevel-latch-floor) [--bevel-bottom:var(--bevel-latch-deep-bottom)] [--bevel-cast:var(--bevel-latch-cast)] [--bevel-left:var(--bevel-latch-left)] [--bevel-right:var(--bevel-latch-deep-right)] [--bevel-top:var(--bevel-latch-top)] [--bevel:10px] before:shadow-[inset_0_3px_6px_var(--bevel-cast)]! sm:size-24" />
             </MaterialSpecimen>
           </div>
         </MaterialCell>
