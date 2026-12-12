@@ -92,7 +92,9 @@ export function FacetExportDemo() {
           Rename it, pick a format, and send it to the mix.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4">
+      {/* Beside the hero text its rows close to 14px apart, so the card
+          stands about as tall as the text it is centred on. */}
+      <CardContent className="grid gap-4 lg:gap-3.5">
         <label className="grid gap-1.5 text-sm font-medium">
           Name
           <Input

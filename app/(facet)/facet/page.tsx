@@ -178,13 +178,17 @@ export default async function FacetPage() {
       {/* The hero is the page's header: one eyebrow, one headline, one lede,
           with the demo beside it, rather than a docs title over a second
           headline that said the same thing again. Below lg the demo follows
-          the actions, so a phone reaches the strongest proof first. */}
+          the actions, so a phone reaches the strongest proof first. Beside
+          it, the demo is centred on the text from the eyebrow's cap to the
+          actions' foot (the 4px under the actions answers the eyebrow's
+          leading over its cap), and the text opens up so the two differ by
+          about 12px at each end. */}
       <header className="grid gap-8 border-b px-4 py-8 sm:gap-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-x-12 lg:px-12 lg:py-16">
-        <div>
+        <div className="lg:pb-1">
           <p className={framedEyebrowClassName}>
             Facet · A style for shadcn/ui
           </p>
-          <h1 className="mt-4 text-5xl leading-[0.92] font-black tracking-[0.01em] text-balance uppercase font-stretch-condensed bevel-text sm:text-6xl">
+          <h1 className="mt-4 text-5xl leading-[0.92] font-black tracking-[0.01em] text-balance uppercase font-stretch-condensed bevel-text sm:text-6xl lg:mt-6">
             Beveled edges,{" "}
             <span className="text-primary [--bevel-ledge:var(--bevel-ledge-primary)] bevel-text">
               flat faces.
@@ -193,7 +197,7 @@ export default async function FacetPage() {
           <p
             className={cn(
               facetType.lede,
-              "mt-5 max-w-[34rem] text-muted-foreground",
+              "mt-5 max-w-[34rem] text-muted-foreground lg:mt-7",
             )}
           >
             Facet cuts the shadcn components as tiles: a flat face ringed by
@@ -202,8 +206,9 @@ export default async function FacetPage() {
             falls.
           </p>
           {/* The page's two actions are its large keys, 28px under the
-              lede; on a phone each is a 44px key across the column. */}
-          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 sm:mt-7">
+              lede (36px beside the demo); on a phone each is a 44px key
+              across the column. */}
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3 sm:mt-7 lg:mt-9">
             <FacetLinkButton
               href="/facet/components"
               size="lg"
