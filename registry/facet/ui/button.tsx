@@ -42,11 +42,13 @@
  * beside a Save reads as a warning, not a second primary. A card face with
  * only an ember label or rim read as an outline painted on a raised key.
  *
- * An invalid tile rings itself in destructive 1px out from its facets, so the
- * ring reads on all four sides rather than merging into the lit top one, and
+ * An invalid tile rings itself in destructive, 2px wide and 1px out from its
+ * facets, so the ring reads on all four sides rather than merging into the
+ * lit top one (a 1px ring was too faint to tell from the rim), and
  * paints any ledge it stands on the same color: a ledge is drawn over the
  * ring's lower edge, so a ring alone read as three-sided. In dark the outline
- * variant drops its rim, but never that ring.
+ * variant drops its rim, but never that ring. Focused, the ring turns to
+ * the focus ring, 2px and 2px out, like any focused key.
  */
 import type * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -55,7 +57,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none aria-invalid:outline-1 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-offset-2 data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
