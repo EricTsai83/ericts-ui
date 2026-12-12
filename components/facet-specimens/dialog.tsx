@@ -117,28 +117,32 @@ export default function DialogSpecimens() {
           </Dialog>
         </Specimen>
         {/* The open specimen takes the rest of the plate, and its scrim runs
-            out through the plate's padding to 16px short of its top, end and
-            bottom edges, and half the gap back toward the closed one: the
-            dimmed part of the plate is the viewport the dialog opened over,
-            with the plate's grid showing round it. The tile is centred on
-            the scrim both ways: the space under it matches the caption's
-            20px line and 12px gap over it, and it is nudged by half the
-            difference between the scrim's start and end overhangs. On a
-            phone it narrows to the plate rather than run off it. */}
+            out through the plate's padding to its top, end and bottom edges,
+            and half the gap back toward the closed one: the dimmed part of
+            the plate is the viewport the dialog opened over, edge to edge
+            as a real scrim covers it, never inset from it. The tile is
+            centred on the scrim both ways: the space under it matches the
+            caption's 20px line and 12px gap over it, and its start margin
+            is the difference between the scrim's end and start overhangs,
+            which shifts it by half that. On a phone it always wraps under
+            the closed one and narrows to the plate rather than run off it;
+            its scrim then runs to the plate's start edge too and up to half
+            the gap under the closed one, 16px over the caption, so the
+            space under the tile drops to 24px to match. */}
         <Specimen
           captionTop
           label="open"
           forced
-          className="relative isolate pb-8 [&>figcaption]:leading-5"
+          className="relative isolate pb-6 max-sm:basis-full sm:pb-8 [&>figcaption]:leading-5"
         >
           <div
             aria-hidden="true"
             className={cn(
               scrimClassName,
-              "absolute -inset-y-2 -start-3 -end-2 -z-10 sm:-inset-y-4 sm:-end-4",
+              "absolute -start-6 -end-6 -top-4 -bottom-6 -z-10 sm:-inset-y-8 sm:-start-3 sm:-end-8",
             )}
           />
-          <div className="w-full max-w-80 self-center *:data-[slot=dialog-content]:w-full max-sm:me-1 sm:ms-1">
+          <div className="w-full max-w-80 self-center *:data-[slot=dialog-content]:w-full sm:ms-5">
             <OpenDialog />
           </div>
         </Specimen>
@@ -179,26 +183,17 @@ export default function DialogSpecimens() {
 }
 
 /**
- * The scrim the open specimen lays. Dark keeps `DialogOverlay`'s black at
- * 60%; light is ink at 11% rather than the overlay's 18%, since a page-sized
- * dim cut down to a plate was the heaviest thing on a cream page.
- * Translucent, so the stage's grid shows through it the way a page shows
- * through the real one.
+ * The scrim a frozen dialog lays, at `DialogOverlay`'s own strength (ink at
+ * 18% in light, black at 60% in dark), so the frozen one dims its stage as
+ * the real one dims the page. Translucent, so the stage's grid shows
+ * through it the way a page shows through the real one.
  */
-const scrimClassName = "bg-foreground/11 dark:bg-black/60";
+const scrimClassName = "bg-foreground/18 dark:bg-black/60";
 
 /**
- * The scrim a filled stage lays: ink at 11% in light, black at 50% in dark,
- * so a dialog frozen open in a grid of other cells dims its own cell without
- * reading as the heaviest block on the page.
- */
-const stageScrimClassName = "bg-foreground/11 dark:bg-black/50";
-
-/**
- * The demo's dialog, frozen open. With `fill` a lighter scrim covers the
- * nearest positioned box (an index cell's stage) to 16px short of its edges,
- * as the real one covers the viewport, and the tile sits centred on it both
- * ways; otherwise it is the tile alone, for a specimen that lays its own
+ * The demo's dialog, frozen open. With `fill` the scrim covers the nearest
+ * positioned box (an index cell's stage) edge to edge, as the real one
+ * covers the viewport, and the tile sits centred on it both ways; otherwise it is the tile alone, for a specimen that lays its own
  * scrim over its plate cell (see `DialogSpecimens`).
  * A hard-edged dim, never a feathered one: a soft shape was the one
  * out-of-focus thing in a system of hard edges and read as a smudge.
@@ -219,7 +214,7 @@ export function OpenDialog({ fill = false }: { fill?: boolean }) {
     <div className="absolute inset-0 isolate flex items-center justify-center p-10">
       <div
         aria-hidden="true"
-        className={cn(stageScrimClassName, "absolute inset-4 -z-10")}
+        className={cn(scrimClassName, "absolute inset-0 -z-10")}
       />
       {tile}
     </div>

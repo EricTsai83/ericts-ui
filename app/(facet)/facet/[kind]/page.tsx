@@ -84,7 +84,7 @@ const wideSpecimens: Partial<Record<string, ComponentType>> = {
  */
 const fillOpenSpecimens = { "facet-dialog": true } as const;
 
-/** The dialog's scrim covers its stage to 16px short of the edges, as it covers a page, the tile centred on it. */
+/** The dialog's scrim covers its stage edge to edge, as it covers a page, the tile centred on it. */
 function FilledOpenDialog() {
   return <OpenDialog fill />;
 }
