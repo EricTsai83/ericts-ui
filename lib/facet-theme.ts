@@ -252,7 +252,11 @@ export const facetTheme = { light, dark } as const;
  * The type: Tektur, whose corners are cut on the same diagonals as the
  * facets, and Kode Mono for labels, code and readings. Controls set their
  * labels in Tektur caps with a little tracking, as a panel is printed; the
- * condensed width (`font-stretch-condensed`) is for headlines only. A
+ * condensed width (`font-stretch-condensed`) is for headlines only. Every
+ * heading is Tektur, whatever it heads. Kode Mono sets values and code as
+ * they are, notes on a part (a specimen's caption, a jump link) in
+ * lowercase, and where-you-are labels (an eyebrow, a nav or menu group) in
+ * spaced caps. A
  * component's description (a dialog's, a popover's, an alert's, a card's, a
  * toast's) is set a little narrow, at 92% (`font-stretch-[92%]`), with a
  * looser leading: at full width Tektur's wide letters made a paragraph slow
