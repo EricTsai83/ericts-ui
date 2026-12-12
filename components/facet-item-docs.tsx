@@ -193,12 +193,15 @@ function splitUnion(type: string) {
  * reads as a gap.
  *
  * The name and its type share a line at every width, a phone's included:
- * the type only drops when it does not fit beside the name. A long union
- * wraps across the row's full width, and only before a `|`: a member never
- * breaks inside itself and carries its own `|`, so a wrapped line starts on
- * a separator and none is left at the end of the line above. The type is
- * set near the name's ink, so it reads as the row's second fact; only the
- * word "default" is muted.
+ * the type is a column of its own beside the name, which only drops under
+ * the name when its widest member does not fit there. A long union wraps
+ * inside that column, hanging from the type's start, and only before a
+ * `|`: a member never breaks inside itself and carries its own `|`, so each
+ * wrapped line starts on a separator set under the first member and none is
+ * left at the end of the line above. The default floats at the column's
+ * end, so continuation lines run on under it. The type is set near the
+ * name's ink, so it reads as the row's second fact; only the word "default"
+ * is muted.
  */
 function FacetApiTable({ part }: { part: FacetApiPart }) {
   return (
@@ -220,22 +223,25 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
       <dl className="divide-y">
         {part.props.map((prop) => (
           <div key={prop.name} className="flex flex-col gap-1 px-4 py-2.5">
-            <dt className="flow-root font-mono text-[0.8125rem]/5 text-muted-foreground">
-              {prop.default ? (
-                <span className="float-right ms-4 whitespace-nowrap">
-                  default{" "}
-                  <code className="text-foreground">{prop.default}</code>
-                </span>
-              ) : (
-                <span className="float-right ms-4 text-muted-foreground/60">
-                  <span aria-hidden="true">—</span>
-                  <span className="sr-only">no default</span>
-                </span>
-              )}
-              <code className="me-3 text-sm font-medium text-foreground">
+            <dt className="flex flex-wrap items-baseline gap-x-3 font-mono text-[0.8125rem]/5 text-muted-foreground">
+              <code className="text-sm font-medium text-foreground">
                 {prop.name}
               </code>
-              <span>
+              {/* The type's column: as wide as the line leaves it, never
+                  narrower than its widest member, so it wraps to the next
+                  line whole rather than overflow beside the name. */}
+              <span className="flow-root min-w-min flex-[1_1_0]">
+                {prop.default ? (
+                  <span className="float-right ms-4 whitespace-nowrap">
+                    default{" "}
+                    <code className="text-foreground">{prop.default}</code>
+                  </span>
+                ) : (
+                  <span className="float-right ms-4 text-muted-foreground/60">
+                    <span aria-hidden="true">—</span>
+                    <span className="sr-only">no default</span>
+                  </span>
+                )}
                 <code className="min-w-0 break-words text-foreground/80">
                   {splitUnion(prop.type).map((member, index) => (
                     <Fragment key={index}>
