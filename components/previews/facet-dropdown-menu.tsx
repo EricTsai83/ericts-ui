@@ -31,9 +31,9 @@ import {
 } from "@/registry/facet/ui/dropdown-menu";
 
 const takes = [
-  { name: "Take 7", length: "3:42", rate: "48\u00a0kHz" },
-  { name: "Take 6", length: "3:39", rate: "48\u00a0kHz" },
-  { name: "Take 5", length: "0:48", rate: "44.1\u00a0kHz" },
+  { name: "Take 7", length: "3:42" },
+  { name: "Take 6", length: "3:39" },
+  { name: "Take 5", length: "0:48" },
 ];
 
 function TakeMenu({ name }: { name: string }) {
@@ -99,7 +99,9 @@ function TakeMenu({ name }: { name: string }) {
 /**
  * The takes on a card, each row ending on its menu's key: a 36px ghost key
  * with an 18px ellipsis, a target the size of a large Button rather than a
- * glyph at the row's far edge.
+ * glyph at the row's far edge. A row gives its take's length alone, as the
+ * frozen card beside it does, so the open menu and the pressed key are all
+ * that tell the two apart.
  */
 function Scene() {
   return (
@@ -108,7 +110,7 @@ function Scene() {
         <li key={take.name} className="flex items-center gap-3 py-1 ps-2">
           <span className="font-medium">{take.name}</span>
           <span className="font-mono text-muted-foreground tabular-nums">
-            {take.length} · {take.rate}
+            {take.length}
           </span>
           <span className="ms-auto">
             <TakeMenu name={take.name} />

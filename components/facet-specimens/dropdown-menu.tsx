@@ -372,8 +372,9 @@ const takes = [
  * 4px under that key, lined up with its end and laid over the rows below,
  * with Loop playback off as the live menu opens. The reference then reads as
  * the same menu opened on the same card. Its rows give only each take's
- * length, not its rate, so their text ends well clear of the menu's start
- * and the menu reads as laid over the card rather than cutting a row short.
+ * length, as the live card's do, so their text ends well clear of the
+ * menu's start and the menu reads as laid over the card rather than cutting
+ * a row short.
  */
 export function OpenDropdownMenu({
   trigger = "button",
