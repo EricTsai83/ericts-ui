@@ -856,7 +856,11 @@ function InstallationPanel({
   return (
     <section
       id="installation"
-      className="flex min-w-0 scroll-mt-14 flex-col gap-5"
+      className={cn(
+        "flex min-w-0 flex-col gap-5",
+        // A Facet page's jump links stick under the site header, 40px more.
+        style === "facet" ? "scroll-mt-26" : "scroll-mt-14",
+      )}
     >
       <div className="flex max-w-3xl flex-col gap-2">
         {/* On a Facet page it is a section like Usage and API, at their

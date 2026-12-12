@@ -60,7 +60,7 @@ export function SpecimenSheet({
     <section
       id="specimens"
       aria-labelledby="specimens-heading"
-      className="flex scroll-mt-14 flex-col gap-5"
+      className="flex scroll-mt-26 flex-col gap-5"
       data-slot="specimen-sheet"
       style={style}
     >
@@ -138,7 +138,7 @@ export function SpecimenRow({
   return (
     <div
       id={specimenRowId(title)}
-      className="scroll-mt-14 px-4 sm:px-8 lg:px-12"
+      className="scroll-mt-26 px-4 sm:px-8 lg:px-12"
       style={style}
     >
       <div className="mb-5 flex flex-col gap-1">

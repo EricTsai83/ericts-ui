@@ -29,7 +29,7 @@ function FacetDocSection({
     <section
       id={id}
       aria-labelledby={headingId}
-      className="flex min-w-0 scroll-mt-14 flex-col gap-5"
+      className="flex min-w-0 scroll-mt-26 flex-col gap-5"
     >
       <h2 id={headingId} className="text-2xl font-semibold tracking-tight">
         {title}
