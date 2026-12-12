@@ -131,7 +131,8 @@ export async function RegistryItemPage({
                 const source = file.source.trimEnd();
                 // Folded, the well starts at the first import, so a file
                 // that opens on a long note shows its code rather than
-                // prose; the note is in the full file a click away.
+                // prose; the note is in the full file a click away, and a
+                // muted line over the excerpt says which lines it folds.
                 const lines = source.split("\n");
                 const start = lines.findIndex((line) => /^import\s/.test(line));
 
@@ -146,6 +147,7 @@ export async function RegistryItemPage({
                             lang,
                           ),
                           startLine: start + 1,
+                          note: `// lines 1–${start}: notes · copy takes all ${lines.length}`,
                         }
                       : undefined,
                 };

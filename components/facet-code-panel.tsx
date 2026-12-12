@@ -41,7 +41,7 @@ export const facetCodeWell = {
  * runs on, since a phone hides the scrollbar until a drag, and a Wrap
  * toggle beside Copy, shown only then, breaks the lines at the well's width
  * with their continuations hanging under their indent. A well capped by
- * `maxHeightClassName` fades at its foot above a grooved footer tray whose
+ * `fold` fades at its foot above a grooved footer tray whose
  * button shows every line. Copy is the one icon key at the lip's far end,
  * the same on every well, Wrap immediately before it; `copyLabel` is its
  * accessible name and says what it copies ("Copy components/ui/button.tsx").
@@ -49,11 +49,64 @@ export const facetCodeWell = {
  * rather than being cut, since a path cut to its first letters names no
  * file. `lineNumbers` sets each line's number in a gutter
  * before it (hidden while wrapped, where a number would break the hanging
- * indent), and a capped well given a `preview` shows that part of the file
- * until it is expanded, numbered from its `startLine`, so a source file
- * folded to its first import says where in the file it starts; Copy always
- * copies the whole source.
+ * indent). A well given a `fold` is capped at that kind's height
+ * (`facetFoldLines`), and given a `preview` too it shows that part of the
+ * file until it is expanded, under its `note` on what the fold left out
+ * and numbered from its `startLine`; expanded, it shows the file in order.
+ * Copy always copies the whole source.
  */
+/**
+ * How many lines a folded well shows, one height per kind of well: a Usage
+ * file folds to 28 lines, enough for the component's markup once its
+ * imports are collapsed to one line; a manual-install source file and a
+ * stylesheet fold to 12, a glimpse of the file under its install step, so
+ * a page of several of them stays a list rather than a wall. A note line
+ * over a folded view counts as one of the lines.
+ */
+export const facetFoldLines = { usage: 28, source: 12, css: 12 } as const;
+
+export type FacetFoldKind = keyof typeof facetFoldLines;
+
+/** A fold's height: the 14px top padding and its lines of 21.6px. */
+function getFoldHeight(kind: FacetFoldKind) {
+  return `${0.875 + facetFoldLines[kind] * 1.35}rem`;
+}
+
+/**
+ * What a folded well shows: one muted line in the code's own type saying
+ * what the fold left out above (the imports, a file's header notes), then
+ * the excerpt, which drops its own top padding to sit on the note's grid.
+ */
+function FoldedView({
+  note,
+  lineNumbers,
+  startLine,
+  children,
+}: {
+  note: ReactNode;
+  lineNumbers: boolean;
+  startLine: number;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <p
+        className={cn(
+          facetCodeType,
+          "px-4 pt-3.5 text-pretty text-muted-foreground",
+        )}
+      >
+        {note}
+      </p>
+      <div className="[&_pre]:pt-0">
+        <Numbered enabled={lineNumbers} startLine={startLine}>
+          {children}
+        </Numbered>
+      </div>
+    </>
+  );
+}
+
 const lineNumberClassName =
   "[counter-reset:line_var(--line-start,0)] [&_.line]:[counter-increment:line] [&_.line]:before:me-[2ch] [&_.line]:before:inline-block [&_.line]:before:w-[3ch] [&_.line]:before:text-end [&_.line]:before:text-muted-foreground/60 [&_.line]:before:content-[counter(line)] in-data-wrapped:[&_.line]:before:hidden";
 
@@ -77,6 +130,13 @@ function Numbered({
   );
 }
 
+/** A folded well's excerpt, where it starts, and what it left out. */
+export type FacetFoldPreview = {
+  highlighted: ReactNode;
+  startLine: number;
+  note: ReactNode;
+};
+
 export function FacetCodePanel({
   label,
   icon,
@@ -84,7 +144,7 @@ export function FacetCodePanel({
   highlighted,
   copyLabel,
   copyTitle = "Copy code",
-  maxHeightClassName,
+  fold,
   preview,
   lineNumbers = false,
   className,
@@ -96,9 +156,13 @@ export function FacetCodePanel({
   highlighted?: ReactNode;
   copyLabel: string;
   copyTitle?: string;
-  maxHeightClassName?: string;
-  /** What a capped well shows until expanded, and its first line's number. */
-  preview?: { highlighted: ReactNode; startLine: number };
+  /** Caps the well at this kind's fold height, with a key to show all. */
+  fold?: FacetFoldKind;
+  /**
+   * What a folded well shows until expanded: an excerpt, its first line's
+   * number in the file, and a note on what the fold left out above it.
+   */
+  preview?: FacetFoldPreview;
   /** Numbers the lines in a gutter. */
   lineNumbers?: boolean;
   className?: string;
@@ -123,15 +187,19 @@ export function FacetCodePanel({
         </span>
       </p>
       <FacetCodeEdges wrappable>
-        {maxHeightClassName ? (
+        {fold ? (
           <FacetCappedCode
             lineCount={source.trimEnd().split("\n").length}
-            maxHeightClassName={maxHeightClassName}
+            maxHeight={getFoldHeight(fold)}
             folded={
               preview ? (
-                <Numbered enabled={lineNumbers} startLine={preview.startLine}>
+                <FoldedView
+                  note={preview.note}
+                  lineNumbers={lineNumbers}
+                  startLine={preview.startLine}
+                >
                   {preview.highlighted}
-                </Numbered>
+                </FoldedView>
               ) : undefined
             }
           >

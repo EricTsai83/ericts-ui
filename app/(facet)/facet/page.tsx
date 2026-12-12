@@ -472,7 +472,7 @@ export default async function FacetPage() {
                 label="app/globals.css"
                 source={themeCss}
                 highlighted={themeCssCode}
-                maxHeightClassName="max-h-[28rem]"
+                fold="css"
                 copyLabel="Copy the Facet theme, app/globals.css"
                 copyTitle="Copy theme"
               />

@@ -28,7 +28,10 @@ import { useRegistryBrowseOrder } from "@/lib/use-registry-browse-order";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FacetCodePanel } from "@/components/facet-code-panel";
+import {
+  FacetCodePanel,
+  type FacetFoldPreview,
+} from "@/components/facet-code-panel";
 import { FacetCommandWell } from "@/components/facet-command-well";
 import { FacetStepHeading } from "@/components/facet-step-heading";
 import { FacetSummary } from "@/components/facet-summary";
@@ -61,9 +64,9 @@ export type ComponentCodeFile = {
   /**
    * A Facet well's folded view of the file: from its first import, past the
    * notes that open it, tokenized the same way; `startLine` is that line's
-   * number in the file.
+   * number in the file, and `note` says what the fold left out above it.
    */
-  facetPreview?: { highlighted: ReactNode; startLine: number };
+  facetPreview?: FacetFoldPreview;
 };
 
 /** A file the manual install has the reader create: where, and what to paste. */
@@ -1509,7 +1512,7 @@ function SourceTargetList({
               highlighted={file.facetHighlighted}
               preview={file.facetPreview}
               lineNumbers
-              maxHeightClassName="max-h-48"
+              fold="source"
               copyLabel={`Copy ${path}`}
               copyTitle="Copy source"
             />
@@ -1722,7 +1725,7 @@ function ManualCssVariables({ snippet }: { snippet: ComponentCodeFile }) {
       label={snippet.name}
       source={snippet.source}
       highlighted={snippet.highlighted}
-      maxHeightClassName="max-h-[28rem]"
+      fold="css"
       copyLabel={`Copy ${snippet.name}`}
       copyTitle="Copy CSS"
     />

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button as FacetButton } from "@/registry/facet/ui/button";
 
 /**
- * The scrolling body of a code well capped at `maxHeightClassName`: its foot
+ * The scrolling body of a code well capped at `maxHeight`: its foot
  * fades, and a grooved footer tray under the code, cut like a card's footer,
  * holds a "Show all N lines" button, so the cut reads as more to come rather
  * than a clipped file and the button never sits on the code it hides.
@@ -17,12 +17,13 @@ import { Button as FacetButton } from "@/registry/facet/ui/button";
  */
 export function FacetCappedCode({
   lineCount,
-  maxHeightClassName,
+  maxHeight,
   folded,
   children,
 }: {
   lineCount: number;
-  maxHeightClassName: string;
+  /** A CSS length; the fold heights live in `facetFoldLines`. */
+  maxHeight: string;
   folded?: ReactNode;
   children: ReactNode;
 }) {
@@ -35,10 +36,8 @@ export function FacetCappedCode({
         <div
           id={id}
           data-code-scroll=""
-          className={cn(
-            "[scrollbar-width:thin] overflow-auto",
-            !expanded && maxHeightClassName,
-          )}
+          className="[scrollbar-width:thin] overflow-auto"
+          style={expanded ? undefined : { maxHeight }}
         >
           {expanded ? children : (folded ?? children)}
         </div>
