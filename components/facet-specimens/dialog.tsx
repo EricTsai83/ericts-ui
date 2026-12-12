@@ -143,7 +143,9 @@ export default function DialogSpecimens() {
             the closed one and narrows to the plate rather than run off it;
             its scrim then runs to the plate's start edge too and up to half
             the gap under the closed one, 16px over the caption, so the
-            space under the tile drops to 24px to match. */}
+            space under the tile drops to 24px to match. The tile takes the
+            live DialogContent's 448px (sm:max-w-md), so its description
+            breaks where the real dialog's does. */}
         <Specimen
           captionTop
           label="open"
@@ -157,7 +159,7 @@ export default function DialogSpecimens() {
               "absolute -start-6 -end-6 -top-4 -bottom-6 -z-10 sm:-inset-y-8 sm:-start-3 sm:-end-8",
             )}
           />
-          <div className="w-full max-w-80 self-center *:data-[slot=dialog-content]:w-full sm:ms-5">
+          <div className="w-full max-w-md self-center *:data-[slot=dialog-content]:w-full sm:ms-5">
             <OpenDialog />
           </div>
         </Specimen>
@@ -165,10 +167,15 @@ export default function DialogSpecimens() {
       <SpecimenRow
         title="Close button"
         description="showCloseButton sets a ghost button in the corner; on the footer, a Close in the tray."
-        className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] [&>figure]:max-w-none"
+        // One shared 320px tile for all three, so they differ only in their
+        // close affordance; two up where the plate holds two, the third
+        // wrapping under the first, and on a phone one column, the three
+        // then as wide as the plate allows. The sm max width is the row's
+        // per-column cap, lifted so a tile is never cut to a third.
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] [&>figure]:max-w-none [&>figure]:min-w-0 sm:[&>figure]:max-w-none"
       >
         <Specimen label="corner" forced>
-          <Surface className="w-60">
+          <Surface className="w-80 max-w-full">
             <Header description={false} />
             <DialogFooter>
               <Button>Save</Button>
@@ -176,7 +183,7 @@ export default function DialogSpecimens() {
           </Surface>
         </Specimen>
         <Specimen label="footer" forced>
-          <Surface closeButton={false} className="w-60">
+          <Surface closeButton={false} className="w-80 max-w-full">
             <Header description={false} />
             <DialogFooter>
               <Button variant="outline">Close</Button>
@@ -185,7 +192,7 @@ export default function DialogSpecimens() {
           </Surface>
         </Specimen>
         <Specimen label="none" forced>
-          <Surface closeButton={false} className="w-60">
+          <Surface closeButton={false} className="w-80 max-w-full">
             <Header description={false} />
             <DialogFooter>
               <Button>Save</Button>
