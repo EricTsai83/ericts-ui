@@ -52,26 +52,6 @@ function SessionTabs({
   );
 }
 
-/**
- * A States caption that names the tab it shows and starts under it: an
- * invisible copy of the Mix tab, set in the tab's own type and padding plus
- * the track's 2px padding and 2px gap, holds the caption off by exactly the
- * tabs before Edit, so each caption points at the Edit tab.
- */
-function EditCaption({ state }: { state: string }) {
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="invisible ms-1 inline-block px-2.5 font-sans text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] uppercase"
-      >
-        {views[0].label}
-      </span>
-      edit · {state}
-    </>
-  );
-}
-
 export default function TabsSpecimens() {
   return (
     <SpecimenSheet>
@@ -107,16 +87,16 @@ export default function TabsSpecimens() {
         title="States"
         description="Each state is set on the middle tab, beside the chosen one."
       >
-        <Specimen label={<EditCaption state="rest" />}>
+        <Specimen label="edit · rest">
           <SessionTabs />
         </Specimen>
-        <Specimen label={<EditCaption state="hover" />} forced>
+        <Specimen label="edit · hover" forced>
           <SessionTabs editClassName="bg-accent/40 text-foreground" />
         </Specimen>
-        <Specimen label={<EditCaption state="focus-visible" />} forced>
+        <Specimen label="edit · focus-visible" forced>
           <SessionTabs editClassName="z-10 outline-2 outline-offset-2 outline-ring outline-solid" />
         </Specimen>
-        <Specimen label={<EditCaption state="disabled" />}>
+        <Specimen label="edit · disabled">
           <SessionTabs editDisabled />
         </Specimen>
       </SpecimenRow>
