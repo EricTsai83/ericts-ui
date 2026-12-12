@@ -6,10 +6,22 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button as FacetButton } from "@/registry/facet/ui/button";
 
+/** The note line as a disclosure: what it opens, and how many lines. */
+export type FacetCappedDisclosure = {
+  /** What the left-out lines are: "import …". */
+  label: string;
+  lines: number;
+};
+
 /** What a capped well shows above its excerpt: the lines the fold left out. */
 export type FacetCappedNote = {
   /** One muted line in the code's type: "import … · 3 lines". */
   label: ReactNode;
+  /**
+   * Its wording as the disclosure, which says what it does: "import … ·
+   * show 3 lines", "hide 3 lines" once open. Without it the label stands.
+   */
+  disclosure?: FacetCappedDisclosure;
   /** The class that sets it on the code's grid. */
   className: string;
 };
@@ -90,9 +102,14 @@ export function FacetCappedCode({
             aria-expanded={expanded}
             aria-controls={id}
             onClick={() => setExpanded((value) => !value)}
-            className="-mx-2 -my-0.5 inline-flex items-center gap-1.5 px-2 py-0.5 text-muted-foreground transition-colors outline-none hover:bg-accent/50 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
+            // A 28px row on the note's 21.6px line, the 6.4px over it taken
+            // back above and below, so the hit area grows and the line
+            // stays on the code's grid.
+            className="-mx-2 -my-[0.2rem] inline-flex min-h-7 items-center gap-1.5 px-2 text-muted-foreground transition-colors outline-none hover:bg-accent/50 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
-            {note.label}
+            {note.disclosure
+              ? `${note.disclosure.label} · ${expanded ? "hide" : "show"} ${note.disclosure.lines} lines`
+              : note.label}
             <ChevronDown
               aria-hidden="true"
               className={cn(

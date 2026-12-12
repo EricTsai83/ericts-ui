@@ -2,7 +2,10 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { FileCode } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { FacetCappedCode } from "@/components/facet-capped-code";
+import {
+  FacetCappedCode,
+  type FacetCappedDisclosure,
+} from "@/components/facet-capped-code";
 import { FacetCodeEdges } from "@/components/facet-code-edges";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 
@@ -181,6 +184,12 @@ export type FacetFoldPreview = {
   startLine: number;
   lineCount: number;
   note: ReactNode;
+  /**
+   * What the note line says when it is itself the disclosure (the excerpt
+   * fits, and only the left-out lines are hidden): what it left out and
+   * how many lines, read as "import … · show 10 lines".
+   */
+  disclosure?: FacetCappedDisclosure;
 };
 
 export function FacetCodePanel({
@@ -253,7 +262,11 @@ export function FacetCodePanel({
             }
             note={
               preview
-                ? { label: preview.note, className: foldNoteClassName }
+                ? {
+                    label: preview.note,
+                    disclosure: preview.disclosure,
+                    className: foldNoteClassName,
+                  }
                 : undefined
             }
             folded={

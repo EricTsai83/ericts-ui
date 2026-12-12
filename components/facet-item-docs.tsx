@@ -108,6 +108,7 @@ export async function FacetUsage({ name }: { name: string }) {
           startLine: bodyStart + 1,
           lineCount: lines.length - bodyStart,
           note: `import … · ${importLines} lines`,
+          disclosure: { label: "import …", lines: importLines },
         }
       : undefined;
 
