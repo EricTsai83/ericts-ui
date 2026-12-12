@@ -2092,9 +2092,8 @@
           }
         },
         "@utility bevel-pressed": {
-          "clip-path": "inset(calc((1 - var(--bevel-press-scale, 1)) * 50%))",
+          "scale": "var(--bevel-press-scale, 1)",
           "&::before": {
-            "inset": "calc((1 - var(--bevel-press-scale, 1)) * 50%)",
             "box-shadow": "0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 0 0 0 transparent"
           }
         },

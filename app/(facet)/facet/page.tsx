@@ -246,7 +246,7 @@ export default async function FacetPage() {
               <div className="bevel relative size-20 bg-secondary [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="pressed">
-              <div className="bevel relative bevel-pressed size-20 bg-secondary [--bevel:10px] sm:size-24" />
+              <div className="bevel relative size-20 bevel-pressed bg-secondary [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="sunk">
               <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] before:shadow-[inset_0_3px_6px_var(--bevel-cast)]! sm:size-24" />

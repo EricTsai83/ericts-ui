@@ -3,8 +3,8 @@
 /**
  * The shadcn Toggle on Facet. The outline variant is a card-faced keycap on
  * four facets. Held down, it goes back into the page the way a Button's
- * press does: its face and facets a little smaller about its center, the
- * label in place, its shadow gone, its colors kept. Turned on, it locks
+ * press does: a little smaller about its center, its shadow gone, its
+ * colors kept. Turned on, it locks
  * into the panel: it sinks into a well (the theme's `bevel-inset` over its
  * `bevel`) on the theme's `--bevel-latch-floor`, a step under the muted
  * well in light and below the page in dark, its facets turned over, its
