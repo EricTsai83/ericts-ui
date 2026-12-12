@@ -125,7 +125,15 @@ const rampGroups = facetRamp.reduce<
 
   return groups;
 }, []);
-const cellPreviewClassName = "flex h-32 items-center justify-center sm:h-44";
+/**
+ * A material cell's art starts on the text inset, the same line as the H3
+ * under it, at every width. From md each sits on one floor, 40px above the
+ * H3 (16px here and the cell's 24px gap), so the four art blocks of the two
+ * rows share a baseline whatever their heights; the stage is 192px there,
+ * the tallest block's (Type's two specimens) plus that foot.
+ */
+const cellPreviewClassName =
+  "flex h-32 items-center justify-start sm:h-44 md:h-48 md:items-end md:pb-4";
 
 /** A part in a material cell, with a mono caption naming what it shows. */
 const specimenCaptionClassName =
@@ -330,22 +338,26 @@ export default async function FacetPage() {
           </div>
         </MaterialCell>
         <Cell className={cellClassName}>
-          <div className="flex h-44 flex-col justify-center gap-6">
-            <div>
-              <p className="text-5xl leading-[0.9] font-black uppercase font-stretch-condensed bevel-text sm:text-6xl">
-                Tektur
-              </p>
-              <p className={cn(specimenCaptionClassName, "mt-3")}>
-                headlines condensed · labels in caps
-              </p>
-            </div>
-            <div>
-              <p className="font-mono text-3xl tabular-nums sm:text-4xl">
-                −12.40&nbsp;dB
-              </p>
-              <p className={cn(specimenCaptionClassName, "mt-3")}>
-                kode mono · labels, code, readings
-              </p>
+          {/* Type's two specimens are taller than a phone's 128px stage,
+              so its stage keeps 176px there. */}
+          <div className={cn(cellPreviewClassName, "h-44")}>
+            <div className="flex flex-col gap-6">
+              <div>
+                <p className="text-5xl leading-[0.9] font-black uppercase font-stretch-condensed bevel-text sm:text-6xl">
+                  Tektur
+                </p>
+                <p className={cn(specimenCaptionClassName, "mt-3")}>
+                  headlines condensed · labels in caps
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-3xl tabular-nums sm:text-4xl">
+                  −12.40&nbsp;dB
+                </p>
+                <p className={cn(specimenCaptionClassName, "mt-3")}>
+                  kode mono · labels, code, readings
+                </p>
+              </div>
             </div>
           </div>
           <CellCaption
@@ -560,10 +572,13 @@ function BevelAnatomy() {
   const fromLeft = cn(leader, "after:right-0");
   const fromRight = cn(leader, "after:left-0");
 
-  // The stage is 288 by 144; the tile is 96 square, centered, so its edges
-  // fall at x 96 and 192 and y 24 and 120, its facets 14px inside them.
+  // The block is 288 wide, its left edge the leftmost labels', and ends on
+  // the foot of its lowest label, `shadow` (7.25rem down, 11px tall), so it
+  // sits on the cells' shared floor by what it draws rather than by empty
+  // space under it. The tile is 96 square, centered across the block, so its
+  // edges fall at x 96 and 192 and y 24 and 120, its facets 14px inside them.
   return (
-    <div className="relative h-36 w-72" aria-hidden="true">
+    <div className="relative h-[7.9375rem] w-72" aria-hidden="true">
       <div className="bevel absolute top-6 left-24 size-24 bg-card [--bevel:14px]" />
       <span className={cn(label, "top-1 left-0 flex items-center gap-1")}>
         light
