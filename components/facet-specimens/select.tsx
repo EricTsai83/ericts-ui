@@ -117,18 +117,11 @@ function Item({
   selected = false,
   highlighted = false,
   disabled = false,
-  marksTrigger = false,
   children,
 }: {
   selected?: boolean;
   highlighted?: boolean;
   disabled?: boolean;
-  /**
-   * Outline where the hidden trigger sits, drawn inside the list's face:
-   * 2px in from the row, whose ends are 4px in, so the dashes clear the
-   * 3px facets by 3px and never cross them.
-   */
-  marksTrigger?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -141,12 +134,6 @@ function Item({
       <span className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
         {children}
       </span>
-      {marksTrigger ? (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0.5 inset-y-0 outline-1 -outline-offset-1 outline-muted-foreground/60 outline-dashed"
-        />
-      ) : null}
       {selected ? (
         <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center text-current">
           <CheckIcon aria-hidden="true" strokeWidth={2.5} />
@@ -157,9 +144,19 @@ function Item({
 }
 
 /**
- * The list as it opens: the chosen rate checked and highlighted. Opened
- * over its trigger, `marksTrigger` draws a dashed box where the covered
- * trigger sits, so the value's alignment shows.
+ * How far the chosen row's centre sits into the rate list: the group's 4px,
+ * the label's 24px, a 32px row and half the next. Opened over its trigger,
+ * the list rises by this less half the 32px trigger, so the 48 kHz row lies
+ * on the value.
+ */
+const chosenRowCentre = "4.75rem";
+
+/**
+ * The list as it opens: the chosen rate checked and highlighted.
+ * `marksTrigger`, for the list opened over its trigger, names the covered
+ * trigger's place the way a row list names its rows: a leader line out
+ * from the 48 kHz row to a mono note, rather than a dashed box, which
+ * marks a hit area elsewhere on these pages.
  */
 function RateList({
   marksTrigger = false,
@@ -168,12 +165,12 @@ function RateList({
   marksTrigger?: boolean;
   className?: string;
 }) {
-  return (
-    <List className={cn("w-44", className)}>
+  const list = (
+    <List className={className}>
       <div className={group}>
         <div className={label}>Sample rate</div>
         <Item>44.1&nbsp;kHz</Item>
-        <Item selected highlighted marksTrigger={marksTrigger}>
+        <Item selected highlighted>
           48&nbsp;kHz
         </Item>
       </div>
@@ -183,6 +180,22 @@ function RateList({
         <Item>96&nbsp;kHz</Item>
       </div>
     </List>
+  );
+  if (!marksTrigger) return list;
+  return (
+    <div className="flex items-start">
+      {list}
+      <div
+        className="flex h-5 -translate-y-1/2 items-center gap-2 ps-2"
+        style={{ marginTop: chosenRowCentre }}
+      >
+        {/* Half the caption's ink, as the row lists' leaders are. */}
+        <span aria-hidden="true" className="h-px w-6 bg-muted-foreground/50" />
+        <span className="font-mono text-[0.8125rem] tracking-[0.01em] whitespace-nowrap text-muted-foreground lowercase">
+          trigger&apos;s place
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -259,23 +272,21 @@ export default function SelectSpecimens() {
       <SpecimenRow
         title="List"
         className="[--specimen-gap:3rem]"
-        description="It opens over the trigger, the chosen option laid on the value; off that, it drops 4px below. The dashed box marks the trigger it covers."
+        description="It opens over the trigger, the chosen option laid on the value; off that, it drops 4px below."
       >
+        {/* Both from the one 176px trigger, each list as wide as it is
+            pressed, so the two lists are one width. */}
         <Specimen captionTop label="over trigger" forced>
-          <RateList
-            marksTrigger
-            className="w-[calc(11rem*var(--bevel-press-scale,1))]"
-          />
+          <RateList marksTrigger className={listWidth.w44} />
         </Specimen>
         {/* Lined up by where the trigger is, not by top edge: dropped
-            as far as the chosen row sits into the list beside it (the
-            group's 4px, the label's 24px, a 32px row, half a row) less
+            as far as the chosen row sits into the list beside it less
             half the 32px trigger, so its value and the 48 kHz row laid
             over the other trigger share one line. Stacked on a phone, the
             two no longer sit side by side, so nothing is dropped. */}
         <Specimen captionTop label="below trigger" forced>
-          <div className="sm:pt-[calc(0.25rem+1.5rem+2rem+1rem-1rem)]">
-            <OpenSelect />
+          <div className="sm:pt-[calc(4.75rem-1rem)]">
+            <FrozenSelect width="w44" />
           </div>
         </Specimen>
       </SpecimenRow>
@@ -310,40 +321,78 @@ export default function SelectSpecimens() {
   );
 }
 
+/** A list as wide as its trigger pressed, for the two trigger widths. */
+const listWidth = {
+  w44: "w-[calc(11rem*var(--bevel-press-scale,1))]",
+  w52: "w-[calc(13rem*var(--bevel-press-scale,1))]",
+} as const;
+
+const triggerWidth = { w44: "w-44", w52: "w-52" } as const;
+
 /**
- * The rate select, frozen open with its list dropped below the trigger,
- * as wide as the pressed trigger and centered under it, as the live list
- * is: both 208px, the lead pair's width, so the value and the list have
- * room. `label` sets the field label over it, as the live select beside it
- * on the page has, so the two triggers and lists start on one line;
- * `readout` sets the take's statistics after the label, where the list
- * never covers it.
+ * The rate select frozen open, its list as wide as the pressed trigger and
+ * centred on it, as the live list is. Dropped (`over` off), the list hangs
+ * 4px below the trigger; over it, as Select opens by default, it rises so
+ * the 48 kHz row lies on the value, out of the flow, over whatever sits
+ * above the trigger.
  */
-export function OpenSelect({
-  label,
-  readout,
+function FrozenSelect({
+  width,
+  over = false,
 }: {
-  label?: string;
-  readout?: string;
+  width: keyof typeof listWidth;
+  over?: boolean;
 }) {
-  const select = (
-    <div className="flex w-52 flex-col items-center gap-1">
-      <OpenTrigger className="w-52" />
-      <RateList className="w-[calc(13rem*var(--bevel-press-scale,1))]" />
+  if (over) {
+    return (
+      <div className={cn("relative flex justify-center", triggerWidth[width])}>
+        <OpenTrigger className={triggerWidth[width]} />
+        <div
+          className="absolute"
+          style={{ top: `calc(1rem - ${chosenRowCentre})` }}
+        >
+          <RateList className={listWidth[width]} />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div
+      className={cn("flex flex-col items-center gap-1", triggerWidth[width])}
+    >
+      <OpenTrigger className={triggerWidth[width]} />
+      <RateList className={listWidth[width]} />
     </div>
   );
-  if (!label) return select;
+}
+
+/**
+ * The Select page's lead scene: the field label, the take's readout under
+ * it, and the 208px trigger. The live half and the frozen half set the same
+ * scene, so they differ only in being live; frozen, the list opens over
+ * the trigger as the live one does, covering the label and readout above.
+ * `trigger` is the live trigger; without it the scene is frozen open. Its
+ * 12px top padding is the room the list rises past the label, so both
+ * halves start on one line and the list never leaves its stage.
+ */
+export function SelectScene({
+  labelId,
+  readout,
+  trigger,
+}: {
+  labelId?: string;
+  readout: string;
+  trigger?: ReactNode;
+}) {
   return (
-    <div className="flex flex-col items-start gap-1.5 text-sm">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-        <span className="font-medium">{label}</span>
-        {readout ? (
-          <span className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-            {readout}
-          </span>
-        ) : null}
-      </div>
-      {select}
+    <div className="flex flex-col items-start gap-1.5 pt-3 text-sm">
+      <span id={labelId} className="font-medium">
+        Sample rate
+      </span>
+      <span className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+        {readout}
+      </span>
+      {trigger ?? <FrozenSelect width="w52" over />}
     </div>
   );
 }
@@ -356,7 +405,31 @@ export function OpenBitDepthSelect() {
   return (
     <div className="flex w-44 flex-col items-center gap-1">
       <OpenTrigger>24-bit</OpenTrigger>
-      <BitDepthList className="w-[calc(11rem*var(--bevel-press-scale,1))]" />
+      <BitDepthList className={listWidth.w44} />
+    </div>
+  );
+}
+
+/**
+ * The rate select frozen open, its list dropped below the 208px trigger,
+ * under the field label and the take's statistics.
+ */
+export function OpenSelect({
+  label,
+  readout,
+}: {
+  label: string;
+  readout: string;
+}) {
+  return (
+    <div className="flex flex-col items-start gap-1.5 text-sm">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <span className="font-medium">{label}</span>
+        <span className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+          {readout}
+        </span>
+      </div>
+      <FrozenSelect width="w52" />
     </div>
   );
 }
