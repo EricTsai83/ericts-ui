@@ -248,7 +248,10 @@ export default function SelectSpecimens() {
         description="It opens over the trigger, the chosen option laid on the value; off that, it drops 4px below. The dashed box marks the trigger it covers."
       >
         <Specimen captionTop label="over trigger" forced>
-          <RateList marksTrigger />
+          <RateList
+            marksTrigger
+            className="w-[calc(11rem*var(--bevel-press-scale,1))]"
+          />
         </Specimen>
         <Specimen captionTop label="below trigger" forced>
           <OpenSelect />

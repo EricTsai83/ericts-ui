@@ -404,7 +404,9 @@ export function OpenDropdownMenu({
     // The card and the menu share one grid cell, so the menu lies over the
     // card yet still counts toward the scene's height. Its top is the card's
     // 8px padding, the first row's 4px, its 28px key and the 4px offset; its
-    // end is the card's 8px padding, where the row's key ends.
+    // end is the card's 8px padding, where the row's key ends. Both are taken
+    // in by the press, half of 6% of the 28px key on each side, so the menu
+    // meets the key as it is drawn, as the live menu, measured, does.
     return (
       <div className="grid w-full max-w-sm">
         <ul className="bevel-panel relative col-start-1 row-start-1 grid self-start bg-card p-2 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
@@ -426,19 +428,29 @@ export function OpenDropdownMenu({
             </li>
           ))}
         </ul>
-        <div className="relative col-start-1 row-start-1 me-2 justify-self-end pt-11">
+        <div className="relative col-start-1 row-start-1 me-[calc(0.5rem+(1-var(--bevel-press-scale,1))*0.875rem)] justify-self-end pt-[calc(2.75rem-(1-var(--bevel-press-scale,1))*0.875rem)]">
           {menu}
         </div>
       </div>
     );
   }
 
+  // The pressed trigger is drawn 6% smaller about its centre, so it is
+  // shifted back by half of that, a share of its own width, to put the edge
+  // the eye sees on the menu's start line; the menu then hangs 4px under
+  // the key's drawn bottom, half of 6% of its 32px height above its box's.
   return (
-    <div className="flex flex-col items-start gap-1">
-      <Button variant="outline" aria-expanded="true">
+    <div className="flex flex-col items-start">
+      <Button
+        variant="outline"
+        aria-expanded="true"
+        className="translate-x-[calc((var(--bevel-press-scale,1)-1)*50%)]"
+      >
         <TriggerLabel />
       </Button>
-      {menu}
+      <div className="mt-[calc(0.25rem-(1-var(--bevel-press-scale,1))*1rem)]">
+        {menu}
+      </div>
     </div>
   );
 }
