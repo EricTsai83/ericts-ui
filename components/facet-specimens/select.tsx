@@ -274,10 +274,11 @@ export default function SelectSpecimens() {
         className="[--specimen-gap:3rem]"
         description="It opens over the trigger, the chosen option laid on the value; off that, it drops 4px below."
       >
-        {/* Both from the one 176px trigger, each list as wide as it is
-            pressed, so the two lists are one width. */}
+        {/* Both from the one 176px trigger, each list as wide as the
+            trigger at rest, so the two lists are one width and each
+            starts on its column line, as the live list does. */}
         <Specimen captionTop label="over trigger" forced>
-          <RateList marksTrigger className={listWidth.w44} />
+          <RateList marksTrigger className="w-44" />
         </Specimen>
         {/* Lined up by where the trigger is, not by top edge: dropped
             as far as the chosen row sits into the list beside it less
@@ -321,34 +322,30 @@ export default function SelectSpecimens() {
   );
 }
 
-/** A list as wide as its trigger pressed, for the two trigger widths. */
-const listWidth = {
-  w44: "w-[calc(11rem*var(--bevel-press-scale,1))]",
-  w52: "w-[calc(13rem*var(--bevel-press-scale,1))]",
-} as const;
-
+/** The two trigger widths; a list is as wide as its trigger at rest. */
 const triggerWidth = { w44: "w-44", w52: "w-52" } as const;
 
 /**
- * The rate select frozen open, its list as wide as the pressed trigger and
- * centred on it, as the live list is. Dropped (`over` off), the list hangs
- * 4px below the trigger; over it, as Select opens by default, it rises so
- * the 48 kHz row lies on the value, out of the flow, over whatever sits
- * above the trigger, as wide as the trigger at rest.
+ * The rate select frozen open, its list placed from the trigger at rest, as
+ * the live list is, while the trigger alone draws the press: as wide as the
+ * trigger and starting on its edge, the column line, rather than on the
+ * smaller pressed key. Dropped (`over` off), the list hangs 4px below the
+ * trigger; over it, as Select opens by default, it rises so the 48 kHz row
+ * lies on the value, out of the flow, over whatever sits above the trigger.
  */
 function FrozenSelect({
   width,
   over = false,
 }: {
-  width: keyof typeof listWidth;
+  width: keyof typeof triggerWidth;
   over?: boolean;
 }) {
   if (over) {
     return (
       <div className={cn("relative flex justify-center", triggerWidth[width])}>
         <OpenTrigger className={triggerWidth[width]} />
-        {/* As wide as the trigger at rest, not pressed: the list hides
-            the trigger, and starts on the column line over the label. */}
+        {/* The list hides the trigger, and starts on the column line
+            over the label. */}
         <div
           className="absolute"
           style={{ top: `calc(1rem - ${chosenRowCentre})` }}
@@ -363,7 +360,7 @@ function FrozenSelect({
       className={cn("flex flex-col items-center gap-1", triggerWidth[width])}
     >
       <OpenTrigger className={triggerWidth[width]} />
-      <RateList className={listWidth[width]} />
+      <RateList className={triggerWidth[width]} />
     </div>
   );
 }
@@ -408,7 +405,7 @@ export function OpenBitDepthSelect() {
   return (
     <div className="flex w-44 flex-col items-center gap-1">
       <OpenTrigger>24-bit</OpenTrigger>
-      <BitDepthList className={listWidth.w44} />
+      <BitDepthList />
     </div>
   );
 }

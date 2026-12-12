@@ -10,9 +10,11 @@
  * and `bevel` one list. The list always eases in: when it opens over the trigger (Base
  * UI's `alignItemWithTrigger`, `data-side="none"`) it only fades, so the
  * measured overlap never moves; placed beside the trigger it also grows from
- * it. The list is as wide as the trigger is drawn while pressed: Base UI
- * measures the anchor as drawn, so `--anchor-width` already carries the
- * press. The highlighted option takes the accent; the chosen one carries a
+ * it. The list is placed and sized from the trigger at rest, never from
+ * the smaller key the press draws: it starts on the trigger's own edge and
+ * is as wide (`--anchor-width`), and opened over the trigger the chosen
+ * option lies exactly on the value (see `readAtRest`). The highlighted
+ * option takes the accent; the chosen one carries a
  * check in the text color, so it holds contrast on any row. A group label is
  * set in the theme's mono, in spaced caps, like a Dropdown Menu's.
  */
@@ -24,6 +26,90 @@ import { cn } from "@/lib/utils";
 
 const Select = SelectPrimitive.Root;
 
+/**
+ * Lets the popup read a pressed trigger at rest. A press draws the key at
+ * `--bevel-press-scale` about its centre, and Base UI places the list from
+ * the box as drawn: dropped below, the list started inside the trigger's
+ * edge and ran short of it; opened over it, Base UI read the trigger's own
+ * scale as a page zoom and set the list well off to the side. So the
+ * trigger, and the value inside it, report their box with the trigger's
+ * `scale` undone about its centre, and the press is still drawn as before.
+ * `host` names the element whose scale is undone; the override is removed
+ * when the node unmounts.
+ */
+function readAtRest(node: Element, host: (node: Element) => Element | null) {
+  const measure = Element.prototype.getBoundingClientRect;
+  Object.defineProperty(node, "getBoundingClientRect", {
+    configurable: true,
+    value() {
+      const rect = measure.call(node);
+      const key = host(node);
+      if (!key) return rect;
+      const [x, y] = ownScale(key);
+      if (x === 1 && y === 1) return rect;
+      const box = key === node ? rect : measure.call(key);
+      const cx = box.left + box.width / 2;
+      const cy = box.top + box.height / 2;
+      return new DOMRect(
+        cx + (rect.left - cx) / x,
+        cy + (rect.top - cy) / y,
+        rect.width / x,
+        rect.height / y,
+      );
+    },
+  });
+  return () => {
+    Reflect.deleteProperty(node, "getBoundingClientRect");
+  };
+}
+
+// An element's own `scale`, as [x, y]; 1 when it has none.
+function ownScale(element: Element): [number, number] {
+  const value = getComputedStyle(element).scale;
+  if (!value || value === "none") return [1, 1];
+  const [x, y = x] = value.split(" ").map(Number.parseFloat);
+  return [x || 1, y || 1];
+}
+
+const selfHost = (node: Element) => node;
+const triggerHost = (node: Element) =>
+  node.closest("[data-slot=select-trigger]");
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
+}
+
+// A callback ref that reads `node` at rest and hands it to the caller's
+// `ref` too, so `ref` still points at the DOM node.
+function useAtRestRef<T extends Element>(
+  ref: React.Ref<T> | undefined,
+  host: (node: Element) => Element | null,
+) {
+  return React.useCallback(
+    (node: T | null) => {
+      if (!node) return undefined;
+      const release = readAtRest(node, host);
+      const releaseRef = assignRef(ref, node);
+      return () => {
+        release();
+        releaseRef();
+      };
+    },
+    [ref, host],
+  );
+}
+
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
     <SelectPrimitive.Group
@@ -34,9 +120,15 @@ function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   );
 }
 
-function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+function SelectValue({
+  className,
+  ref,
+  ...props
+}: SelectPrimitive.Value.Props) {
+  const atRestRef = useAtRestRef(ref, triggerHost);
   return (
     <SelectPrimitive.Value
+      ref={atRestRef}
       data-slot="select-value"
       className={cn("flex flex-1 text-left", className)}
       {...props}
@@ -93,6 +185,7 @@ function SelectTrigger({
   ledge,
   pressScale,
   style,
+  ref,
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
@@ -104,8 +197,10 @@ function SelectTrigger({
   /** Scale a press takes the tile to; 1 keeps it in place. */
   pressScale?: number;
 }) {
+  const atRestRef = useAtRestRef(ref, selfHost);
   return (
     <SelectPrimitive.Trigger
+      ref={atRestRef}
       data-slot="select-trigger"
       data-size={size}
       className={cn(

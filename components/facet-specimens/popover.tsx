@@ -123,7 +123,9 @@ export default function PopoverSpecimens() {
  * The demo's popover, frozen open under its pressed trigger. It ends at the
  * trigger's end, as the demo's does, on the sheet and in the index cell
  * alike, so the frozen one and the live one read as one arrangement; a
- * stage centres the whole footprint, popup and trigger together.
+ * stage centres the whole footprint, popup and trigger together. Like the
+ * live one it is placed from the trigger at rest, 6px under its box and on
+ * its edge, the pressed key alone drawn smaller.
  */
 export function OpenPopover({
   align = "end",
@@ -139,19 +141,7 @@ export function OpenPopover({
         align === "end" && "items-end",
       )}
     >
-      {/* Pressed, the trigger draws in from its edges; a live popup lines up
-          with the edge it draws, so the frozen trigger steps out by that
-          inset to meet its popup's start or end. */}
-      <Button
-        variant="outline"
-        aria-expanded="true"
-        className={cn(
-          align === "start" &&
-            "-translate-x-[calc((1-var(--bevel-press-scale,1))*50%)]",
-          align === "end" &&
-            "translate-x-[calc((1-var(--bevel-press-scale,1))*50%)]",
-        )}
-      >
+      <Button variant="outline" aria-expanded="true">
         <TriggerLabel />
       </Button>
       <Surface>
