@@ -143,13 +143,6 @@ export function BounceActions() {
   "facet-checkbox": {
     usage: `import { Checkbox } from "@/components/ui/checkbox";
 
-const stems = [
-  { label: "Vocals", size: "18.4 MB", checked: true },
-  { label: "Guitar", size: "21.7 MB", checked: false },
-  { label: "Bass", size: "12.9 MB", checked: false },
-  { label: "Drums", size: "34.0 MB", checked: true },
-];
-
 export function StemPicker() {
   return (
     <div
@@ -168,7 +161,14 @@ export function StemPicker() {
       ))}
     </div>
   );
-}`,
+}
+
+const stems = [
+  { label: "Vocals", size: "18.4 MB", checked: true },
+  { label: "Guitar", size: "21.7 MB", checked: false },
+  { label: "Bass", size: "12.9 MB", checked: false },
+  { label: "Drums", size: "34.0 MB", checked: true },
+];`,
     api: [
       {
         part: "Checkbox",
@@ -244,18 +244,6 @@ export function TakeFields() {
   "facet-radio-group": {
     usage: `import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-const formats = [
-  { value: "wav", label: "WAV", detail: "Lossless", size: "41.2 MB" },
-  {
-    value: "flac",
-    label: "FLAC",
-    detail: "Lossless, compressed",
-    size: "24.6 MB",
-  },
-  { value: "mp3", label: "MP3", detail: "320 kbps", size: "8.4 MB" },
-  { value: "opus", label: "OPUS", detail: "160 kbps", size: "4.2 MB" },
-];
-
 export function FormatChoice() {
   return (
     <div className="grid w-full max-w-xs gap-3 text-sm">
@@ -280,7 +268,19 @@ export function FormatChoice() {
       </RadioGroup>
     </div>
   );
-}`,
+}
+
+const formats = [
+  { value: "wav", label: "WAV", detail: "Lossless", size: "41.2 MB" },
+  {
+    value: "flac",
+    label: "FLAC",
+    detail: "Lossless, compressed",
+    size: "24.6 MB",
+  },
+  { value: "mp3", label: "MP3", detail: "320 kbps", size: "8.4 MB" },
+  { value: "opus", label: "OPUS", detail: "160 kbps", size: "4.2 MB" },
+];`,
     api: [
       {
         part: "RadioGroup",
@@ -319,12 +319,6 @@ export function FormatChoice() {
   SelectValue,
 } from "@/components/ui/select";
 
-const rates = [
-  { value: "44.1", label: "44.1 kHz" },
-  { value: "48", label: "48 kHz" },
-  { value: "96", label: "96 kHz" },
-];
-
 export function SampleRate() {
   return (
     <Select items={rates} defaultValue="48">
@@ -345,7 +339,13 @@ export function SampleRate() {
       </SelectContent>
     </Select>
   );
-}`,
+}
+
+const rates = [
+  { value: "44.1", label: "44.1 kHz" },
+  { value: "48", label: "48 kHz" },
+  { value: "96", label: "96 kHz" },
+];`,
     api: [
       {
         part: "SelectTrigger",
@@ -383,12 +383,6 @@ export function SampleRate() {
   "facet-switch": {
     usage: `import { Switch } from "@/components/ui/switch";
 
-const settings = [
-  { label: "Input monitoring", checked: true },
-  { label: "Phantom power", detail: "48 V", checked: true },
-  { label: "Low cut", detail: "80 Hz", checked: false },
-];
-
 export function MicSettings() {
   return (
     <div className="grid w-full max-w-xs gap-3 text-sm">
@@ -405,7 +399,13 @@ export function MicSettings() {
       ))}
     </div>
   );
-}`,
+}
+
+const settings = [
+  { label: "Input monitoring", checked: true },
+  { label: "Phantom power", detail: "48 V", checked: true },
+  { label: "Low cut", detail: "80 Hz", checked: false },
+];`,
     api: [
       {
         part: "Switch",
@@ -510,8 +510,6 @@ export function TransportToggles() {
   "facet-toggle-group": {
     usage: `import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-const grids = ["1/4", "1/8", "1/16", "1/32"];
-
 export function GridSnap() {
   return (
     <div className="grid w-full max-w-xs gap-1.5 text-sm">
@@ -533,7 +531,9 @@ export function GridSnap() {
       </ToggleGroup>
     </div>
   );
-}`,
+}
+
+const grids = ["1/4", "1/8", "1/16", "1/32"];`,
     api: [
       {
         part: "ToggleGroup",
@@ -588,18 +588,6 @@ export function GridSnap() {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const takes = [
-  { name: "Take 7", length: "3:42" },
-  { name: "Take 6", length: "3:39" },
-  { name: "Take 5", length: "0:48" },
-];
-
-const mix = [
-  ["Loudness", "-14 LUFS"],
-  ["Peak", "-1.0 dBTP"],
-  ["Bounced", "2h ago"],
-];
-
 export function SessionTabs() {
   return (
     <Card className="w-full max-w-xs gap-3">
@@ -644,7 +632,19 @@ export function SessionTabs() {
       </Tabs>
     </Card>
   );
-}`,
+}
+
+const takes = [
+  { name: "Take 7", length: "3:42" },
+  { name: "Take 6", length: "3:39" },
+  { name: "Take 5", length: "0:48" },
+];
+
+const mix = [
+  ["Loudness", "-14 LUFS"],
+  ["Peak", "-1.0 dBTP"],
+  ["Bounced", "2h ago"],
+];`,
     api: [
       {
         part: "Tabs",
@@ -951,17 +951,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-const controls = [
-  { label: "Back to start", shortcut: "Home", icon: SkipBackIcon },
-  { label: "Play", shortcut: "Space", icon: PlayIcon, primary: true },
-  {
-    label: "Record",
-    shortcut: "R",
-    icon: CircleIcon,
-    iconClassName: "size-3 fill-current",
-  },
-];
-
 export function TransportKeys() {
   return (
     <div className="flex items-center gap-2">
@@ -988,7 +977,18 @@ export function TransportKeys() {
       )}
     </div>
   );
-}`,
+}
+
+const controls = [
+  { label: "Back to start", shortcut: "Home", icon: SkipBackIcon },
+  { label: "Play", shortcut: "Space", icon: PlayIcon, primary: true },
+  {
+    label: "Record",
+    shortcut: "R",
+    icon: CircleIcon,
+    iconClassName: "size-3 fill-current",
+  },
+];`,
     api: [
       {
         part: "TooltipProvider",
@@ -1118,13 +1118,6 @@ export function TakeStatus() {
   "facet-kbd": {
     usage: `import { Kbd, KbdGroup } from "@/components/ui/kbd";
 
-const shortcuts = [
-  { label: "Play / stop", keys: ["Space"] },
-  { label: "Record", keys: ["R"] },
-  { label: "Loop selection", keys: ["L"] },
-  { label: "Undo take", keys: ["⌘", "Z"] },
-];
-
 export function ShortcutList() {
   return (
     <dl className="grid w-full max-w-60 gap-2.5 text-sm">
@@ -1145,7 +1138,14 @@ export function ShortcutList() {
       ))}
     </dl>
   );
-}`,
+}
+
+const shortcuts = [
+  { label: "Play / stop", keys: ["Space"] },
+  { label: "Record", keys: ["R"] },
+  { label: "Loop selection", keys: ["L"] },
+  { label: "Undo take", keys: ["⌘", "Z"] },
+];`,
     api: [
       {
         part: "Kbd",
@@ -1183,12 +1183,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-const details = [
-  ["Tempo", "92 BPM"],
-  ["Key", "F minor"],
-  ["Rate", "48 kHz"],
-];
-
 export function SessionCard() {
   return (
     <Card className="w-full max-w-sm">
@@ -1217,7 +1211,13 @@ export function SessionCard() {
       </CardFooter>
     </Card>
   );
-}`,
+}
+
+const details = [
+  ["Tempo", "92 BPM"],
+  ["Key", "F minor"],
+  ["Rate", "48 kHz"],
+];`,
     api: [
       {
         part: "Card",
