@@ -646,9 +646,11 @@ function CodeFileTabs({
                 length follows the name; a phone drops the length, so the
                 name, View source and Install share one 44px row and one
                 centre line, the name cut short with an ellipsis only where
-                it truly must be. */}
+                it truly must be. The name is in the mono face every
+                other file name takes, in the foreground ink and medium
+                weight, so it still outranks the muted length beside it. */}
             <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
-              <span className="truncate font-medium text-foreground">
+              <span className="truncate font-mono font-medium text-foreground">
                 {resolvedFiles.map((file) => file.name).join(", ")}
               </span>
               <span className="shrink-0 font-mono max-sm:hidden">
