@@ -1494,7 +1494,8 @@ function SourceCopyDescription({
         </>
       ) : null}
       <span>
-        Keep destinations aligned with the aliases in components.json.
+        Keep destinations aligned with the aliases in{" "}
+        <code className="font-mono">components.json</code>.
       </span>
     </div>
   );
