@@ -5,7 +5,9 @@
  * heading; a caption names a cell or a part. Each sets its own line height in
  * the size class, so a size variant merged over it cannot drop the leading.
  * A lede and a caption run one to three lines, so they balance them and never
- * end on a two- or three-word line; body runs longer and wraps pretty.
+ * end on a two- or three-word line; body runs longer and wraps pretty,
+ * except a specimen row's note, which balances too, so the 62ch note over
+ * a plate never ends on a two- or three-word tail.
  */
 export const facetType = {
   /** 17/28: the one paragraph under a page title. */

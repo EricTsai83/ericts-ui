@@ -164,7 +164,12 @@ export function SpecimenRow({
           {title}
         </h3>
         {description ? (
-          <p className={cn(facetType.body, "max-w-[62ch] text-foreground/75")}>
+          <p
+            className={cn(
+              facetType.body,
+              "max-w-[62ch] text-balance text-foreground/75",
+            )}
+          >
             {description}
           </p>
         ) : null}
