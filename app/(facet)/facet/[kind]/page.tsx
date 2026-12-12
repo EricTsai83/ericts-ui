@@ -78,9 +78,8 @@ const wideSpecimens: Partial<Record<string, ComponentType>> = {
 /**
  * Frozen popups that fill their stage edge to edge and so have no height of
  * their own: their stage holds a fixed height. Every other frozen popup
- * sizes its stage, 32px above it and 32px below, the same inset a control
- * has, so the popup hanging under its trigger sits as far from the caption
- * and the stage's end as a centered control does.
+ * sizes its stage, 32px above it and 32px below, so the popup hanging under
+ * its trigger fills the stage between the caption and the stage's end.
  */
 const fillOpenSpecimens = { "facet-dialog": true } as const;
 
@@ -260,9 +259,12 @@ function stripStylePrefix(title: string) {
  * as tall as the taller one and their stages start level with no space
  * held for a second line neither has; a cell alone in its row, on one
  * column, sizes to its own caption. Caption and stage share the stage's 32px
- * inset. A stage is at least one height for controls; a popup frozen
- * open sets its own, 32px above it and 32px below, the stage's one inset,
- * and the frozen dialog, which fills its stage, a fixed taller one. Each stage stretches to its row, so
+ * side inset. A control's stage pads 20px over its demo and 44px under it,
+ * so with the caption's 20px foot the demo sits 40px under the caption's
+ * last line and 44px over the cell's rule, optically centred between them
+ * rather than dropped toward the rule. A stage is at least one height for
+ * controls; a popup frozen open sets its own, 32px above it and 32px
+ * below, and the frozen dialog, which fills its stage, a fixed taller one. Each stage stretches to its row, so
  * the stages of a row end on one line. In a live cell only the caption is
  * the link: the demo stays usable, and hovering the link lights the whole
  * cell so the target still reads as one. A cell whose stage is a popup
@@ -371,7 +373,12 @@ function FacetItemCell({
       <div
         className={cn(
           "relative flex flex-1 items-center justify-center overflow-hidden",
-          "p-8",
+          // A control sits 40px under the caption's last line (its 20px
+          // foot and 20px here) and 44px over the rule; a frozen popup
+          // keeps 32px each way, and a wide stage beside its caption the
+          // caption's own 32px inset, stacking like any other cell on a
+          // phone.
+          frozen ? "p-8" : wide ? "px-8 pt-5 pb-11 md:py-8" : "px-8 pt-5 pb-11",
           fillStage ? "min-h-80" : "min-h-44",
           registryStyleSurfaces.facet.stage,
           // Every wide stage beside its caption is one height at least, a
