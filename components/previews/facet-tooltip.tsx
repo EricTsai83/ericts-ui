@@ -18,20 +18,10 @@ interface Control {
   icon: LucideIcon;
   primary?: boolean;
   iconClassName?: string;
-  /** Where the tooltip lines up with its key; centred unless set. */
-  align?: "start" | "center";
 }
 
-// The first key's tooltip, the widest, starts at the key's own edge and runs
-// right over the keys, so it stays clear of the readout panel (by the 12px
-// gap between them) instead of reaching back over it when centred.
 const controls: Control[] = [
-  {
-    label: "Back to start",
-    shortcut: "Home",
-    icon: SkipBackIcon,
-    align: "start",
-  },
+  { label: "Back to start", shortcut: "Home", icon: SkipBackIcon },
   { label: "Play", shortcut: "Space", icon: PlayIcon, primary: true },
   {
     label: "Record",
@@ -46,8 +36,11 @@ export default function Preview() {
     <TooltipProvider>
       {/* The readout is a panel and the keys stand beside it on the stage,
           so a tooltip 6px over its key opens on clear stage rather than
-          across the panel's lit top facet. */}
-      <div className="flex items-center gap-3">
+          across the panel's lit top facet. Every tooltip is centred on its
+          key, the default; the 64px between panel and keys lets the widest,
+          Back to start's, reach half its overhang back and still clear the
+          panel by 10px. */}
+      <div className="flex items-center gap-16">
         <div className="bevel-panel relative grid gap-0.5 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
           <span className="font-mono text-base tabular-nums">00:00.0</span>
           <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -56,14 +49,7 @@ export default function Preview() {
         </div>
         <div className="flex items-center gap-2">
           {controls.map(
-            ({
-              label,
-              shortcut,
-              icon: Icon,
-              primary,
-              iconClassName,
-              align,
-            }) => (
+            ({ label, shortcut, icon: Icon, primary, iconClassName }) => (
               <Tooltip key={label}>
                 <TooltipTrigger
                   render={
@@ -77,10 +63,7 @@ export default function Preview() {
                   <Icon className={iconClassName} aria-hidden="true" />
                 </TooltipTrigger>
                 {/* At the default 6px, as in the specimens. */}
-                <TooltipContent
-                  align={align}
-                  className="flex items-center gap-2"
-                >
+                <TooltipContent className="flex items-center gap-2">
                   {label}
                   <Kbd>{shortcut}</Kbd>
                 </TooltipContent>
