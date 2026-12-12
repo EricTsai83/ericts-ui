@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { FacetCodePanel } from "@/components/facet-code-panel";
 import { FacetExportDemo } from "@/components/facet-export-demo";
 import { FacetLinkButton } from "@/components/facet-link-button";
+import { FacetOverwriteNote } from "@/components/facet-overwrite-note";
 import { FacetStepHeading } from "@/components/facet-step-heading";
 import { FacetSummary } from "@/components/facet-summary";
 import {
@@ -507,6 +508,7 @@ export default async function FacetPage() {
               installWith={["facet-theme"]}
               overwrite
               appearance="facet"
+              note={<FacetOverwriteNote />}
             />
           </InstallStep>
           <InstallStep

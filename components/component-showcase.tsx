@@ -36,6 +36,7 @@ import {
   type FacetFoldPreview,
 } from "@/components/facet-code-panel";
 import { FacetCommandWell } from "@/components/facet-command-well";
+import { FacetOverwriteNote } from "@/components/facet-overwrite-note";
 import { FacetStepHeading } from "@/components/facet-step-heading";
 import { FacetSummary } from "@/components/facet-summary";
 import {
@@ -951,19 +952,9 @@ function InstallationPanel({
             overwrite={replacesShadcnFile}
             appearance="facet"
             note={
-              replacesShadcnFile ? (
-                // The one instruction in the section, so it heads the
-                // command's own panel, its flags in the mono the command is.
-                <>
-                  <code className="font-mono whitespace-nowrap">
-                    --overwrite
-                  </code>{" "}
-                  replaces the files, and edits made to them are lost: commit
-                  first, or add{" "}
-                  <code className="font-mono whitespace-nowrap">--dry-run</code>{" "}
-                  to list them.
-                </>
-              ) : undefined
+              // The one instruction in the section, so it heads the
+              // command's own panel.
+              replacesShadcnFile ? <FacetOverwriteNote /> : undefined
             }
           />
           <details className="group min-w-0">
