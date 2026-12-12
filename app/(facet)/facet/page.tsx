@@ -625,6 +625,11 @@ function BevelAnatomy() {
   );
 }
 
+/**
+ * A tile over its caption, which starts on the tile's left edge, 12px under
+ * it, as every specimen caption in the style starts on its column line; a
+ * pressed tile's caption keeps to its footprint's edge, not the 0.94 shrink.
+ */
 function MaterialSpecimen({
   label,
   children,
@@ -633,7 +638,7 @@ function MaterialSpecimen({
   children: ReactNode;
 }) {
   return (
-    <figure className="flex flex-col items-center gap-3">
+    <figure className="flex flex-col items-start gap-3">
       {children}
       <figcaption className={specimenCaptionClassName}>{label}</figcaption>
     </figure>
