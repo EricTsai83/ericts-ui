@@ -118,6 +118,25 @@ export async function RegistryItemPage({
           ),
         }
       : codeModel.cssVariables;
+  // The manual install sets each source file in the same well, so a Facet
+  // page tokenizes the files for it too.
+  const codeVariants =
+    style === "facet"
+      ? await Promise.all(
+          codeModel.variants.map(async (variant) => ({
+            ...variant,
+            files: await Promise.all(
+              variant.files.map(async (file) => ({
+                ...file,
+                facetHighlighted: await highlightFacetCode(
+                  file.source.trimEnd(),
+                  file.language === "css" ? "css" : "tsx",
+                ),
+              })),
+            ),
+          })),
+        )
+      : codeModel.variants;
   const displayItem = getRegistryDisplayItem(item.name);
   const segment = getRegistryKindSegment(kind);
   const isNextJsOnly = item.meta?.tags?.includes("nextjs-only") ?? false;
@@ -166,7 +185,7 @@ export async function RegistryItemPage({
     <ComponentShowcase
       name={item.name}
       type={item.type}
-      codeVariants={codeModel.variants}
+      codeVariants={codeVariants}
       targetPath={codeModel.targetPath}
       dependencies={codeModel.dependencies}
       registryDependencies={item.registryDependencies}

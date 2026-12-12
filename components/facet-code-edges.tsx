@@ -87,7 +87,7 @@ export function FacetCodeEdges({
           pressed={wrapped}
           onPressedChange={setWrapped}
           title={wrapped ? "Scroll long lines" : "Wrap long lines"}
-          className="absolute top-2 right-11 z-10"
+          className="absolute top-2 right-(--well-wrap-end,--spacing(11)) z-10"
         >
           <WrapText aria-hidden="true" />
           Wrap

@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { Atom, Check, Copy, Maximize2, Terminal } from "lucide-react";
+import { Atom, Maximize2, Terminal } from "lucide-react";
 
 import { facetType } from "@/lib/facet-type";
 import { getRegistryBrowseHref } from "@/lib/registry-browse-order";
@@ -56,10 +56,15 @@ export type ComponentCodeFile = {
   language: ComponentCodeLanguage;
   source: string;
   highlighted?: ReactNode;
+  /** Tokenized for a Facet code well, on a Facet page. */
+  facetHighlighted?: ReactNode;
 };
 
 /** A file the manual install has the reader create: where, and what to paste. */
-type ManualSourceFile = Pick<ComponentCodeFile, "name" | "source">;
+type ManualSourceFile = Pick<
+  ComponentCodeFile,
+  "name" | "source" | "facetHighlighted"
+>;
 
 export type ComponentCodeVariant = {
   value: string;
@@ -1138,10 +1143,20 @@ function ManualInstallSteps({
   isPackageManagerReady: boolean;
 }) {
   const isFacet = use(FacetManualInstallContext);
+  // On Facet the linked items an item builds on come in by hand like the
+  // item itself, their files in step 03 and the theme's CSS in step 04, so
+  // step 01 adds only shadcn/ui primitives, as its title says.
+  const shadcnDependencies = isFacet
+    ? registryDependencies.filter(
+        (dependency) => !isRegistryItemUrl(dependency),
+      )
+    : registryDependencies;
+  const facetLinksByHand =
+    isFacet && shadcnDependencies.length < registryDependencies.length;
   const registryDependencyCommand =
-    registryDependencies.length > 0
+    shadcnDependencies.length > 0
       ? (item: PackageManager) =>
-          getRegistryInstallCommand(registryDependencies.join(" "), item)
+          getRegistryInstallCommand(shadcnDependencies.join(" "), item)
       : undefined;
   const packageDependencyCommand =
     dependencies.length > 0
@@ -1191,9 +1206,13 @@ function ManualInstallSteps({
         description={
           registryDependencyCommand && showCssOnlyRegistryDependencyNote
             ? "The command below installs the Motion version of the linked registry items. For CSS-only, their files are created by hand in step 3 instead."
-            : registryDependencyCommand
-              ? "Add the shadcn/ui primitives this item imports."
-              : "This item does not require any shadcn/ui primitives."
+            : facetLinksByHand
+              ? registryDependencyCommand
+                ? "Add the shadcn/ui primitives this item imports. The Facet theme and items it builds on come in by hand: their files in step 03, the theme's CSS in step 04."
+                : "No shadcn/ui primitives to add. The Facet theme and items it builds on come in by hand: their files in step 03, the theme's CSS in step 04."
+              : registryDependencyCommand
+                ? "Add the shadcn/ui primitives this item imports."
+                : "This item does not require any shadcn/ui primitives."
         }
         command={registryDependencyCommand}
         packageManager={packageManager}
@@ -1354,9 +1373,9 @@ function SourceCopyDescription({
   primaryFiles: ManualSourceFile[];
 }) {
   const isFacet = use(FacetManualInstallContext);
-  // On Facet a destination is a one-line well, sunk like the code wells
-  // around it on the narrowest facets, with its copy action inside it; a
-  // flat grey chip read as nothing else in the system.
+  // On Facet a destination is a code well like step 04's, its path on the
+  // well's top lip with a labelled copy key, the source capped under "Show
+  // all N lines"; a lone path is a one-line well sunk the same way.
   const pathChipClassName = cn(
     "max-w-full font-mono break-all text-foreground",
     isFacet ? "min-w-0 flex-1" : "w-fit rounded-md bg-muted px-1.5 py-0.5",
@@ -1424,21 +1443,30 @@ function SourceTargetList({
   const isFacet = use(FacetManualInstallContext);
 
   return (
-    <ul className="flex flex-col gap-1.5">
-      {targets.map(({ path, file }) => (
-        <li
-          key={path}
-          className={cn(
-            "flex min-w-0 items-center gap-1",
-            isFacet &&
-              "bevel-inset relative bg-muted py-1 pr-1 pl-2.5 [--bevel:var(--bevel-xs)]",
-          )}
-        >
-          <code className={chipClassName}>{path}</code>
-          {file ? (
-            isFacet ? (
-              <SourceCopyAction file={file} />
-            ) : (
+    <ul className={cn("flex flex-col", isFacet ? "gap-3" : "gap-1.5")}>
+      {targets.map(({ path, file }) =>
+        isFacet && file ? (
+          <li key={path} className="min-w-0">
+            <FacetCodePanel
+              label={path}
+              source={file.source.trimEnd()}
+              highlighted={file.facetHighlighted}
+              maxHeightClassName="max-h-48"
+              copyText="Copy source"
+              copyLabel={file.name}
+            />
+          </li>
+        ) : (
+          <li
+            key={path}
+            className={cn(
+              "flex min-w-0 items-center gap-1",
+              isFacet &&
+                "bevel-inset relative bg-muted py-1 pr-1 pl-2.5 [--bevel:var(--bevel-xs)]",
+            )}
+          >
+            <code className={chipClassName}>{path}</code>
+            {file ? (
               <CopyButton
                 value={file.source.trimEnd()}
                 variant="ghost"
@@ -1447,59 +1475,11 @@ function SourceTargetList({
                 aria-label={`Copy ${file.name} source`}
                 title="Copy source"
               />
-            )
-          ) : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/**
- * A destination's copy action on Facet, labelled in words: an unlabelled
- * copy icon beside a path read as copying the path, not the file's source.
- */
-function SourceCopyAction({ file }: { file: ManualSourceFile }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
-
-  return (
-    <FacetButton
-      type="button"
-      variant="ghost"
-      size="xs"
-      className="shrink-0"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(file.source.trimEnd());
-        } catch {
-          return;
-        }
-        setCopied(true);
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => setCopied(false), 1000);
-      }}
-    >
-      {copied ? (
-        <Check data-icon="inline-start" aria-hidden="true" />
-      ) : (
-        <Copy data-icon="inline-start" aria-hidden="true" />
+            ) : null}
+          </li>
+        ),
       )}
-      {copied ? "Copied" : "Copy source"}
-      {/* The file goes in the name, not the label, so the name still
-          starts with the words on the button. */}
-      <span className="sr-only"> of {file.name}</span>
-      <span role="status" aria-live="polite" className="sr-only">
-        {copied ? "Copied to clipboard" : ""}
-      </span>
-    </FacetButton>
+    </ul>
   );
 }
 
@@ -1686,7 +1666,8 @@ function ManualCssVariables({ snippet }: { snippet: ComponentCodeFile }) {
       source={snippet.source}
       highlighted={snippet.highlighted}
       maxHeightClassName="max-h-[28rem]"
-      copyLabel={`Copy ${snippet.name}`}
+      copyText="Copy CSS"
+      copyLabel={snippet.name}
     />
   );
 }
