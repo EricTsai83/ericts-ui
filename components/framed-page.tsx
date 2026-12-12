@@ -14,9 +14,9 @@ import { cn } from "@/lib/utils";
 export const framedGutterClassName = "px-4 sm:px-8 lg:px-12";
 
 /**
- * The gutter of a page that is mostly a cell grid: the cells' own inset, so
- * the header and pager start on the line the category bands and the cell
- * names do rather than 16px in from it.
+ * The cells' own inset, for the pager of a page that is mostly a cell grid,
+ * so its links start on the line the cell names do. The header keeps the
+ * framed gutter, so the masthead holds still from page to page.
  */
 export const framedCellGutterClassName = "px-4 sm:px-8";
 

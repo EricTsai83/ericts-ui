@@ -146,10 +146,10 @@ export default async function FacetKindPage({ params }: PageProps) {
 
   return (
     <main className="flex flex-1 flex-col">
-      {/* The header and the pager take the cells' 32px inset, so the page
-          starts every line (title, bands, cell names, pager) on one edge. */}
+      {/* The header and the category titles keep the 48px gutter every
+          other Facet page's header starts on, so the masthead holds still
+          between pages; the cells keep their own 32px inset. */}
       <FramedPageHeader
-        gutterClassName={framedCellGutterClassName}
         eyebrow={`Facet · ${items.length} ${kindTitles[kind].toLowerCase()}`}
         title={kindTitles[kind]}
         description="The shadcn components you know, cut as Facet tiles. Same props, same parts; each installs on its own and brings the Facet theme with it."
@@ -193,7 +193,7 @@ export default async function FacetKindPage({ params }: PageProps) {
                 vanished there; light keeps 60%. */}
             <h2
               id={headingId}
-              className="flex items-baseline gap-3 border-b bg-muted/60 px-4 py-3.5 text-[1.75rem]/8 font-semibold tracking-tight text-foreground sm:px-8 dark:bg-muted"
+              className="flex items-baseline gap-3 border-b bg-muted/60 px-4 py-3.5 text-[1.75rem]/8 font-semibold tracking-tight text-foreground sm:px-8 lg:px-12 dark:bg-muted"
             >
               {group.label}
               <span className="font-mono text-[0.8125rem]/5 font-normal tracking-[0.01em] text-muted-foreground tabular-nums">
