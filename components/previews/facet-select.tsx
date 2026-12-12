@@ -96,7 +96,7 @@ export default function Preview() {
     <LeadPair
       live={<Scene />}
       open={<OpenSelect label="Sample rate" readout={readout("48")} />}
-      note="Both drop below the trigger: alignItemWithTrigger={false}."
+      note="alignItemWithTrigger={false}"
     />
   );
 }
