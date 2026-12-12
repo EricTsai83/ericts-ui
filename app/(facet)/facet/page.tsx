@@ -606,12 +606,10 @@ function InstallStep({
   children: ReactNode;
 }) {
   return (
-    <li className="grid gap-4 px-4 py-8 sm:px-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-0 lg:px-12">
-      <FacetStepHeading
-        number={number}
-        title={title}
-        className="md:flex-col md:gap-1.5"
-      />
+    // Numeral and title on one line at every width, and on desktop on the
+    // baseline of the paragraph's first line beside them.
+    <li className="grid gap-4 px-4 py-8 sm:px-8 md:grid-cols-[13rem_minmax(0,1fr)] md:items-baseline md:gap-0 lg:px-12">
+      <FacetStepHeading number={number} title={title} />
       <div className="min-w-0">
         <p
           className={cn(
