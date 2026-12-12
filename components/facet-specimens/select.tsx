@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -76,9 +76,11 @@ function RateSelect({
 function OpenTrigger({
   children = "48\u00a0kHz",
   className,
+  style,
 }: {
   children?: ReactNode;
   className?: string;
+  style?: CSSProperties;
 }) {
   return (
     <div
@@ -86,6 +88,7 @@ function OpenTrigger({
       data-size="default"
       data-popup-open=""
       className={cn(trigger, "w-44", className)}
+      style={style}
     >
       <span data-slot="select-value" className="flex flex-1 text-left">
         {children}
@@ -422,18 +425,31 @@ export function SelectScene({
 
 /**
  * A bit-depth Select frozen open, for the index cell: frozen the same way as
- * `FrozenSelect`, over a scene of its own. It is a settings row on the
- * cell's 352px measure, the width of the Radio Group beside it, set bare on
- * the stage as that group is: the field's label at its start, the 176px
- * trigger at its end, and the list dropped 4px under the trigger, as wide
- * and on its edges.
+ * `FrozenSelect` over its trigger, as Select opens by default and as the
+ * page's lead reference shows it, over a scene of its own. It is a settings
+ * row on the cell's 352px measure, the width of the Radio Group beside it,
+ * set bare on the stage as that group is: the field's label at its start,
+ * the 176px trigger at its end, and the list over the trigger, as wide and
+ * on its edges, the chosen 24-bit row laid on the value. The list holds the
+ * flow, so the stage pads 32px above and below the list itself; the
+ * trigger lies under it, as far down as the chosen row's centre sits into
+ * the list less half the 32px trigger, and the label sits level with it.
  */
 export function OpenBitDepthSelect() {
+  const triggerTop = `calc(${chosenRowCentre} - 1rem)`;
+
   return (
     <div className="flex w-full max-w-[22rem] items-start justify-between gap-4 text-sm">
-      <span className="flex h-8 items-center font-medium">Bit depth</span>
-      <div className="flex w-44 flex-col gap-1">
-        <OpenTrigger>24-bit</OpenTrigger>
+      <span
+        className="flex h-8 items-center font-medium"
+        style={{ marginTop: triggerTop }}
+      >
+        Bit depth
+      </span>
+      <div className="relative w-44">
+        <OpenTrigger className="absolute inset-x-0" style={{ top: triggerTop }}>
+          24-bit
+        </OpenTrigger>
         <BitDepthList />
       </div>
     </div>
