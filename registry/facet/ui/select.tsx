@@ -46,7 +46,8 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 
 /**
  * A raised card-faced keycap that stays pressed while the list is open,
- * smaller and without its shadow, its colors kept. Disabled, it is a key
+ * smaller and without its shadow, its colors kept, its chevron turned up
+ * (at once under reduced motion). Disabled, it is a key
  * with the power off like a disabled Facet Button (the theme's
  * `bevel-disabled`): its shape kept, its shadow gone, its face dulled, and
  * its chevron takes the value's 40% ink, so the whole key powers off.
@@ -108,7 +109,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none not-dark:[--bevel-face:var(--card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:bevel-disabled data-placeholder:text-muted-foreground data-popup-open:bevel-pressed data-[size=default]:h-8 data-[size=sm]:h-7 data-disabled:*:data-[slot=select-icon]:text-current *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none not-dark:[--bevel-face:var(--card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:bevel-disabled data-placeholder:text-muted-foreground data-popup-open:bevel-pressed data-[size=default]:h-8 data-[size=sm]:h-7 data-disabled:*:data-[slot=select-icon]:text-current data-popup-open:*:data-[slot=select-icon]:rotate-180 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         size === "sm"
           ? "[--bevel:var(--bevel-xs)]"
           : "[--bevel:var(--bevel-sm)]",
@@ -124,7 +125,7 @@ function SelectTrigger({
           <ChevronDownIcon
             data-slot="select-icon"
             aria-hidden="true"
-            className="pointer-events-none size-4 text-muted-foreground"
+            className="pointer-events-none size-4 text-muted-foreground transition-transform duration-150 ease-out motion-reduce:transition-none"
           />
         }
       />
