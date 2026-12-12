@@ -51,8 +51,10 @@ import {
  * key the plain tints left "on" reading as a darker key rather than a sunk
  * one, and in light the muted floor sat too close to the cream around it.
  * Its upper lip casts `--bevel-latch-cast` into it: in dark the sunk cast
- * itself, in light the ink at 22% over a floor 0.09 under the cream, where
+ * itself, in light the ink at 22% over a floor 0.12 under the cream, where
  * the well's own 14% cast and a floor a step under the well read as flat.
+ * The light floor is 0.82, 0.08 under a disabled key's 0.90 face, so a
+ * key that is on reads locked down rather than powered off.
  *
  * Seen from above a tile shows no side, so the ledge, an opaque side `--bevel-depth` tall under the lower
  * facet, is 0px; on the crimson tile it read as a second dark band under
@@ -159,9 +161,10 @@ import {
  * than the hover and raised beside an outline "on" sunk into its well;
  * there it is 0.24, toward the floor, about 0.03 under the hover over the
  * page and 0.025 over the outline key's 0.215 card face, its label the
- * full ink. In light the accent sat 0.85, the latched well's own floor, so
- * a flat "on" and an outline "on" read as the same grey; there it is
- * lifted to 0.90, toward the card, a fill rather than a well.
+ * full ink. In light the accent sat 0.85, within a step of the latched
+ * well's 0.82 floor, so a flat "on" and an outline "on" read as the same
+ * grey; there it is lifted to 0.90, toward the card, a fill rather than a
+ * well.
  *
  * Under the pointer, an off flat control lights to `--bevel-flat-hover`.
  * In dark it is the accent at half strength, about 0.27 over the page and
@@ -320,7 +323,7 @@ const light = {
   "bevel-well-lit": "100%",
   "bevel-latch-top": "oklch(1 0 0 / 0.38)",
   "bevel-latch-left": "oklch(1 0 0 / 0.16)",
-  "bevel-latch-floor": "oklch(0.85 0.008 90)",
+  "bevel-latch-floor": "oklch(0.82 0.008 90)",
   "bevel-latch-cast": "oklch(0.2 0.012 268 / 0.22)",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",

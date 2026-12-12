@@ -350,6 +350,20 @@ describe("Facet theme", () => {
     ).toBeGreaterThanOrEqual(7);
   });
 
+  it("sinks a latched key well under a disabled key's face in light", () => {
+    // An outline Toggle that is on must read locked down, not powered off,
+    // its label still clear on the floor.
+    const { light } = facetTheme;
+    const floor = parseOklch(light["bevel-latch-floor"])[0];
+
+    expect(parseOklch(light["bevel-off"])[0] - floor).toBeGreaterThanOrEqual(
+      0.07,
+    );
+    expect(
+      contrast(light.foreground, light["bevel-latch-floor"]),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("lights a flat key under the pointer clearly short of its on fill in light", () => {
     // Hovering an off default Toggle must not read as turning it on.
     const { light } = facetTheme;
