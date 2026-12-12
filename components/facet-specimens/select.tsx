@@ -117,7 +117,11 @@ function Item({
   selected?: boolean;
   highlighted?: boolean;
   disabled?: boolean;
-  /** Outline where the hidden trigger sits, edge to edge of the list. */
+  /**
+   * Outline where the hidden trigger sits, drawn inside the list's face:
+   * 2px in from the row, whose ends are 4px in, so the dashes clear the
+   * 3px facets by 3px and never cross them.
+   */
   marksTrigger?: boolean;
   children: ReactNode;
 }) {
@@ -134,7 +138,7 @@ function Item({
       {marksTrigger ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-1 inset-y-0 outline-1 -outline-offset-1 outline-muted-foreground/60 outline-dashed"
+          className="pointer-events-none absolute inset-x-0.5 inset-y-0 outline-1 -outline-offset-1 outline-muted-foreground/60 outline-dashed"
         />
       ) : null}
       {selected ? (
