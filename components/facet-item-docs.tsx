@@ -186,20 +186,19 @@ function splitUnion(type: string) {
  * One part's props under its name, a heading in Tektur semibold at 16px
  * like every heading, so it reads over the mono prop names it heads; the
  * link to its primitive's props is underlined as a link. A row each in two
- * lines: the name (14px), its type and
- * its default (13px on a 20px line) on the first, the default floated to the right edge of the first
- * line so a column of them can be scanned, and the description under them.
- * A long type union wraps under the name across the row's full width, and
- * only before a `|`, so each member keeps its separator in front of it and
- * no line ends on one.
+ * lines: the name (14px), its type and its default (13px on a 20px line) on
+ * the first, the default floated to the right edge of the first line so a
+ * column of them can be scanned, and the description under them. A prop
+ * with no default holds that column with a muted dash, so the column never
+ * reads as a gap.
  *
- * Under 640px there is no room for three things on a line, so the type
- * starts flush under the name, and the default stays at the right edge of
- * the name's line, where every row keeps it at every width. A member never breaks
- * inside itself and carries its own `|`, so a wrapped line starts on a
- * separator and none is left at the end of the line above. The
- * description follows. The type is set near the name's ink, so it reads
- * as the row's second fact; only the word "default" is muted.
+ * The name and its type share a line at every width, a phone's included:
+ * the type only drops when it does not fit beside the name. A long union
+ * wraps across the row's full width, and only before a `|`: a member never
+ * breaks inside itself and carries its own `|`, so a wrapped line starts on
+ * a separator and none is left at the end of the line above. The type is
+ * set near the name's ink, so it reads as the row's second fact; only the
+ * word "default" is muted.
  */
 function FacetApiTable({ part }: { part: FacetApiPart }) {
   return (
@@ -227,11 +226,16 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
                   default{" "}
                   <code className="text-foreground">{prop.default}</code>
                 </span>
-              ) : null}
-              <code className="block text-sm font-medium text-foreground sm:me-3 sm:inline">
+              ) : (
+                <span className="float-right ms-4 text-muted-foreground/60">
+                  <span aria-hidden="true">—</span>
+                  <span className="sr-only">no default</span>
+                </span>
+              )}
+              <code className="me-3 text-sm font-medium text-foreground">
                 {prop.name}
               </code>
-              <span className="flex flex-wrap items-baseline gap-x-3 sm:inline">
+              <span>
                 <code className="min-w-0 break-words text-foreground/80">
                   {splitUnion(prop.type).map((member, index) => (
                     <Fragment key={index}>
