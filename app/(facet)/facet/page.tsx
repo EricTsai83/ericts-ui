@@ -95,9 +95,12 @@ const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
 
 /**
  * Each swatch is cut as the surface it names sits: a well sunk, the page
- * as the page itself, a flat face of its own color with no edge, set in a
- * 6px mat of the well's color so its edge shows by contrast (in light the
- * page alone all but vanished on the page), the face drawn with the
+ * as the page itself, a flat plate of its own color framed by the theme's
+ * groove, a 1px shaded line round it with a 1px lit line inside (in light
+ * the page alone all but vanished on the page, and in a mat of the well's
+ * color it read as an empty slot between the well and the card), so it
+ * reads as a plate cut level with the page, apart from the sunk well and
+ * the raised card, the face drawn with the
  * stage's cutting-mat grid at half scale (12px), its lines at 40% of the
  * border where a stage's are at 13% so a mat a few cells wide still shows,
  * and so it reads as the surface everything sits on rather than as a gap,
@@ -106,7 +109,7 @@ const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
  */
 const rampSurfaceClassName = {
   sunk: "bevel-inset",
-  base: `${facetStageGridLines} bg-size-[12px_12px] bg-center shadow-[inset_0_0_0_6px_var(--muted)] [--stage-grid-line:color-mix(in_oklab,var(--border)_40%,transparent)]`,
+  base: `${facetStageGridLines} bg-size-[12px_12px] bg-center shadow-[inset_0_0_0_1px_var(--bevel-bottom),inset_0_0_0_2px_var(--bevel-top)] [--stage-grid-line:color-mix(in_oklab,var(--border)_40%,transparent)]`,
   raised: "bevel-panel not-dark:[--bevel-panel-face:var(--swatch)]",
   interactive: "bevel not-dark:[--bevel-face:var(--swatch)]",
 } as const satisfies Record<(typeof facetRamp)[number]["group"], string>;
