@@ -90,9 +90,10 @@ import {
  * The destructive button is a solid vermilion tile, `--destructive-fill` on
  * `--bevel-ledge-destructive`, the same in both modes. It turns toward
  * orange, away from the crimson action, so a Delete beside a Save never
- * reads as a second primary. Its white label holds 4:1: a deliberate
- * trade, short of 4.5:1, for a face bright enough to read as a warning
- * rather than a darker crimson. The
+ * reads as a second primary. It is dark enough that its white label holds
+ * 4.5:1, about 4.8:1, the small caps reading as plainly as the action's,
+ * and still light and orange enough to read as a warning rather than a
+ * darker crimson. The
  * label is bold caps, and `--destructive` stays the color for destructive
  * text on a surface (alerts, menu items, an invalid field's ring).
  *
@@ -135,7 +136,7 @@ const dark = {
   accent: "oklch(0.36 0.013 268)",
   "accent-foreground": "oklch(0.97 0.004 95)",
   destructive: "oklch(0.76 0.15 45)",
-  "destructive-fill": "oklch(0.6 0.19 38)",
+  "destructive-fill": "oklch(0.57 0.18 38)",
   "destructive-fill-foreground": "oklch(1 0 0)",
   border: "oklch(0.3 0.012 268)",
   input: "oklch(0.565 0.014 268)",
@@ -199,7 +200,7 @@ const light = {
   accent: "oklch(0.85 0.01 90)",
   "accent-foreground": "oklch(0.2 0.012 268)",
   destructive: "oklch(0.47 0.16 45)",
-  "destructive-fill": "oklch(0.6 0.19 38)",
+  "destructive-fill": "oklch(0.57 0.18 38)",
   "destructive-fill-foreground": "oklch(1 0 0)",
   border: "oklch(0.86 0.01 90)",
   input: "oklch(0.56 0.012 90)",

@@ -106,9 +106,8 @@ const pairings = [
   ["primary", "background", 3],
   ["destructive", "background", 4.5],
   ["destructive", "card", 4.5],
-  // Facet Button's destructive tile: a deliberate 4:1 for a face bright
-  // enough to read as a warning (see lib/facet-theme.ts).
-  ["destructive-fill-foreground", "destructive-fill", 4],
+  // Facet Button's destructive tile: its white small caps label.
+  ["destructive-fill-foreground", "destructive-fill", 4.5],
   ["ring", "background", 3],
   ["ring", "card", 3],
   ["ring", "popover", 3],
