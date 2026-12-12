@@ -22,7 +22,7 @@ export default function ToggleSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="On, the outline key locks into the panel as a well; the flat default fills with the accent. Each variant off, then on; the dashed box marks the flat default's hit area."
+        description="On, the outline key locks into the panel as a well; the flat default fills a shade under its hover. Each variant off, then on; the dashed box marks the flat default's hit area."
       >
         <Specimen label="default">
           <HitArea>

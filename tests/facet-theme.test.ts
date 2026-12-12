@@ -67,6 +67,21 @@ const encode = (channel: number) =>
 const decode = (channel: number) =>
   channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
 
+/** Oklab lightness of linear sRGB channels. */
+function lightnessOf([red, green, blue]: [number, number, number]) {
+  const l = Math.cbrt(
+    0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue,
+  );
+  const m = Math.cbrt(
+    0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue,
+  );
+  const s = Math.cbrt(
+    0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue,
+  );
+
+  return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+}
+
 /** WCAG relative luminance of linear sRGB channels. */
 function luminanceOf([red, green, blue]: [number, number, number]) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
@@ -345,6 +360,30 @@ describe("Facet theme", () => {
     expect(hover).toBeLessThan(parseOklch(light.background)[0]);
     expect(
       contrast(light.foreground, light["bevel-flat-hover"]),
+    ).toBeGreaterThanOrEqual(7);
+  });
+
+  it("sets a flat key's on fill under its hover and toward the floor in dark", () => {
+    // A default Toggle that is on reads lowered, as an outline one does,
+    // never lighter than the hover nor level with the outline key's face.
+    const { dark } = facetTheme;
+    const on = parseOklch(dark["bevel-flat-on"])[0];
+    const hover =
+      /^color-mix\(in oklab, var\(--accent\) ([\d.]+)%, transparent\)$/.exec(
+        dark["bevel-flat-hover"],
+      );
+
+    expect(hover).not.toBeNull();
+    for (const surface of ["background", "card", "muted"] as const) {
+      const lit = lightnessOf(
+        composite(dark.accent, Number(hover?.[1]) / 100, dark[surface]),
+      );
+      expect(lit - on, surface).toBeGreaterThanOrEqual(0.02);
+    }
+    expect(on - parseOklch(dark.card)[0]).toBeGreaterThanOrEqual(0.02);
+    expect(on).toBeGreaterThan(parseOklch(dark.background)[0]);
+    expect(
+      contrast(dark.foreground, dark["bevel-flat-on"]),
     ).toBeGreaterThanOrEqual(7);
   });
 

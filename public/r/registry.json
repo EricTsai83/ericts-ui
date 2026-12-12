@@ -2058,7 +2058,7 @@
           "bevel-scrim": "oklch(0 0 0 / 0.6)",
           "bevel-destructive-highlight": "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) calc(l - 0.035) calc(c * 2) h)",
           "bevel-code-floor": "var(--muted)",
-          "bevel-flat-on": "var(--accent)",
+          "bevel-flat-on": "oklch(0.24 0.01 268)",
           "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)"
         }
       },

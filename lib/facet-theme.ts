@@ -154,13 +154,18 @@ import {
  * well itself.
  *
  * A flat control that stays on (a default Toggle, a Toggle Group item)
- * fills with `--bevel-flat-on`. In dark it is the accent. In light the
- * accent sat 0.85, the latched well's own floor, so a flat "on" and an
- * outline "on" read as the same grey; there it is lifted to 0.90, toward
- * the card, a fill rather than a well.
+ * fills with `--bevel-flat-on`, set under its hover in both modes so "on"
+ * reads as lowered, never as lit. In dark the accent's 0.36 read lighter
+ * than the hover and raised beside an outline "on" sunk into its well;
+ * there it is 0.24, toward the floor, about 0.03 under the hover over the
+ * page and 0.025 over the outline key's 0.215 card face, its label the
+ * full ink. In light the accent sat 0.85, the latched well's own floor, so
+ * a flat "on" and an outline "on" read as the same grey; there it is
+ * lifted to 0.90, toward the card, a fill rather than a well.
  *
  * Under the pointer, an off flat control lights to `--bevel-flat-hover`.
- * In dark it is the accent at half strength. In light half the accent sat
+ * In dark it is the accent at half strength, about 0.27 over the page and
+ * 0.29 over a card, both over the on fill. In light half the accent sat
  * at 0.895, the "on" fill's own grey, so hovering read as turning it on;
  * there it is 0.93, 0.03 over the on fill and a shade under the page, a
  * tint that says "here" and never "on".
@@ -250,7 +255,7 @@ const dark = {
   "bevel-destructive-highlight":
     "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) calc(l - 0.035) calc(c * 2) h)",
   "bevel-code-floor": "var(--muted)",
-  "bevel-flat-on": "var(--accent)",
+  "bevel-flat-on": "oklch(0.24 0.01 268)",
   "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)",
 } satisfies FacetThemeTokens;
 
