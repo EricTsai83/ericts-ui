@@ -10,7 +10,8 @@
  *
  * Sonner's stylesheet sets a system font stack on its toaster, which wins
  * over the inherited face even with `unstyled`, so each toast names the
- * theme's sans (`font-sans`) itself; its buttons inherit it from there.
+ * theme's sans (`font-sans`) itself; its buttons inherit it from there. The
+ * description is set at 92% width, like every Facet description.
  */
 import {
   CircleCheckIcon,
@@ -62,7 +63,8 @@ function Toaster({
           ),
           content: "flex flex-1 flex-col gap-0.5",
           title: "font-medium",
-          description: "leading-normal text-pretty text-muted-foreground",
+          description:
+            "leading-normal font-stretch-[92%] text-pretty text-muted-foreground",
           icon: "mt-0.5 flex size-4 shrink-0 items-center justify-center",
           actionButton: buttonVariants({ size: "xs" }),
           cancelButton: buttonVariants({ variant: "ghost", size: "xs" }),

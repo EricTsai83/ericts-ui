@@ -6,6 +6,7 @@
  * with a drop shadow to lift it off the page, like Facet Select's list. It
  * grows from its trigger and drops the motion when reduced motion is asked
  * for.
+ * The description is set at 92% width, so a paragraph of Tektur reads easily.
  */
 import * as React from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
@@ -116,7 +117,7 @@ function PopoverDescription({
     <PopoverPrimitive.Description
       data-slot="popover-description"
       className={cn(
-        "leading-normal text-pretty text-muted-foreground",
+        "leading-normal text-pretty text-muted-foreground font-stretch-[92%]",
         className,
       )}
       {...props}

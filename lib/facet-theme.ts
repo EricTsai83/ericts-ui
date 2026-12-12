@@ -240,8 +240,12 @@ export const facetTheme = { light, dark } as const;
  * The type: Tektur, whose corners are cut on the same diagonals as the
  * facets, and Kode Mono for labels, code and readings. Controls set their
  * labels in Tektur caps with a little tracking, as a panel is printed; the
- * condensed width (`font-stretch-condensed`) is for headlines only; running
- * text inside a component keeps the normal width with a looser leading.
+ * condensed width (`font-stretch-condensed`) is for headlines only. A
+ * component's description (a dialog's, a popover's, an alert's, a card's, a
+ * toast's) is set a little narrow, at 92% (`font-stretch-[92%]`), with a
+ * looser leading: at full width Tektur's wide letters made a paragraph slow
+ * to read and wrapped a short line onto three. The face needs its width
+ * axis loaded for this; without it the text keeps the normal width.
  *
  * The theme names the faces but never ships them: a project loads them, with
  * `next/font` under these variable names or any other way under these family

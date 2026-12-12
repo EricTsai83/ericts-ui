@@ -2,6 +2,7 @@
  * The shadcn Alert on Facet: a card face on the theme's facets
  * (`--bevel-sm`; `bevel` picks another width), with no border. The destructive variant keeps the card face and paints the title
  * and icon in destructive, so its description stays fully legible.
+ * The description is set at 92% width, so a paragraph of Tektur reads easily.
  */
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -79,7 +80,7 @@ function AlertDescription({
     <div
       data-slot="alert-description"
       className={cn(
-        "text-sm leading-normal text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+        "text-sm leading-normal text-balance text-muted-foreground font-stretch-[92%] md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
         className,
       )}
       {...props}

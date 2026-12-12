@@ -21,6 +21,7 @@ const bevelWidths = {
  * without a second border. It is set inside the facets, so the groove ends
  * at the face on both sides rather than notching the lit facet and running
  * through the shaded one.
+ * The description is set at 92% width, so a paragraph of Tektur reads easily.
  */
 function Card({
   className,
@@ -77,7 +78,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-description"
       className={cn(
-        "text-sm leading-normal text-pretty text-muted-foreground",
+        "text-sm leading-normal text-pretty text-muted-foreground font-stretch-[92%]",
         className,
       )}
       {...props}

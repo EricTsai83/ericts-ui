@@ -8,6 +8,7 @@
  * Facet Button. The scrim is the theme's own ink at 18% in light mode and
  * black at 60% in dark: one black wash turned a cream page to mud and barely
  * touched a graphite one, and ink at a quarter still left a grey slab.
+ * The description is set at 92% width, so a paragraph of Tektur reads easily.
  */
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
@@ -158,7 +159,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-sm leading-normal text-pretty text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-sm leading-normal text-pretty text-muted-foreground font-stretch-[92%] *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className,
       )}
       {...props}
