@@ -49,13 +49,23 @@ function getUsageFileName(source: string) {
 }
 
 /**
+ * A usage file longer than this folds to its first 28 lines; one up to it
+ * stays open, since folding a 35-line file would hide only a few lines.
+ */
+const usageFoldAfterLines = 35;
+
+/**
  * How the component is used, as code that imports it from the path shadcn's
  * file already has. Tokenized on the server in the site's two Shiki themes,
- * and set in the well's own type: the lines bring their side padding.
+ * and set in the well's own type: the lines bring their side padding. A
+ * long file folds like a manual-install source well, to its first 28 lines
+ * (28 × 21.6px under the 14px top padding) over a fade and a "Show all N
+ * lines" key at its lip; Copy copies the whole file either way.
  */
 export async function FacetUsage({ doc }: { doc: FacetDoc }) {
   const source = doc.usage.trimEnd();
   const highlighted = await highlightFacetCode(source, "tsx");
+  const folds = source.split("\n").length > usageFoldAfterLines;
 
   return (
     <FacetDocSection id="usage" title="Usage">
@@ -63,6 +73,7 @@ export async function FacetUsage({ doc }: { doc: FacetDoc }) {
         label={getUsageFileName(source)}
         source={source}
         highlighted={highlighted}
+        maxHeightClassName={folds ? "max-h-[38.68rem]" : undefined}
         copyLabel="Copy usage example"
       />
     </FacetDocSection>
