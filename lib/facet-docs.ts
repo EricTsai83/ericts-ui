@@ -91,14 +91,21 @@ const toggleSize: FacetApiProp = {
 
 export const facetDocs: Record<string, FacetDoc> = {
   "facet-button": {
-    usage: `import { Button } from "@/components/ui/button";
+    usage: `import { Download } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 export function BounceActions() {
   return (
-    <div className="flex gap-2">
+    <div className="flex w-full max-w-sm flex-wrap items-center gap-2">
       <Button variant="ghost">Discard</Button>
-      <Button variant="outline">Preview</Button>
-      <Button>Export</Button>
+      <Button variant="outline" className="ms-auto">
+        Preview
+      </Button>
+      <Button>
+        <Download data-icon="inline-start" />
+        Export
+      </Button>
     </div>
   );
 }`,
@@ -136,12 +143,30 @@ export function BounceActions() {
   "facet-checkbox": {
     usage: `import { Checkbox } from "@/components/ui/checkbox";
 
-export function StemToggle() {
+const stems = [
+  { label: "Vocals", size: "18.4 MB", checked: true },
+  { label: "Guitar", size: "21.7 MB", checked: false },
+  { label: "Bass", size: "12.9 MB", checked: false },
+  { label: "Drums", size: "34.0 MB", checked: true },
+];
+
+export function StemPicker() {
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <Checkbox defaultChecked />
-      Vocals
-    </label>
+    <div
+      role="group"
+      aria-label="Stems to export"
+      className="grid w-full max-w-xs gap-3 text-sm"
+    >
+      {stems.map((stem) => (
+        <label key={stem.label} className="flex items-center gap-2.5">
+          <Checkbox defaultChecked={stem.checked} />
+          <span className="font-medium">{stem.label}</span>
+          <span className="ms-auto font-mono text-muted-foreground tabular-nums">
+            {stem.size}
+          </span>
+        </label>
+      ))}
+    </div>
   );
 }`,
     api: [
@@ -173,12 +198,27 @@ export function StemToggle() {
   "facet-input": {
     usage: `import { Input } from "@/components/ui/input";
 
-export function TakeName() {
+export function TakeFields() {
   return (
-    <label className="grid gap-1.5 text-sm font-medium">
-      Take name
-      <Input defaultValue="Night drive" />
-    </label>
+    <div className="grid w-full max-w-sm gap-3 text-sm sm:grid-cols-[minmax(0,1fr)_7rem]">
+      <label className="grid gap-1.5 font-medium">
+        Take name
+        <Input defaultValue="Night drive" />
+      </label>
+      <label className="grid gap-1.5 font-medium">
+        Take
+        <Input
+          type="number"
+          min={1}
+          defaultValue={7}
+          className="font-mono tabular-nums"
+        />
+      </label>
+      <label className="grid gap-1.5 font-medium sm:col-span-2">
+        Folder
+        <Input defaultValue="Bounces / Night drive" />
+      </label>
+    </div>
   );
 }`,
     api: [
@@ -204,16 +244,41 @@ export function TakeName() {
   "facet-radio-group": {
     usage: `import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
+const formats = [
+  { value: "wav", label: "WAV", detail: "Lossless", size: "41.2 MB" },
+  {
+    value: "flac",
+    label: "FLAC",
+    detail: "Lossless, compressed",
+    size: "24.6 MB",
+  },
+  { value: "mp3", label: "MP3", detail: "320 kbps", size: "8.4 MB" },
+  { value: "opus", label: "OPUS", detail: "160 kbps", size: "4.2 MB" },
+];
+
 export function FormatChoice() {
   return (
-    <RadioGroup defaultValue="flac">
-      <label className="flex items-center gap-2 text-sm">
-        <RadioGroupItem value="wav" /> WAV
-      </label>
-      <label className="flex items-center gap-2 text-sm">
-        <RadioGroupItem value="flac" /> FLAC
-      </label>
-    </RadioGroup>
+    <div className="grid w-full max-w-xs gap-3 text-sm">
+      <span id="format-label" className="font-medium">
+        Export “Night drive” as
+      </span>
+      <RadioGroup
+        defaultValue="flac"
+        aria-labelledby="format-label"
+        className="gap-3"
+      >
+        {formats.map((format) => (
+          <label key={format.value} className="flex items-center gap-2.5">
+            <RadioGroupItem value={format.value} />
+            <span className="font-medium">{format.label}</span>
+            <span className="text-muted-foreground">{format.detail}</span>
+            <span className="ms-auto font-mono text-muted-foreground tabular-nums">
+              {format.size}
+            </span>
+          </label>
+        ))}
+      </RadioGroup>
+    </div>
   );
 }`,
     api: [
@@ -246,20 +311,37 @@ export function FormatChoice() {
     usage: `import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 
+const rates = [
+  { value: "44.1", label: "44.1 kHz" },
+  { value: "48", label: "48 kHz" },
+  { value: "96", label: "96 kHz" },
+];
+
 export function SampleRate() {
   return (
-    <Select defaultValue="48">
-      <SelectTrigger className="w-44">
+    <Select items={rates} defaultValue="48">
+      <SelectTrigger className="w-44" aria-label="Sample rate">
         <SelectValue />
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
-        <SelectItem value="44.1">44.1 kHz</SelectItem>
-        <SelectItem value="48">48 kHz</SelectItem>
+        <SelectGroup>
+          <SelectLabel>Sample rate</SelectLabel>
+          <SelectItem value="44.1">44.1 kHz</SelectItem>
+          <SelectItem value="48">48 kHz</SelectItem>
+        </SelectGroup>
+        <SelectSeparator />
+        <SelectGroup>
+          <SelectLabel>High resolution</SelectLabel>
+          <SelectItem value="96">96 kHz</SelectItem>
+        </SelectGroup>
       </SelectContent>
     </Select>
   );
@@ -301,12 +383,27 @@ export function SampleRate() {
   "facet-switch": {
     usage: `import { Switch } from "@/components/ui/switch";
 
-export function MonitorSwitch() {
+const settings = [
+  { label: "Input monitoring", checked: true },
+  { label: "Phantom power", detail: "48 V", checked: true },
+  { label: "Low cut", detail: "80 Hz", checked: false },
+];
+
+export function MicSettings() {
   return (
-    <label className="flex items-center gap-3 text-sm">
-      <Switch defaultChecked />
-      Input monitoring
-    </label>
+    <div className="grid w-full max-w-xs gap-3 text-sm">
+      {settings.map((setting) => (
+        <label key={setting.label} className="flex items-center gap-2">
+          {setting.label}
+          {setting.detail ? (
+            <span className="font-mono text-muted-foreground tabular-nums">
+              {setting.detail}
+            </span>
+          ) : null}
+          <Switch defaultChecked={setting.checked} className="ms-auto" />
+        </label>
+      ))}
+    </div>
   );
 }`,
     api: [
@@ -335,10 +432,20 @@ export function MonitorSwitch() {
 
 export function MixNote() {
   return (
-    <label className="grid gap-1.5 text-sm font-medium">
-      Note for the mix
-      <Textarea placeholder="Bring the vocal up in the chorus." />
-    </label>
+    <div className="grid w-full max-w-sm gap-1.5 text-sm">
+      <label htmlFor="mix-note" className="font-medium">
+        Note for the mix
+      </label>
+      <Textarea
+        id="mix-note"
+        defaultValue="Bring the vocal up in the second chorus."
+        maxLength={140}
+        aria-describedby="mix-note-hint"
+      />
+      <p id="mix-note-hint" className="text-xs text-muted-foreground">
+        Pinned to 1:12 in Take 7 for Maya and Theo.
+      </p>
+    </div>
   );
 }`,
     api: [
@@ -356,16 +463,30 @@ export function MixNote() {
     ],
   },
   "facet-toggle": {
-    usage: `import { Repeat } from "lucide-react";
+    usage: `import { Headphones, Metronome, Repeat } from "lucide-react";
 
 import { Toggle } from "@/components/ui/toggle";
 
-export function LoopToggle() {
+export function TransportToggles() {
   return (
-    <Toggle variant="outline" aria-label="Loop">
-      <Repeat />
-      Loop
-    </Toggle>
+    <div
+      role="group"
+      aria-label="Transport"
+      className="flex items-center gap-2"
+    >
+      <Toggle variant="outline" defaultPressed>
+        <Repeat data-icon="inline-start" />
+        Loop
+      </Toggle>
+      <Toggle variant="outline">
+        <Metronome data-icon="inline-start" />
+        Click
+      </Toggle>
+      <Toggle variant="outline">
+        <Headphones data-icon="inline-start" />
+        Monitor
+      </Toggle>
+    </div>
   );
 }`,
     api: [
@@ -389,13 +510,28 @@ export function LoopToggle() {
   "facet-toggle-group": {
     usage: `import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
+const grids = ["1/4", "1/8", "1/16", "1/32"];
+
 export function GridSnap() {
   return (
-    <ToggleGroup variant="outline" spacing={0} defaultValue={["1/16"]}>
-      <ToggleGroupItem value="1/8">1/8</ToggleGroupItem>
-      <ToggleGroupItem value="1/16">1/16</ToggleGroupItem>
-      <ToggleGroupItem value="1/32">1/32</ToggleGroupItem>
-    </ToggleGroup>
+    <div className="grid w-full max-w-xs gap-1.5 text-sm">
+      <span id="snap-label" className="font-medium">
+        Snap to grid
+      </span>
+      <ToggleGroup
+        variant="outline"
+        spacing={0}
+        defaultValue={["1/16"]}
+        aria-labelledby="snap-label"
+        className="w-full"
+      >
+        {grids.map((grid) => (
+          <ToggleGroupItem key={grid} value={grid} className="flex-1">
+            {grid}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
   );
 }`,
     api: [
@@ -443,18 +579,70 @@ export function GridSnap() {
     ],
   },
   "facet-tabs": {
-    usage: `import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+    usage: `import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const takes = [
+  { name: "Take 7", length: "3:42" },
+  { name: "Take 6", length: "3:39" },
+  { name: "Take 5", length: "0:48" },
+];
+
+const mix = [
+  ["Loudness", "-14 LUFS"],
+  ["Peak", "-1.0 dBTP"],
+  ["Bounced", "2h ago"],
+];
 
 export function SessionTabs() {
   return (
-    <Tabs defaultValue="takes">
-      <TabsList>
-        <TabsTrigger value="takes">Takes</TabsTrigger>
-        <TabsTrigger value="mix">Mix</TabsTrigger>
-      </TabsList>
-      <TabsContent value="takes">Take 7 · 3:42</TabsContent>
-      <TabsContent value="mix">Mix bus</TabsContent>
-    </Tabs>
+    <Card className="w-full max-w-xs gap-3">
+      <CardHeader>
+        <CardTitle>Night drive</CardTitle>
+        <CardDescription>Session · 3 takes</CardDescription>
+      </CardHeader>
+      <Tabs defaultValue="takes" className="gap-3">
+        <TabsList aria-label="Night drive" className="mx-(--bevel-sm) w-auto">
+          <TabsTrigger value="takes">Takes</TabsTrigger>
+          <TabsTrigger value="mix">Mix</TabsTrigger>
+          <TabsTrigger value="notes">Notes</TabsTrigger>
+        </TabsList>
+        <CardContent className="h-19">
+          <TabsContent value="takes">
+            <ul className="grid gap-2">
+              {takes.map((take) => (
+                <li key={take.name} className="flex justify-between gap-4">
+                  <span className="font-medium">{take.name}</span>
+                  <span className="font-mono text-muted-foreground tabular-nums">
+                    {take.length}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </TabsContent>
+          <TabsContent value="mix">
+            <dl className="grid gap-2">
+              {mix.map(([term, value]) => (
+                <div key={term} className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{term}</dt>
+                  <dd className="font-mono tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </TabsContent>
+          <TabsContent value="notes" className="text-muted-foreground">
+            Bring the vocal up in the second chorus and leave the room mics dry.
+            — Maya
+          </TabsContent>
+        </CardContent>
+      </Tabs>
+    </Card>
   );
 }`,
     api: [
@@ -493,25 +681,31 @@ export function SessionTabs() {
     ],
   },
   "facet-dialog": {
-    usage: `import {
+    usage: `import { Button } from "@/components/ui/button";
+import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export function RenameTake() {
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="outline" />}>Rename</DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+        Rename
+      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Rename take</DialogTitle>
+          <DialogDescription>
+            The new name shows everywhere this take is used.
+          </DialogDescription>
         </DialogHeader>
         <label className="grid gap-1.5 text-sm font-medium">
           Name
@@ -553,44 +747,85 @@ export function RenameTake() {
     ],
   },
   "facet-dropdown-menu": {
-    usage: `import { EllipsisIcon } from "lucide-react";
+    usage: `import {
+  CopyIcon,
+  DownloadIcon,
+  EllipsisIcon,
+  PencilIcon,
+  RepeatIcon,
+  TrashIcon,
+} from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
 
 export function TakeMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon-sm" aria-label="Options for Take 7" />}
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Options for Take 7"
+          />
+        }
       >
         <EllipsisIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuLabel>Take 7</DropdownMenuLabel>
-        <DropdownMenuItem>Rename</DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>Export as</DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuItem>WAV</DropdownMenuItem>
-            <DropdownMenuItem>FLAC</DropdownMenuItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Take 7</DropdownMenuLabel>
+          <DropdownMenuItem>
+            <PencilIcon />
+            Rename
+            <DropdownMenuShortcut>R</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <CopyIcon />
+            Duplicate
+            <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <DownloadIcon />
+              Export as
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuRadioGroup defaultValue="flac">
+                <DropdownMenuRadioItem value="wav">WAV</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="flac">FLAC</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="mp3">MP3</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuCheckboxItem>Loop playback</DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem>
+          <RepeatIcon />
+          Loop playback
+        </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive">Delete take</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive">
+          <TrashIcon />
+          Delete take
+          <DropdownMenuShortcut>⌫</DropdownMenuShortcut>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -627,7 +862,11 @@ export function TakeMenu() {
     ],
   },
   "facet-popover": {
-    usage: `import {
+    usage: `import { Share2Icon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
   Popover,
   PopoverContent,
   PopoverDescription,
@@ -635,21 +874,28 @@ export function TakeMenu() {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 export function ShareTake() {
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" />}>Share</PopoverTrigger>
+      <PopoverTrigger render={<Button variant="outline" />}>
+        <Share2Icon data-icon="inline-start" />
+        Share
+      </PopoverTrigger>
       <PopoverContent align="end">
         <PopoverHeader>
           <PopoverTitle>Share “Night drive”</PopoverTitle>
-          <PopoverDescription>Anyone with the link can listen.</PopoverDescription>
+          <PopoverDescription>
+            Anyone with the link can listen to the latest mix.
+          </PopoverDescription>
         </PopoverHeader>
         <div className="flex gap-2">
-          <Input readOnly value="studio.fm/s/night-drive" aria-label="Share link" />
-          <Button className="shrink-0">Copy</Button>
+          <Input
+            readOnly
+            value="studio.fm/s/night-drive"
+            aria-label="Share link"
+          />
+          <Button className="w-18 shrink-0">Copy</Button>
         </div>
       </PopoverContent>
     </Popover>
@@ -695,27 +941,52 @@ toast.success("Night drive.flac exported", {
     ],
   },
   "facet-tooltip": {
-    usage: `import { BookmarkIcon } from "lucide-react";
+    usage: `import { CircleIcon, PlayIcon, SkipBackIcon } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
 
-export function SaveHint() {
+const controls = [
+  { label: "Back to start", shortcut: "Home", icon: SkipBackIcon },
+  { label: "Play", shortcut: "Space", icon: PlayIcon, primary: true },
+  {
+    label: "Record",
+    shortcut: "R",
+    icon: CircleIcon,
+    iconClassName: "fill-current text-destructive",
+  },
+];
+
+export function TransportKeys() {
   return (
-    <Tooltip>
-      <TooltipTrigger render={<Button variant="outline" size="icon" aria-label="Save take" />}>
-        <BookmarkIcon />
-      </TooltipTrigger>
-      <TooltipContent className="flex items-center gap-2">
-        Save take
-        <Kbd>S</Kbd>
-      </TooltipContent>
-    </Tooltip>
+    <div className="flex items-center gap-2">
+      {controls.map(
+        ({ label, shortcut, icon: Icon, primary, iconClassName }) => (
+          <Tooltip key={label}>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant={primary ? "default" : "outline"}
+                  size="icon"
+                  aria-label={label}
+                />
+              }
+            >
+              <Icon className={iconClassName} />
+            </TooltipTrigger>
+            <TooltipContent className="flex items-center gap-2">
+              {label}
+              <Kbd>{shortcut}</Kbd>
+            </TooltipContent>
+          </Tooltip>
+        ),
+      )}
+    </div>
   );
 }`,
     api: [
@@ -741,14 +1012,30 @@ export function SaveHint() {
   "facet-alert": {
     usage: `import { CircleAlert } from "lucide-react";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 
 export function ExportFailed() {
   return (
-    <Alert variant="destructive">
+    <Alert
+      variant="destructive"
+      className="max-w-md has-data-[slot=alert-action]:pr-3.5"
+    >
       <CircleAlert />
       <AlertTitle>Export failed</AlertTitle>
-      <AlertDescription>The scratch disk has 12 MB left.</AlertDescription>
+      <AlertDescription>
+        Night drive.wav needs 41.2 MB and the scratch disk has 12 MB left.
+      </AlertDescription>
+      <AlertAction className="static col-start-2 mt-2.5">
+        <Button size="xs" variant="outline">
+          Free up space
+        </Button>
+      </AlertAction>
     </Alert>
   );
 }`,
@@ -769,15 +1056,42 @@ export function ExportFailed() {
     ],
   },
   "facet-badge": {
-    usage: `import { Badge } from "@/components/ui/badge";
+    usage: `import { CircleCheck } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
 
 export function TakeStatus() {
   return (
-    <div className="flex gap-2">
-      <Badge>Keeper</Badge>
-      <Badge variant="secondary">Draft</Badge>
-      <Badge variant="destructive">Clipped</Badge>
-    </div>
+    <ul className="grid grid-cols-[auto_auto_auto] items-center gap-x-5 gap-y-3 text-sm">
+      <li className="col-span-3 grid grid-cols-subgrid items-center">
+        <span className="font-medium">Take 7</span>
+        <span className="font-mono text-muted-foreground tabular-nums">
+          3:42
+        </span>
+        <Badge className="justify-self-end">
+          <CircleCheck data-icon="inline-start" />
+          Keeper
+        </Badge>
+      </li>
+      <li className="col-span-3 grid grid-cols-subgrid items-center">
+        <span className="font-medium">Take 6</span>
+        <span className="font-mono text-muted-foreground tabular-nums">
+          3:39
+        </span>
+        <Badge variant="secondary" className="justify-self-end">
+          Draft
+        </Badge>
+      </li>
+      <li className="col-span-3 grid grid-cols-subgrid items-center">
+        <span className="font-medium">Take 5</span>
+        <span className="font-mono text-muted-foreground tabular-nums">
+          0:48
+        </span>
+        <Badge variant="destructive" className="justify-self-end">
+          Clipped
+        </Badge>
+      </li>
+    </ul>
   );
 }`,
     api: [
@@ -804,12 +1118,32 @@ export function TakeStatus() {
   "facet-kbd": {
     usage: `import { Kbd, KbdGroup } from "@/components/ui/kbd";
 
-export function UndoShortcut() {
+const shortcuts = [
+  { label: "Play / stop", keys: ["Space"] },
+  { label: "Record", keys: ["R"] },
+  { label: "Loop selection", keys: ["L"] },
+  { label: "Undo take", keys: ["⌘", "Z"] },
+];
+
+export function ShortcutList() {
   return (
-    <KbdGroup>
-      <Kbd>⌘</Kbd>
-      <Kbd>Z</Kbd>
-    </KbdGroup>
+    <dl className="grid w-full max-w-60 gap-2.5 text-sm">
+      {shortcuts.map((shortcut) => (
+        <div
+          key={shortcut.label}
+          className="flex items-center justify-between gap-4"
+        >
+          <dt className="text-muted-foreground">{shortcut.label}</dt>
+          <dd>
+            <KbdGroup>
+              {shortcut.keys.map((key) => (
+                <Kbd key={key}>{key}</Kbd>
+              ))}
+            </KbdGroup>
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }`,
     api: [
@@ -837,22 +1171,50 @@ export function UndoShortcut() {
     ],
   },
   "facet-card": {
-    usage: `import {
+    usage: `import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 
+const details = [
+  ["Tempo", "92 BPM"],
+  ["Key", "F minor"],
+  ["Rate", "48 kHz"],
+];
+
 export function SessionCard() {
   return (
-    <Card className="w-72">
+    <Card className="w-full max-w-sm">
       <CardHeader>
         <CardTitle>Night drive</CardTitle>
         <CardDescription>12 takes · edited 2 hours ago</CardDescription>
+        <CardAction>
+          <Badge variant="secondary">Mixing</Badge>
+        </CardAction>
       </CardHeader>
-      <CardContent>92 BPM · F minor</CardContent>
+      <CardContent>
+        <dl className="grid grid-cols-3 gap-2">
+          {details.map(([term, value]) => (
+            <div key={term} className="grid gap-0.5">
+              <dt className="text-xs text-muted-foreground">{term}</dt>
+              <dd className="font-mono tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </CardContent>
+      <CardFooter className="justify-between gap-4">
+        <p className="font-mono text-xs text-muted-foreground">
+          Last bounce · 2h ago
+        </p>
+        <Button size="sm">Open session</Button>
+      </CardFooter>
     </Card>
   );
 }`,
@@ -876,10 +1238,19 @@ export function SessionCard() {
 
 export function TakeMeta() {
   return (
-    <div className="flex h-4 items-center gap-3 text-sm">
-      92 BPM
-      <Separator orientation="vertical" />
-      F minor
+    <div className="grid w-full max-w-xs gap-4 text-sm">
+      <div className="grid gap-1">
+        <p className="font-medium">Night drive</p>
+        <p className="text-muted-foreground">Take 7 · recorded by Maya</p>
+      </div>
+      <Separator />
+      <div className="flex h-5 items-center gap-4 font-mono text-muted-foreground tabular-nums">
+        <span>92 BPM</span>
+        <Separator orientation="vertical" />
+        <span>F minor</span>
+        <Separator orientation="vertical" />
+        <span>48 kHz</span>
+      </div>
     </div>
   );
 }`,
