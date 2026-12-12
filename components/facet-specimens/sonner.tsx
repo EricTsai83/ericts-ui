@@ -32,8 +32,11 @@ const classNames = {
   description:
     "leading-normal font-stretch-[92%] text-pretty text-muted-foreground",
   icon: "mt-0.5 flex size-4 shrink-0 items-center justify-center",
-  actionButton: buttonVariants({ size: "xs" }),
-  cancelButton: buttonVariants({ variant: "ghost", size: "xs" }),
+  actionButton: cn(buttonVariants({ size: "xs" }), "self-center"),
+  cancelButton: cn(
+    buttonVariants({ variant: "ghost", size: "xs" }),
+    "self-center",
+  ),
 };
 
 /** The icons Facet Toaster sets for each toast type. */

@@ -4,7 +4,8 @@
  * The shadcn Sonner Toaster on Facet: each toast is a popover tile raised on
  * the theme's facets (`--bevel-sm`; `bevel` picks another width) with a
  * drop shadow, its actions are Facet Buttons, and
- * an error marks only its icon, like Facet Alert. Sonner keeps doing the
+ * an error marks only its icon, like Facet Alert. Its actions are centred
+ * down the text block, the icon kept on the title line. Sonner keeps doing the
  * stacking, swiping and timing, and stills its motion when reduced motion is
  * asked for. Call `toast()` from `sonner` as usual.
  *
@@ -66,8 +67,14 @@ function Toaster({
           description:
             "leading-normal font-stretch-[92%] text-pretty text-muted-foreground",
           icon: "mt-0.5 flex size-4 shrink-0 items-center justify-center",
-          actionButton: buttonVariants({ size: "xs" }),
-          cancelButton: buttonVariants({ variant: "ghost", size: "xs" }),
+          // Centred down the toast's text block, so on a two-line toast an
+          // action sits between the title and description rather than on
+          // the title line; the icon keeps to the title.
+          actionButton: cn(buttonVariants({ size: "xs" }), "self-center"),
+          cancelButton: cn(
+            buttonVariants({ variant: "ghost", size: "xs" }),
+            "self-center",
+          ),
           ...toastOptions?.classNames,
         },
       }}
