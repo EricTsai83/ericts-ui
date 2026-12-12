@@ -56,7 +56,7 @@ const highlightedDefault =
 const highlightedDestructive =
   "bg-(--bevel-destructive-highlight) text-destructive";
 const highlightedDestructiveShortcut =
-  "group-data-[variant=destructive]/dropdown-menu-item:text-destructive";
+  "group-data-[variant=destructive]/dropdown-menu-item:text-destructive group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-destructive";
 const subTrigger =
   "flex cursor-default items-center gap-1.5 rounded-none px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-open:bg-accent data-open:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 const choiceItem =
@@ -66,7 +66,7 @@ const choiceIndicator =
 const separator =
   "pointer-events-none mx-[calc(var(--bevel,0px)+0.125rem)] my-1 h-0.5 bevel-groove [--bevel-groove-lip:60%]";
 const shortcut =
-  "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground group-data-[variant=destructive]/dropdown-menu-item:text-destructive/70 group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-destructive";
+  "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground group-data-[variant=destructive]/dropdown-menu-item:text-destructive group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-destructive";
 
 function Surface({
   className,

@@ -355,7 +355,7 @@ function DropdownMenuShortcut({
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground group-data-[variant=destructive]/dropdown-menu-item:text-destructive/70 group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-destructive",
+        "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground group-data-[variant=destructive]/dropdown-menu-item:text-destructive group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-destructive",
         className,
       )}
       {...props}
