@@ -29,6 +29,7 @@ import {
 import {
   Cell,
   CellGrid,
+  framedCellGutterClassName,
   framedJumpListClassName,
   FramedPageHeader,
   framedPageLinkClassName,
@@ -144,7 +145,10 @@ export default async function FacetKindPage({ params }: PageProps) {
 
   return (
     <main className="flex flex-1 flex-col">
+      {/* The header and the pager take the cells' 32px inset, so the page
+          starts every line (title, bands, cell names, pager) on one edge. */}
       <FramedPageHeader
+        gutterClassName={framedCellGutterClassName}
         eyebrow={`Facet · ${items.length} ${kindTitles[kind].toLowerCase()}`}
         title={kindTitles[kind]}
         description="The shadcn components you know, cut as Facet tiles. Same props, same parts; each installs on its own and brings the Facet theme with it."
@@ -212,6 +216,7 @@ export default async function FacetKindPage({ params }: PageProps) {
 
       <PagePager
         label="Facet pages"
+        gutterClassName={framedCellGutterClassName}
         previous={{ href: "/facet", label: "Introduction" }}
         next={
           first

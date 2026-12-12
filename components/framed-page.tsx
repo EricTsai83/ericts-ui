@@ -13,6 +13,13 @@ import { cn } from "@/lib/utils";
  */
 export const framedGutterClassName = "px-4 sm:px-8 lg:px-12";
 
+/**
+ * The gutter of a page that is mostly a cell grid: the cells' own inset, so
+ * the header and pager start on the line the category bands and the cell
+ * names do rather than 16px in from it.
+ */
+export const framedCellGutterClassName = "px-4 sm:px-8";
+
 const focusRingClassName =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid";
 
@@ -36,6 +43,7 @@ export function FramedPageHeader({
   title,
   description,
   className,
+  gutterClassName = framedGutterClassName,
   children,
 }: {
   eyebrow?: ReactNode;
@@ -43,13 +51,15 @@ export function FramedPageHeader({
   description?: ReactNode;
   /** Classes for the band, e.g. a tighter foot over a demo. */
   className?: string;
+  /** The band's side padding; a cell-grid page passes the cells' inset. */
+  gutterClassName?: string;
   children?: ReactNode;
 }) {
   return (
     <header
       className={cn(
         "flex flex-col gap-4 border-b py-8 sm:py-10",
-        framedGutterClassName,
+        gutterClassName,
         className,
       )}
     >
@@ -212,10 +222,13 @@ export function PagePager({
   label,
   previous,
   next,
+  gutterClassName = framedGutterClassName,
 }: {
   label: string;
   previous?: PagerLink;
   next?: PagerLink;
+  /** The links' side padding; a cell-grid page passes the cells' inset. */
+  gutterClassName?: string;
 }) {
   if (!previous && !next) {
     return null;
@@ -223,7 +236,7 @@ export function PagePager({
 
   const linkClassName = cn(
     "group flex min-h-22 min-w-0 flex-col justify-center gap-1.5 py-5 transition-colors duration-100 ease-out hover:bg-muted/60 hover:duration-0 motion-reduce:transition-none",
-    framedGutterClassName,
+    gutterClassName,
     focusRingClassName,
     "focus-visible:-outline-offset-2",
   );
