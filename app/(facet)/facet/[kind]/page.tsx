@@ -240,23 +240,24 @@ function stripStylePrefix(title: string) {
 }
 
 /**
- * Every cell has one anatomy: a stage on the same faint grid the item's own
- * page draws its demo on, the demo centered 32px in from its edges, over the
- * name and two lines of description held open so the captions across a row
- * stay level. The name, at 20px, is the strongest type in the cell, so a
- * scan down the page reads names before demos; caption and stage share the
- * stage's 32px inset. A stage is at least one height for controls; a popup frozen
+ * Every cell has one anatomy: the name and two lines of description, held
+ * open so the stages across a row start level, over a stage on the same
+ * faint grid the item's own page draws its demo on, the demo centered 32px
+ * in from its edges. The name, at 20px, is the strongest type in the cell
+ * and the first thing in it, so a scan down the page reads names, and finds
+ * one, before it reads demos; caption and stage share the stage's 32px
+ * inset. A stage is at least one height for controls; a popup frozen
  * open sets its own, 40px above it (the air a control has over it) and
  * 64px below, and the frozen dialog, which
- * fills its stage, a fixed taller one. Each stretches to its row, so the
- * captions of a row share a line. Only the caption is the link: the demo stays usable, and hovering
+ * fills its stage, a fixed taller one. Each stage stretches to its row, so
+ * the stages of a row end on one line. Only the caption is the link: the demo stays usable, and hovering
  * the link lights the whole cell so the target still reads as one.
  *
  * A category with an odd count ends on a `wide` cell spanning the row, so
  * no half row is left empty. Where the row is two cells wide it sets its
- * stage beside its caption, three fifths to two, rather than over it: a
- * stage the width of the row left its few controls adrift in it and its
- * caption far below them; a rule ends the stage, so its grid meets an edge
+ * stage beside its caption, three fifths to two, rather than under it: a
+ * stage the width of the row left its few controls adrift in it, far from
+ * its caption; a rule ends the stage, so its grid meets an edge
  * rather than stopping in the open. On one column it is a cell like any
  * other.
  */
@@ -288,29 +289,8 @@ function FacetItemCell({
     >
       <div
         className={cn(
-          "relative flex flex-1 items-center justify-center overflow-hidden",
-          openStage ? "px-8 pt-10 pb-16" : "p-8",
-          fillStage ? "min-h-80" : "min-h-44",
-          registryStyleSurfaces.facet.stage,
-          wide && "md:border-e",
-        )}
-      >
-        {OpenSpecimen ? (
-          <div
-            inert
-            aria-hidden="true"
-            className={cn(WideSpecimen && "flex w-full justify-center")}
-          >
-            <OpenSpecimen />
-          </div>
-        ) : (
-          <RegistryPreview name={name} />
-        )}
-      </div>
-      <div
-        className={cn(
-          "relative flex flex-col gap-1.5 px-4 pt-5 pb-6 sm:px-8",
-          wide && "md:self-center md:py-8",
+          "relative flex flex-col gap-1.5 px-4 pt-6 pb-5 sm:px-8",
+          wide && "md:order-last md:self-center md:py-8",
         )}
       >
         <Link
@@ -331,6 +311,27 @@ function FacetItemCell({
             {description}
           </p>
         ) : null}
+      </div>
+      <div
+        className={cn(
+          "relative flex flex-1 items-center justify-center overflow-hidden",
+          openStage ? "px-8 pt-10 pb-16" : "p-8",
+          fillStage ? "min-h-80" : "min-h-44",
+          registryStyleSurfaces.facet.stage,
+          wide && "md:border-e",
+        )}
+      >
+        {OpenSpecimen ? (
+          <div
+            inert
+            aria-hidden="true"
+            className={cn(WideSpecimen && "flex w-full justify-center")}
+          >
+            <OpenSpecimen />
+          </div>
+        ) : (
+          <RegistryPreview name={name} />
+        )}
       </div>
     </Cell>
   );
