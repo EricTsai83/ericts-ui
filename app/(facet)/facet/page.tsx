@@ -13,11 +13,11 @@ import { facetType } from "@/lib/facet-type";
 import { facetStageGridLines } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
 import { FacetCodePanel } from "@/components/facet-code-panel";
+import { FacetDisclosure } from "@/components/facet-disclosure";
 import { FacetExportDemo } from "@/components/facet-export-demo";
 import { FacetLinkButton } from "@/components/facet-link-button";
 import { FacetOverwriteNote } from "@/components/facet-overwrite-note";
 import { FacetStepHeading } from "@/components/facet-step-heading";
-import { FacetSummary } from "@/components/facet-summary";
 import {
   Cell,
   CellCaption,
@@ -477,10 +477,8 @@ export default async function FacetPage() {
             }
           >
             <RegistryInstallCommand name="facet-theme" appearance="facet" />
-            <details className="group mt-4">
-              <FacetSummary>Or paste the CSS yourself</FacetSummary>
+            <FacetDisclosure label="or paste the css yourself">
               <FacetCodePanel
-                className="mt-4"
                 label="app/globals.css"
                 source={themeCss}
                 code={themeCssCode}
@@ -488,7 +486,7 @@ export default async function FacetPage() {
                 copyLabel="Copy the Facet theme, app/globals.css"
                 copyTitle="Copy theme"
               />
-            </details>
+            </FacetDisclosure>
           </InstallStep>
           <InstallStep
             number={2}
@@ -523,17 +521,15 @@ export default async function FacetPage() {
               copyLabel="Copy the font setup"
               copyTitle="Copy font setup"
             />
-            <details className="group mt-4">
-              <FacetSummary>The whole layout file</FacetSummary>
+            <FacetDisclosure label="the whole layout file">
               <FacetCodePanel
-                className="mt-4"
                 label="app/layout.tsx"
                 source={fontLoadingSource}
                 code={fontLoadingSourceCode}
                 copyLabel="Copy the whole layout file"
                 copyTitle="Copy layout file"
               />
-            </details>
+            </FacetDisclosure>
           </InstallStep>
         </ol>
       </section>

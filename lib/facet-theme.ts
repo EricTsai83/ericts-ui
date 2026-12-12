@@ -397,8 +397,9 @@ export function getFacetSyntaxCss(scope: string) {
  * heading is Tektur, whatever it heads. Kode Mono sets values and code as
  * they are, notes on a part (a specimen's caption, a jump link) in
  * lowercase, and where-you-are labels (an eyebrow, a nav or menu group) in
- * spaced caps. A
- * component's description (a dialog's, a popover's, an alert's, a card's, a
+ * spaced caps. Inline disclosures are notes on the part they extend, set
+ * in lowercase Kode Mono with a trailing chevron. A component's
+ * description (a dialog's, a popover's, an alert's, a card's, a
  * toast's) is set a little narrow, at 92% (`font-stretch-[92%]`), with a
  * looser leading: at full width Tektur's wide letters made a paragraph slow
  * to read and wrapped a short line onto three. The face needs its width

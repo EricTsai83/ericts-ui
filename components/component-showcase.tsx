@@ -36,10 +36,10 @@ import {
   type FacetWellCode,
 } from "@/components/facet-code-panel";
 import { FacetCommandWell } from "@/components/facet-command-well";
+import { FacetDisclosure } from "@/components/facet-disclosure";
 import { FacetOverwriteNote } from "@/components/facet-overwrite-note";
 import { facetJumpTargetClassName } from "@/components/facet-page-links";
 import { FacetStepHeading } from "@/components/facet-step-heading";
-import { FacetSummary } from "@/components/facet-summary";
 import {
   PreviewViewportFrame,
   type PreviewDeviceId,
@@ -945,7 +945,7 @@ function InstallationPanel({
         // the files by hand folds under it rather than sitting beside it as
         // an equal tab; the package-manager tabs in the well are then the
         // only tabs in the section.
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col">
           <RegistryInstallCommand
             name={name}
             installWith={installWith}
@@ -957,29 +957,23 @@ function InstallationPanel({
               replacesShadcnFile ? <FacetOverwriteNote /> : undefined
             }
           />
-          <details className="group min-w-0">
-            {/* The site's one disclosure: a borderless mono summary, as on
-                the Facet home page, on a 44px row so it is easy to hit.
-                Opened, the steps sit on the page with their crimson numerals
-                as the only marker: a frame around them nested a frame
-                around every code well. */}
-            <FacetSummary className="min-h-11">
-              Install by hand instead
-            </FacetSummary>
-            <div className="mt-2">
-              <ManualInstall
-                targetPath={targetPath}
-                dependencies={dependencies}
-                registryDependencies={registryDependencies}
-                hasCssOnlyVariant={hasCssOnlyVariant}
-                cssOnlyFiles={cssOnlyFiles}
-                primaryFiles={primaryFiles}
-                cssVariables={cssVariables}
-                showHeading={false}
-                facet
-              />
-            </div>
-          </details>
+          {/* Facet's one disclosure, 12px under the command it extends.
+              Opened, the steps sit on the page with their crimson numerals
+              as the only marker: a frame around them nested a frame around
+              every code well. */}
+          <FacetDisclosure label="install by hand instead">
+            <ManualInstall
+              targetPath={targetPath}
+              dependencies={dependencies}
+              registryDependencies={registryDependencies}
+              hasCssOnlyVariant={hasCssOnlyVariant}
+              cssOnlyFiles={cssOnlyFiles}
+              primaryFiles={primaryFiles}
+              cssVariables={cssVariables}
+              showHeading={false}
+              facet
+            />
+          </FacetDisclosure>
         </div>
       ) : (
         <Tabs defaultValue="command" className="min-w-0 gap-5">

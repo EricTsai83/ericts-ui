@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
 
 import { facetCodeLineRem } from "@/lib/facet-code-fold";
 import { cn } from "@/lib/utils";
+import {
+  FacetDisclosureChevron,
+  facetDisclosureClassName,
+} from "@/components/facet-disclosure";
 
 /** What a folded well left out above its excerpt: the file's notes. */
 export type FacetSkippedNotes = {
@@ -15,11 +18,10 @@ export type FacetSkippedNotes = {
 };
 
 /**
- * One muted mono row in the code's type, the well's one kind of control
- * over its code (the import row, the fold's foot): a 28px hit area on a
- * 21.6px line, the 6.4px over it taken back above and below so the line
- * stays on the code's grid, a chevron after its words and the ring on
- * keyboard focus.
+ * The well's one kind of control over its code (the import row, the
+ * fold's foot): Facet's disclosure (`facetDisclosureClassName`), its 28px
+ * hit area on the code's 21.6px line, the 3.2px over it taken back above
+ * and below so the line stays on the code's grid.
  */
 function WellRow({
   open,
@@ -38,16 +40,10 @@ function WellRow({
       aria-expanded={open}
       aria-controls={controls}
       onClick={onToggle}
-      className="-mx-2 -my-[0.2rem] inline-flex min-h-7 items-center gap-1.5 px-2 text-muted-foreground transition-colors outline-none hover:bg-accent/50 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
+      className={cn(facetDisclosureClassName, "-my-[0.2rem] leading-[1.35rem]")}
     >
       {children}
-      <ChevronDown
-        aria-hidden="true"
-        className={cn(
-          "size-3.5 shrink-0 transition-transform duration-150 motion-reduce:transition-none",
-          open && "rotate-180",
-        )}
-      />
+      <FacetDisclosureChevron open={open} />
     </button>
   );
 }
@@ -67,7 +63,7 @@ const rowLineClassName = "px-4 font-mono text-[0.84375rem]/[1.6]";
  * `fold`, when given, caps the view at its height. While the cap clips the
  * code its foot fades over 24px, and a `show all N lines` row under it, in
  * the import row's style, sets the whole file out in order (`full`); it
- * reads `show less` while open. A capped view that skips the file's notes
+ * reads `show less` while open, 12px under the code. A capped view that skips the file's notes
  * says so in a band over the code, out of the code's type: `lines 1–52 ·
  * header notes · copy takes all 185`.
  *
@@ -178,7 +174,9 @@ export function FacetCappedCode({
         ) : null}
       </div>
       {fold && (clipped || expanded) ? (
-        <div className={cn(rowLineClassName, "pt-1 pb-2.5")}>
+        // The foot stands 12px under the code it extends, as every
+        // disclosure stands under its block.
+        <div className={cn(rowLineClassName, "pt-[0.95rem] pb-2.5")}>
           <WellRow
             open={expanded}
             controls={id}
