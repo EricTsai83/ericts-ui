@@ -1106,28 +1106,26 @@ function ManualInstall({
     usePackageManager(DEFAULT_PACKAGE_MANAGER);
 
   return (
-    <div className={cn("flex flex-col gap-6 text-sm", !facet && "max-w-3xl")}>
-      <div className="flex flex-col gap-2">
-        {showHeading ? (
-          <h3 className="text-base font-semibold">Manual installation</h3>
-        ) : null}
-        <p
-          className={cn(
-            facet
-              ? [facetType.body, "max-w-[68ch] text-muted-foreground"]
-              : "leading-6 text-foreground",
-          )}
-        >
-          Use this path when you want to review the source before adding it, or
-          when the registry command is not available in your environment.
-        </p>
-        {hasCssOnlyVariant ? (
+    <div className={cn("flex flex-col text-sm", !facet && "max-w-3xl gap-6")}>
+      {/* On Facet why to take this path and what it leaves out are one
+          lede, set over the steps by `ManualInstallSteps`. */}
+      {facet ? null : (
+        <div className="flex flex-col gap-2">
+          {showHeading ? (
+            <h3 className="text-base font-semibold">Manual installation</h3>
+          ) : null}
           <p className="leading-6 text-foreground">
-            For CSS-only, select the CSS only code variant above before copying
-            files.
+            Use this path when you want to review the source before adding it,
+            or when the registry command is not available in your environment.
           </p>
-        ) : null}
-      </div>
+          {hasCssOnlyVariant ? (
+            <p className="leading-6 text-foreground">
+              For CSS-only, select the CSS only code variant above before
+              copying files.
+            </p>
+          ) : null}
+        </div>
+      )}
       <FacetManualInstallContext value={facet}>
         <ManualInstallSteps
           targetPath={targetPath}
@@ -1243,16 +1241,17 @@ function ManualInstallSteps({
 
   return (
     <div className="flex flex-col">
-      {status ? (
+      {isFacet ? (
+        // One lede directly under the disclosure, 16px over the first
+        // step: when to take this path, then what it leaves out.
         <p
-          className={cn(
-            isFacet
-              ? [facetType.body, "text-muted-foreground"]
-              : "leading-6 text-foreground",
-          )}
+          className={cn(facetType.body, "mb-4 max-w-3xl text-muted-foreground")}
         >
-          {status}
+          For reviewing the source first, or where the registry command
+          can&apos;t run.{status ? ` ${status}` : null}
         </p>
+      ) : status ? (
+        <p className="leading-6 text-foreground">{status}</p>
       ) : null}
       <ol
         className={cn(
@@ -1584,7 +1583,7 @@ function ManualInstallStep({
     // The home page's step head, numeral beside title, over the step's
     // note and code, which run the full width of the panel.
     return (
-      <li className="py-5">
+      <li className="py-5 first:pt-0">
         <FacetStepHeading number={number} title={title} />
         <div className={cn(facetType.body, "mt-1.5 text-muted-foreground")}>
           {description}
