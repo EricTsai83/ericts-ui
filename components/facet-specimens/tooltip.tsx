@@ -86,6 +86,7 @@ export default function TooltipSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Content"
+        narrow
         description="A small inverted tile on the narrowest facets; a keycap inside inverts with it."
       >
         <Specimen label="trigger">

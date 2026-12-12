@@ -22,6 +22,7 @@ export default function ButtonSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
+        narrow
         description="Solid variants are keycaps, outline cut one facet width thinner; ghost and link stay flat, their hit area dashed."
       >
         {variants.map((variant) => (
