@@ -252,7 +252,9 @@ function stripStylePrefix(title: string) {
  * open sets its own, 32px above it and 32px below, the stage's one inset,
  * and the frozen dialog, which fills its stage, a fixed taller one. Each stage stretches to its row, so
  * the stages of a row end on one line. Only the caption is the link: the demo stays usable, and hovering
- * the link lights the whole cell so the target still reads as one.
+ * the link lights the whole cell so the target still reads as one. A cell
+ * whose stage is a popup frozen open notes "frozen open" beside its name, in
+ * the mono, so a reader knows before clicking it that it will not answer.
  *
  * A category with an odd count ends on a `wide` cell spanning the row, so
  * no half row is left empty. Where the row is two cells wide it sets its
@@ -278,6 +280,7 @@ function FacetItemCell({
   const WideSpecimen = wide ? wideSpecimens[name] : undefined;
   const OpenSpecimen = WideSpecimen ?? openSpecimens[name];
   const fillStage = !WideSpecimen && name in fillOpenSpecimens;
+  const frozen = name in openSpecimens;
 
   return (
     <Cell
@@ -292,14 +295,27 @@ function FacetItemCell({
           wide && "md:order-last md:self-center md:py-8",
         )}
       >
-        <Link
-          href={href}
-          data-cell-link=""
-          className="inline-flex w-fit items-center gap-2 text-xl font-semibold tracking-tight outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-        >
-          {stripStylePrefix(title)}
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <Link
+            href={href}
+            data-cell-link=""
+            className="inline-flex w-fit items-center gap-2 text-xl font-semibold tracking-tight outline-none after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            {stripStylePrefix(title)}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+          {frozen ? (
+            // The stage is a picture of the popup, inert, so the cell says
+            // so before a click on it gets no answer; the live one is on
+            // the item's page. Hidden with the stage it describes.
+            <span
+              aria-hidden="true"
+              className="font-mono text-xs text-muted-foreground lowercase"
+            >
+              frozen open
+            </span>
+          ) : null}
+        </div>
         {description ? (
           <p
             className={cn(
