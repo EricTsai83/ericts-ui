@@ -27,10 +27,10 @@ const mix = [
 ];
 
 /**
- * The session's card: its tabs' sunk track runs flush under the header,
- * across the face from facet to facet as a footer tray does, and the chosen
- * tab's rows sit on the card face under it, in from the edges like the
- * header's text. The face holds the three takes' height whichever tab is
+ * The session's card: its tabs' sunk track sits flush under the header, in
+ * by the card's 16px content padding, so its ends line up with the title
+ * and with the right-hand column of durations, and the chosen tab's rows
+ * sit on the card face under it. The face holds the three takes' height whichever tab is
  * chosen, so the card never jumps.
  */
 export default function Preview() {
@@ -41,7 +41,7 @@ export default function Preview() {
         <CardDescription>Session · 3 takes</CardDescription>
       </CardHeader>
       <Tabs defaultValue="takes" className="gap-3">
-        <TabsList aria-label="Night drive" className="mx-(--bevel-sm) w-auto">
+        <TabsList aria-label="Night drive" className="mx-4 w-auto">
           <TabsTrigger value="takes">Takes</TabsTrigger>
           <TabsTrigger value="mix">Mix</TabsTrigger>
           <TabsTrigger value="notes">Notes</TabsTrigger>

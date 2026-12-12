@@ -608,7 +608,7 @@ export function SessionTabs() {
         <CardDescription>Session · 3 takes</CardDescription>
       </CardHeader>
       <Tabs defaultValue="takes" className="gap-3">
-        <TabsList aria-label="Night drive" className="mx-(--bevel-sm) w-auto">
+        <TabsList aria-label="Night drive" className="mx-4 w-auto">
           <TabsTrigger value="takes">Takes</TabsTrigger>
           <TabsTrigger value="mix">Mix</TabsTrigger>
           <TabsTrigger value="notes">Notes</TabsTrigger>
