@@ -137,9 +137,9 @@ function splitUnion(type: string) {
  * only before a `|`, so each member keeps its separator in front of it and
  * no line ends on one.
  *
- * Under 640px there is no room for three things on a line, so the name
- * takes its own, and the type starts flush under it with the default beside
- * it when both fit and under it when they don't. A member never breaks
+ * Under 640px there is no room for three things on a line, so the type
+ * starts flush under the name, and the default stays at the right edge of
+ * the name's line, where every row keeps it at every width. A member never breaks
  * inside itself and carries its own `|`, so a wrapped line starts on a
  * separator and none is left at the end of the line above. The
  * description follows. The type is set near the name's ink, so it reads
@@ -165,9 +165,9 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
       <dl className="divide-y">
         {part.props.map((prop) => (
           <div key={prop.name} className="flex flex-col gap-1 px-4 py-2.5">
-            <dt className="font-mono text-[0.8125rem]/5 text-muted-foreground sm:flow-root">
+            <dt className="flow-root font-mono text-[0.8125rem]/5 text-muted-foreground">
               {prop.default ? (
-                <span className="hidden whitespace-nowrap sm:float-right sm:ms-4 sm:inline">
+                <span className="float-right ms-4 whitespace-nowrap">
                   default{" "}
                   <code className="text-foreground">{prop.default}</code>
                 </span>
@@ -192,12 +192,6 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
                     </Fragment>
                   ))}
                 </code>
-                {prop.default ? (
-                  <span className="whitespace-nowrap sm:hidden">
-                    default{" "}
-                    <code className="text-foreground">{prop.default}</code>
-                  </span>
-                ) : null}
               </span>
             </dt>
             <dd className={cn(facetType.body, "text-foreground/80")}>
