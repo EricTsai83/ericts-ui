@@ -271,7 +271,7 @@ function stripStylePrefix(title: string) {
  * no half row is left empty. Where the row is two cells wide it sets its
  * stage beside its caption, three fifths to two, rather than under it: a
  * stage the width of the row left its few controls adrift in it, far from
- * its caption; a rule ends the stage, so its grid meets an edge
+ * its caption. The caption top-aligns on the stage's 32px inset; a rule ends the stage, so its grid meets an edge
  * rather than stopping in the open. On one column it is a cell like any
  * other.
  */
@@ -309,7 +309,10 @@ function FacetItemCell({
           // A frozen cell's link reaches over the whole cell, so only a
           // live cell's caption holds it.
           !frozen && "relative",
-          wide && "md:order-last md:self-center md:py-8",
+          // Beside a wide stage, the caption starts on the stage's 32px
+          // inset, level with the top of what the stage holds, rather
+          // than centred down the row.
+          wide && "md:order-last md:self-start md:py-8",
         )}
       >
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
