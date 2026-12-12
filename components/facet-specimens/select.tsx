@@ -262,9 +262,17 @@ export default function SelectSpecimens() {
  * The rate select, frozen open with its list dropped below the trigger,
  * as wide as the pressed trigger and centered under it, as the live list
  * is. `label` sets the field label over it, as the live select beside it on the
- * page has, so the two triggers and lists start on one line.
+ * page has, so the two triggers and lists start on one line; `readout` sets
+ * the live demo's readout after the label, in the slot it has there, where
+ * the list never covers it.
  */
-export function OpenSelect({ label }: { label?: string }) {
+export function OpenSelect({
+  label,
+  readout,
+}: {
+  label?: string;
+  readout?: string;
+}) {
   const select = (
     <div className="flex w-44 flex-col items-center gap-1">
       <OpenTrigger />
@@ -274,7 +282,14 @@ export function OpenSelect({ label }: { label?: string }) {
   if (!label) return select;
   return (
     <div className="flex flex-col items-start gap-1.5 text-sm">
-      <span className="font-medium">{label}</span>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <span className="font-medium">{label}</span>
+        {readout ? (
+          <span className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+            {readout}
+          </span>
+        ) : null}
+      </div>
       {select}
     </div>
   );

@@ -116,9 +116,6 @@ function Scene() {
 
 export default function Preview() {
   return (
-    <LeadPair
-      live={<Scene />}
-      open={<OpenDropdownMenu trigger="icon" label="Take 7" />}
-    />
+    <LeadPair live={<Scene />} open={<OpenDropdownMenu trigger="icon" />} />
   );
 }

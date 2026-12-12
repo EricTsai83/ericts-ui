@@ -357,13 +357,21 @@ export default function DropdownMenuSpecimens() {
   );
 }
 
+/** The takes on the live demo's card, in its order. */
+const takes = [
+  { name: "Take 7", length: "3:42", rate: "48 kHz" },
+  { name: "Take 6", length: "3:39", rate: "48 kHz" },
+  { name: "Take 5", length: "0:48", rate: "44.1 kHz" },
+];
+
 /**
  * The demo's menu, frozen open under its pressed trigger. On the index it
  * hangs from a "Take options" button. Beside the live demo, `trigger="icon"`
- * sets it in the demo's own scene: the take's row on its card, the row's
- * ellipsis key pressed at its end, and the menu dropped 4px under that key
- * and lined up with its end over the card, with Loop playback off as the
- * live menu opens. The reference then reads as the same menu opened.
+ * sets it in the demo's own scene: the same three-take card, the first
+ * take's ellipsis key pressed at its row's end, and the menu dropped 4px
+ * under that key, lined up with its end and laid over the rows below, with
+ * Loop playback off as the live menu opens. The reference then reads as the
+ * same menu opened on the same card.
  */
 export function OpenDropdownMenu({
   trigger = "button",
@@ -373,8 +381,8 @@ export function OpenDropdownMenu({
   label?: string;
 }) {
   const menu = (
-    <Surface className={cn("w-52", trigger === "icon" && "me-2 -mt-2")}>
-      <Label>{label}</Label>
+    <Surface className="w-52">
+      <Label>{trigger === "icon" ? takes[0].name : label}</Label>
       <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
         Rename
       </Item>
@@ -393,22 +401,34 @@ export function OpenDropdownMenu({
   );
 
   if (trigger === "icon") {
+    // The card and the menu share one grid cell, so the menu lies over the
+    // card yet still counts toward the scene's height. Its top is the card's
+    // 8px padding, the first row's 4px, its 28px key and the 4px offset; its
+    // end is the card's 8px padding, where the row's key ends.
     return (
-      <div className="flex w-full max-w-sm flex-col items-end gap-1">
-        <div className="bevel-panel relative w-full bg-card p-2 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
-          <div className="flex items-center gap-3 py-1 ps-2">
-            <span className="font-medium">{label}</span>
-            <span className="font-mono text-muted-foreground tabular-nums">
-              3:42 · 48 kHz
-            </span>
-            <span className="ms-auto">
-              <Button variant="ghost" size="icon-sm" aria-expanded="true">
-                <EllipsisIcon aria-hidden="true" />
-              </Button>
-            </span>
-          </div>
+      <div className="grid w-full max-w-sm">
+        <ul className="bevel-panel relative col-start-1 row-start-1 grid self-start bg-card p-2 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+          {takes.map((take, index) => (
+            <li key={take.name} className="flex items-center gap-3 py-1 ps-2">
+              <span className="font-medium">{take.name}</span>
+              <span className="font-mono text-muted-foreground tabular-nums">
+                {take.length} · {take.rate}
+              </span>
+              <span className="ms-auto">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-expanded={index === 0 ? "true" : undefined}
+                >
+                  <EllipsisIcon aria-hidden="true" />
+                </Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="relative col-start-1 row-start-1 me-2 justify-self-end pt-11">
+          {menu}
         </div>
-        {menu}
       </div>
     );
   }
