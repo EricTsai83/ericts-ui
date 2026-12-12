@@ -147,23 +147,24 @@ export function OpenTooltip() {
 }
 
 /**
- * The tooltip page's transport bar with Play's tooltip frozen open over it,
- * for a stage wide enough to show a tooltip at work among the controls it
- * labels rather than over one lone trigger. Same panel, offsets and keycaps
- * as the live demo, the tooltip 6px over its key. The top margin is how far
- * the tooltip rises over the panel, so a stage centering the bar centers the
- * bar and its tooltip together.
+ * The tooltip page's transport with Play's tooltip frozen open over it, for
+ * a stage wide enough to show a tooltip at work among the controls it labels
+ * rather than over one lone trigger. Same readout panel, keys, offsets and
+ * keycaps as the live demo: the keys stand beside the panel, so the tooltip
+ * 6px over its key opens on clear stage, off the panel's lit facet. The top
+ * margin is how far the tooltip rises over the panel, so a stage centering
+ * the transport centers it and its tooltip together.
  */
 export function OpenTooltipBar() {
   return (
-    <div className="bevel-panel relative mt-4 flex w-full max-w-sm items-center gap-x-4 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
-      <div className="grid gap-0.5">
+    <div className="mt-5 flex items-center gap-3">
+      <div className="bevel-panel relative grid gap-0.5 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
         <span className="font-mono text-base tabular-nums">00:00.0</span>
         <span className="font-mono text-xs text-muted-foreground tabular-nums">
           Take 8 · armed
         </span>
       </div>
-      <div className="ms-auto flex items-center gap-2">
+      <div className="flex items-center gap-2">
         <Button variant="outline" size="icon">
           <SkipBackIcon aria-hidden="true" />
         </Button>

@@ -25,14 +25,17 @@ const controls = [
 export default function Preview() {
   return (
     <TooltipProvider>
-      <div className="bevel-panel relative flex w-full max-w-sm flex-wrap items-center gap-x-4 gap-y-3 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
-        <div className="grid gap-0.5">
+      {/* The readout is a panel and the keys stand beside it on the stage,
+          so a tooltip 6px over its key opens on clear stage rather than
+          across the panel's lit top facet. */}
+      <div className="flex items-center gap-3">
+        <div className="bevel-panel relative grid gap-0.5 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
           <span className="font-mono text-base tabular-nums">00:00.0</span>
           <span className="font-mono text-xs text-muted-foreground tabular-nums">
             Take 8 · armed
           </span>
         </div>
-        <div className="ms-auto flex items-center gap-2">
+        <div className="flex items-center gap-2">
           {controls.map(
             ({ label, shortcut, icon: Icon, primary, iconClassName }) => (
               <Tooltip key={label}>
@@ -47,9 +50,7 @@ export default function Preview() {
                 >
                   <Icon className={iconClassName} aria-hidden="true" />
                 </TooltipTrigger>
-                {/* At the default 6px, as in the specimens: the tooltip
-                    sits by its key and overlaps the panel's edge, as a
-                    popup over what it grew from does. */}
+                {/* At the default 6px, as in the specimens. */}
                 <TooltipContent className="flex items-center gap-2">
                   {label}
                   <Kbd>{shortcut}</Kbd>
