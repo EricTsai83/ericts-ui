@@ -6,7 +6,7 @@ import type { FacetApiPart, FacetDoc } from "@/lib/facet-docs";
 import { facetType } from "@/lib/facet-type";
 import { getFacetUsageSource } from "@/lib/facet-usage.server";
 import { cn } from "@/lib/utils";
-import { FacetCodePanel } from "@/components/facet-code-panel";
+import { FacetCodePanel, facetCodeWell } from "@/components/facet-code-panel";
 import { facetJumpTargetClassName } from "@/components/facet-page-links";
 
 /**
@@ -136,7 +136,12 @@ function splitUnion(type: string) {
 }
 
 /**
- * One part's props under its name, a heading in Tektur semibold at 16px
+ * One part's props in the code panels' sunk well (`facetCodeWell.root`:
+ * pale walls and no cast in light, the dark well in dark), under a header
+ * bar at the file bar's 44px and 16px inset, the rows parted by the theme's
+ * groove at the menus' 60% lip, stopping 16px short of each wall, so the
+ * one docs surface outside the material joins it. Its header is the part's
+ * name, a heading in Tektur semibold at 16px
  * like every heading, so it reads over the mono prop names it heads; the
  * link to its primitive's props names where they live ("Base UI Button
  * props") and is underlined as a link. A row each in two
@@ -159,8 +164,8 @@ function splitUnion(type: string) {
  */
 function FacetApiTable({ part }: { part: FacetApiPart }) {
   return (
-    <div className="min-w-0 border bg-background">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b bg-card px-4 py-2">
+    <div className={facetCodeWell.root}>
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-4 py-2.5">
         <h3 className="text-base font-semibold">{part.part}</h3>
         {part.primitive ? (
           <a
@@ -174,9 +179,12 @@ function FacetApiTable({ part }: { part: FacetApiPart }) {
           </a>
         ) : null}
       </div>
-      <dl className="divide-y">
+      <dl>
         {part.props.map((prop) => (
-          <div key={prop.name} className="flex flex-col gap-1 px-4 py-2.5">
+          <div
+            key={prop.name}
+            className="relative flex flex-col gap-1 px-4 py-2.5 not-first:before:pointer-events-none not-first:before:absolute not-first:before:inset-x-4 not-first:before:top-0 not-first:before:h-0.5 not-first:before:bevel-groove not-first:before:[--bevel-groove-lip:60%]"
+          >
             <dt className="flex flex-wrap items-baseline gap-x-3 font-mono text-[0.8125rem]/5 text-muted-foreground">
               <code className="text-sm font-semibold text-foreground">
                 {prop.name}
