@@ -53,30 +53,29 @@ const sides = ["top", "right", "bottom", "left"] as const;
 
 /**
  * A frozen tooltip on one side of its trigger, 6px off it (`sideOffset`).
- * The part is the trigger alone, its left edge on the column line with its
- * caption, in a 112px-tall box that holds the room above and below it, so
- * the four triggers stand on one floor. The tooltip hangs off the trigger
- * where it opens, out of the flow: above and below, centred on it; to the
- * right, over the column's open stage; to the left, overhanging into the
- * gutter before the column, which the plate's order keeps clear (see
- * `TooltipSpecimens`).
+ * The part's box is the trigger and its tooltip together, in the flow, so
+ * it starts on the column line its caption sits on: above and below, the
+ * tooltip opens at `align="start"`, its left edge on the trigger's on the
+ * line; to the right, the trigger stands on the line with the tooltip
+ * after it; to the left, the tooltip stands on the line with the trigger
+ * after it. Three rows, the room for a tooltip over and under the
+ * trigger's, fill a 112px box, so the four triggers stand on one floor.
  */
 function SideSpecimen({ side }: { side: (typeof sides)[number] }) {
+  const tooltip = <Surface className="whitespace-nowrap">Save take</Surface>;
+
   return (
-    <div className="flex h-28 w-fit items-center">
-      <div className="relative flex">
+    <div className="grid h-28 w-fit grid-rows-[1fr_auto_1fr] justify-items-start">
+      <div className="flex items-end pb-1.5">
+        {side === "top" ? tooltip : null}
+      </div>
+      <div className="flex items-center gap-1.5">
+        {side === "left" ? tooltip : null}
         <HoveredTrigger />
-        <Surface
-          className={cn(
-            "absolute whitespace-nowrap",
-            side === "top" && "bottom-full left-1/2 mb-1.5 -translate-x-1/2",
-            side === "bottom" && "top-full left-1/2 mt-1.5 -translate-x-1/2",
-            side === "right" && "top-1/2 left-full ms-1.5 -translate-y-1/2",
-            side === "left" && "top-1/2 right-full me-1.5 -translate-y-1/2",
-          )}
-        >
-          Save take
-        </Surface>
+        {side === "right" ? tooltip : null}
+      </div>
+      <div className="flex items-start pt-1.5">
+        {side === "bottom" ? tooltip : null}
       </div>
     </div>
   );
@@ -124,13 +123,9 @@ export default function TooltipSpecimens() {
       <SpecimenRow
         title="Sides"
         description="It opens on top by default and eases in from the side it opens on."
-        // Two columns up to the widest plate, never one: "left" then always
-        // follows another column, its tooltip overhanging that column's
-        // open stage rather than the plate's edge, as it would where it
-        // stood first on a phone. Top and bottom overhang their trigger by
-        // 21px, less than the plate's padding; a phone's 24px padding takes
-        // 40px at the start, so they keep clear of its edge there too.
-        className="grid grid-cols-2 max-sm:ps-10 xl:grid-cols-4 [&>figure]:max-w-none"
+        // Two columns up to the widest plate. Each part holds its tooltip,
+        // so nothing overhangs a column's line or the plate's edge.
+        className="grid grid-cols-2 xl:grid-cols-4 [&>figure]:max-w-none"
       >
         {sides.map((side) => (
           <Specimen key={side} label={side} forced>
