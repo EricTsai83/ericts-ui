@@ -104,11 +104,15 @@ export default function TooltipSpecimens() {
             </Tooltip>
           </TooltipProvider>
         </Specimen>
+        {/* Every part sits on the row's floor, its box's bottom on the
+            trigger's, captions on one line. The labels never wrap: a
+            narrow column on a phone broke "Save take" over two lines and
+            stood the tooltip a line taller than the trigger beside it. */}
         <Specimen label="label" forced>
-          <Surface>Save take</Surface>
+          <Surface className="whitespace-nowrap">Save take</Surface>
         </Specimen>
         <Specimen label="with kbd" forced>
-          <Surface className="flex items-center gap-2">
+          <Surface className="flex items-center gap-2 whitespace-nowrap">
             Save take
             <Kbd>S</Kbd>
           </Surface>
