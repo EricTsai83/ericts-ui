@@ -131,10 +131,13 @@ import {
  *
  * A highlighted destructive row in a menu lies on
  * `--bevel-destructive-highlight`. In light it is the destructive ink at
- * 14% over the popover. In dark an 18% wash read as a muddy brown-grey, so
- * it is an opaque face built from `--destructive` at 18% over the popover's,
- * the popover's own hue dropped first so the mix holds the destructive's,
- * and its chroma doubled; its label stays over 4.5:1 on it.
+ * 10% over the popover, where 14% left the rust label at 5.2:1. In dark an
+ * 18% wash read as a muddy brown-grey, so it is an opaque face built from
+ * `--destructive` at 18% over the popover's, the popover's own hue dropped
+ * first so the mix holds the destructive's, its chroma doubled and its
+ * lightness taken down 0.035, hue kept, so the ember label holds 5.5:1 on
+ * it in both modes. The row's shortcut follows its label: the destructive
+ * at 70% at rest, full when the row is highlighted.
  *
  * An anchored popup (`bevel-popup`: a menu, a popover, a list, a toast)
  * shades its right and bottom facets with `--bevel-popup-right` and
@@ -245,7 +248,7 @@ const dark = {
   "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
   "bevel-scrim": "oklch(0 0 0 / 0.6)",
   "bevel-destructive-highlight":
-    "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) l calc(c * 2) h)",
+    "oklch(from color-mix(in oklch, var(--destructive) 18%, oklch(from var(--popover) l c none)) calc(l - 0.035) calc(c * 2) h)",
   "bevel-code-floor": "var(--muted)",
   "bevel-flat-on": "var(--accent)",
   "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)",
@@ -323,7 +326,7 @@ const light = {
   "bevel-tooltip-bottom": "oklch(0.225 0.012 268)",
   "bevel-scrim": "oklch(0.2 0.012 268 / 0.15)",
   "bevel-destructive-highlight":
-    "color-mix(in oklab, var(--destructive) 14%, transparent)",
+    "color-mix(in oklab, var(--destructive) 10%, transparent)",
   "bevel-code-floor": "oklch(0.925 0.007 90)",
   "bevel-flat-on": "oklch(0.9 0.008 90)",
   "bevel-flat-hover": "oklch(0.93 0.008 90)",

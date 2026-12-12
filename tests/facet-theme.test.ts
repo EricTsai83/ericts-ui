@@ -100,6 +100,48 @@ function composite(fill: string, alpha: number, surface: string) {
   ) as [number, number, number];
 }
 
+/**
+ * The luminance of the face a highlighted destructive menu row lies on,
+ * `--bevel-destructive-highlight` resolved against the mode's tokens: in
+ * light the destructive at N% composited over the popover, in dark the
+ * opaque face mixed in oklch from the destructive and the hueless popover,
+ * its lightness offset and its chroma scaled.
+ */
+function destructiveHighlightFace(tokens: Record<string, string>) {
+  const value = tokens["bevel-destructive-highlight"];
+  const wash =
+    /^color-mix\(in oklab, var\(--destructive\) ([\d.]+)%, transparent\)$/.exec(
+      value,
+    );
+
+  if (wash) {
+    return luminanceOf(
+      composite(tokens.destructive, Number(wash[1]) / 100, tokens.popover),
+    );
+  }
+
+  const face =
+    /^oklch\(from color-mix\(in oklch, var\(--destructive\) ([\d.]+)%, oklch\(from var\(--popover\) l c none\)\) calc\(l - ([\d.]+)\) calc\(c \* ([\d.]+)\) h\)$/.exec(
+      value,
+    );
+
+  if (!face) {
+    throw new Error(`Unexpected --bevel-destructive-highlight: ${value}`);
+  }
+
+  const share = Number(face[1]) / 100;
+  const [destructiveL, destructiveC, hue] = parseOklch(tokens.destructive);
+  const [popoverL, popoverC] = parseOklch(tokens.popover);
+
+  return luminanceOf(
+    linearRgb([
+      destructiveL * share + popoverL * (1 - share) - Number(face[2]),
+      (destructiveC * share + popoverC * (1 - share)) * Number(face[3]),
+      hue,
+    ]),
+  );
+}
+
 /** [text, surface, minimum ratio] */
 const pairings = [
   ["foreground", "background", 7],
@@ -379,6 +421,16 @@ describe("Facet theme", () => {
         }
       },
     );
+
+    it(`${mode}: a highlighted destructive row's label reaches 5.5:1 on its tint`, () => {
+      const tokens: Record<string, string> = facetTheme[mode];
+      const label = luminance(tokens.destructive);
+      const face = destructiveHighlightFace(tokens);
+
+      expect(ratio(label, face)).toBeGreaterThanOrEqual(5.5);
+      // Still a tint: it reads apart from the popover it lies on.
+      expect(ratio(face, luminance(tokens.popover))).toBeGreaterThan(1.1);
+    });
 
     it(`${mode}: every step of the ramp is its own shade`, () => {
       const tokens: Record<string, string> = facetTheme[mode];

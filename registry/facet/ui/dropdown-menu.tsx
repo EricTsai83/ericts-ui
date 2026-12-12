@@ -6,7 +6,9 @@
  * picks another width) with a drop shadow, like Facet Select's
  * list. The highlighted row takes the accent, a destructive row its own
  * tint, the theme's `--bevel-destructive-highlight` (in dark an opaque
- * ember face rather than a muddy wash). Separators are grooves cut into the tile's face, stopping 6px
+ * ember face rather than a muddy wash), its label over 5.5:1 on it. A
+ * destructive row's shortcut follows its label, the destructive at 70% at
+ * rest and full when highlighted. Separators are grooves cut into the tile's face, stopping 6px
  * short of the facets on both sides, their lit wall dimmed to 60%, so a
  * group parts from the next without a rule framing it. A group label is set
  * in the theme's mono, in spaced caps, like a label printed on a panel. It grows from its
@@ -272,7 +274,7 @@ function DropdownMenuShortcut({
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
+        "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground group-data-[variant=destructive]/dropdown-menu-item:text-destructive/70 group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-destructive",
         className,
       )}
       {...props}
