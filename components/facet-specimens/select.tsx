@@ -221,13 +221,9 @@ export default function SelectSpecimens() {
       <SpecimenRow
         title="List"
         className="[--specimen-gap:3rem]"
-        description="It opens over the trigger, the chosen option laid on the value; off that, it drops 4px below."
+        description="It opens over the trigger, the chosen option laid on the value; off that, it drops 4px below. The dashed box marks the trigger it covers."
       >
-        <Specimen
-          captionTop
-          label="over trigger · dashed: covered trigger"
-          forced
-        >
+        <Specimen captionTop label="over trigger" forced>
           <RateList marksTrigger />
         </Specimen>
         <Specimen captionTop label="below trigger" forced>
