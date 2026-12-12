@@ -272,11 +272,13 @@ function stripStylePrefix(title: string) {
  * stage beside its caption, three fifths to two, rather than under it: a
  * stage the width of the row left its few controls adrift in it, far from
  * its caption. The caption top-aligns on the stage's 32px inset; a rule ends the stage, so its grid meets an edge
- * rather than stopping in the open. Under its description it gives the
- * component's shape in one muted mono line, `6 variants · 8 sizes`, read
- * from its registry file (`getFacetShape`) so it stays true: the wide
- * caption has the room, and the line says what the one scene beside it
- * leaves out. On one column it is a cell like any other.
+ * rather than stopping in the open. It gives the component's shape in one
+ * muted mono line, `6 variants · 8 sizes`, read from its registry file
+ * (`getFacetShape`) so it stays true: the wide caption has the room, and
+ * the line says what the one scene beside it leaves out. Beside the stage
+ * that line sits on the cell's bottom inset, 32px up, so the caption column
+ * frames the stage top and bottom; on one column it follows the
+ * description, and the cell is a cell like any other.
  */
 function FacetItemCell({
   name,
@@ -315,8 +317,9 @@ function FacetItemCell({
           !frozen && "relative",
           // Beside a wide stage, the caption starts on the stage's 32px
           // inset, level with the top of what the stage holds, rather
-          // than centred down the row.
-          wide && "md:order-last md:self-start md:py-8",
+          // than centred down the row, and runs the row's height, so its
+          // shape line can sit on the bottom inset.
+          wide && "md:order-last md:self-stretch md:py-8",
         )}
       >
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -353,7 +356,7 @@ function FacetItemCell({
           </p>
         ) : null}
         {shape ? (
-          <p className="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
+          <p className="mt-1 font-mono text-xs text-muted-foreground tabular-nums md:mt-auto md:pt-1">
             {shape}
           </p>
         ) : null}
