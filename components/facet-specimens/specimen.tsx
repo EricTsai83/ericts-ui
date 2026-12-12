@@ -29,9 +29,11 @@ import { FacetJumpLinks } from "@/components/facet-page-links";
  * parts of one section. The heading lists them as jump links, which the
  * page header leaves to it.
  *
- * Each plate splits into as many equal columns as it has specimens, so no
- * plate is left with an empty column at its end; `columns` caps that count
- * for a sheet whose parts are too wide to stand more to a line.
+ * Each plate of three or more splits into as many equal columns as it has
+ * specimens, so no plate is left with an empty column at its end; `columns`
+ * caps that count for a sheet whose parts are too wide to stand more to a
+ * line. A pair or a lone part packs at the start in columns up to 240px, so
+ * the two sit close enough to compare.
  */
 export function SpecimenSheet({
   columns,
@@ -99,6 +101,11 @@ export function specimenRowId(title: string) {
  * under a neighbour; the 24px gap (`--specimen-gap`) leaves room for a
  * focus ring.
  *
+ * A plate of one or two parts sets each in a column at most 240px wide,
+ * packed at its start, so a pair (two sizes, closed and open) sits side by
+ * side to compare rather than 400px apart across the row. A part wider than
+ * that keeps its own width, as in every plate.
+ *
  * A `compact` plate holds one diagram (a list's annotated rows): it spans
  * the column like every plate, so the right edges line up down the page,
  * and the diagram sits at its start rather than spread across it.
@@ -161,6 +168,9 @@ export function SpecimenRow({
           !compact &&
             count >= 5 &&
             "max-[30rem]:grid max-[30rem]:grid-cols-2 max-[30rem]:[&>figure]:max-w-none",
+          !compact &&
+            count <= 2 &&
+            "[&>figure]:max-w-60 [&>figure]:flex-[0_1_15rem]",
           registryStyleSurfaces.facet.stage,
           align === "end" && "[&>figure:not([data-caption-top])]:justify-end",
           className,
