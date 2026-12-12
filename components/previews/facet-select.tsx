@@ -95,6 +95,7 @@ export default function Preview() {
   return (
     <LeadPair
       live={<Scene />}
+      action="choose a sample rate"
       open={<OpenSelect label="Sample rate" readout={readout("48")} />}
       note="alignItemWithTrigger={false}"
     />

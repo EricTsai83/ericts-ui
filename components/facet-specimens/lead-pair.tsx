@@ -3,9 +3,10 @@ import type { ReactNode } from "react";
 /**
  * The pair's shared header: one 13px mono line per column, so "try it" and
  * "reference" read as the heads of two columns rather than as captions of
- * their parts. The live head is medium in the foreground; the reference
- * head is regular and muted, and says the copy is frozen, so the column a
- * reader can use is the one that stands out.
+ * their parts. The live head is medium in the foreground and names the one
+ * thing to do with the demo ("choose a sample rate"), since the two sides
+ * look alike; the reference head is regular and muted, and says the copy
+ * is frozen, so the column a reader can use is the one that stands out.
  */
 const captionClassName =
   "font-mono whitespace-nowrap text-[0.8125rem] tracking-[0.01em] lowercase";
@@ -29,16 +30,21 @@ const referenceCaptionClassName = `${captionClassName} text-muted-foreground`;
 export function LeadPair({
   live,
   open,
+  action,
   note,
 }: {
   live: ReactNode;
   open: ReactNode;
+  /** What to do with the live demo, lowercase: "choose a sample rate". */
+  action: string;
   note?: ReactNode;
 }) {
   return (
     <div className="grid w-full items-start gap-y-8 md:grid-cols-2 md:grid-rows-[auto_auto]">
       <figure className="flex min-w-0 flex-col items-start gap-3 md:row-span-2 md:grid md:grid-rows-subgrid md:justify-items-start md:pe-10">
-        <figcaption className={liveCaptionClassName}>try it · live</figcaption>
+        <figcaption className={liveCaptionClassName}>
+          try it · {action}
+        </figcaption>
         {live}
       </figure>
       <figure className="flex min-w-0 flex-col items-start gap-3 max-md:border-t max-md:pt-8 md:row-span-2 md:grid md:grid-rows-subgrid md:justify-items-start md:border-s md:ps-10">
