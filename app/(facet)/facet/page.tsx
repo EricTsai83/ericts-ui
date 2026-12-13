@@ -334,12 +334,14 @@ export default async function FacetPage() {
                 down; it never turns over into a well. Its shade falls off
                 from the rim as any well's does, held to 6px over 10px: grown
                 with the 10px walls, it ringed the floor as a vignette no
-                real well casts. */}
+                real well casts. The keys take the secondary face, the
+                same as the anatomy tile beside them, so every display
+                key on the page is one color. */}
             <MaterialSpecimen label="raised">
-              <div className="bevel relative size-20 bevel-up bg-card [--bevel-face:var(--card)] [--bevel:10px] sm:size-24" />
+              <div className="bevel relative size-20 bevel-up bg-secondary [--bevel-face:var(--secondary)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="down">
-              <div className="bevel relative size-20 bevel-down bg-card [--bevel-face:var(--card)] [--bevel:10px] sm:size-24" />
+              <div className="bevel relative size-20 bevel-down bg-secondary [--bevel-face:var(--secondary)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="sunk">
               <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] before:shadow-[0_0_0_0_transparent,inset_0_-6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-far),transparent),inset_6px_0_10px_color-mix(in_oklab,var(--bevel-well-side)_var(--bevel-well-shade),transparent),inset_-6px_0_10px_color-mix(in_oklab,var(--bevel-well-side)_var(--bevel-well-shade),transparent),inset_0_6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-shade),transparent),inset_0_3px_6px_color-mix(in_oklab,var(--bevel-cast)_40%,transparent)]! sm:size-24" />
@@ -360,7 +362,7 @@ export default async function FacetPage() {
               <div className="bevel relative size-20 bg-primary bevel-tile [--bevel-face:var(--primary)] [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="focus">
-              <div className="bevel relative size-20 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel-face:var(--card)] [--bevel:10px] sm:size-24" />
+              <div className="bevel relative size-20 bg-secondary outline-2 outline-offset-2 outline-ring outline-solid [--bevel-face:var(--secondary)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="latched">
               <Toggle

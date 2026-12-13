@@ -11,6 +11,8 @@
  * Off, the thumb takes the card face in light mode and the control face
  * (`--secondary`) in dark mode: a card face is barely a step above the
  * near-black well there, and the thumb all but vanished into its track.
+ * In dark the off thumb names that face, so its facets step from it as
+ * every key's do; under the white tints they read flatter than a key's.
  */
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 
@@ -49,7 +51,7 @@ function Switch({
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="bevel pointer-events-none relative block rounded-none transition-[translate,background-color] duration-150 ease-out [--bevel:var(--bevel-xs)] group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-2.5 group-data-[size=sm]/switch:[--bevel:calc(var(--bevel-xs)/2)] data-checked:bg-primary-foreground group-data-[size=default]/switch:data-checked:translate-x-4 group-data-[size=sm]/switch:data-checked:translate-x-3 data-unchecked:translate-x-0 data-unchecked:bg-card motion-reduce:transition-none dark:data-unchecked:bg-secondary"
+        className="bevel pointer-events-none relative block rounded-none transition-[translate,background-color] duration-150 ease-out [--bevel:var(--bevel-xs)] group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-2.5 group-data-[size=sm]/switch:[--bevel:calc(var(--bevel-xs)/2)] data-checked:bg-primary-foreground group-data-[size=default]/switch:data-checked:translate-x-4 group-data-[size=sm]/switch:data-checked:translate-x-3 data-unchecked:translate-x-0 data-unchecked:bg-card motion-reduce:transition-none dark:data-unchecked:bg-secondary dark:data-unchecked:[--bevel-face:var(--secondary)]"
       />
     </SwitchPrimitive.Root>
   );
