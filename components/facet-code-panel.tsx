@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { FileCode } from "lucide-react";
 
 import {
@@ -10,6 +10,7 @@ import {
   getFoldWindow,
   type FacetFoldKind,
 } from "@/lib/facet-code-fold";
+import { sliceFacetCode } from "@/lib/facet-code-slice";
 import { cn } from "@/lib/utils";
 import { FacetCappedCode } from "@/components/facet-capped-code";
 import { FacetCodeEdges } from "@/components/facet-code-edges";
@@ -43,16 +44,16 @@ export const facetCodeWell = {
 } as const;
 
 /**
- * A source tokenized for a well (`highlightFacetWell`): the whole file, and
- * the parts the fold rules may set apart, where the file has them: its
- * leading import block and the body after it, or, for a file that opens on
- * notes but keeps its imports, the file from its first import.
+ * A source tokenized for a well (`highlightFacetWell`): the whole file, its
+ * lines as one HTML string and its `pre` as attributes. The parts the fold
+ * rules set apart (its leading import block and the body after it, or, for
+ * a file that opens on notes but keeps its imports, the file from its first
+ * import) are cut from it here (`sliceFacetCode`).
  */
 export type FacetWellCode = {
-  highlighted: ReactNode;
-  imports?: ReactNode;
-  body?: ReactNode;
-  excerpt?: ReactNode;
+  pre: { className: string; style: CSSProperties; tabIndex: number };
+  /** One line per newline, with no newline inside a line. */
+  html: string;
 };
 
 /**
@@ -104,12 +105,16 @@ export function FacetCodePanel({
   if (!folds && view.skipsNotes) view = getFacetView(parts, false);
   const foldWindow = folds ? getFoldWindow(fold, view.lines) : undefined;
 
-  const full = code?.highlighted ?? plainCode(parts.lines);
+  const lines = (start: number, end?: number) =>
+    code
+      ? sliceFacetCode(code, start, end)
+      : plainCode(parts.lines.slice(start, end));
+  const full = lines(0);
   let body: ReactNode = full;
   if (view.collapsed) {
-    body = code?.body ?? plainCode(parts.lines.slice(parts.bodyStart));
+    body = lines(parts.bodyStart);
   } else if (view.skipsNotes) {
-    body = code?.excerpt ?? plainCode(parts.lines.slice(parts.notes));
+    body = lines(parts.notes);
   }
 
   return (
@@ -145,14 +150,7 @@ export function FacetCodePanel({
           imports={
             view.collapsed
               ? {
-                  code:
-                    code?.imports ??
-                    plainCode(
-                      parts.lines.slice(
-                        parts.notes,
-                        parts.notes + parts.imports,
-                      ),
-                    ),
+                  code: lines(parts.notes, parts.notes + parts.imports),
                   lines: parts.imports,
                 }
               : undefined
