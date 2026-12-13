@@ -5,8 +5,8 @@
  * a row of card-faced keys raised out of it (`--bevel-sm`), set 2px apart
  * and 2px inside its walls. The chosen tab is its key pressed down and
  * left there (the theme's `bevel-down`, as a Toggle that is on): level
- * with the tray, its shadow gone and its facets at three fifths of their
- * light, its face unchanged. The keys not chosen stand a step taller than
+ * with the tray, its shadow gone and its shaded facets at three fifths,
+ * its lit ones keeping their light in light mode, its face unchanged. The keys not chosen stand a step taller than
  * a Button (the theme's `bevel-up`: facets 1px wider and harder), and the
  * chosen one steps down a little smaller (`--bevel-down-scale`), label and
  * all, as a Button does under a press, so it
@@ -20,8 +20,9 @@
  * the color every Facet selection takes; vertical, the rail runs down the
  * leading edge.
  *
- * Nothing slides: the chosen key eases down over 300ms as the pointer
- * goes down on it, its shadow going and its facets softening
+ * Nothing slides: the chosen key eases down over 150ms as the pointer
+ * goes down on it, its shadow going, its facets softening at the width
+ * they stood up with and its size stepping down a little, all
  * together, and the one it replaces eases back up over 200ms,
  * as a Toggle's key does; the line variant's bar jumps to its tab. A
  * raised key takes no hover color, its facets already saying it can be
@@ -29,8 +30,10 @@
  * dimmed as a disabled Button's are (the theme's `bevel-disabled`).
  *
  * A tab is chosen as the pointer goes down on it, as the Radix tabs under
- * shadcn's original do, so the key goes down at the press rather than at
- * the release, and arrow keys choose as they move focus. Pass
+ * shadcn's original do, and arrow keys choose as they move focus. The key
+ * also goes down on `:active`, since the choice rides on focus and Safari
+ * does not focus a button under the pointer: there the tab is chosen only
+ * at the release, but its key still sinks at the press. Pass
  * `activateOnFocus={false}` to choose with Enter or Space instead.
  *
  * A focused tab's ring is drawn inside its own footprint in the sunk tray
@@ -136,7 +139,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-[variant=default]/tabs-list:bevel group-data-[variant=default]/tabs-list:bg-card group-data-[variant=default]/tabs-list:transition-[background-color,border-color,border-width,box-shadow] group-data-[variant=default]/tabs-list:duration-200 group-data-[variant=default]/tabs-list:ease-out group-data-[variant=default]/tabs-list:[--bevel:var(--bevel-sm)] group-data-[variant=default]/tabs-list:not-data-active:not-data-disabled:bevel-up not-dark:group-data-[variant=default]/tabs-list:[--bevel-face:var(--card)] hover:text-foreground group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid group-data-[variant=default]/tabs-list:focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground group-data-[variant=default]/tabs-list:data-active:bevel-down group-data-[variant=default]/tabs-list:data-active:duration-300 group-data-[variant=default]/tabs-list:data-disabled:opacity-100 group-data-[variant=default]/tabs-list:not-data-active:data-disabled:bevel-disabled motion-reduce:transition-none dark:group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-[variant=default]/tabs-list:bevel group-data-[variant=default]/tabs-list:bg-card group-data-[variant=default]/tabs-list:transition-[background-color,border-color,border-width,box-shadow,scale] group-data-[variant=default]/tabs-list:duration-200 group-data-[variant=default]/tabs-list:ease-out group-data-[variant=default]/tabs-list:[--bevel:var(--bevel-sm)] group-data-[variant=default]/tabs-list:not-data-active:not-active:not-data-disabled:bevel-up not-dark:group-data-[variant=default]/tabs-list:[--bevel-face:var(--card)] hover:text-foreground group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid group-data-[variant=default]/tabs-list:focus-visible:-outline-offset-2 group-data-[variant=default]/tabs-list:active:duration-150 group-data-[variant=default]/tabs-list:active:not-data-disabled:bevel-down disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground group-data-[variant=default]/tabs-list:data-active:bevel-down group-data-[variant=default]/tabs-list:data-active:duration-150 group-data-[variant=default]/tabs-list:data-disabled:opacity-100 group-data-[variant=default]/tabs-list:not-data-active:data-disabled:bevel-disabled motion-reduce:transition-none dark:group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

@@ -4,8 +4,8 @@
  * The shadcn Toggle on Facet. The outline variant is a card-faced keycap on
  * four facets that holds its state the way a key does: turned on, it stays
  * pressed down (the theme's `bevel-down`), level with the surface around
- * it, its shadow gone and its facets at three fifths of their light, its
- * face unchanged, since the key has only moved under the same light. It
+ * it, its shadow gone and its shaded facets at three fifths, its lit ones
+ * keeping their light in light mode, its face unchanged, since the key has only moved under the same light. It
  * never turns into a well: a well is cut into a surface and does not move
  * (a field, a tray), while a key only goes down and comes back up. Raised
  * reads as off and down as on, with no color to learn. Off, the key
@@ -19,16 +19,19 @@
  * set like a Button's, in caps with a little tracking.
  *
  * The press starts as the pointer goes down: an outline key eases down over
- * 300ms on a decelerating curve while held, its shadow going and its
+ * 150ms on a decelerating curve while held, so its light has settled by the
+ * time it reaches the bottom, its shadow going and its
  * facets softening together, so it sinks under the finger
  * rather than snapping down at the release. Letting go on it turns it on,
  * already down, so nothing moves at the release; letting go elsewhere
  * cancels and it eases back up. Turned off, it comes up over 200ms. Down,
- * it steps a little smaller (`--bevel-down-scale`), label and all, as a
- * Button does under a press,
- * from the moment the pointer goes down for as long as it stays on; the
- * size steps rather than eases, so the label is drawn sharp. A flat toggle
- * fills at once while held.
+ * it is a little smaller (`--bevel-down-scale`), label and all, as a
+ * Button is under a press, from the moment the pointer goes down for as
+ * long as it stays on. Its size eases with its shadow and facets, and its
+ * facets keep the width they stood up with, only their light softening, so
+ * nothing on the key jumps as it goes down or comes up: a facet that went
+ * a pixel thinner as it went down snapped rather than eased. A flat toggle
+ * eases its fill and press the same way.
  *
  * Disabled, the outline tile is a key with the power off, like a disabled
  * Button (the theme's `bevel-disabled`). Each size cuts its facets one step
@@ -43,14 +46,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const toggleVariants = cva(
-  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,border-width,outline-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,border-width,outline-color,box-shadow,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-transparent text-foreground hover:bg-(--bevel-flat-hover) active:bevel-pressed active:bg-(--bevel-flat-on) active:duration-0 disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-(--bevel-flat-on)",
+          "bg-transparent text-foreground hover:bg-(--bevel-flat-hover) active:bevel-pressed active:bg-(--bevel-flat-on) disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-(--bevel-flat-on)",
         outline:
-          "bevel bg-card text-card-foreground not-active:not-disabled:not-data-disabled:not-data-pressed:bevel-up not-dark:[--bevel-face:var(--card)] active:bevel-down active:duration-300 active:ease-out disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:not-data-releasing:bevel-down",
+          "bevel bg-card text-card-foreground not-active:not-disabled:not-data-disabled:not-data-pressed:bevel-up not-dark:[--bevel-face:var(--card)] active:bevel-down active:duration-150 active:ease-out disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:not-data-releasing:bevel-down",
       },
       size: {
         default:

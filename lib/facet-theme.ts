@@ -32,7 +32,7 @@ import {
  * A control is a keycap seen from straight above. At rest it lifts off the
  * page on a faint layered shadow (`--bevel-crease`, `--bevel-near`,
  * `--bevel-far`), tighter than a panel's. Pressed, it goes down: its shadow
- * goes and its facets soften to three fifths of their light, a shallower
+ * goes and its shaded facets soften to three fifths, a shallower
  * key, while its face keeps its color, since the key has only moved under
  * the same light. A momentary key (`bevel-pressed`: a Button, a trigger
  * whose menu is open) also shrinks to `--bevel-press-scale` about its
@@ -48,9 +48,12 @@ import {
  * that stayed at 0.94 opened a gap at its sides three times the one above
  * and below it, and the gap stayed. While up, such a key stands a step taller than a
  * plain one (`bevel-up`: facets 1px wider and harder), so the one that is
- * down reads at a glance. Its shadow and facets ease down over
- * 300ms as the pointer goes down, so it sinks under the finger rather than
- * at the release, and comes back up over 200ms. It never turns over into a
+ * down reads at a glance; going down, it keeps that width and only its
+ * light softens, since a facet snapped a pixel thinner as it went. Its
+ * shadow, facets and size ease down together over 150ms as the pointer
+ * goes down, so it sinks under the finger rather than at the release and
+ * its light has settled by the time it reaches the bottom, and come back
+ * up over 200ms. It never turns over into a
  * well: a well is cut into a surface and never moves (a field, a track, a
  * tray), while a key only goes down and comes back up. Raised says off,
  * down says on, with no color to learn.
@@ -84,8 +87,12 @@ import {
  * `--bevel-well-left`, shaded about four fifths as deep as its top one in
  * both modes: at a raised tile's right-facet strength it was half the
  * top's in light, and a light well read as a frame with a bar along its
- * top rather than a hole. A field's cast is short and light, at 20% of `--bevel-cast`
- * and as soft as its walls are wide, so its shaded top and left walls keep
+ * top rather than a hole. Its lower and right walls face the light and
+ * carry the lit lip, but still take a very faint shade just inside it
+ * (`--bevel-well-far`, 12% of the lower facet's tint): a lip over a floor of
+ * one flat tone read as a light well cut open along those two sides. A
+ * field's cast is short and light, at 20% of `--bevel-cast` and as soft
+ * as its walls are wide, so its shaded top and left walls keep
  * a hard edge against the floor; a long dark cast smeared them into a
  * gradient and left only the outline and the lip to read in dark.
  *
@@ -116,6 +123,13 @@ import {
  * named, the white tints apply, so the crimson keys keep their light. A
  * card or an overlay names its face in `--bevel-panel-face` the same way, a
  * name of its own so the keys on it never take it up.
+ *
+ * A named face is never drawn lighter than `--bevel-face-max` (0.97). A
+ * lit facet needs a face below white to be lighter than; on a theme whose
+ * page and cards are white, a white key's top and left facets vanished
+ * into it. Such a face is drawn at the ceiling, a key just off white on the
+ * white page, and lit from there. Every Facet face sits below the ceiling,
+ * so the Facet theme itself draws exactly as it would without it.
  *
  * The tooltip is the one inverted tile, so it names its own face and four
  * facets, `--bevel-tooltip-*`. In light its face is 0.26, the ink's hue a
@@ -267,6 +281,9 @@ const dark = {
   "bevel-cast": "oklch(0 0 0 / 0.85)",
   "bevel-well-lit": "100%",
   "bevel-well-shade": "28%",
+  "bevel-well-far": "12%",
+  "bevel-face-max": "0.97",
+  "bevel-down-lit": "60%",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
   "bevel-tooltip-face":
@@ -352,6 +369,9 @@ const light = {
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
   "bevel-well-shade": "28%",
+  "bevel-well-far": "12%",
+  "bevel-face-max": "0.97",
+  "bevel-down-lit": "100%",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
   "bevel-tooltip-face": "oklch(0.26 0.012 268)",
@@ -508,13 +528,33 @@ const facetColor = (side: string) => `var(--bevel-${side}, transparent)`;
 // to the tint, and so does a browser without relative color, which never
 // sets them.
 const litFaceSides = ["top", "left"] as const;
+const relativeColor = "@supports (color: oklch(from red l c h))";
+// The lightest a named face is drawn, `--bevel-face-max`. A lit facet is its
+// face a step lighter, so a face at white leaves it nothing to be lighter
+// than: on a theme whose cards or page are white, a white key's top and
+// left facets vanished into it. Such a face is drawn at the ceiling
+// instead, a key just off white on the white page, and its facets are lit
+// from there. A face below the ceiling, as every Facet face is, is drawn
+// untouched.
+const faceCeiling = "var(--bevel-face-max, 1)";
 const litFaceDeclarations = (face: string): CssRule => ({
-  "@supports (color: oklch(from red l c h))": Object.fromEntries(
+  [relativeColor]: Object.fromEntries(
     litFaceSides.map((side) => [
       `--bevel-lit-${side}`,
-      `oklch(from var(${face}) calc(l + var(--bevel-lift-${side}, 0)) c h)`,
+      `oklch(from var(${face}) calc(min(l, ${faceCeiling}) + var(--bevel-lift-${side}, 0)) c h)`,
     ]),
   ),
+});
+// The face held under the ceiling: a fill laid over the surface's own
+// background, opaque only where the named face is lighter than the ceiling
+// and fully transparent everywhere else, so a face below it, or a surface
+// that names none, paints exactly as before.
+const cappedFaceColor = (face: string) =>
+  `oklch(from var(${face}) min(l, ${faceCeiling}) c h / calc((l - ${faceCeiling}) * 1000))`;
+const cappedFaceDeclarations = (face: string): CssRule => ({
+  [relativeColor]: {
+    "background-image": `linear-gradient(${cappedFaceColor(face)}, ${cappedFaceColor(face)})`,
+  },
 });
 const raisedFacetColor = (side: string) =>
   (litFaceSides as readonly string[]).includes(side)
@@ -535,11 +575,17 @@ const popupFacetColor = shadedOwnFacetColor("popup");
 const offFacetColor = (side: string) =>
   `color-mix(in oklab, ${facetColor(side)} 55%, transparent)`;
 
-// A key held or left down: its facets at three fifths of their light, a
-// shallower key, so it reads level with the surface around it rather than
-// standing out of it.
+// A key held or left down: its shaded facets at three fifths of their
+// strength, a shallower key, so it reads level with the surface around it
+// rather than standing out of it. Its lit facets keep `--bevel-down-lit` of
+// a plain key's light, its face a step lighter where it names one: all of
+// it in light, where at three fifths of the white tint the top and left
+// facets fell to nearly the cream face and the key lost its edge, and three
+// fifths in dark, where a full white tint read as a key still up.
 const downFacetColor = (side: string) =>
-  `color-mix(in oklab, ${facetColor(side)} 60%, transparent)`;
+  (litFaceSides as readonly string[]).includes(side)
+    ? `color-mix(in oklab, ${raisedFacetColor(side)} var(--bevel-down-lit, 60%), transparent)`
+    : `color-mix(in oklab, ${facetColor(side)} 60%, transparent)`;
 
 // A well's lit walls, at the `--bevel-well-lit` strength the theme sets.
 const litWallColor = (side: string) =>
@@ -634,10 +680,19 @@ const fieldShadow = `inset 0 ${bevelWidth} ${bevelWidth} color-mix(in oklab, var
 const wellLeft = "var(--bevel-well-left, var(--bevel-right, transparent))";
 const wellWall = (x: string, y: string, color: string) =>
   `inset ${x} ${y} calc(${bevelWidth} * 2) color-mix(in oklab, ${color} var(--bevel-well-shade, 100%), transparent)`;
+// The far walls, lower and right, face the light, but a well cut into the
+// surface still darkens a little where its floor meets them: without it the
+// lit lip met a floor of one flat tone, and a light well read as cut open
+// along those two sides. `--bevel-well-far` keeps that shade very faint, 12%
+// of the lower facet's tint against the near walls' 28%, so the top and left
+// still say where the light comes from.
+const wellFarWall = (x: string, y: string) =>
+  `inset ${x} ${y} calc(${bevelWidth} * 2) color-mix(in oklab, ${facetColor("bottom")} var(--bevel-well-far, 0%), transparent)`;
+const wellFarOffset = `calc(${bevelWidth} * -1)`;
 const wellOverlayShadow = [
   noShadow,
-  noShadow,
-  noShadow,
+  wellFarWall(wellFarOffset, "0"),
+  wellFarWall("0", wellFarOffset),
   wellWall(bevelWidth, "0", wellLeft),
   wellWall("0", bevelWidth, facetColor("bottom")),
   `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent)`,
@@ -649,24 +704,33 @@ const wellOverlayShadow = [
  * all carry these, and tests keep the three identical.
  */
 export const bevelUtilities = {
-  "@utility bevel": facetOverlay(
-    ["top", "right", "bottom", "left"],
-    raisedShadow,
-    raisedFacetColor,
-    litFaceDeclarations("--bevel-face"),
-  ),
-  "@utility bevel-panel": facetOverlay(
-    ["top", "right", "bottom", "left"],
-    panelShadow,
-    panelFacetColor,
-    litFaceDeclarations("--bevel-panel-face"),
-  ),
-  "@utility bevel-popup": facetOverlay(
-    ["top", "right", "bottom", "left"],
-    popupShadow,
-    popupFacetColor,
-    litFaceDeclarations("--bevel-panel-face"),
-  ),
+  "@utility bevel": {
+    ...cappedFaceDeclarations("--bevel-face"),
+    ...facetOverlay(
+      ["top", "right", "bottom", "left"],
+      raisedShadow,
+      raisedFacetColor,
+      litFaceDeclarations("--bevel-face"),
+    ),
+  },
+  "@utility bevel-panel": {
+    ...cappedFaceDeclarations("--bevel-panel-face"),
+    ...facetOverlay(
+      ["top", "right", "bottom", "left"],
+      panelShadow,
+      panelFacetColor,
+      litFaceDeclarations("--bevel-panel-face"),
+    ),
+  },
+  "@utility bevel-popup": {
+    ...cappedFaceDeclarations("--bevel-panel-face"),
+    ...facetOverlay(
+      ["top", "right", "bottom", "left"],
+      popupShadow,
+      popupFacetColor,
+      litFaceDeclarations("--bevel-panel-face"),
+    ),
+  },
   // A keycap pressed back into the page, set on a `bevel` tile while it is
   // held down or its menu is open: smaller about its center, label and all,
   // its shadow gone and its facets softened as `bevel-down`'s are, its face
@@ -691,8 +755,8 @@ export const bevelUtilities = {
   // a plain key, its facets 1px wider and lit and shaded harder
   // (`--bevel-up-*`), so the key that is down beside it reads at a glance.
   // Its shadow stays a plain key's: a deeper one read as a dark smear under
-  // the row. Its facets' width eases with their color where the host
-  // transitions `border-width`.
+  // the row. A key that goes down (`bevel-down`) keeps this width, so only
+  // its light changes as it goes down and comes up.
   "@utility bevel-up": {
     "--bevel-bottom": "var(--bevel-up-bottom)",
     "--bevel-right": "var(--bevel-up-right)",
@@ -703,9 +767,14 @@ export const bevelUtilities = {
   },
   // A key pressed down and left there, set on a `bevel` tile that holds a
   // state (a Toggle that is on, the chosen tab): level with its tray, its
-  // shadow gone, its facets at three fifths of their light and its size
+  // shadow gone, its shaded facets at three fifths (`downFacetColor`) and its size
   // `--bevel-down-scale`, a little less than a Button's press since it is
-  // held; the size steps, never eases, so the label stays sharp. Its face
+  // held. Its facets keep the 1px it stood taller by while up (`bevel-up`):
+  // a facet cannot ease by a pixel, since browsers snap a border to whole
+  // pixels, so a key that went back to a plain width as it went down showed
+  // its top facet jump thinner at the press and thicker at the release. A
+  // host that transitions `scale` eases its size down with its light;
+  // otherwise it steps. Its face
   // keeps its color: the key has only moved, under the same light, so a
   // face that darkened read as a different key rather than the same one
   // pressed. It never turns its facets over into a well: a well is cut into
@@ -714,6 +783,7 @@ export const bevelUtilities = {
   "@utility bevel-down": {
     scale: "var(--bevel-down-scale, 1)",
     "&::before": {
+      "border-width": `calc(${bevelWidth} + 1px)`,
       "border-color": ["top", "right", "bottom", "left"]
         .map(downFacetColor)
         .join(" "),
@@ -724,6 +794,7 @@ export const bevelUtilities = {
   // half the facets' light kept, the shadow gone, the face `--bevel-off`
   // with a fifth of the tile's `--bevel-tint`, the label at 40% of the ink.
   "@utility bevel-disabled": {
+    "background-image": "none",
     "background-color":
       "color-mix(in oklab, var(--bevel-tint, var(--bevel-off)) 22%, var(--bevel-off))",
     color: "color-mix(in oklab, var(--foreground) 40%, transparent)",
@@ -755,7 +826,8 @@ export const bevelUtilities = {
   },
   // A well: its upper and left walls shade falling off into the floor
   // (`wellWall`), its lower and right rims a 1px lip catching the light, as
-  // a field's lower rim does. A lit wall as wide as the shade read as a hard
+  // a field's lower rim does, with a very faint shade just inside the lip
+  // (`wellFarWall`). A lit wall as wide as the shade read as a hard
   // band laid along the edge rather than light on a rim.
   "@utility bevel-inset": {
     "&::before": {
