@@ -3,8 +3,8 @@
 import {
   createContext,
   use,
+  useId,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -52,7 +52,7 @@ import {
 } from "@/components/registry-preview";
 import { CodeSnippet, InlineCode } from "@/components/registry-prose";
 import { CopyButton } from "@/registry/base/ui/copy-button";
-import { Button as FacetButton } from "@/registry/facet/ui/button";
+import { Toggle as FacetToggle } from "@/registry/facet/ui/toggle";
 
 export type ComponentCodeLanguage = "css" | "ts" | "tsx";
 
@@ -609,76 +609,16 @@ function CodeFileTabs({
     [files],
   );
   const [activeFile, setActiveFile] = useState(resolvedFiles[0].name);
-  const [isBarOpen, setIsBarOpen] = useState(false);
-  // Opening the bar replaces the button that was pressed, so focus moves to
-  // the file tab that stands in its place rather than falling to the body.
-  const shouldFocusTabRef = useRef(false);
-  const focusOpenedTab = (node: HTMLDivElement | null) => {
-    if (node && shouldFocusTabRef.current) {
-      shouldFocusTabRef.current = false;
-      node
-        .querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-        ?.focus();
-    }
-  };
+  const [isSourceShown, setIsSourceShown] = useState(false);
+  const sourceId = useId();
   const activeFileValue = resolvedFiles.some((file) => file.name === activeFile)
     ? activeFile
     : resolvedFiles[0].name;
+  const isBar = surfaces.collapsedCode === "bar";
 
-  // Folded to one bar, the source shows only what opening it would show:
-  // the files and their length. Opened, it is the tabs and the full source.
-  if (surfaces.collapsedCode === "bar" && !isBarOpen) {
-    const lineCount = resolvedFiles.reduce(
-      (total, file) => total + file.source.trimEnd().split("\n").length,
-      0,
-    );
-
-    return (
-      <div className="flex min-h-11 items-center justify-between gap-4 px-4 sm:min-h-14">
-        {/* The bar is the file on the left and the one way into it on the
-            right: View source is the raised key, at the end of the row the
-            eye follows from the file's name. Installation is already one
-            jump away in the page's own nav, so the bar does not repeat it. */}
-        <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-          <FileTypeIcon
-            language={resolvedFiles[0].language}
-            glyph={surfaces.fileGlyph}
-            className={cn(surfaces.fileIcon, "shrink-0")}
-          />
-          {/* The file's meta is one line at every width. Wider, the length
-              follows the name; a phone drops the length, so the name and
-              View source share one 44px row and one centre line, the name
-              cut short with an ellipsis only where it truly must be. The
-              name is in the mono face every other file name takes, in the
-              foreground ink and medium weight, so it still outranks the
-              muted length beside it. */}
-          <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
-            <span className="truncate font-mono font-medium text-foreground">
-              {resolvedFiles.map((file) => file.name).join(", ")}
-            </span>
-            <span className="shrink-0 font-mono max-sm:hidden">
-              {lineCount} lines
-            </span>
-          </span>
-        </p>
-        <FacetButton
-          type="button"
-          variant="outline"
-          size="sm"
-          className="shrink-0"
-          onClick={() => {
-            shouldFocusTabRef.current = true;
-            setIsBarOpen(true);
-          }}
-        >
-          View source
-        </FacetButton>
-      </div>
-    );
-  }
-
-  return (
+  const fileTabs = (
     <Tabs
+      id={isBar ? sourceId : undefined}
       value={activeFileValue}
       onValueChange={(value) => {
         if (value != null) {
@@ -688,8 +628,10 @@ function CodeFileTabs({
       className="min-w-0 gap-0"
     >
       <div
-        ref={focusOpenedTab}
-        className="flex min-h-10 max-w-full min-w-0 items-end border-b bg-muted/60"
+        className={cn(
+          "flex min-h-10 max-w-full min-w-0 items-end border-b bg-muted/60",
+          isBar && "border-t",
+        )}
       >
         <TabsList
           aria-label={
@@ -731,13 +673,68 @@ function CodeFileTabs({
       </div>
       {resolvedFiles.map((file) => (
         <TabsContent key={file.name} value={file.name} className="min-w-0">
-          <CodeFileBlock
-            file={file}
-            defaultVisible={surfaces.collapsedCode === "bar"}
-          />
+          <CodeFileBlock file={file} defaultVisible={isBar} />
         </TabsContent>
       ))}
     </Tabs>
+  );
+
+  if (!isBar) {
+    return fileTabs;
+  }
+
+  // The bar names the files and their length, and holds the one switch for
+  // them: a latching key that stays down, its legend lit, while the source
+  // shows below it, and comes back up to fold the source away again. The
+  // bar stays put either way, so the key never moves out from under the
+  // pointer or the focus.
+  const lineCount = resolvedFiles.reduce(
+    (total, file) => total + file.source.trimEnd().split("\n").length,
+    0,
+  );
+
+  return (
+    <div className="min-w-0">
+      <div className="flex min-h-11 items-center justify-between gap-4 px-4 sm:min-h-14">
+        {/* The bar is the file on the left and the one way into it on the
+            right: View source is the key, at the end of the row the eye
+            follows from the file's name. Installation is already one jump
+            away in the page's own nav, so the bar does not repeat it. */}
+        <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+          <FileTypeIcon
+            language={resolvedFiles[0].language}
+            glyph={surfaces.fileGlyph}
+            className={cn(surfaces.fileIcon, "shrink-0")}
+          />
+          {/* The file's meta is one line at every width. Wider, the length
+              follows the name; a phone drops the length, so the name and
+              View source share one 44px row and one centre line, the name
+              cut short with an ellipsis only where it truly must be. The
+              name is in the mono face every other file name takes, in the
+              foreground ink and medium weight, so it still outranks the
+              muted length beside it. */}
+          <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+            <span className="truncate font-mono font-medium text-foreground">
+              {resolvedFiles.map((file) => file.name).join(", ")}
+            </span>
+            <span className="shrink-0 font-mono max-sm:hidden">
+              {lineCount} lines
+            </span>
+          </span>
+        </p>
+        <FacetToggle
+          variant="outline"
+          size="sm"
+          className="shrink-0"
+          pressed={isSourceShown}
+          onPressedChange={setIsSourceShown}
+          aria-controls={isSourceShown ? sourceId : undefined}
+        >
+          View source
+        </FacetToggle>
+      </div>
+      {isSourceShown ? fileTabs : null}
+    </div>
   );
 }
 
