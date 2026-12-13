@@ -1,12 +1,31 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { Download } from "lucide-react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
 import { Button } from "@/registry/facet/ui/button";
 import { Toaster } from "@/registry/facet/ui/sonner";
 
+const subscribeToHydration = () => () => {};
+const getHydratedSnapshot = () => true;
+const getServerSnapshot = () => false;
+
+/*
+ * The Toaster is portalled to <body>, as an app mounts it at its root. Left
+ * in the demo, it would sit inside the panel's stacking context (`bevel-panel`
+ * isolates), so its z-index would only rank it within the panel and anything
+ * painted after the panel on the page would cover the toasts. <body> carries
+ * the Facet scope (`FacetBodyScope`), so the toasts keep the theme there.
+ */
 export default function Preview() {
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getHydratedSnapshot,
+    getServerSnapshot,
+  );
+
   return (
     <div className="bevel-panel relative flex w-full max-w-sm items-center gap-4 bg-card p-4 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
       <div className="grid min-w-0 gap-1">
@@ -19,7 +38,7 @@ export default function Preview() {
         className="ms-auto"
         onClick={() =>
           toast.success("Night drive.flac exported", {
-            description: "24.6\u00a0MB, sent to the mix.",
+            description: "24.6 MB, sent to the mix.",
             action: { label: "Undo", onClick: () => {} },
           })
         }
@@ -27,7 +46,9 @@ export default function Preview() {
         <Download data-icon="inline-start" aria-hidden="true" />
         Export
       </Button>
-      <Toaster position="bottom-right" />
+      {hydrated
+        ? createPortal(<Toaster position="bottom-right" />, document.body)
+        : null}
     </div>
   );
 }
