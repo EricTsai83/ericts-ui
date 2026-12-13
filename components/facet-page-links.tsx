@@ -23,7 +23,7 @@ export const facetJumpTargetClassName =
  * row behind a down arrow. The page header holds one for the page's
  * sections and the specimen sheet one for its rows, so both read the same.
  * `current` marks the section being read: its link in the foreground over
- * a 2px crimson rule, the same mark the site header puts under Styles.
+ * a 2px crimson rule.
  */
 export function FacetJumpLinks({
   ref,
