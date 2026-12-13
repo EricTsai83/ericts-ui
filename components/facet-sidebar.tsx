@@ -16,6 +16,9 @@ import { isPathActive, NavLink } from "@/registry/base/ui/nav-link";
  * takes a flat highlight tint with a crimson notch on its leading edge, the
  * one place the sidebar says "here". Raised tiles stay for things that press.
  *
+ * A group's label is lit in the foreground over rows left muted, so it reads
+ * as the heading of its rows and not as one more link among them.
+ *
  * Rows are a fixed height, so the tile is placed by its row's index alone,
  * in CSS, with nothing to measure: it renders with the page and slides to
  * another row of its group over 200ms. Moving to another group, the tile
@@ -40,7 +43,7 @@ export function FacetSidebar({ groups }: { groups: FacetNavGroup[] }) {
 
         return (
           <div key={group.label} className="flex flex-col gap-2">
-            <p className="px-3 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+            <p className="px-3 font-mono text-xs font-medium tracking-[0.08em] text-foreground uppercase">
               {group.label}
             </p>
             <ul className="relative isolate flex flex-col gap-0.5">
