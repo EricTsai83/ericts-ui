@@ -1,7 +1,7 @@
 import { highlight, type HighlightOptions } from "fumadocs-core/highlight";
 
+import { facetWellColorReplacements } from "@/lib/facet-code-colors";
 import { collapsesImports, getFacetSourceParts } from "@/lib/facet-code-fold";
-import { facetSyntaxTheme } from "@/lib/facet-code-theme";
 import { cn } from "@/lib/utils";
 import {
   facetCodeType,
@@ -9,11 +9,25 @@ import {
 } from "@/components/facet-code-panel";
 
 /**
+ * The colors a Facet code well sets code in: the GitHub themes every other
+ * code block on the site uses, so a Facet well reads tags, attributes,
+ * strings and keywords in the same hues as the rest of ericts/ui. Each token
+ * carries both modes' colors (`--shiki-light`, `--shiki-dark`), so one
+ * tokenizing follows the mode the well sits in, and the few GitHub colors
+ * that fall short of 4.5:1 on the well's floor are deepened
+ * (`facetWellColorReplacements`).
+ */
+export const facetCodeColors = {
+  themes: { light: "github-light", dark: "github-dark" },
+  defaultColor: false,
+  colorReplacements: facetWellColorReplacements,
+};
+
+/**
  * Source tokenized on the server for a Facet code well: set in the well's
  * type, with the well's top and bottom padding, and its lines bringing their
- * own side padding (Shiki's `.line`). Tokens take the theme's syntax palette
- * (`facetSyntaxTheme`), which names custom properties rather than colors,
- * so one tokenizing follows the mode the well sits in. Each line carries
+ * own side padding (Shiki's `.line`). Tokens take the site's code colors
+ * (`facetCodeColors`). Each line carries
  * its own indent, in characters, as `--code-indent`, so a wrapped well
  * (`FacetCodeEdges`) hangs a broken line's continuation from it from the
  * first paint, whichever part of the file the well sets out. Each run of a
@@ -28,7 +42,7 @@ export function highlightFacetCode(source: string, lang: "css" | "tsx") {
 
   return highlight(code, {
     lang,
-    theme: facetSyntaxTheme,
+    ...facetCodeColors,
     transformers: [
       {
         line(node, line) {

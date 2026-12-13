@@ -2,7 +2,6 @@ import {
   facetFonts,
   facetFontVariables,
   getFacetScopedCss,
-  getFacetSyntaxCss,
 } from "@/lib/facet-theme";
 
 /** The font-family strings `next/font` resolved for the theme's two faces. */
@@ -36,7 +35,6 @@ export function getFacetSiteCss(scope: string, faces: FacetSiteFaces) {
 
   return [
     getFacetScopedCss(scope),
-    getFacetSyntaxCss(scope),
     `${scope} { ${radius} }`,
     `${scope} {
   ${facetFontVariables.sans}: ${faces.sans};
