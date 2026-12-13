@@ -43,16 +43,22 @@
  * pressed (a card, a dialog), `bevel-popup` raises one anchored to a control
  * on a tighter cast (a menu, a popover, a toast), and `bevel-inset` sinks
  * one. All four draw
- * on a ::before overlay, so the host needs `relative`. `bevel-pressed`, laid
- * over `bevel`, pushes a control back into the page like a keycap: it scales
- * to --bevel-press-scale and drops its shadow, its colors kept. A control
- * that stays on lays `bevel-inset` over `bevel` and sinks into a well.
+ * on a ::before overlay, so the host needs `relative`. `bevel-down`, laid
+ * over `bevel`, takes a key down and leaves it there (a toggle that is on,
+ * the chosen tab): its shadow gone and its facets at three fifths of their
+ * light, its face unchanged; `bevel-up` stands such a key a step taller
+ * while it is up. `bevel-pressed` takes a momentary key down the
+ * same way and scales it to --bevel-press-scale, since it springs back. A
+ * key never sinks into a well: `bevel-inset` is for surfaces cut into the
+ * page (a track, a tray), which never move.
  * `bevel-disabled` turns a control's power off: its shape and half its
  * facets kept, no shadow, its face --bevel-off with a fifth of its
  * --bevel-tint.
  * `bevel-field` sinks a replaced element (an input or textarea), which
- * cannot host ::before, with a 1px --input border, the shaded facets as an
- * inner shadow, and a lit lower lip.
+ * cannot host ::before, with a 1px --input border and a lit lower lip. A
+ * well's top and left walls are shade, not facets: an inner shadow falling
+ * off from the rim, at --bevel-well-shade of the shaded facet tints, the
+ * left one in --bevel-well-left.
  *
  * Depth comes from more tokens. A control can stand on a --bevel-ledge (its
  * side) --bevel-depth tall; a panel has no ledge and lies flat. Under both,
@@ -162,6 +168,44 @@
 @utility bevel-pressed {
   scale: var(--bevel-press-scale, 1);
   &::before {
+    border-color: color-mix(
+        in oklab,
+        var(--bevel-top, transparent) 60%,
+        transparent
+      )
+      color-mix(in oklab, var(--bevel-right, transparent) 60%, transparent)
+      color-mix(in oklab, var(--bevel-bottom, transparent) 60%, transparent)
+      color-mix(in oklab, var(--bevel-left, transparent) 60%, transparent);
+    box-shadow:
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      0 0 0 0 transparent,
+      inset 0 0 0 0 transparent;
+  }
+}
+
+@utility bevel-up {
+  --bevel-bottom: var(--bevel-up-bottom);
+  --bevel-right: var(--bevel-up-right);
+  --bevel-lift-top: var(--bevel-up-lift-top);
+  &::before {
+    border-width: calc(var(--bevel, 0px) + 1px);
+  }
+}
+
+@utility bevel-down {
+  scale: var(--bevel-down-scale, 1);
+  &::before {
+    border-color: color-mix(
+        in oklab,
+        var(--bevel-top, transparent) 60%,
+        transparent
+      )
+      color-mix(in oklab, var(--bevel-right, transparent) 60%, transparent)
+      color-mix(in oklab, var(--bevel-bottom, transparent) 60%, transparent)
+      color-mix(in oklab, var(--bevel-left, transparent) 60%, transparent);
     box-shadow:
       0 0 0 0 transparent,
       0 0 0 0 transparent,
@@ -203,10 +247,20 @@
   color: color-mix(in oklab, var(--foreground) 40%, transparent);
   border-color: color-mix(in oklab, var(--input) 55%, transparent);
   box-shadow:
-    inset 0 var(--bevel, 0px) 0
-      color-mix(in oklab, var(--bevel-bottom, transparent) 55%, transparent),
-    inset var(--bevel, 0px) 0 0
-      color-mix(in oklab, var(--bevel-right, transparent) 55%, transparent),
+    inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2)
+      color-mix(
+        in oklab,
+        color-mix(in oklab, var(--bevel-bottom, transparent) 55%, transparent)
+          var(--bevel-well-shade, 100%),
+        transparent
+      ),
+    inset var(--bevel, 0px) 0 calc(var(--bevel, 0px) * 2)
+      color-mix(
+        in oklab,
+        color-mix(in oklab, var(--bevel-right, transparent) 55%, transparent)
+          var(--bevel-well-shade, 100%),
+        transparent
+      ),
     inset 0 -1px 0
       color-mix(in oklab, var(--bevel-top, transparent) 55%, transparent),
     inset 0 0 0 0 transparent;
@@ -222,8 +276,8 @@
     inset: 0;
     border-radius: inherit;
     border-style: solid;
-    border-width: var(--bevel, 0px);
-    border-color: var(--bevel-bottom, transparent)
+    border-width: 0 1px 1px 0;
+    border-color: transparent
       color-mix(
         in oklab,
         var(--bevel-left, transparent) var(--bevel-well-lit, 100%),
@@ -234,15 +288,26 @@
         var(--bevel-top, transparent) var(--bevel-well-lit, 100%),
         transparent
       )
-      var(--bevel-right, transparent);
+      transparent;
     box-shadow:
       0 0 0 0 transparent,
       0 0 0 0 transparent,
       0 0 0 0 transparent,
-      0 0 0 0 transparent,
-      0 0 0 0 transparent,
+      inset var(--bevel, 0px) 0 calc(var(--bevel, 0px) * 2)
+        color-mix(
+          in oklab,
+          var(--bevel-well-left, var(--bevel-right, transparent))
+            var(--bevel-well-shade, 100%),
+          transparent
+        ),
       inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2)
-        var(--bevel-cast, transparent);
+        color-mix(
+          in oklab,
+          var(--bevel-bottom, transparent) var(--bevel-well-shade, 100%),
+          transparent
+        ),
+      inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2)
+        color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent);
     pointer-events: none;
     transition: inherit;
   }
@@ -253,11 +318,22 @@
   border-width: 1px;
   border-color: var(--input);
   box-shadow:
-    inset 0 var(--bevel, 0px) 0 var(--bevel-bottom, transparent),
-    inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent),
+    inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2)
+      color-mix(
+        in oklab,
+        var(--bevel-bottom, transparent) var(--bevel-well-shade, 100%),
+        transparent
+      ),
+    inset var(--bevel, 0px) 0 calc(var(--bevel, 0px) * 2)
+      color-mix(
+        in oklab,
+        var(--bevel-well-left, var(--bevel-right, transparent))
+          var(--bevel-well-shade, 100%),
+        transparent
+      ),
     inset 0 -1px 0 var(--bevel-top, transparent),
     inset 0 var(--bevel, 0px) var(--bevel, 0px)
-      color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent);
+      color-mix(in oklab, var(--bevel-cast, transparent) 20%, transparent);
 }
 
 @utility bevel-groove {

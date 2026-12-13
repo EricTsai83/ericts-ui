@@ -2,8 +2,9 @@
 
 /**
  * The shadcn Radio Group on Facet: each option is a round well sunk into the
- * page with a 1px `--input` edge and `--bevel-xs` of shade (`bevel` on an
- * item picks another width). Selected fills it with the action color
+ * page with a 1px `--input` edge and `--bevel-xs` of shade cast from the
+ * upper left, a crescent of wall above a lit lower lip, so it reads as a
+ * hole (`bevel` on an item picks another width). Selected fills it with the action color
  * around a center dot. Radios stay round so they never read as checkboxes.
  * The well fills at once and only the dot pops in.
  */
@@ -44,7 +45,7 @@ function RadioGroupItem({
     <RadioPrimitive.Root
       data-slot="radio-group-item"
       className={cn(
-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full bevel-field bg-muted outline-none [--bevel:var(--bevel-xs)] after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:border-destructive aria-invalid:focus-visible:outline-destructive data-checked:border-primary data-checked:bg-primary data-checked:shadow-none data-checked:aria-invalid:border-destructive data-checked:aria-invalid:outline-1 data-checked:aria-invalid:outline-offset-1 data-checked:aria-invalid:outline-destructive data-checked:aria-invalid:outline-solid data-checked:aria-invalid:focus-visible:outline-2 data-checked:aria-invalid:focus-visible:outline-offset-2 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full bevel-field bg-muted outline-none [--bevel:var(--bevel-xs)] not-data-checked:shadow-[inset_0_var(--bevel)_calc(var(--bevel)*2)_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-shade),transparent),inset_var(--bevel)_0_calc(var(--bevel)*2)_color-mix(in_oklab,var(--bevel-well-left)_var(--bevel-well-shade),transparent),inset_-1px_-1px_0_var(--bevel-top),inset_0_var(--bevel)_var(--bevel)_color-mix(in_oklab,var(--bevel-cast,transparent)_20%,transparent)]! after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:border-destructive aria-invalid:focus-visible:outline-destructive data-checked:border-primary data-checked:bg-primary data-checked:shadow-none data-checked:aria-invalid:border-destructive data-checked:aria-invalid:outline-1 data-checked:aria-invalid:outline-offset-1 data-checked:aria-invalid:outline-destructive data-checked:aria-invalid:outline-solid data-checked:aria-invalid:focus-visible:outline-2 data-checked:aria-invalid:focus-visible:outline-offset-2 data-disabled:cursor-not-allowed data-disabled:opacity-50",
         bevel && bevelWidths[bevel],
         className,
       )}

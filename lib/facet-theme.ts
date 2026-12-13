@@ -31,40 +31,29 @@ import {
  *
  * A control is a keycap seen from straight above. At rest it lifts off the
  * page on a faint layered shadow (`--bevel-crease`, `--bevel-near`,
- * `--bevel-far`), tighter than a panel's. A press pushes it back into the
- * page: it shrinks to `--bevel-press-scale` about its center, label and
- * all, as a legend printed on the cap would, and its shadow goes, while it
- * keeps its color, as a key does: a momentary key has nothing to say by
- * changing color, its depth already moves. Going back rather than down
- * keeps the tile in its place, so nothing beside it shifts. The press is a
- * step, not an ease, in and out (the shadow alone fades back), so the label
- * is drawn sharp at both sizes and never in between. A trigger whose menu
- * is open holds the press.
+ * `--bevel-far`), tighter than a panel's. Pressed, it goes down: its shadow
+ * goes and its facets soften to three fifths of their light, a shallower
+ * key, while its face keeps its color, since the key has only moved under
+ * the same light. A momentary key (`bevel-pressed`: a Button, a trigger
+ * whose menu is open) also shrinks to `--bevel-press-scale` about its
+ * center, label and all, as a legend printed on the cap would; the size is
+ * a step, not an ease, so the label is drawn sharp at both sizes and never
+ * in between, while the shadow and facets ease. Going back rather than down
+ * keeps the tile in its place, so nothing beside it shifts.
  *
- * A control that stays on (a pressed toggle) is not held down but locked
- * into the panel: it sinks into a well (`bevel-inset` on the `bevel` tile),
- * its facets turned over and its upper lip casting into it. Raised says it
- * can be pressed, sunk says it is on, with no color to learn. Its floor is
- * `--bevel-latch-floor`, a step under the muted well in light and below the
- * page in dark, and its lit lower lip takes `--bevel-latch-top` and
- * `--bevel-latch-left` in place of the facet tints: on a 2 or 3px dark
- * key the plain tints left "on" reading as a darker key rather than a sunk
- * one, and in light the muted floor sat too close to the cream around it.
- * Its upper lip casts `--bevel-latch-cast` into it: in dark the sunk cast
- * itself, in light the ink at 22% over a floor 0.12 under the cream, where
- * the well's own 14% cast and a floor a step under the well read as flat.
- * The light floor is 0.80, 0.10 under a disabled key's 0.90 face, so a
- * key that is on reads locked down rather than powered off. Its walls are
- * opaque in light, cut a step either side of that floor: the shaded top
- * and left walls take `--bevel-latch-bottom` and `--bevel-latch-right`,
- * 0.70, 0.10 under it, and the lit lower and right lip the card's own 0.955
- * face, so both cut edges read where the ink and white tints left the
- * walls a grey or two off the floor. From a 4px facet up (a large Toggle,
- * or one whose `bevel` is md or lg) the shaded walls take
- * `--bevel-latch-deep-bottom` and `--bevel-latch-deep-right`, 0.64, 0.16
- * under the floor: on a big tile 0.70 left the well a flat grey square
- * beside a sunk well, where a 2 or 3px wall at 0.64 would ink the key in.
- * In dark all four walls take the raised shade tints, as before.
+ * A control that holds a state (an outline Toggle that is on, the chosen
+ * tab) stays down (`bevel-down`): the same shadow gone and facets softened,
+ * and a step smaller (`--bevel-down-scale`, 0.96), held for as long as it
+ * is down: a little less than a Button's momentary 0.94, since a wide key
+ * that stayed at 0.94 opened a gap at its sides three times the one above
+ * and below it, and the gap stayed. While up, such a key stands a step taller than a
+ * plain one (`bevel-up`: facets 1px wider and harder), so the one that is
+ * down reads at a glance. Its shadow and facets ease down over
+ * 300ms as the pointer goes down, so it sinks under the finger rather than
+ * at the release, and comes back up over 200ms. It never turns over into a
+ * well: a well is cut into a surface and never moves (a field, a track, a
+ * tray), while a key only goes down and comes back up. Raised says off,
+ * down says on, with no color to learn.
  *
  * Seen from above a tile shows no side, so the ledge, an opaque side `--bevel-depth` tall under the lower
  * facet, is 0px; on the crimson tile it read as a second dark band under
@@ -91,7 +80,11 @@ import {
  * floor a step above the page rather than below it: on a floor near black
  * the shaded facets and the cast under the lip had nothing to darken, and a
  * field read as a black box in an outline. The shading, not the floor, says
- * it is sunk. A field's cast is short and light, at 40% of `--bevel-cast`
+ * it is sunk. A well's left wall, a field's or a tray's, takes
+ * `--bevel-well-left`, shaded about four fifths as deep as its top one in
+ * both modes: at a raised tile's right-facet strength it was half the
+ * top's in light, and a light well read as a frame with a bar along its
+ * top rather than a hole. A field's cast is short and light, at 20% of `--bevel-cast`
  * and as soft as its walls are wide, so its shaded top and left walls keep
  * a hard edge against the floor; a long dark cast smeared them into a
  * gradient and left only the outline and the lip to read in dark.
@@ -185,13 +178,10 @@ import {
  * A flat control that stays on (a default Toggle, a Toggle Group item)
  * fills with `--bevel-flat-on`, set under its hover in both modes so "on"
  * reads as lowered, never as lit. In dark the accent's 0.36 read lighter
- * than the hover and raised beside an outline "on" sunk into its well;
- * there it is 0.24, toward the floor, about 0.03 under the hover over the
- * page and 0.025 over the outline key's 0.215 card face, its label the
- * full ink. In light the accent sat 0.85, within a step of the latched
- * well's 0.80 floor, so a flat "on" and an outline "on" read as the same
- * grey; there it is lifted to 0.90, toward the card, a fill rather than a
- * well.
+ * than the hover and raised; there it is 0.24, toward the floor, about
+ * 0.03 under the hover over the page, its label the full ink. In light it
+ * is 0.90, a step under the card face an outline key keeps when it is
+ * down, so a flat "on" never reads as an outline key.
  *
  * Under the pointer, an off flat control lights to `--bevel-flat-hover`.
  * In dark it is the accent at half strength, about 0.27 over the page and
@@ -256,13 +246,18 @@ const dark = {
   "bevel-lift-left": "0.095",
   "bevel-right": "oklch(0 0 0 / 0.48)",
   "bevel-bottom": "oklch(0 0 0 / 0.6)",
+  "bevel-well-left": "oklch(0 0 0 / 0.48)",
   "bevel-depth": "0px",
   "bevel-press-scale": "0.94",
+  "bevel-down-scale": "0.96",
   "bevel-off": "oklch(0.25 0.008 268)",
   "bevel-ledge": "oklch(0.205 0.008 268)",
   "bevel-crease": "oklch(0 0 0 / 0.75)",
   "bevel-near": "oklch(0 0 0 / 0.42)",
   "bevel-far": "oklch(0 0 0 / 0.1)",
+  "bevel-up-bottom": "oklch(0 0 0 / 0.7)",
+  "bevel-up-right": "oklch(0 0 0 / 0.62)",
+  "bevel-up-lift-top": "0.34",
   "bevel-popup-edge": "oklch(0 0 0 / 0.55)",
   "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
   "bevel-popup-right": "oklch(0 0 0 / 0.3)",
@@ -271,14 +266,7 @@ const dark = {
   "bevel-panel-bottom": "oklch(0 0 0 / 0.6)",
   "bevel-cast": "oklch(0 0 0 / 0.85)",
   "bevel-well-lit": "100%",
-  "bevel-latch-top": "oklch(1 0 0 / 0.48)",
-  "bevel-latch-left": "oklch(1 0 0 / 0.22)",
-  "bevel-latch-bottom": "oklch(0 0 0 / 0.6)",
-  "bevel-latch-right": "oklch(0 0 0 / 0.48)",
-  "bevel-latch-deep-bottom": "oklch(0 0 0 / 0.6)",
-  "bevel-latch-deep-right": "oklch(0 0 0 / 0.48)",
-  "bevel-latch-floor": "color-mix(in oklab, var(--background) 78%, black)",
-  "bevel-latch-cast": "oklch(0 0 0 / 0.85)",
+  "bevel-well-shade": "28%",
   "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
   "bevel-tooltip-face":
@@ -343,13 +331,18 @@ const light = {
   "bevel-lift-left": "0.015",
   "bevel-right": "oklch(0.2 0.02 268 / 0.2)",
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.42)",
+  "bevel-well-left": "oklch(0.2 0.02 268 / 0.34)",
   "bevel-depth": "0px",
   "bevel-press-scale": "0.94",
+  "bevel-down-scale": "0.96",
   "bevel-off": "oklch(0.9 0.006 90)",
   "bevel-ledge": "oklch(0.75 0.013 85)",
   "bevel-crease": "oklch(0.2 0.02 268 / 0.12)",
   "bevel-near": "oklch(0.2 0.02 268 / 0.07)",
   "bevel-far": "oklch(0.2 0.02 268 / 0.02)",
+  "bevel-up-bottom": "oklch(0.2 0.02 268 / 0.48)",
+  "bevel-up-right": "oklch(0.2 0.02 268 / 0.28)",
+  "bevel-up-lift-top": "0.06",
   "bevel-popup-edge": "transparent",
   "bevel-popup-cast": "oklch(0.2 0.02 268 / 0.04)",
   "bevel-popup-right": "oklch(0.85 0.008 90)",
@@ -358,14 +351,7 @@ const light = {
   "bevel-panel-bottom": "oklch(0.8 0.008 90)",
   "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
   "bevel-well-lit": "100%",
-  "bevel-latch-top": "oklch(0.955 0.005 90)",
-  "bevel-latch-left": "oklch(0.955 0.005 90)",
-  "bevel-latch-bottom": "oklch(0.7 0.008 90)",
-  "bevel-latch-right": "oklch(0.7 0.008 90)",
-  "bevel-latch-deep-bottom": "oklch(0.64 0.008 90)",
-  "bevel-latch-deep-right": "oklch(0.64 0.008 90)",
-  "bevel-latch-floor": "oklch(0.8 0.008 90)",
-  "bevel-latch-cast": "oklch(0.2 0.012 268 / 0.22)",
+  "bevel-well-shade": "28%",
   "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
   "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
   "bevel-tooltip-face": "oklch(0.26 0.012 268)",
@@ -549,6 +535,12 @@ const popupFacetColor = shadedOwnFacetColor("popup");
 const offFacetColor = (side: string) =>
   `color-mix(in oklab, ${facetColor(side)} 55%, transparent)`;
 
+// A key held or left down: its facets at three fifths of their light, a
+// shallower key, so it reads level with the surface around it rather than
+// standing out of it.
+const downFacetColor = (side: string) =>
+  `color-mix(in oklab, ${facetColor(side)} 60%, transparent)`;
+
 // A well's lit walls, at the `--bevel-well-lit` strength the theme sets.
 const litWallColor = (side: string) =>
   `color-mix(in oklab, ${facetColor(side)} var(--bevel-well-lit, 100%), transparent)`;
@@ -630,15 +622,26 @@ const pressedShadow = [
   noShadow,
   `inset ${noShadow}`,
 ].join(", ");
-const sunkOverlayShadow = [
+const fieldShadow = `inset 0 ${bevelWidth} ${bevelWidth} color-mix(in oklab, var(--bevel-cast, transparent) 20%, transparent)`;
+
+// A well's shaded walls are shade, not facets: each falls off from the rim
+// over twice its width, so the top and left read as shadow cast into the
+// well rather than as two hard bands laid along its edges. The left wall
+// takes `--bevel-well-left`, as deep as the top in both modes.
+// `--bevel-well-shade` sets how dark that shade is, at a little over a
+// quarter of the facets' strength in the theme, so a well reads as cut just
+// into the surface rather than as a deep hole; at a half it still read deep.
+const wellLeft = "var(--bevel-well-left, var(--bevel-right, transparent))";
+const wellWall = (x: string, y: string, color: string) =>
+  `inset ${x} ${y} calc(${bevelWidth} * 2) color-mix(in oklab, ${color} var(--bevel-well-shade, 100%), transparent)`;
+const wellOverlayShadow = [
   noShadow,
   noShadow,
   noShadow,
-  noShadow,
-  noShadow,
-  `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) var(--bevel-cast, transparent)`,
+  wellWall(bevelWidth, "0", wellLeft),
+  wellWall("0", bevelWidth, facetColor("bottom")),
+  `inset 0 ${bevelWidth} calc(${bevelWidth} * 2) color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent)`,
 ].join(", ");
-const fieldShadow = `inset 0 ${bevelWidth} ${bevelWidth} color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent)`;
 
 /**
  * The bevel utilities, in the shape of a registry item's `css` field. The
@@ -666,7 +669,8 @@ export const bevelUtilities = {
   ),
   // A keycap pressed back into the page, set on a `bevel` tile while it is
   // held down or its menu is open: smaller about its center, label and all,
-  // its shadow gone, its colors as they were. `scale` is its own property,
+  // its shadow gone and its facets softened as `bevel-down`'s are, its face
+  // as it was. `scale` is its own property,
   // so a tile's own translate or transform still applies. The scale is
   // never eased: the tile is drawn at 1 or at `--bevel-press-scale` and
   // nothing between, so its label is set sharp at both sizes. Eased, it
@@ -676,6 +680,43 @@ export const bevelUtilities = {
   "@utility bevel-pressed": {
     scale: "var(--bevel-press-scale, 1)",
     "&::before": {
+      "border-color": ["top", "right", "bottom", "left"]
+        .map(downFacetColor)
+        .join(" "),
+      "box-shadow": pressedShadow,
+    },
+  },
+  // A key that holds a state, while it is up (an outline Toggle that is
+  // off, a tab not chosen): set over `bevel`, it stands a step taller than
+  // a plain key, its facets 1px wider and lit and shaded harder
+  // (`--bevel-up-*`), so the key that is down beside it reads at a glance.
+  // Its shadow stays a plain key's: a deeper one read as a dark smear under
+  // the row. Its facets' width eases with their color where the host
+  // transitions `border-width`.
+  "@utility bevel-up": {
+    "--bevel-bottom": "var(--bevel-up-bottom)",
+    "--bevel-right": "var(--bevel-up-right)",
+    "--bevel-lift-top": "var(--bevel-up-lift-top)",
+    "&::before": {
+      "border-width": `calc(${bevelWidth} + 1px)`,
+    },
+  },
+  // A key pressed down and left there, set on a `bevel` tile that holds a
+  // state (a Toggle that is on, the chosen tab): level with its tray, its
+  // shadow gone, its facets at three fifths of their light and its size
+  // `--bevel-down-scale`, a little less than a Button's press since it is
+  // held; the size steps, never eases, so the label stays sharp. Its face
+  // keeps its color: the key has only moved, under the same light, so a
+  // face that darkened read as a different key rather than the same one
+  // pressed. It never turns its facets over into a well: a well is cut into
+  // the surface (a field, a tray) and does not move, a key only goes down.
+  // The layers match `bevel`'s, so a key eases between the two.
+  "@utility bevel-down": {
+    scale: "var(--bevel-down-scale, 1)",
+    "&::before": {
+      "border-color": ["top", "right", "bottom", "left"]
+        .map(downFacetColor)
+        .join(" "),
       "box-shadow": pressedShadow,
     },
   },
@@ -703,8 +744,8 @@ export const bevelUtilities = {
     color: "color-mix(in oklab, var(--foreground) 40%, transparent)",
     "border-color": "color-mix(in oklab, var(--input) 55%, transparent)",
     "box-shadow": [
-      `inset 0 var(--bevel, 0px) 0 ${offFacetColor("bottom")}`,
-      `inset var(--bevel, 0px) 0 0 ${offFacetColor("right")}`,
+      wellWall("0", bevelWidth, offFacetColor("bottom")),
+      wellWall(bevelWidth, "0", offFacetColor("right")),
       `inset 0 -1px 0 ${offFacetColor("top")}`,
       `inset ${noShadow}`,
     ].join(", "),
@@ -712,19 +753,31 @@ export const bevelUtilities = {
       color: "color-mix(in oklab, var(--foreground) 40%, transparent)",
     },
   },
-  "@utility bevel-inset": facetOverlay(
-    ["bottom", "left", "top", "right"],
-    sunkOverlayShadow,
-    (side) =>
-      (side === "top" || side === "left" ? litWallColor : facetColor)(side),
-  ),
+  // A well: its upper and left walls shade falling off into the floor
+  // (`wellWall`), its lower and right rims a 1px lip catching the light, as
+  // a field's lower rim does. A lit wall as wide as the shade read as a hard
+  // band laid along the edge rather than light on a rim.
+  "@utility bevel-inset": {
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      inset: "0",
+      "border-radius": "inherit",
+      "border-style": "solid",
+      "border-width": "0 1px 1px 0",
+      "border-color": `transparent ${litWallColor("left")} ${litWallColor("top")} transparent`,
+      "box-shadow": wellOverlayShadow,
+      "pointer-events": "none",
+      transition: "inherit",
+    },
+  },
   "@utility bevel-field": {
     "border-style": "solid",
     "border-width": "1px",
     "border-color": "var(--input)",
     "box-shadow": [
-      "inset 0 var(--bevel, 0px) 0 var(--bevel-bottom, transparent)",
-      "inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent)",
+      wellWall("0", bevelWidth, facetColor("bottom")),
+      wellWall(bevelWidth, "0", wellLeft),
       "inset 0 -1px 0 var(--bevel-top, transparent)",
       fieldShadow,
     ].join(", "),

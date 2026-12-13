@@ -54,13 +54,18 @@
       "bevel-lift-left": "0.015",
       "bevel-right": "oklch(0.2 0.02 268 / 0.2)",
       "bevel-bottom": "oklch(0.2 0.02 268 / 0.42)",
+      "bevel-well-left": "oklch(0.2 0.02 268 / 0.34)",
       "bevel-depth": "0px",
       "bevel-press-scale": "0.94",
+      "bevel-down-scale": "0.96",
       "bevel-off": "oklch(0.9 0.006 90)",
       "bevel-ledge": "oklch(0.75 0.013 85)",
       "bevel-crease": "oklch(0.2 0.02 268 / 0.12)",
       "bevel-near": "oklch(0.2 0.02 268 / 0.07)",
       "bevel-far": "oklch(0.2 0.02 268 / 0.02)",
+      "bevel-up-bottom": "oklch(0.2 0.02 268 / 0.48)",
+      "bevel-up-right": "oklch(0.2 0.02 268 / 0.28)",
+      "bevel-up-lift-top": "0.06",
       "bevel-popup-edge": "transparent",
       "bevel-popup-cast": "oklch(0.2 0.02 268 / 0.04)",
       "bevel-popup-right": "oklch(0.85 0.008 90)",
@@ -69,14 +74,7 @@
       "bevel-panel-bottom": "oklch(0.8 0.008 90)",
       "bevel-cast": "oklch(0.2 0.02 268 / 0.14)",
       "bevel-well-lit": "100%",
-      "bevel-latch-top": "oklch(0.955 0.005 90)",
-      "bevel-latch-left": "oklch(0.955 0.005 90)",
-      "bevel-latch-bottom": "oklch(0.7 0.008 90)",
-      "bevel-latch-right": "oklch(0.7 0.008 90)",
-      "bevel-latch-deep-bottom": "oklch(0.64 0.008 90)",
-      "bevel-latch-deep-right": "oklch(0.64 0.008 90)",
-      "bevel-latch-floor": "oklch(0.8 0.008 90)",
-      "bevel-latch-cast": "oklch(0.2 0.012 268 / 0.22)",
+      "bevel-well-shade": "28%",
       "bevel-ledge-primary": "oklch(0.43 0.165 17.6)",
       "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
       "bevel-tooltip-face": "oklch(0.26 0.012 268)",
@@ -138,13 +136,18 @@
       "bevel-lift-left": "0.095",
       "bevel-right": "oklch(0 0 0 / 0.48)",
       "bevel-bottom": "oklch(0 0 0 / 0.6)",
+      "bevel-well-left": "oklch(0 0 0 / 0.48)",
       "bevel-depth": "0px",
       "bevel-press-scale": "0.94",
+      "bevel-down-scale": "0.96",
       "bevel-off": "oklch(0.25 0.008 268)",
       "bevel-ledge": "oklch(0.205 0.008 268)",
       "bevel-crease": "oklch(0 0 0 / 0.75)",
       "bevel-near": "oklch(0 0 0 / 0.42)",
       "bevel-far": "oklch(0 0 0 / 0.1)",
+      "bevel-up-bottom": "oklch(0 0 0 / 0.7)",
+      "bevel-up-right": "oklch(0 0 0 / 0.62)",
+      "bevel-up-lift-top": "0.34",
       "bevel-popup-edge": "oklch(0 0 0 / 0.55)",
       "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
       "bevel-popup-right": "oklch(0 0 0 / 0.3)",
@@ -153,14 +156,7 @@
       "bevel-panel-bottom": "oklch(0 0 0 / 0.6)",
       "bevel-cast": "oklch(0 0 0 / 0.85)",
       "bevel-well-lit": "100%",
-      "bevel-latch-top": "oklch(1 0 0 / 0.48)",
-      "bevel-latch-left": "oklch(1 0 0 / 0.22)",
-      "bevel-latch-bottom": "oklch(0 0 0 / 0.6)",
-      "bevel-latch-right": "oklch(0 0 0 / 0.48)",
-      "bevel-latch-deep-bottom": "oklch(0 0 0 / 0.6)",
-      "bevel-latch-deep-right": "oklch(0 0 0 / 0.48)",
-      "bevel-latch-floor": "color-mix(in oklab, var(--background) 78%, black)",
-      "bevel-latch-cast": "oklch(0 0 0 / 0.85)",
+      "bevel-well-shade": "28%",
       "bevel-ledge-primary": "oklch(0.43 0.16 17.6)",
       "bevel-ledge-destructive": "oklch(0.46 0.16 38)",
       "bevel-tooltip-face": "color-mix(in oklab, var(--foreground) 89%, var(--background))",
@@ -235,6 +231,22 @@
     "@utility bevel-pressed": {
       "scale": "var(--bevel-press-scale, 1)",
       "&::before": {
+        "border-color": "color-mix(in oklab, var(--bevel-top, transparent) 60%, transparent) color-mix(in oklab, var(--bevel-right, transparent) 60%, transparent) color-mix(in oklab, var(--bevel-bottom, transparent) 60%, transparent) color-mix(in oklab, var(--bevel-left, transparent) 60%, transparent)",
+        "box-shadow": "0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 0 0 0 transparent"
+      }
+    },
+    "@utility bevel-up": {
+      "--bevel-bottom": "var(--bevel-up-bottom)",
+      "--bevel-right": "var(--bevel-up-right)",
+      "--bevel-lift-top": "var(--bevel-up-lift-top)",
+      "&::before": {
+        "border-width": "calc(var(--bevel, 0px) + 1px)"
+      }
+    },
+    "@utility bevel-down": {
+      "scale": "var(--bevel-down-scale, 1)",
+      "&::before": {
+        "border-color": "color-mix(in oklab, var(--bevel-top, transparent) 60%, transparent) color-mix(in oklab, var(--bevel-right, transparent) 60%, transparent) color-mix(in oklab, var(--bevel-bottom, transparent) 60%, transparent) color-mix(in oklab, var(--bevel-left, transparent) 60%, transparent)",
         "box-shadow": "0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 0 0 0 transparent"
       }
     },
@@ -250,7 +262,7 @@
       "background-color": "var(--bevel-off)",
       "color": "color-mix(in oklab, var(--foreground) 40%, transparent)",
       "border-color": "color-mix(in oklab, var(--input) 55%, transparent)",
-      "box-shadow": "inset 0 var(--bevel, 0px) 0 color-mix(in oklab, var(--bevel-bottom, transparent) 55%, transparent), inset var(--bevel, 0px) 0 0 color-mix(in oklab, var(--bevel-right, transparent) 55%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--bevel-top, transparent) 55%, transparent), inset 0 0 0 0 transparent",
+      "box-shadow": "inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2) color-mix(in oklab, color-mix(in oklab, var(--bevel-bottom, transparent) 55%, transparent) var(--bevel-well-shade, 100%), transparent), inset var(--bevel, 0px) 0 calc(var(--bevel, 0px) * 2) color-mix(in oklab, color-mix(in oklab, var(--bevel-right, transparent) 55%, transparent) var(--bevel-well-shade, 100%), transparent), inset 0 -1px 0 color-mix(in oklab, var(--bevel-top, transparent) 55%, transparent), inset 0 0 0 0 transparent",
       "&::placeholder": {
         "color": "color-mix(in oklab, var(--foreground) 40%, transparent)"
       }
@@ -262,9 +274,9 @@
         "inset": "0",
         "border-radius": "inherit",
         "border-style": "solid",
-        "border-width": "var(--bevel, 0px)",
-        "border-color": "var(--bevel-bottom, transparent) color-mix(in oklab, var(--bevel-left, transparent) var(--bevel-well-lit, 100%), transparent) color-mix(in oklab, var(--bevel-top, transparent) var(--bevel-well-lit, 100%), transparent) var(--bevel-right, transparent)",
-        "box-shadow": "0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2) var(--bevel-cast, transparent)",
+        "border-width": "0 1px 1px 0",
+        "border-color": "transparent color-mix(in oklab, var(--bevel-left, transparent) var(--bevel-well-lit, 100%), transparent) color-mix(in oklab, var(--bevel-top, transparent) var(--bevel-well-lit, 100%), transparent) transparent",
+        "box-shadow": "0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, inset var(--bevel, 0px) 0 calc(var(--bevel, 0px) * 2) color-mix(in oklab, var(--bevel-well-left, var(--bevel-right, transparent)) var(--bevel-well-shade, 100%), transparent), inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2) color-mix(in oklab, var(--bevel-bottom, transparent) var(--bevel-well-shade, 100%), transparent), inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2) color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent)",
         "pointer-events": "none",
         "transition": "inherit"
       }
@@ -273,7 +285,7 @@
       "border-style": "solid",
       "border-width": "1px",
       "border-color": "var(--input)",
-      "box-shadow": "inset 0 var(--bevel, 0px) 0 var(--bevel-bottom, transparent), inset var(--bevel, 0px) 0 0 var(--bevel-right, transparent), inset 0 -1px 0 var(--bevel-top, transparent), inset 0 var(--bevel, 0px) var(--bevel, 0px) color-mix(in oklab, var(--bevel-cast, transparent) 40%, transparent)"
+      "box-shadow": "inset 0 var(--bevel, 0px) calc(var(--bevel, 0px) * 2) color-mix(in oklab, var(--bevel-bottom, transparent) var(--bevel-well-shade, 100%), transparent), inset var(--bevel, 0px) 0 calc(var(--bevel, 0px) * 2) color-mix(in oklab, var(--bevel-well-left, var(--bevel-right, transparent)) var(--bevel-well-shade, 100%), transparent), inset 0 -1px 0 var(--bevel-top, transparent), inset 0 var(--bevel, 0px) var(--bevel, 0px) color-mix(in oklab, var(--bevel-cast, transparent) 20%, transparent)"
     },
     "@utility bevel-groove": {
       "box-shadow": "inset 0 1px 0 var(--bevel-bottom, var(--border)), inset 0 -1px 0 color-mix(in oklab, var(--bevel-top, transparent) var(--bevel-groove-lip, 100%), transparent)"

@@ -2,18 +2,20 @@
 
 /**
  * The shadcn Toggle Group on Facet, built from Facet Toggles, so each item
- * is a keycap that goes back into the page while held and, once on, locks
- * into the panel as a well. With `spacing={0}`
+ * is a keycap that eases down while held and, once on, stays down, level
+ * with the tray. With `spacing={0}`
  * an outline group reads as a row of keys: each item stays a raised key,
  * set a narrow seam apart in a tray sunk into the page (`--bevel-xs`), so
- * the row holds together while every key keeps its own height. A flat
+ * the row holds together while every key keeps its own height. The keys
+ * cast no shadow onto the tray, so it stays as it is whichever key is
+ * down. A flat
  * (default) group joins its items flush. `bevel` on the group sets the
  * tray's facet width; each item takes `bevel`, `ledge` and `pressScale` as
  * a Toggle does.
  *
  * A group that picks one item latches like a row of interlocked keys: the
- * pointer going down on an item presses it and pops the locked one back up
- * in the same frame, so two items never sit sunk together. Letting go
+ * pointer going down on an item starts it down and brings the one that was
+ * down back up in the same moment, so two items never sit down together. Letting go
  * elsewhere cancels, and the popped item goes back.
  */
 import * as React from "react";
@@ -23,7 +25,7 @@ import { type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-import { latchDepth, toggleVariants } from "./toggle";
+import { toggleVariants } from "./toggle";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
@@ -172,7 +174,7 @@ function ToggleGroup({
         "group/toggle-group relative flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-none data-vertical:flex-col data-vertical:items-stretch",
         spacing === 0 &&
           variant === "outline" &&
-          "bevel-inset gap-1 bg-muted p-1 [--bevel:var(--bevel-xs)] data-[size=sm]:gap-[3px] data-[size=sm]:p-[3px]",
+          "bevel-inset gap-1 bg-muted p-1 [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel:var(--bevel-xs)] data-[size=sm]:gap-[3px] data-[size=sm]:p-[3px]",
         bevel && bevelWidths[bevel],
         className,
       )}
@@ -229,13 +231,13 @@ function ToggleGroupItem({
           variant: variantKey,
           size: context.size || size,
         }),
-        // Popped by a press on a sibling: look released while still on. The
-        // doubled attribute outranks the locked styles it undoes: the raised
-        // key's facets, shadow and face back.
+        // Popped by a press on a sibling: look released while still on. An
+        // outline key holds down only while not releasing, so it comes up by
+        // itself, standing as tall as its neighbours; a flat item drops its
+        // fill here.
         variantKey === "outline"
-          ? "data-pressed:data-releasing:bevel data-pressed:data-releasing:bg-card dark:data-pressed:data-releasing:bg-card"
+          ? "data-pressed:data-releasing:not-active:bevel-up"
           : "data-pressed:data-releasing:bg-transparent",
-        variantKey === "outline" && latchDepth(context.size || size, bevel),
         flush && "px-2",
         bevel && bevelWidths[bevel],
         className,

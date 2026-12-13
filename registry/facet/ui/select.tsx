@@ -2,7 +2,7 @@
 
 /**
  * The shadcn Select on Facet: the trigger is a card-faced keycap that stays
- * pressed back into the page while its list is open, like a pressed Button,
+ * pressed down while its list is open, like a pressed Button,
  * and the list is a popover tile raised on the theme's facets
  * (`--bevel-sm`), with a drop shadow to lift it off. The trigger's facets
  * are one step thinner than a Button its height, as outline's are, and it

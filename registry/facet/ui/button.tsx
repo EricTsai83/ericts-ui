@@ -1,10 +1,11 @@
 /**
  * The shadcn Button on Facet: the same variants, sizes and props. The solid
  * variants are keycaps on four beveled facets, seen from straight above.
- * Pressing pushes the tile back into the page, all at once: it shrinks a
- * little about its center, label and all, and loses its shadow, its colors
- * unchanged, since a key that springs back has nothing to say in color;
- * letting go brings the shadow back. The size steps rather than eases, so
+ * Pressing takes the key down: it shrinks a little about its center, label
+ * and all, loses its shadow and its facets soften to three fifths of their
+ * light, as a held-down Toggle's do, its face unchanged, since a key that
+ * moves under the same light has nothing to say in color; letting go
+ * brings it back up. The size steps rather than eases, so
  * the label is drawn sharp at both sizes and never shimmers. A trigger stays pressed
  * while the menu or popover it opened is showing. A raised tile has no hover color:
  * the facets already say it can be pressed. Ghost has no facets, so it

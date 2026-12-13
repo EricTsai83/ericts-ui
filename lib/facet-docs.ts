@@ -79,7 +79,7 @@ const toggleVariant: FacetApiProp = {
   type: '"default" | "outline"',
   default: '"default"',
   description:
-    "Default lies flat and fills when on; outline stands as a raised key and locks in as a well.",
+    "Default lies flat and fills when on; outline stands as a raised key and stays pressed down when on.",
 };
 
 const toggleSize: FacetApiProp = {
@@ -356,7 +356,7 @@ export const facetDocs: Record<string, FacetDoc> = {
             type: '"default" | "line"',
             default: '"default"',
             description:
-              "Default is a tray of raised keys, the chosen one pressed flat; line is a flat rail.",
+              "Default is a tray of raised keys, the chosen one pressed down; line is a flat rail.",
           },
           {
             name: "activateOnFocus",
