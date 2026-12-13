@@ -24,14 +24,31 @@ type Line = (typeof lines)[number]["value"];
 type StylesPage = ComponentType;
 
 /**
+ * How long the Styles page waits on its faces before it shows anyway, so a
+ * slow or failed font never holds the turn.
+ */
+const facesWaitMs = 400;
+
+/**
  * The Styles page is its own chunk, fetched the first time a reader reaches
- * for it. The bundler caches the module, so calling this again on every
- * hover costs nothing after the first.
+ * for it, and its faces are fetched as it arrives (`loadHomeStylesFaces`),
+ * so the page shows in its own type rather than swapping in from the
+ * fallback. The bundler and the browser cache both, so calling this again
+ * on every hover costs nothing after the first.
  */
 function loadStylesPage(): Promise<StylesPage> {
-  return import("@/components/home-styles-page").then(
-    (module) => module.HomeStylesPage,
-  );
+  return import("@/components/home-styles-page").then(async (module) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      module.loadHomeStylesFaces().catch(() => {}),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, facesWaitMs);
+      }),
+    ]);
+    clearTimeout(timer);
+
+    return module.HomeStylesPage;
+  });
 }
 
 /** The page opens on Styles from `/#styles`, so the page can be linked. */

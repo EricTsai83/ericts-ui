@@ -609,16 +609,16 @@ function CodeFileTabs({
     [files],
   );
   const [activeFile, setActiveFile] = useState(resolvedFiles[0].name);
-  const [isSourceShown, setIsSourceShown] = useState(false);
-  const sourceId = useId();
   const activeFileValue = resolvedFiles.some((file) => file.name === activeFile)
     ? activeFile
     : resolvedFiles[0].name;
-  const isBar = surfaces.collapsedCode === "bar";
 
-  const fileTabs = (
+  if (surfaces.collapsedCode === "bar") {
+    return <CodeSourceBar files={resolvedFiles} surfaces={surfaces} />;
+  }
+
+  return (
     <Tabs
-      id={isBar ? sourceId : undefined}
       value={activeFileValue}
       onValueChange={(value) => {
         if (value != null) {
@@ -627,12 +627,7 @@ function CodeFileTabs({
       }}
       className="min-w-0 gap-0"
     >
-      <div
-        className={cn(
-          "flex min-h-10 max-w-full min-w-0 items-end border-b bg-muted/60",
-          isBar && "border-t",
-        )}
-      >
+      <div className="flex min-h-10 max-w-full min-w-0 items-end border-b bg-muted/60">
         <TabsList
           aria-label={
             resolvedFiles.length > 1 ? "Code files" : "Current code file"
@@ -673,22 +668,35 @@ function CodeFileTabs({
       </div>
       {resolvedFiles.map((file) => (
         <TabsContent key={file.name} value={file.name} className="min-w-0">
-          <CodeFileBlock file={file} defaultVisible={isBar} />
+          <CodeFileBlock file={file} defaultVisible={false} />
         </TabsContent>
       ))}
     </Tabs>
   );
+}
 
-  if (!isBar) {
-    return fileTabs;
-  }
-
-  // The bar names the files and their length, and holds the one switch for
-  // them: a latching key that stays down, its legend lit, while the source
-  // shows below it, and comes back up to fold the source away again. The
-  // bar stays put either way, so the key never moves out from under the
-  // pointer or the focus.
-  const lineCount = resolvedFiles.reduce(
+/**
+ * The bar names the files and their length, and holds the one switch for
+ * them: a latching key that stays down, its legend lit, while the source
+ * shows below it, and comes back up to fold the source away again. The bar
+ * stays put either way, so the key never moves out from under the pointer
+ * or the focus.
+ *
+ * The source shows in the section's own code well (`FacetCodePanel`), one
+ * per file, the same well Usage and the manual install set code in, from
+ * the file the page tokenized once for its wells (`facetCode`). The page
+ * sends no second copy of the file for this view.
+ */
+function CodeSourceBar({
+  files,
+  surfaces,
+}: {
+  files: ComponentCodeFile[];
+  surfaces: RegistryStyleSurfaces;
+}) {
+  const [isSourceShown, setIsSourceShown] = useState(false);
+  const sourceId = useId();
+  const lineCount = files.reduce(
     (total, file) => total + file.source.trimEnd().split("\n").length,
     0,
   );
@@ -702,7 +710,7 @@ function CodeFileTabs({
             away in the page's own nav, so the bar does not repeat it. */}
         <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
           <FileTypeIcon
-            language={resolvedFiles[0].language}
+            language={files[0].language}
             glyph={surfaces.fileGlyph}
             className={cn(surfaces.fileIcon, "shrink-0")}
           />
@@ -715,7 +723,7 @@ function CodeFileTabs({
               muted length beside it. */}
           <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
             <span className="truncate font-mono font-medium text-foreground">
-              {resolvedFiles.map((file) => file.name).join(", ")}
+              {files.map((file) => file.name).join(", ")}
             </span>
             <span className="shrink-0 font-mono max-sm:hidden">
               {lineCount} lines
@@ -733,7 +741,21 @@ function CodeFileTabs({
           View source
         </FacetToggle>
       </div>
-      {isSourceShown ? fileTabs : null}
+      {isSourceShown ? (
+        <div id={sourceId} className="flex min-w-0 flex-col gap-3 px-4 pb-4">
+          {files.map((file) => (
+            <FacetCodePanel
+              key={file.name}
+              label={file.name}
+              source={file.source.trimEnd()}
+              code={file.facetCode}
+              fold="source"
+              copyLabel={`Copy ${file.name}`}
+              copyTitle="Copy source"
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
