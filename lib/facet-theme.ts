@@ -152,7 +152,7 @@ import {
  * name of its own so the keys on it never take it up.
  *
  * Every raised surface carries a fine grain over its face and its four
- * facets alike, at `--bevel-grain` opacity: 0.07 in dark, 0.06 in light,
+ * facets alike, at `--bevel-grain` opacity: 0.04 in dark, 0.03 in light,
  * where the cream keys show it more. It gives the flat faces the tooth of
  * molded plastic without moving any facet off its step.
  *
@@ -298,7 +298,7 @@ const dark = {
   "bevel-bottom": "oklch(0 0 0 / 0.55)",
   "bevel-well-side": "oklch(0 0 0 / 0.48)",
   "bevel-depth": "0px",
-  "bevel-grain": "0.07",
+  "bevel-grain": "0.04",
   "bevel-press-scale": "0.94",
   "bevel-down-scale": "0.96",
   "bevel-off": "oklch(0.25 0.008 268)",
@@ -387,7 +387,7 @@ const light = {
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.22)",
   "bevel-well-side": "oklch(0.2 0.02 268 / 0.34)",
   "bevel-depth": "0px",
-  "bevel-grain": "0.06",
+  "bevel-grain": "0.03",
   "bevel-press-scale": "0.94",
   "bevel-down-scale": "0.96",
   "bevel-off": "oklch(0.9 0.006 90)",
