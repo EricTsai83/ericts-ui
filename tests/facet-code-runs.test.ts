@@ -31,7 +31,7 @@ describe("groupCodeRuns", () => {
 
     expect(grouped.map(text).join("")).toBe(tokens.map(text).join(""));
     const runs = grouped.filter(
-      (node) => node.type === "element" && "dataCodeRun" in node.properties,
+      (node) => node.type === "element" && "data-code-run" in node.properties,
     );
     expect(runs.map(text)).toEqual([
       'className="text-[0.78125rem]',

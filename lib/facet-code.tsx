@@ -1,8 +1,8 @@
-import { highlight, type HighlightOptions } from "fumadocs-core/highlight";
+import type { CSSProperties } from "react";
+import { highlightHast, type HighlightOptions } from "fumadocs-core/highlight";
 import { toHtml } from "hast-util-to-html";
 
 import { facetWellColorReplacements } from "@/lib/facet-code-colors";
-import { collapsesImports, getFacetSourceParts } from "@/lib/facet-code-fold";
 import { cn } from "@/lib/utils";
 import {
   facetCodeType,
@@ -35,28 +35,27 @@ export const facetCodeColors = {
  * line between its spaces (`groupCodeRuns`) is grouped in one
  * `[data-code-run]` span, so a wrapped well breaks a line only at a space.
  *
- * The finished tokens reach the client as one HTML string in the `<code>`,
- * as `CompactCodeBlock`'s do, rather than as thousands of React nodes in the
- * RSC payload: about a quarter less to send and to parse, for every page and
- * every prefetch of one. `toHtml` escapes the source text, so code that looks
- * like HTML stays text.
+ * Only the whole file is sent: the well cuts the parts the fold rules
+ * (`lib/facet-code-fold.ts`) set apart from it where it renders
+ * (`sliceFacetCode`), so a part reads its lines in the file's context and
+ * the page carries each file once rather than once for every part it is
+ * folded into. The lines go as one HTML string and the `pre` as its
+ * attributes, plain data the well can cut in the browser.
  */
-export function highlightFacetCode(source: string, lang: "css" | "tsx") {
+export async function highlightFacetWell(
+  source: string,
+  lang: "css" | "tsx",
+): Promise<FacetWellCode> {
   const code = source.trimEnd();
   const indents = code
     .split("\n")
     .map((line) => /^ */.exec(line)?.[0].length ?? 0);
 
-  let html = "";
-
-  return highlight(code, {
+  const root = await highlightHast(code, {
     lang,
     ...facetCodeColors,
     transformers: [
       {
-        root() {
-          html = toHtml(this.code.children);
-        },
         line(node, line) {
           const indent = indents[line - 1] ?? 0;
           if (indent > 0) {
@@ -66,28 +65,58 @@ export function highlightFacetCode(source: string, lang: "css" | "tsx") {
         },
       },
     ],
-    components: {
-      pre: ({ className, ...props }) => (
-        <pre
-          {...props}
-          className={cn(className, "w-max min-w-full py-3.5", facetCodeType)}
-        />
-      ),
-      code: (props) => {
-        const attributes = { ...props };
-        delete attributes.children;
-
-        return (
-          <code {...attributes} dangerouslySetInnerHTML={{ __html: html }} />
-        );
-      },
-    },
   });
+
+  const pre = root.children.find(
+    (node): node is CodeElement => node.type === "element",
+  );
+  const codeElement = pre?.children.find(
+    (node): node is CodeElement => node.type === "element",
+  );
+  if (pre?.tagName !== "pre" || codeElement?.tagName !== "code") {
+    throw new Error("Shiki set a well's code outside a pre > code.");
+  }
+
+  // Shiki names the attributes as HTML does, not as hast's properties.
+  const { class: className, style, tabindex } = pre.properties;
+
+  return {
+    pre: {
+      className: cn(
+        Array.isArray(className)
+          ? className.join(" ")
+          : String(className ?? ""),
+        "w-max min-w-full py-3.5",
+        facetCodeType,
+      ),
+      style: parseStyle(String(style ?? "")),
+      tabIndex: Number(tabindex ?? 0),
+    },
+    // toHtml escapes source text, including HTML-looking code samples.
+    html: toHtml(codeElement.children),
+  };
+}
+
+/** A `style` attribute's declarations, as React takes them. */
+function parseStyle(style: string): CSSProperties {
+  const declarations: Record<string, string> = {};
+
+  for (const declaration of style.split(";")) {
+    const colon = declaration.indexOf(":");
+    if (colon < 1) continue;
+    declarations[declaration.slice(0, colon).trim()] = declaration
+      .slice(colon + 1)
+      .trim();
+  }
+
+  return declarations;
 }
 
 type CodeTransformer = NonNullable<HighlightOptions["transformers"]>[number];
 type CodeLine = Parameters<NonNullable<CodeTransformer["line"]>>[0];
 type CodeLineContent = CodeLine["children"][number];
+/** A hast element; a tokenized line is one. */
+type CodeElement = CodeLine;
 
 /**
  * A tokenized line's tokens with every run between its spaces grouped in
@@ -96,18 +125,34 @@ type CodeLineContent = CodeLine["children"][number];
  * as one unit, so `text-[0.78125rem]` or `aria-invalid:border-destructive`
  * is never broken after its hyphen; only a run wider than the well breaks
  * inside itself. Unwrapped, the groups are plain inline spans.
+ *
+ * A run of one token takes the marker on its own span rather than a second
+ * span around it, and the spaces between runs drop their token's color,
+ * which draws nothing on a space. A well's markup is most of an item page's
+ * payload, and these cut it by about a third. A space keeps a span of its
+ * own: set straight in a wrapped line, between the runs' inline blocks,
+ * Chrome breaks the line a word earlier than it does around a span.
  */
 export function groupCodeRuns(tokens: CodeLineContent[]): CodeLineContent[] {
   const grouped: CodeLineContent[] = [];
   let run: CodeLineContent[] = [];
   const closeRun = () => {
     if (run.length === 0) return;
-    grouped.push({
-      type: "element",
-      tagName: "span",
-      properties: { dataCodeRun: "" },
-      children: run,
-    });
+    const [only] = run;
+    // Named as the attribute, not as hast's `dataCodeRun`: Fumadocs sets a
+    // `code` whose spans carry only class, style and `data-*` names as one
+    // HTML string, where a camelCased name has it build every space and run
+    // of the file as its own element in the RSC payload.
+    grouped.push(
+      run.length === 1 && only?.type === "element"
+        ? { ...only, properties: { ...only.properties, "data-code-run": "" } }
+        : {
+            type: "element",
+            tagName: "span",
+            properties: { "data-code-run": "" },
+            children: run,
+          },
+    );
     run = [];
   };
 
@@ -126,50 +171,24 @@ export function groupCodeRuns(tokens: CodeLineContent[]): CodeLineContent[] {
 
     for (const piece of text.split(/(\s+)/)) {
       if (piece === "") continue;
-      const part: CodeLineContent = {
-        ...token,
-        properties: { ...token.properties },
-        children: [{ type: "text", value: piece }],
-      };
       if (/^\s/.test(piece)) {
         closeRun();
-        grouped.push(part);
+        grouped.push({
+          type: "element",
+          tagName: "span",
+          properties: {},
+          children: [{ type: "text", value: piece }],
+        });
       } else {
-        run.push(part);
+        run.push({
+          ...token,
+          properties: { ...token.properties },
+          children: [{ type: "text", value: piece }],
+        });
       }
     }
   }
   closeRun();
 
   return grouped;
-}
-
-/**
- * A source tokenized for `FacetCodePanel`: the whole file, and the parts the
- * fold rules (`lib/facet-code-fold.ts`) may set apart, so every well folds
- * the same way whichever page it sits on. Only the parts a file has are
- * tokenized.
- */
-export async function highlightFacetWell(
-  source: string,
-  lang: "css" | "tsx",
-): Promise<FacetWellCode> {
-  const parts = getFacetSourceParts(source);
-  const { lines, notes, imports, bodyStart } = parts;
-  const collapses = collapsesImports(parts);
-
-  const [highlighted, importsCode, body, excerpt] = await Promise.all([
-    highlightFacetCode(source, lang),
-    collapses
-      ? highlightFacetCode(lines.slice(notes, notes + imports).join("\n"), lang)
-      : undefined,
-    collapses
-      ? highlightFacetCode(lines.slice(bodyStart).join("\n"), lang)
-      : undefined,
-    notes > 0 && !collapses
-      ? highlightFacetCode(lines.slice(notes).join("\n"), lang)
-      : undefined,
-  ]);
-
-  return { highlighted, imports: importsCode, body, excerpt };
 }
