@@ -80,8 +80,11 @@ export function FacetCappedCode({
   fold,
   children,
 }: {
-  /** The whole file in order, set when the fold is opened. */
-  full: ReactNode;
+  /**
+   * The whole file in order, set when the fold is opened. Omitted when
+   * `children` is already the whole file.
+   */
+  full?: ReactNode;
   imports?: { code: ReactNode; lines: number };
   skipped?: FacetSkippedNotes;
   fold?: {
@@ -118,7 +121,7 @@ export function FacetCappedCode({
 
   let view: ReactNode;
   if (expanded) {
-    view = full;
+    view = full ?? children;
   } else if (imports) {
     view = (
       <>

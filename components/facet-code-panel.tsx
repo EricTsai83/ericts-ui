@@ -136,7 +136,12 @@ export function FacetCodePanel({
         defaultWrapped={fold !== undefined && facetFoldWrapped[fold]}
       >
         <FacetCappedCode
-          full={full}
+          // A well that sets out the whole file already holds it as its
+          // body. Passing that one element as `full` too sends it to the
+          // client twice, and RSC dedupes the second into a reference to the
+          // first that server rendering resolves to nothing: the well's
+          // server HTML comes out empty and hydration fails.
+          full={body === full ? undefined : full}
           imports={
             view.collapsed
               ? {
