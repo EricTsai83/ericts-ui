@@ -356,7 +356,7 @@ export const facetDocs: Record<string, FacetDoc> = {
             type: '"default" | "line"',
             default: '"default"',
             description:
-              "Default is a sunk track with a raised tab; line is a flat rail.",
+              "Default is a tray of raised keys, the chosen one pressed flat; line is a flat rail.",
           },
           {
             name: "activateOnFocus",

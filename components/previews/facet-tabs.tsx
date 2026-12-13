@@ -27,7 +27,7 @@ const mix = [
 ];
 
 /**
- * The session's card: its tabs' sunk track sits flush under the header, in
+ * The session's card: its tabs' sunk tray sits flush under the header, in
  * by the card's 16px content padding, so its ends line up with the title
  * and with the right-hand column of durations, and the chosen tab's rows
  * sit on the card face under it. The face holds the three takes' height whichever tab is
