@@ -7,7 +7,8 @@ import {
  * The site offers two lines, both built on shadcn/ui and neither under the
  * other: Motion adds animated components, hooks and blocks to a project, and
  * Styles gives the shadcn/ui components it already has a new look. The
- * header names both, so a visitor can tell what each one is before choosing.
+ * header names both; the Styles menu opens straight onto its styles, each
+ * already saying what it is, with no line above them.
  */
 export const docsNavItem = { href: "/docs", label: "Docs" } as const;
 
@@ -58,7 +59,6 @@ export const styleNavItems = (
 
 export const stylesNav = {
   label: "Styles",
-  description: "New looks for the shadcn/ui components you already use.",
   items: styleNavItems,
 } as const;
 
