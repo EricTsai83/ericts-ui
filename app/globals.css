@@ -45,8 +45,8 @@
  * one. All four draw
  * on a ::before overlay, so the host needs `relative`. `bevel-down`, laid
  * over `bevel`, takes a key down and leaves it there (a toggle that is on,
- * the chosen tab): its shadow gone and its facets at three fifths of their
- * light, its face unchanged; `bevel-up` stands such a key a step taller
+ * the chosen tab): its shadow gone and its shaded facets at three fifths
+ * (its lit ones at --bevel-down-lit), its face unchanged; `bevel-up` stands such a key a step taller
  * while it is up. `bevel-pressed` takes a momentary key down the
  * same way and scales it to --bevel-press-scale, since it springs back. A
  * key never sinks into a well: `bevel-inset` is for surfaces cut into the
@@ -58,7 +58,8 @@
  * cannot host ::before, with a 1px --input border and a lit lower lip. A
  * well's top and left walls are shade, not facets: an inner shadow falling
  * off from the rim, at --bevel-well-shade of the shaded facet tints, the
- * left one in --bevel-well-left.
+ * left one in --bevel-well-left. A `bevel-inset` well's lower and right
+ * walls take a very faint shade inside their lit lip, at --bevel-well-far.
  *
  * Depth comes from more tokens. A control can stand on a --bevel-ledge (its
  * side) --bevel-depth tall; a panel has no ledge and lies flat. Under both,
@@ -70,13 +71,27 @@
  * its host's transition, so the facets and shadow move with the host.
  */
 @utility bevel {
+  @supports (color: oklch(from red l c h)) {
+    background-image: linear-gradient(
+      oklch(
+        from var(--bevel-face) min(l, var(--bevel-face-max, 1)) c h /
+          calc((l - var(--bevel-face-max, 1)) * 1000)
+      ),
+      oklch(
+        from var(--bevel-face) min(l, var(--bevel-face-max, 1)) c h /
+          calc((l - var(--bevel-face-max, 1)) * 1000)
+      )
+    );
+  }
   &::before {
     @supports (color: oklch(from red l c h)) {
       --bevel-lit-top: oklch(
-        from var(--bevel-face) calc(l + var(--bevel-lift-top, 0)) c h
+        from var(--bevel-face)
+          calc(min(l, var(--bevel-face-max, 1)) + var(--bevel-lift-top, 0)) c h
       );
       --bevel-lit-left: oklch(
-        from var(--bevel-face) calc(l + var(--bevel-lift-left, 0)) c h
+        from var(--bevel-face)
+          calc(min(l, var(--bevel-face-max, 1)) + var(--bevel-lift-left, 0)) c h
       );
     }
     content: "";
@@ -102,13 +117,27 @@
 }
 
 @utility bevel-panel {
+  @supports (color: oklch(from red l c h)) {
+    background-image: linear-gradient(
+      oklch(
+        from var(--bevel-panel-face) min(l, var(--bevel-face-max, 1)) c h /
+          calc((l - var(--bevel-face-max, 1)) * 1000)
+      ),
+      oklch(
+        from var(--bevel-panel-face) min(l, var(--bevel-face-max, 1)) c h /
+          calc((l - var(--bevel-face-max, 1)) * 1000)
+      )
+    );
+  }
   &::before {
     @supports (color: oklch(from red l c h)) {
       --bevel-lit-top: oklch(
-        from var(--bevel-panel-face) calc(l + var(--bevel-lift-top, 0)) c h
+        from var(--bevel-panel-face)
+          calc(min(l, var(--bevel-face-max, 1)) + var(--bevel-lift-top, 0)) c h
       );
       --bevel-lit-left: oklch(
-        from var(--bevel-panel-face) calc(l + var(--bevel-lift-left, 0)) c h
+        from var(--bevel-panel-face)
+          calc(min(l, var(--bevel-face-max, 1)) + var(--bevel-lift-left, 0)) c h
       );
     }
     content: "";
@@ -134,13 +163,27 @@
 }
 
 @utility bevel-popup {
+  @supports (color: oklch(from red l c h)) {
+    background-image: linear-gradient(
+      oklch(
+        from var(--bevel-panel-face) min(l, var(--bevel-face-max, 1)) c h /
+          calc((l - var(--bevel-face-max, 1)) * 1000)
+      ),
+      oklch(
+        from var(--bevel-panel-face) min(l, var(--bevel-face-max, 1)) c h /
+          calc((l - var(--bevel-face-max, 1)) * 1000)
+      )
+    );
+  }
   &::before {
     @supports (color: oklch(from red l c h)) {
       --bevel-lit-top: oklch(
-        from var(--bevel-panel-face) calc(l + var(--bevel-lift-top, 0)) c h
+        from var(--bevel-panel-face)
+          calc(min(l, var(--bevel-face-max, 1)) + var(--bevel-lift-top, 0)) c h
       );
       --bevel-lit-left: oklch(
-        from var(--bevel-panel-face) calc(l + var(--bevel-lift-left, 0)) c h
+        from var(--bevel-panel-face)
+          calc(min(l, var(--bevel-face-max, 1)) + var(--bevel-lift-left, 0)) c h
       );
     }
     content: "";
@@ -170,12 +213,18 @@
   &::before {
     border-color: color-mix(
         in oklab,
-        var(--bevel-top, transparent) 60%,
+        var(--bevel-lit-top, var(--bevel-top, transparent))
+          var(--bevel-down-lit, 60%),
         transparent
       )
       color-mix(in oklab, var(--bevel-right, transparent) 60%, transparent)
       color-mix(in oklab, var(--bevel-bottom, transparent) 60%, transparent)
-      color-mix(in oklab, var(--bevel-left, transparent) 60%, transparent);
+      color-mix(
+        in oklab,
+        var(--bevel-lit-left, var(--bevel-left, transparent))
+          var(--bevel-down-lit, 60%),
+        transparent
+      );
     box-shadow:
       0 0 0 0 transparent,
       0 0 0 0 transparent,
@@ -198,14 +247,21 @@
 @utility bevel-down {
   scale: var(--bevel-down-scale, 1);
   &::before {
+    border-width: calc(var(--bevel, 0px) + 1px);
     border-color: color-mix(
         in oklab,
-        var(--bevel-top, transparent) 60%,
+        var(--bevel-lit-top, var(--bevel-top, transparent))
+          var(--bevel-down-lit, 60%),
         transparent
       )
       color-mix(in oklab, var(--bevel-right, transparent) 60%, transparent)
       color-mix(in oklab, var(--bevel-bottom, transparent) 60%, transparent)
-      color-mix(in oklab, var(--bevel-left, transparent) 60%, transparent);
+      color-mix(
+        in oklab,
+        var(--bevel-lit-left, var(--bevel-left, transparent))
+          var(--bevel-down-lit, 60%),
+        transparent
+      );
     box-shadow:
       0 0 0 0 transparent,
       0 0 0 0 transparent,
@@ -217,6 +273,7 @@
 }
 
 @utility bevel-disabled {
+  background-image: none;
   background-color: color-mix(
     in oklab,
     var(--bevel-tint, var(--bevel-off)) 22%,
@@ -291,8 +348,18 @@
       transparent;
     box-shadow:
       0 0 0 0 transparent,
-      0 0 0 0 transparent,
-      0 0 0 0 transparent,
+      inset calc(var(--bevel, 0px) * -1) 0 calc(var(--bevel, 0px) * 2)
+        color-mix(
+          in oklab,
+          var(--bevel-bottom, transparent) var(--bevel-well-far, 0%),
+          transparent
+        ),
+      inset 0 calc(var(--bevel, 0px) * -1) calc(var(--bevel, 0px) * 2)
+        color-mix(
+          in oklab,
+          var(--bevel-bottom, transparent) var(--bevel-well-far, 0%),
+          transparent
+        ),
       inset var(--bevel, 0px) 0 calc(var(--bevel, 0px) * 2)
         color-mix(
           in oklab,

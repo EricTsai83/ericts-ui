@@ -2,12 +2,15 @@
  * The shadcn Button on Facet: the same variants, sizes and props. The solid
  * variants are keycaps on four beveled facets, seen from straight above.
  * Pressing takes the key down: it shrinks a little about its center, label
- * and all, loses its shadow and its facets soften to three fifths of their
- * light, as a held-down Toggle's do, its face unchanged, since a key that
+ * and all, loses its shadow and its shaded facets soften to three fifths,
+ * its lit ones keeping their light in light mode, as a held-down Toggle's do, its face unchanged, since a key that
  * moves under the same light has nothing to say in color; letting go
  * brings it back up. The size steps rather than eases, so
- * the label is drawn sharp at both sizes and never shimmers. A trigger stays pressed
- * while the menu or popover it opened is showing. A raised tile has no hover color:
+ * the label is drawn sharp at both sizes and never shimmers, while the
+ * shadow and facets ease both ways, so the shadow never pops in or out. A
+ * trigger goes down as the pointer does, like any key, even one whose
+ * dialog or popover opens only at the release, and stays pressed while the
+ * menu or popover it opened is showing. A raised tile has no hover color:
  * the facets already say it can be pressed. Ghost has no facets, so it
  * lights on hover and fills while pressed or open; link stays flat. The
  * facets are the only edge a tile has, so no variant paints a border, and
@@ -23,7 +26,11 @@
  * secondary it reads by its lighter edge as well as its face, the way
  * shadcn's outline is the lighter of the two. In light its face is the
  * surface it stands on, edged by its facets alone, with no hairline ring:
- * a cream face beside secondary's read as a second secondary. Dark keeps a
+ * a cream face beside secondary's read as a second secondary. Its left
+ * facet sits a step under that face (`--bevel-lift-left`, -0.025) rather
+ * than over it: lit a little above the face, as the other keys' are, the
+ * left and top facets of a face that is the page itself read as one pale
+ * rim, so the left one now reads between the lit top and the shaded right. Dark keeps a
  * card face, a clear step from secondary. Three props change one button
  * without touching the theme: `bevel` picks another facet width (or `none`),
  * `ledge` stands it on a side that many pixels tall (the theme's
@@ -58,20 +65,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:duration-0 disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel-tint:var(--primary)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
+          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel-tint:var(--primary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
         outline:
-          "bevel bg-transparent text-card-foreground not-dark:[--bevel-face:var(--background)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled dark:bg-card dark:disabled:bevel-disabled dark:data-disabled:bevel-disabled",
+          "bevel bg-transparent text-card-foreground not-dark:[--bevel-face:var(--background)] not-dark:[--bevel-lift-left:-0.025] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled dark:bg-card dark:disabled:bevel-disabled dark:data-disabled:bevel-disabled",
         secondary:
-          "bevel bg-secondary text-secondary-foreground not-dark:[--bevel-face:var(--secondary)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
+          "bevel bg-secondary text-secondary-foreground not-dark:[--bevel-face:var(--secondary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
         ghost:
-          "hover:bg-accent/50 active:not-aria-[haspopup]:bevel-pressed active:not-aria-[haspopup]:bg-accent disabled:text-muted-foreground aria-expanded:bevel-pressed aria-expanded:bg-accent data-disabled:text-muted-foreground",
+          "hover:bg-accent/50 active:bevel-pressed active:bg-accent disabled:text-muted-foreground aria-expanded:bevel-pressed aria-expanded:bg-accent data-disabled:text-muted-foreground",
         destructive:
-          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)] [--bevel-tint:var(--destructive-fill)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
+          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)] [--bevel-tint:var(--destructive-fill)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
         link: "text-sm font-medium tracking-normal text-foreground normal-case underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px disabled:text-muted-foreground data-disabled:text-muted-foreground",
       },
       size: {

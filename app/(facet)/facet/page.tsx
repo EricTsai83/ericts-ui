@@ -324,23 +324,25 @@ export default async function FacetPage() {
           description="Controls are keycaps: a toggle that is on, or a chosen tab, stays pressed down, level with the page. Fields, tracks and wells are cut into it and never move; cards lie flat on it."
         >
           <div className={materialRowClassName}>
-            {/* The two kinds of depth, magnified: a key at rest and the
+            {/* The two kinds of depth, magnified: a key at rest, standing
+                as a Toggle that is off does (`bevel-up`), and the
                 same key pressed down and left there (`bevel-down`, a Toggle
                 that is on or a chosen tab), then a well cut into the page,
                 a field's: its top and left walls shaded alike (the left at
-                `--bevel-well-left`), its lower lip lit. A key only goes
+                `--bevel-well-left`), its lower lip lit with a very faint
+                shade inside it (`--bevel-well-far`). A key only goes
                 down; it never turns over into a well. Its shade falls off
                 from the rim as any well's does, held to 6px over 10px: grown
                 with the 10px walls, it ringed the floor as a vignette no
                 real well casts. */}
             <MaterialSpecimen label="raised">
-              <div className="bevel relative size-20 bg-card [--bevel:10px] not-dark:[--bevel-face:var(--card)] sm:size-24" />
+              <div className="bevel relative size-20 bevel-up bg-card [--bevel:10px] not-dark:[--bevel-face:var(--card)] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="down">
               <div className="bevel relative size-20 bevel-down [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="sunk">
-              <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] before:shadow-[inset_6px_0_10px_color-mix(in_oklab,var(--bevel-well-left)_var(--bevel-well-shade),transparent),inset_0_6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-shade),transparent),inset_0_3px_6px_color-mix(in_oklab,var(--bevel-cast)_40%,transparent)]! sm:size-24" />
+              <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] before:shadow-[inset_-6px_0_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-far),transparent),inset_0_-6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-far),transparent),inset_6px_0_10px_color-mix(in_oklab,var(--bevel-well-left)_var(--bevel-well-shade),transparent),inset_0_6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-shade),transparent),inset_0_3px_6px_color-mix(in_oklab,var(--bevel-cast)_40%,transparent)]! sm:size-24" />
             </MaterialSpecimen>
           </div>
         </MaterialCell>
