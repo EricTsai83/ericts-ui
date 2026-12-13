@@ -52,10 +52,7 @@ import {
 } from "@/components/registry-preview";
 import { CodeSnippet, InlineCode } from "@/components/registry-prose";
 import { CopyButton } from "@/registry/base/ui/copy-button";
-import {
-  Button as FacetButton,
-  buttonVariants as facetButtonVariants,
-} from "@/registry/facet/ui/button";
+import { Button as FacetButton } from "@/registry/facet/ui/button";
 
 export type ComponentCodeLanguage = "css" | "ts" | "tsx";
 
@@ -629,58 +626,44 @@ function CodeFileTabs({
 
     return (
       <div className="flex min-h-11 items-center justify-between gap-4 px-4 sm:min-h-14">
-        {/* View source sits on the file it opens, so it reads as that
-            file's source rather than as the Usage code under the demo;
-            Install is the raised key, the way from the demo to the
-            component in a project, one step from the preview rather than
-            past the whole specimen sheet. A plain anchor, so the jump lands
-            in the same task as the click. */}
-        <div className="flex min-w-0 items-center gap-3">
-          <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-            <FileTypeIcon
-              language={resolvedFiles[0].language}
-              glyph={surfaces.fileGlyph}
-              className={cn(surfaces.fileIcon, "shrink-0")}
-            />
-            {/* The file's meta is one line at every width. Wider, the
-                length follows the name; a phone drops the length, so the
-                name, View source and Install share one 44px row and one
-                centre line, the name cut short with an ellipsis only where
-                it truly must be. The name is in the mono face every
-                other file name takes, in the foreground ink and medium
-                weight, so it still outranks the muted length beside it. */}
-            <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
-              <span className="truncate font-mono font-medium text-foreground">
-                {resolvedFiles.map((file) => file.name).join(", ")}
-              </span>
-              <span className="shrink-0 font-mono max-sm:hidden">
-                {lineCount} lines
-              </span>
+        {/* The bar is the file on the left and the one way into it on the
+            right: View source is the raised key, at the end of the row the
+            eye follows from the file's name. Installation is already one
+            jump away in the page's own nav, so the bar does not repeat it. */}
+        <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+          <FileTypeIcon
+            language={resolvedFiles[0].language}
+            glyph={surfaces.fileGlyph}
+            className={cn(surfaces.fileIcon, "shrink-0")}
+          />
+          {/* The file's meta is one line at every width. Wider, the length
+              follows the name; a phone drops the length, so the name and
+              View source share one 44px row and one centre line, the name
+              cut short with an ellipsis only where it truly must be. The
+              name is in the mono face every other file name takes, in the
+              foreground ink and medium weight, so it still outranks the
+              muted length beside it. */}
+          <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+            <span className="truncate font-mono font-medium text-foreground">
+              {resolvedFiles.map((file) => file.name).join(", ")}
             </span>
-          </p>
-          <FacetButton
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="shrink-0"
-            onClick={() => {
-              shouldFocusTabRef.current = true;
-              setIsBarOpen(true);
-            }}
-          >
-            View source
-          </FacetButton>
-        </div>
-        <a
-          href="#installation"
-          className={facetButtonVariants({
-            variant: "outline",
-            size: "sm",
-            className: "shrink-0",
-          })}
+            <span className="shrink-0 font-mono max-sm:hidden">
+              {lineCount} lines
+            </span>
+          </span>
+        </p>
+        <FacetButton
+          type="button"
+          variant="outline"
+          size="sm"
+          className="shrink-0"
+          onClick={() => {
+            shouldFocusTabRef.current = true;
+            setIsBarOpen(true);
+          }}
         >
-          Install
-        </a>
+          View source
+        </FacetButton>
       </div>
     );
   }
