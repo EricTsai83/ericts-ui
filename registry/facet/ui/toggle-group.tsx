@@ -2,21 +2,22 @@
 
 /**
  * The shadcn Toggle Group on Facet, built from Facet Toggles, so each item
- * is a keycap that eases down while held and, once on, stays down, level
- * with the tray. With `spacing={0}`
- * an outline group reads as a row of keys: each item stays a raised key,
- * set a narrow seam apart in a tray sunk into the page (`--bevel-xs`), so
- * the row holds together while every key keeps its own height. The keys
- * cast no shadow onto the tray, so it stays as it is whichever key is
- * down. A flat
+ * is a keycap in a socket that eases down while held and, once on, stays
+ * down, its legend lit crimson. With `spacing={0}` an outline group reads
+ * as a row of keys in one long socket: the group is the well (`--bevel-xs`)
+ * and its items drop their own, so each key stands 4px from the next and
+ * from the rim, as far as two sockets side by side would set them. The
+ * keys cast no shadow into it, so it stays as it is whichever key is down.
+ * A flat
  * (default) group joins its items flush. `bevel` on the group sets the
  * tray's facet width; each item takes `bevel`, `ledge` and `pressScale` as
  * a Toggle does.
  *
  * A group that picks one item latches like a row of interlocked keys: the
  * pointer going down on an item starts it down and brings the one that was
- * down back up in the same moment, so two items never sit down together. Letting go
- * elsewhere cancels, and the popped item goes back.
+ * down back up in the same moment, its legend going dark as it comes up,
+ * so two items never sit down or lit together. Letting go elsewhere
+ * cancels, and the popped item goes back.
  */
 import * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
@@ -25,7 +26,7 @@ import { type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-import { toggleVariants } from "./toggle";
+import { toggleKeyVariants, toggleVariants } from "./toggle";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
@@ -174,7 +175,7 @@ function ToggleGroup({
         "group/toggle-group relative flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-none data-vertical:flex-col data-vertical:items-stretch",
         spacing === 0 &&
           variant === "outline" &&
-          "bevel-inset gap-1 bg-muted p-1 [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel:var(--bevel-xs)] data-[size=sm]:gap-[3px] data-[size=sm]:p-[3px]",
+          "bevel-inset gap-0 bg-muted p-0.5 [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel:var(--bevel-xs)]",
         bevel && bevelWidths[bevel],
         className,
       )}
@@ -218,6 +219,11 @@ function ToggleGroupItem({
   // a tray); flat joined items sit flush and only fill when pressed.
   const flush = context.spacing === 0 && resolvedVariant !== "outline";
   const variantKey = flush ? "default" : resolvedVariant;
+  const keyed = variantKey === "outline";
+  // In a joined tray the group is the socket, so an item keeps only its
+  // collar's 2px, empty, to space its key.
+  const trayed = keyed && context.spacing === 0;
+  const resolvedSize = context.size || size;
 
   return (
     <TogglePrimitive
@@ -229,23 +235,35 @@ function ToggleGroupItem({
         "shrink-0 focus:z-10 focus-visible:z-10",
         toggleVariants({
           variant: variantKey,
-          size: context.size || size,
+          size: resolvedSize,
         }),
-        // Popped by a press on a sibling: look released while still on. An
-        // outline key holds down only while not releasing, so it comes up by
-        // itself, standing as tall as its neighbours; a flat item drops its
-        // fill here.
-        variantKey === "outline"
-          ? "data-pressed:data-releasing:not-active:bevel-up"
-          : "data-pressed:data-releasing:bg-transparent",
+        trayed && "bg-transparent before:hidden",
+        // Popped by a press on a sibling: look released while still on. A
+        // flat item drops its fill here; an outline key comes up below.
+        !keyed && "data-pressed:data-releasing:bg-transparent",
         flush && "px-2",
-        bevel && bevelWidths[bevel],
+        !keyed && bevel && bevelWidths[bevel],
         className,
       )}
       style={withPress(style, ledge, pressScale)}
       {...props}
     >
-      {children}
+      {keyed ? (
+        <span
+          data-slot="toggle-key"
+          className={cn(
+            toggleKeyVariants({ size: resolvedSize }),
+            // An outline key holds down only while not releasing, so it
+            // comes up by itself, standing as tall as its neighbours.
+            "group-data-pressed/toggle:group-data-releasing/toggle:group-not-active/toggle:bevel-up",
+            bevel && bevelWidths[bevel],
+          )}
+        >
+          {children}
+        </span>
+      ) : (
+        children
+      )}
     </TogglePrimitive>
   );
 }
