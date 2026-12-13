@@ -296,8 +296,6 @@ const dark = {
   "bevel-scrim": "oklch(0 0 0 / 0.6)",
   "bevel-destructive-highlight": "oklch(0.31 0.06 40)",
   "bevel-code-floor": "var(--muted)",
-  "bevel-code-literal":
-    "color-mix(in oklab, var(--destructive-fill) 70%, var(--foreground))",
   "bevel-flat-on": "oklch(0.24 0.01 268)",
   "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)",
 } satisfies FacetThemeTokens;
@@ -385,82 +383,11 @@ const light = {
   "bevel-destructive-highlight":
     "color-mix(in oklab, var(--destructive) 10%, transparent)",
   "bevel-code-floor": "oklch(0.925 0.007 90)",
-  "bevel-code-literal": "oklch(0.42 0.099 36.7)",
   "bevel-flat-on": "oklch(0.9 0.008 90)",
   "bevel-flat-hover": "oklch(0.93 0.008 90)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;
-
-/**
- * One color a code well sets code in: `token` at `percent`, mixed in oklab
- * toward `toward` (another token), or toward transparent where none is named,
- * so it lies over the well's floor at that strength.
- */
-export type FacetSyntaxColor = {
-  token: string;
-  percent: number;
-  toward?: string;
-};
-
-/**
- * The colors a Facet code well sets code in, built only from the theme's
- * own signals, so a block of code reads as part of the panel rather than a
- * borrowed editor theme. Keywords take the crimson action, held 15% toward
- * the ink so they stay a word rather than a button's face; strings the ink
- * at 80%; a JSX component's name the full ink, since it is what a reader
- * scans for; native tags and attribute names (and a stylesheet's property
- * names and selectors) the muted ink; numbers, booleans and other literals
- * the destructive tile's vermilion 30% toward the ink, an ember that sits
- * apart from the crimson; punctuation, operators and comments the muted ink
- * at 90%, the one step that recedes, held near the muted ink so a brace or
- * a comment still reads at a glance. The rest, identifiers and calls, is
- * the plain ink. Each holds 4.5:1 on the well's floor in both modes,
- * punctuation and comments 3:1. The same mixes serve both modes: each
- * names tokens, so it resolves to the mode it sits in. Literals read
- * `--bevel-code-literal`, the one role the modes set apart: in dark it is
- * that vermilion mix; in light the mix sat at 0.46, a step under the
- * crimson keywords' 0.50, and read as the same red, so there it is the
- * ember darkened to 0.42 and browned, its chroma down a fifth and its hue
- * kept, apart from the crimson by value as well as hue.
- */
-export const facetSyntax = {
-  keyword: { token: "primary", percent: 85, toward: "foreground" },
-  string: { token: "foreground", percent: 80 },
-  component: { token: "foreground", percent: 100 },
-  tag: { token: "muted-foreground", percent: 100 },
-  literal: { token: "bevel-code-literal", percent: 100 },
-  punctuation: { token: "muted-foreground", percent: 90 },
-} as const satisfies Record<string, FacetSyntaxColor>;
-
-export type FacetSyntaxRole = keyof typeof facetSyntax;
-
-/** The custom property a code well's tokens read one role's color from. */
-export function getFacetSyntaxVariable(role: FacetSyntaxRole) {
-  return `--facet-syntax-${role}`;
-}
-
-function serializeSyntaxColor({ token, percent, toward }: FacetSyntaxColor) {
-  if (percent === 100) return `var(--${token})`;
-
-  return `color-mix(in oklab, var(--${token}) ${percent}%, ${toward ? `var(--${toward})` : "transparent"})`;
-}
-
-/**
- * The syntax colors as declarations for `scope`. They name the theme's
- * tokens, so they are declared again wherever the tokens are (a section
- * pinned to dark inside the scope), and resolve there.
- */
-export function getFacetSyntaxCss(scope: string) {
-  const declarations = Object.entries(facetSyntax)
-    .map(
-      ([role, color]) =>
-        `  ${getFacetSyntaxVariable(role as FacetSyntaxRole)}: ${serializeSyntaxColor(color)};`,
-    )
-    .join("\n");
-
-  return `${scope}, ${scope} .dark {\n${declarations}\n}`;
-}
 
 /**
  * The type: Tektur, whose corners are cut on the same diagonals as the

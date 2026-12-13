@@ -1,13 +1,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { highlightHast } from "fumadocs-core/highlight";
+import { toHtml } from "hast-util-to-html";
 import { describe, expect, it } from "vitest";
 
+import { facetCodeColors } from "@/lib/facet-code";
 import {
   bevelUtilities,
   bevelUtilitiesCss,
   facetFonts,
   facetRamp,
-  facetSyntax,
   facetTheme,
   getFacetScopedCss,
   getFacetThemeCss,
@@ -22,6 +24,31 @@ import {
 import { getRegistryCssVariablesSource } from "@/lib/registry-css-vars";
 
 type Oklch = [number, number, number];
+
+/** Source that reaches every kind of token a Facet code well sets. */
+const codeColorSamples: [string, "tsx" | "css"][] = [
+  [
+    `// A take's fields.
+import { Input } from "@/components/ui/input";
+
+export function TakeFields({ take = 7 }: { take?: number }) {
+  const ready = take > 0 && true;
+  return (
+    <label className="grid gap-1.5" data-ready={ready}>
+      Take
+      <Input type="number" min={1} defaultValue={take} />
+    </label>
+  );
+}`,
+    "tsx",
+  ],
+  [
+    `@layer components {
+  .well:hover > code { --bevel: 2px; color: var(--foreground); }
+}`,
+    "css",
+  ],
+];
 
 function parseOklch(value: string): Oklch {
   const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(value);
@@ -500,78 +527,35 @@ describe("Facet theme", () => {
   }
 
   for (const mode of modes) {
-    it.each(Object.entries(facetSyntax))(
-      `${mode}: code in the %s color holds its contrast on the code well`,
-      (role, color) => {
-        const tokens: Record<string, string> = facetTheme[mode];
-        const resolve = (value: string) =>
-          value.replace(/^var\(--([\w-]+)\)$/, (_, name) => tokens[name]);
-        const floor = resolve(tokens["bevel-code-floor"]);
-        // A token may itself be a mix of two tokens in oklab.
-        const mixed =
-          /^color-mix\(in oklab, var\(--([\w-]+)\) ([\d.]+)%, var\(--([\w-]+)\)\)$/.exec(
-            tokens[color.token],
-          );
-        const base: Oklab = mixed
-          ? (toOklab(parseOklch(tokens[mixed[1]])).map(
-              (channel, index) =>
-                (channel * Number(mixed[2])) / 100 +
-                (toOklab(parseOklch(tokens[mixed[3]]))[index] *
-                  (100 - Number(mixed[2]))) /
-                  100,
-            ) as Oklab)
-          : toOklab(parseOklch(tokens[color.token]));
-        const share = color.percent / 100;
-        // Mixed toward another token in oklab, or laid over the floor at
-        // that strength when mixed toward transparent.
-        const toward = "toward" in color ? color.toward : undefined;
-        const text = toward
-          ? linearRgbOfLab(
-              base.map(
-                (channel, index) =>
-                  channel * share +
-                  toOklab(parseOklch(tokens[toward]))[index] * (1 - share),
-              ) as Oklab,
-            )
-          : share === 1
-            ? linearRgbOfLab(base)
-            : composite(tokens[color.token], share, floor);
-        const minimum = role === "punctuation" ? 3 : 4.5;
+    it(`${mode}: every code color holds 4.5:1 on the code well`, async () => {
+      const tokens: Record<string, string> = facetTheme[mode];
+      const floor = tokens["bevel-code-floor"].replace(
+        /^var\(--([\w-]+)\)$/,
+        (_, name: string) => tokens[name],
+      );
+      const colors = new Set<string>();
+      for (const [code, lang] of codeColorSamples) {
+        const tree = await highlightHast(code, { lang, ...facetCodeColors });
+        for (const match of toHtml(tree).matchAll(
+          new RegExp(`--shiki-${mode}:(#[0-9a-fA-F]{6})`, "g"),
+        )) {
+          colors.add(match[1].toLowerCase());
+        }
+      }
+
+      expect(colors.size).toBeGreaterThan(5);
+      for (const color of colors) {
+        const channels = [1, 3, 5].map((start) =>
+          decode(parseInt(color.slice(start, start + 2), 16) / 255),
+        ) as [number, number, number];
 
         expect(
-          ratio(luminanceOf(text), luminance(floor)),
-        ).toBeGreaterThanOrEqual(minimum);
-      },
-    );
+          ratio(luminanceOf(channels), luminance(floor)),
+          color,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    });
   }
-
-  it("sets code literals apart from the crimson keywords by value in light", () => {
-    // The ember and the crimson share a red; in light they must also part
-    // by a clear step of value, the ember the darker and the browner.
-    const { light } = facetTheme;
-    const [literalL, literalC, literalH] = parseOklch(
-      light["bevel-code-literal"],
-    );
-    const { token, percent, toward } = facetSyntax.keyword;
-    const crimson = toOklab(parseOklch(light[token]));
-    const ink = toOklab(parseOklch(light[toward]));
-    const keyword = crimson.map(
-      (channel, index) =>
-        (channel * percent) / 100 + (ink[index] * (100 - percent)) / 100,
-    );
-    const keywordC = Math.hypot(keyword[1], keyword[2]);
-
-    expect(keyword[0] - literalL).toBeGreaterThanOrEqual(0.07);
-    expect(literalC).toBeLessThan(keywordC * 0.6);
-    expect(literalH).toBeGreaterThan(30);
-    expect(literalH).toBeLessThan(45);
-  });
-
-  it("keeps the dark code literal the vermilion mixed 30% toward the ink", () => {
-    expect(facetTheme.dark["bevel-code-literal"]).toBe(
-      "color-mix(in oklab, var(--destructive-fill) 70%, var(--foreground))",
-    );
-  });
 
   it("prints every token into both snippets", () => {
     const pasted = getFacetThemeCss();
