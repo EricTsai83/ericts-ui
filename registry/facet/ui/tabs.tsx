@@ -7,13 +7,16 @@
  * left there (the theme's `bevel-down`, as a Toggle that is on): level
  * with the tray, its shadow gone and its shaded facets at three fifths,
  * its lit ones keeping their light in light mode, its face unchanged. The keys not chosen stand a step taller than
- * a Button (the theme's `bevel-up`: facets 1px wider and harder), and the
+ * a Button (the theme's `bevel-up`: facets 1px wider, the sides
+ * in light about halfway between the lit top and the shaded foot), and the
  * chosen one steps down a little smaller (`--bevel-down-scale`), label and
  * all, as a Button does under a press, so it
  * reads at a glance as down among them. Keys in the tray cast no shadow
  * onto it, so the tray stays exactly as it is whichever key is down: with
- * a shadow, the floor and lit lip under the chosen key turned pale as its
- * shadow went.
+ * a shadow, the floor under the chosen key turned pale as its shadow went.
+ * The tray draws no lit lip (`--bevel-well-lip: 0px`), as a Toggle's
+ * socket draws none: the lip took 1px of the lower and right walls, so a
+ * key standing up met the page with no wall under it, only a bright line.
  *
  * The chosen tab prints its legend, label and icon, in the theme's
  * `--bevel-on-ink`, the crimson lit as a Toggle's legend is while on, and
@@ -27,9 +30,10 @@
  * leading edge.
  *
  * Nothing slides: the chosen key eases down over 150ms as the pointer
- * goes down on it, its shadow going, its facets softening at the width
- * they stood up with and its size stepping down a little, all
- * together, and the one it replaces eases back up over 200ms,
+ * goes down on it, its shadow going and its facets softening at the width
+ * they stood up with, its size stepping down a little at once rather than
+ * easing, as a Button's does, so its label stays sharp; and the one it
+ * replaces eases back up over 200ms,
  * as a Toggle's key does; the line variant's bar jumps to its tab. A
  * raised key takes no hover color, its facets already saying it can be
  * pressed. A disabled key keeps its facets,
@@ -78,7 +82,7 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default:
-          "bevel-inset gap-0.5 bg-muted p-0.5 [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel:var(--bevel-xs)] group-data-horizontal/tabs:h-9",
+          "bevel-inset gap-0.5 bg-muted p-0.5 [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel-well-lip:0px] [--bevel:var(--bevel-xs)] group-data-horizontal/tabs:h-9",
         line: "gap-1 bg-transparent group-data-horizontal/tabs:border-b group-data-vertical/tabs:border-s",
       },
     },
@@ -145,7 +149,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-foreground uppercase outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-[variant=default]/tabs-list:bevel group-data-[variant=default]/tabs-list:bg-card group-data-[variant=default]/tabs-list:transition-[background-color,border-color,border-width,box-shadow,scale] group-data-[variant=default]/tabs-list:duration-200 group-data-[variant=default]/tabs-list:ease-out group-data-[variant=default]/tabs-list:[--bevel:var(--bevel-sm)] group-data-[variant=default]/tabs-list:not-data-active:not-active:not-data-disabled:bevel-up not-dark:group-data-[variant=default]/tabs-list:[--bevel-face:var(--card)] group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid group-data-[variant=default]/tabs-list:focus-visible:-outline-offset-2 active:not-data-disabled:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:active:duration-150 group-data-[variant=default]/tabs-list:active:not-data-disabled:bevel-down disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:data-active:bevel-down group-data-[variant=default]/tabs-list:data-active:duration-150 data-disabled:text-muted-foreground group-data-[variant=default]/tabs-list:data-disabled:opacity-100 group-data-[variant=default]/tabs-list:not-data-active:data-disabled:bevel-disabled motion-reduce:transition-none dark:group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-foreground uppercase outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-[variant=default]/tabs-list:bevel group-data-[variant=default]/tabs-list:bg-card group-data-[variant=default]/tabs-list:transition-[background-color,border-color,border-width,box-shadow] group-data-[variant=default]/tabs-list:duration-200 group-data-[variant=default]/tabs-list:ease-out group-data-[variant=default]/tabs-list:[--bevel-face:var(--card)] group-data-[variant=default]/tabs-list:[--bevel:var(--bevel-sm)] group-data-[variant=default]/tabs-list:not-data-active:not-active:not-data-disabled:bevel-up group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid group-data-[variant=default]/tabs-list:focus-visible:-outline-offset-2 active:not-data-disabled:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:active:duration-150 group-data-[variant=default]/tabs-list:active:not-data-disabled:bevel-down disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:data-active:bevel-down group-data-[variant=default]/tabs-list:data-active:duration-150 data-disabled:text-muted-foreground group-data-[variant=default]/tabs-list:data-disabled:opacity-100 group-data-[variant=default]/tabs-list:not-data-active:data-disabled:bevel-disabled motion-reduce:transition-none dark:group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

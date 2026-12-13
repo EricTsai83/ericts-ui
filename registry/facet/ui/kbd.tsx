@@ -31,7 +31,7 @@ function Kbd({
     <kbd
       data-slot="kbd"
       className={cn(
-        "bevel pointer-events-none relative inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-none bg-secondary px-1 font-sans text-[0.6875rem]/[normal] font-semibold text-secondary-foreground uppercase select-none [--bevel:var(--bevel-xs)] not-dark:[--bevel-face:var(--secondary)] in-data-[slot=tooltip-content]:h-4 in-data-[slot=tooltip-content]:min-w-4 in-data-[slot=tooltip-content]:bg-(--bevel-tooltip-kbd) in-data-[slot=tooltip-content]:text-background in-data-[slot=tooltip-content]:[--bevel-crease:transparent] in-data-[slot=tooltip-content]:[--bevel-far:transparent] in-data-[slot=tooltip-content]:[--bevel-near:transparent] in-data-[slot=tooltip-content]:[--bevel:calc(var(--bevel-xs)/2)] not-dark:in-data-[slot=tooltip-content]:[--bevel-face:initial] [&_svg:not([class*='size-'])]:size-3",
+        "bevel pointer-events-none relative inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-none bg-secondary px-1 font-sans text-[0.6875rem]/[normal] font-semibold text-secondary-foreground uppercase select-none [--bevel-face:var(--secondary)] [--bevel:var(--bevel-xs)] in-data-[slot=tooltip-content]:h-4 in-data-[slot=tooltip-content]:min-w-4 in-data-[slot=tooltip-content]:bg-(--bevel-tooltip-kbd) in-data-[slot=tooltip-content]:text-background in-data-[slot=tooltip-content]:[--bevel-crease:transparent] in-data-[slot=tooltip-content]:[--bevel-face:initial] in-data-[slot=tooltip-content]:[--bevel-far:transparent] in-data-[slot=tooltip-content]:[--bevel-near:transparent] in-data-[slot=tooltip-content]:[--bevel:calc(var(--bevel-xs)/2)] [&_svg:not([class*='size-'])]:size-3",
         bevel && bevelWidths[bevel],
         className,
       )}

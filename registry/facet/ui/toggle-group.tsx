@@ -7,7 +7,9 @@
  * as a row of keys in one long socket: the group is the well (`--bevel-xs`)
  * and its items drop their own, so each key stands 4px from the next and
  * from the rim, as far as two sockets side by side would set them. The
- * keys cast no shadow into it, so it stays as it is whichever key is down.
+ * keys cast no shadow into it, so it stays as it is whichever key is down,
+ * and like a Toggle's socket it draws no lit lip (`--bevel-well-lip: 0px`),
+ * so its wall is as wide under the keys as over them.
  * A flat
  * (default) group joins its items flush. `bevel` on the group sets the
  * tray's facet width; each item takes `bevel`, `ledge` and `pressScale` as
@@ -175,7 +177,7 @@ function ToggleGroup({
         "group/toggle-group relative flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-none data-vertical:flex-col data-vertical:items-stretch",
         spacing === 0 &&
           variant === "outline" &&
-          "bevel-inset gap-0 bg-muted p-0.5 [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel:var(--bevel-xs)]",
+          "bevel-inset gap-0 bg-muted p-0.5 [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel-well-lip:0px] [--bevel:var(--bevel-xs)]",
         bevel && bevelWidths[bevel],
         className,
       )}
