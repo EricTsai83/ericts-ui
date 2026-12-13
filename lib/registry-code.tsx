@@ -3,7 +3,6 @@ import path from "node:path";
 
 import { CompactCodeBlock } from "@/lib/compact-code-block";
 import { collectCssOnlyGraph } from "@/lib/css-only-graph.mjs";
-import { facetWellColorReplacements } from "@/lib/facet-code-colors";
 import {
   getLocalRegistryDependencyName,
   getRegistryItem,
@@ -42,18 +41,20 @@ export async function getRegistryCodeModel(
   const primaryFiles = await getRegistryItemCodeFiles(item);
   const cssOnlyFiles = await getCssOnlyFiles(item);
   const cssVariablesSource = getRegistryCssVariablesSource(item);
-  // A Facet item's source is shown in a Facet code well.
-  const colorReplacements =
-    item.style === "facet" ? facetWellColorReplacements : undefined;
+  // A Facet item's code is set only in Facet code wells, which its page
+  // tokenizes for itself (`highlightFacetWell`), so it is not highlighted
+  // here: a second highlighting of the same file would ship in the page's
+  // payload and never be shown.
+  const highlight = item.style !== "facet";
+  const codeFiles = (
+    files: ComponentCodeFile[],
+    keepCodeBlockStyle: boolean,
+  ) => (highlight ? highlightCodeFiles(files, keepCodeBlockStyle) : files);
   const variants: ComponentCodeVariant[] = [
     {
       value: "motion",
       label: getPrimaryVariantLabel(item, primarySource),
-      files: await highlightCodeFiles(
-        primaryFiles,
-        item.type === "registry:hook",
-        colorReplacements,
-      ),
+      files: await codeFiles(primaryFiles, item.type === "registry:hook"),
     },
   ];
   const hookUsageFiles =
@@ -63,7 +64,7 @@ export async function getRegistryCodeModel(
     variants.push({
       value: "usage",
       label: "Usage",
-      files: await highlightCodeFiles(hookUsageFiles, true, colorReplacements),
+      files: await codeFiles(hookUsageFiles, true),
     });
   }
 
@@ -71,7 +72,7 @@ export async function getRegistryCodeModel(
     variants.push({
       value: "css-only",
       label: "CSS only",
-      files: await highlightCodeFiles(cssOnlyFiles, false, colorReplacements),
+      files: await codeFiles(cssOnlyFiles, false),
     });
   }
 
@@ -86,7 +87,7 @@ export async function getRegistryCodeModel(
     installWith: getRegistryThemeDependencies(item),
     cssVariables: cssVariablesSource
       ? (
-          await highlightCodeFiles(
+          await codeFiles(
             [
               {
                 name: "globals.css",
@@ -228,7 +229,6 @@ async function getCssOnlyFiles(
 async function highlightCodeFiles(
   files: ComponentCodeFile[],
   keepCodeBlockStyle = false,
-  colorReplacements?: typeof facetWellColorReplacements,
 ): Promise<ComponentCodeFile[]> {
   return Promise.all(
     files.map(async (file) => ({
@@ -236,7 +236,6 @@ async function highlightCodeFiles(
       highlighted: await CompactCodeBlock({
         code: file.source.trimEnd(),
         lang: file.language,
-        colorReplacements,
         codeblock: keepCodeBlockStyle
           ? {
               title: file.name,

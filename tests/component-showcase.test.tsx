@@ -6,7 +6,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ComponentShowcase } from "@/components/component-showcase";
 
@@ -357,5 +357,70 @@ describe("ComponentShowcase component guides", () => {
         .getAllByText("usePathname()")
         .every((term) => term.className.includes("bg-muted")),
     ).toBe(true);
+  });
+});
+
+describe("ComponentShowcase Facet source bar", () => {
+  // The well watches its scroller's size for its Wrap key; jsdom has no
+  // ResizeObserver.
+  beforeEach(() => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("shows the source in the Facet well the page tokenized, not a second highlighting", () => {
+    const source = 'export function Example() {\n  return "facet";\n}';
+    render(
+      <ComponentShowcase
+        name="facet-example"
+        style="facet"
+        codeVariants={[
+          {
+            value: "motion",
+            label: "Motion",
+            files: [
+              {
+                name: "example.tsx",
+                language: "tsx",
+                source,
+                highlighted: <pre data-testid="highlighted">{source}</pre>,
+                facetCode: {
+                  pre: { className: "shiki", style: {}, tabIndex: 0 },
+                  html: '<span class="line" data-testid="well-line">export function Example() {</span>\n<span class="line">  return "facet";</span>\n<span class="line">}</span>',
+                },
+              },
+            ],
+          },
+        ]}
+        targetPath="components/ui/example.tsx"
+      />,
+    );
+
+    const viewSource = screen.getByRole("button", { name: "View source" });
+    expect(viewSource.getAttribute("aria-controls")).toBeNull();
+
+    fireEvent.click(viewSource);
+
+    const sourceId = viewSource.getAttribute("aria-controls");
+    expect(sourceId).toBeTruthy();
+    const panel = document.getElementById(sourceId ?? "");
+    expect(panel).not.toBeNull();
+    expect(panel?.querySelector('[data-testid="well-line"]')).not.toBeNull();
+    expect(screen.queryByTestId("highlighted")).toBeNull();
+    expect(
+      within(panel as HTMLElement).getByRole("button", {
+        name: "Copy example.tsx",
+      }),
+    ).toBeTruthy();
   });
 });
