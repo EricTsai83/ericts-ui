@@ -13,6 +13,7 @@ import { HomeLineSwitch } from "@/components/home-line-switch";
 
 vi.mock("@/components/home-styles-page", () => ({
   HomeStylesPage: () => <p>Styles page</p>,
+  loadHomeStylesFaces: () => Promise.resolve([]),
 }));
 
 function renderSwitch() {

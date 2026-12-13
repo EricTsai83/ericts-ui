@@ -30,11 +30,26 @@ import { Tabs, TabsList, TabsTrigger } from "@/registry/facet/ui/tabs";
 
 /**
  * Facet's faces, without a preload: this module only loads when a reader
- * reaches for the Styles page, and a browser fetches a face only once text
- * set in it is laid out.
+ * reaches for the Styles page. A browser fetches a face only once text set
+ * in it is laid out, so `loadHomeStylesFaces` asks for them as the module
+ * arrives.
  */
 const tektur = Tektur({ subsets: ["latin"], axes: ["wdth"], preload: false });
 const kodeMono = Kode_Mono({ subsets: ["latin"], preload: false });
+
+/**
+ * Fetches the page's faces ahead of its first paint. Left to layout, they
+ * are only requested once the page is shown, so its first turn paints in
+ * the fallback faces and every line reflows when Facet's arrive. Both are
+ * variable faces, one file each for every weight and width.
+ */
+export function loadHomeStylesFaces() {
+  return Promise.all(
+    [tektur, kodeMono].map((font) =>
+      document.fonts.load(`1em ${font.style.fontFamily}`),
+    ),
+  );
+}
 
 const scope = "home-facet";
 const facetCss = getFacetSiteCss(`.${scope}`, {
