@@ -62,7 +62,7 @@ export default function ToggleGroupSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="Spacing"
-        description="Joined, outline keys sit a seam apart in a sunk tray; flat items join flush."
+        description="Joined, outline keys share one long socket, a seam apart; flat items join flush."
       >
         <Specimen label="spacing · 2">
           <Formats variant="outline" />
@@ -77,7 +77,7 @@ export default function ToggleGroupSpecimens() {
       <SpecimenRow
         title="Sizes"
         align="end"
-        description="Small keys take the narrowest facets, in the same tray."
+        description="Small keys take the narrowest facets, in the same socket."
       >
         <Specimen label="sm · 28px">
           <Formats variant="outline" spacing={0} size="sm" />

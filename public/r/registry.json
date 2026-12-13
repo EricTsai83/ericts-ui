@@ -1991,7 +1991,8 @@
           "bevel-destructive-highlight": "color-mix(in oklab, var(--destructive) 10%, transparent)",
           "bevel-code-floor": "oklch(0.925 0.007 90)",
           "bevel-flat-on": "oklch(0.9 0.008 90)",
-          "bevel-flat-hover": "oklch(0.93 0.008 90)"
+          "bevel-flat-hover": "oklch(0.93 0.008 90)",
+          "bevel-on-ink": "oklch(0.52 0.2 17.6)"
         },
         "dark": {
           "radius": "0rem",
@@ -2075,7 +2076,8 @@
           "bevel-destructive-highlight": "oklch(0.31 0.06 40)",
           "bevel-code-floor": "var(--muted)",
           "bevel-flat-on": "oklch(0.24 0.01 268)",
-          "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)"
+          "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)",
+          "bevel-on-ink": "oklch(0.7 0.19 17.6)"
         }
       },
       "css": {
@@ -2315,7 +2317,7 @@
       "name": "facet-toggle",
       "type": "registry:ui",
       "title": "Facet Toggle",
-      "description": "A raised key that eases down while held and stays pressed down while on.",
+      "description": "A latching key set in a sunk socket: it eases down while held and, while on, stays down with its legend lit crimson.",
       "categories": ["form"],
       "meta": {
         "tags": ["facet", "toggle", "pressed", "bevel"]
@@ -2334,7 +2336,7 @@
       "name": "facet-toggle-group",
       "type": "registry:ui",
       "title": "Facet Toggle Group",
-      "description": "Toggles as separate tiles, or a row of interlocked keys set in a sunk tray.",
+      "description": "Toggles as separate socketed keys, or a row of interlocked keys sharing one long socket, each key that is on lit crimson.",
       "categories": ["form"],
       "meta": {
         "tags": ["facet", "toggle-group", "toolbar", "bevel"]

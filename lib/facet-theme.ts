@@ -55,8 +55,11 @@ import {
  * its light has settled by the time it reaches the bottom, and come back
  * up over 200ms. It never turns over into a
  * well: a well is cut into a surface and never moves (a field, a track, a
- * tray), while a key only goes down and comes back up. Raised says off,
- * down says on, with no color to learn.
+ * tray, a Toggle's socket), while a key only goes down and comes back up.
+ * Raised says off, down says on. A Toggle, which can stand alone with no
+ * key up beside it to be measured against, also stands in a socket, so it
+ * reads as a key that latches before it is pressed, and lights its legend
+ * while on (see `--bevel-on-ink` below).
  *
  * Seen from above a tile shows no side, so the ledge, an opaque side `--bevel-depth` tall under the lower
  * facet, is 0px; on the crimson tile it read as a second dark band under
@@ -204,6 +207,13 @@ import {
  * there it is 0.93, 0.03 over the on fill and a shade under the page, a
  * tint that says "here" and never "on".
  *
+ * A control that is on (a Toggle, either variant) prints its legend in
+ * `--bevel-on-ink`, the action crimson lit as a lamp is, so "on" reads on a
+ * lone key and not only beside one that is up. The primary itself held
+ * 3.7:1 on a dark card, so dark lifts it to 0.70 and light takes it a step
+ * under the primary, to 0.52: each holds 4.5:1 on the page, the card, the
+ * well and a flat key's on and hover fills.
+ *
  * The sidebar takes the page's color in both modes, set off by its rule, so
  * the shell is one plane with the same structure in light and dark.
  *
@@ -298,6 +308,7 @@ const dark = {
   "bevel-code-floor": "var(--muted)",
   "bevel-flat-on": "oklch(0.24 0.01 268)",
   "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)",
+  "bevel-on-ink": "oklch(0.7 0.19 17.6)",
 } satisfies FacetThemeTokens;
 
 const light = {
@@ -385,6 +396,7 @@ const light = {
   "bevel-code-floor": "oklch(0.925 0.007 90)",
   "bevel-flat-on": "oklch(0.9 0.008 90)",
   "bevel-flat-hover": "oklch(0.93 0.008 90)",
+  "bevel-on-ink": "oklch(0.52 0.2 17.6)",
 } satisfies FacetThemeTokens;
 
 export const facetTheme = { light, dark } as const;

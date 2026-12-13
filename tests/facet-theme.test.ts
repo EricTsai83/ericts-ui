@@ -397,6 +397,47 @@ describe("Facet theme", () => {
     ).toBeGreaterThanOrEqual(7);
   });
 
+  it("prints an on key's legend over 4.5:1 wherever a Toggle sits", () => {
+    // A lone Toggle that is on says so by its lit legend, so the crimson
+    // must stay legible on every surface it lies on and on its own fills.
+    const { light, dark } = facetTheme;
+    for (const surface of [
+      "background",
+      "card",
+      "muted",
+      "bevel-flat-on",
+      "bevel-flat-hover",
+    ] as const) {
+      expect(
+        contrast(light["bevel-on-ink"], light[surface]),
+        `light ${surface}`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+    const hover = Number(
+      /^color-mix\(in oklab, var\(--accent\) ([\d.]+)%, transparent\)$/.exec(
+        dark["bevel-flat-hover"],
+      )?.[1],
+    );
+    for (const surface of [
+      "background",
+      "card",
+      "muted",
+      "bevel-flat-on",
+    ] as const) {
+      expect(
+        contrast(dark["bevel-on-ink"], dark[surface]),
+        `dark ${surface}`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        ratio(
+          luminance(dark["bevel-on-ink"]),
+          luminanceOf(composite(dark.accent, hover / 100, dark[surface])),
+        ),
+        `dark hover over ${surface}`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("sets the light tooltip a step off the ink, its cream label over 4.5:1", () => {
     // The inverted tile: lifted from the ink so it is not the heaviest
     // thing on the page, lit above and to the left, shaded softly below.

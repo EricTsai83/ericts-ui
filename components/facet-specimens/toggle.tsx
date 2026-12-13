@@ -22,7 +22,7 @@ export default function ToggleSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="On, the outline key stays pressed down, level with the panel; the flat default fills a shade under its hover. Each variant off, then on; the dashed box marks the flat default's hit area."
+        description="On, either variant lights its legend crimson; the outline key also stays pressed down in its socket, the flat default fills a shade under its hover. Each variant off, then on; the dashed box marks the flat default's hit area."
       >
         <Specimen label="default">
           <HitArea>
@@ -50,7 +50,7 @@ export default function ToggleSpecimens() {
       <SpecimenRow
         title="Sizes"
         align="end"
-        description="Facets are one step thinner than a Button its height, as on outline."
+        description="Socket and key take a Button's footprint; the key's facets are one step thinner than a Button its own height."
       >
         <Specimen label="sm · 28px">
           <Toggle size="sm" variant="outline">
@@ -75,7 +75,7 @@ export default function ToggleSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="States"
-        description="Shown on the outline variant. Held, it eases down and stays down once on; it never sinks into a well. A raised tile has no hover color."
+        description="Shown on the outline variant. Held, the key eases down with its legend already lit, and stays down once on; the socket never moves. A raised tile has no hover color."
       >
         <Specimen label="off">
           <Toggle variant="outline">
@@ -83,7 +83,10 @@ export default function ToggleSpecimens() {
           </Toggle>
         </Specimen>
         <Specimen label="held" forced>
-          <Toggle variant="outline" className="bevel-down">
+          <Toggle
+            variant="outline"
+            className="text-(--bevel-on-ink) *:data-[slot=toggle-key]:bevel-down"
+          >
             <Label />
           </Toggle>
         </Specimen>

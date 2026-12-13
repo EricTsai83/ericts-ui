@@ -353,7 +353,8 @@ export default async function FacetPage() {
           {/* The same 80px tiles on a phone and 96px from sm as Raised or
               sunk's beside it, on its pitch, so the two rows read as one
               scale; the ring keeps its 2px offset and the latched glyph its
-              20px. */}
+              20px. The latched key's socket and facets grow with the tile:
+              its 2px collar read as a hairline at 80px. */}
           <div className={materialRowClassName}>
             <MaterialSpecimen label="action">
               <div className="bevel relative size-20 bg-primary [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px] sm:size-24" />
@@ -367,7 +368,8 @@ export default async function FacetPage() {
                 size="lg"
                 defaultPressed
                 aria-label="Loop"
-                className="size-20 sm:size-24"
+                bevel="md"
+                className="size-20 p-1.5 sm:size-24"
               >
                 <Repeat className="size-5" aria-hidden="true" />
               </Toggle>

@@ -1,43 +1,56 @@
 "use client";
 
 /**
- * The shadcn Toggle on Facet. The outline variant is a card-faced keycap on
- * four facets that holds its state the way a key does: turned on, it stays
- * pressed down (the theme's `bevel-down`), level with the surface around
- * it, its shadow gone and its shaded facets at three fifths, its lit ones
- * keeping their light in light mode, its face unchanged, since the key has only moved under the same light. It
- * never turns into a well: a well is cut into a surface and does not move
- * (a field, a tray), while a key only goes down and comes back up. Raised
- * reads as off and down as on, with no color to learn. Off, the key
+ * The shadcn Toggle on Facet. The outline variant is a latching key set in
+ * a socket: the button is a small well sunk into the surface (the theme's
+ * `bevel-inset`, the same cut as a Toggle Group's tray), and in it stands a
+ * card-faced keycap (`data-slot="toggle-key"`) that carries the label. The
+ * socket is what says "this holds a state" before it is ever pressed: a
+ * Button stands free on the page, a Toggle is mounted in it. Socket and key
+ * together take a Button's footprint, so the two still line up in a row;
+ * the key is the socket's height less its 2px collar, and each size pads it
+ * so the label sits where it did. The key casts no shadow into its socket,
+ * as keys in a tray cast none, so the collar stays as it is whichever way
+ * the key is.
+ *
+ * Turned on, the key stays pressed down (the theme's `bevel-down`), its
+ * shaded facets at three fifths, its lit ones keeping their light in light
+ * mode, its face unchanged, since the key has only moved under the same
+ * light, and a little smaller (`--bevel-down-scale`), label and all, so
+ * the collar shows a little more around it. It never turns into a well: the
+ * socket is the well, and a key only goes down and comes back up. Off, it
  * stands a step taller than a Button (the theme's `bevel-up`: facets 1px
- * wider and harder), so the one that is down beside it reads at a glance.
- * The
- * flat variant has no facets, so it lights to the theme's
- * `--bevel-flat-hover` on hover, a shade clearly lighter than the on fill,
- * and fills with the theme's `--bevel-flat-on` while on. A raised tile has
- * no hover color: its facets already say it can be pressed. The label is
- * set like a Button's, in caps with a little tracking.
+ * wider and harder).
  *
- * The press starts as the pointer goes down: an outline key eases down over
- * 150ms on a decelerating curve while held, so its light has settled by the
- * time it reaches the bottom, its shadow going and its
- * facets softening together, so it sinks under the finger
- * rather than snapping down at the release. Letting go on it turns it on,
- * already down, so nothing moves at the release; letting go elsewhere
- * cancels and it eases back up. Turned off, it comes up over 200ms. Down,
- * it is a little smaller (`--bevel-down-scale`), label and all, as a
- * Button is under a press, from the moment the pointer goes down for as
- * long as it stays on. Its size eases with its shadow and facets, and its
- * facets keep the width they stood up with, only their light softening, so
- * nothing on the key jumps as it goes down or comes up: a facet that went
- * a pixel thinner as it went down snapped rather than eased. A flat toggle
- * eases its fill and press the same way.
+ * On, either variant prints its legend, label and icon, in the theme's
+ * `--bevel-on-ink`, the crimson lit as a key's lamp is. Depth alone said
+ * "on" only beside a key that was up: seen from above, a lone key down
+ * looked like a key up. The legend lights the moment the pointer goes
+ * down, with the key starting down, and never fades in, so the press and
+ * the light arrive together; letting go elsewhere puts it out again. A
+ * key popped up in a one-pick group goes dark in the same moment.
  *
- * Disabled, the outline tile is a key with the power off, like a disabled
- * Button (the theme's `bevel-disabled`). Each size cuts its facets one step
- * thinner than a Button its height (`--bevel-xs` to `--bevel-md`). `bevel`
- * picks another width, `ledge` stands it on a side, and `pressScale` sets
- * how far a flat toggle's press takes it back.
+ * The press starts as the pointer goes down: the key eases down over 150ms
+ * on a decelerating curve while held, so its light has settled by the time
+ * it reaches the bottom, rather than snapping down at the release. Letting
+ * go on it turns it on, already down, so nothing moves at the release;
+ * letting go elsewhere cancels and it eases back up. Turned off, it comes
+ * up over 200ms. Its facets keep the width they stood up with, only their
+ * light softening, since a facet that went a pixel thinner snapped rather
+ * than eased. The socket never moves.
+ *
+ * The flat variant has no facets and no socket, so it lights to the
+ * theme's `--bevel-flat-hover` on hover, a shade clearly lighter than the
+ * on fill, fills with the theme's `--bevel-flat-on` while on, and eases its
+ * fill and press the same way. The label is set like a Button's, in caps
+ * with a little tracking.
+ *
+ * Disabled, the key is a key with the power off, like a disabled Button
+ * (the theme's `bevel-disabled`), still in its socket. Each key cuts its
+ * facets one step thinner than a Button its own height (`--bevel-xs`, or
+ * `--bevel-sm` on the large key). `bevel` picks another width for the key,
+ * `ledge` stands it on a side, and `pressScale` sets how far a flat
+ * toggle's press takes it back.
  */
 import type * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
@@ -46,24 +59,68 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const toggleVariants = cva(
-  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[color,background-color,border-color,border-width,outline-color,box-shadow,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[background-color,border-color,border-width,outline-color,box-shadow,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:text-(--bevel-on-ink) disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none not-disabled:not-data-disabled:data-pressed:not-data-releasing:text-(--bevel-on-ink) motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
           "bg-transparent text-foreground hover:bg-(--bevel-flat-hover) active:bevel-pressed active:bg-(--bevel-flat-on) disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-(--bevel-flat-on)",
+        // The socket: a well with a 2px collar the key stands in. The key
+        // casts no shadow into it, as keys in a tray cast none.
         outline:
-          "bevel bg-card text-card-foreground not-active:not-disabled:not-data-disabled:not-data-pressed:bevel-up not-dark:[--bevel-face:var(--card)] active:bevel-down active:duration-150 active:ease-out disabled:bevel-disabled data-disabled:bevel-disabled data-pressed:not-data-releasing:bevel-down",
+          "bevel-inset bg-muted p-0.5 text-card-foreground [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel:var(--bevel-xs)]",
       },
       size: {
+        default: "h-8 min-w-8",
+        sm: "h-7 min-w-7 text-[0.71875rem]/[normal] [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-9 min-w-9 text-[0.8125rem]/[normal]",
+      },
+    },
+    compoundVariants: [
+      {
+        variant: "default",
+        size: "default",
+        class:
+          "px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+      },
+      {
+        variant: "default",
+        size: "sm",
+        class:
+          "px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
+      },
+      {
+        variant: "default",
+        size: "lg",
+        class:
+          "px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+      },
+    ],
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  },
+);
+
+/**
+ * The keycap in an outline Toggle's socket. Its state comes from the
+ * button around it (`group/toggle`): down while held or on, up otherwise,
+ * powered off with it. Each size pads it 2px less than the flat toggle, so
+ * its label sits where the flat one's does.
+ */
+const toggleKeyVariants = cva(
+  "bevel relative flex flex-1 items-center justify-center gap-1 self-stretch bg-card transition-[background-color,border-color,border-width,box-shadow,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] not-dark:[--bevel-face:var(--card)] group-not-active/toggle:group-not-disabled/toggle:group-not-data-disabled/toggle:group-not-data-pressed/toggle:bevel-up group-active/toggle:bevel-down group-active/toggle:duration-150 group-active/toggle:ease-out group-disabled/toggle:bevel-disabled group-data-disabled/toggle:bevel-disabled group-data-pressed/toggle:group-not-data-releasing/toggle:bevel-down motion-reduce:transition-none",
+  {
+    variants: {
+      size: {
         default:
-          "h-8 min-w-8 px-2.5 [--bevel:var(--bevel-sm)] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        sm: "h-7 min-w-7 px-2.5 text-[0.71875rem]/[normal] [--bevel:var(--bevel-xs)] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 min-w-9 px-2.5 text-[0.8125rem]/[normal] [--bevel:var(--bevel-md)] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+          "px-2 [--bevel:var(--bevel-xs)] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
+        sm: "px-2 [--bevel:var(--bevel-xs)] has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1",
+        lg: "px-2 [--bevel:var(--bevel-sm)] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
       },
     },
     defaultVariants: {
-      variant: "default",
       size: "default",
     },
   },
@@ -111,6 +168,7 @@ function Toggle({
   ledge,
   pressScale,
   style,
+  children,
   ...props
 }: TogglePrimitive.Props &
   VariantProps<typeof toggleVariants> & {
@@ -121,18 +179,34 @@ function Toggle({
     /** Scale a press takes the tile to; 1 keeps it in place. */
     pressScale?: number;
   }) {
+  const keyed = variant === "outline";
+
   return (
     <TogglePrimitive
       data-slot="toggle"
       className={cn(
         toggleVariants({ variant, size }),
-        bevel && bevelWidths[bevel],
+        !keyed && bevel && bevelWidths[bevel],
         className,
       )}
       style={withPress(style, ledge, pressScale)}
       {...props}
-    />
+    >
+      {keyed ? (
+        <span
+          data-slot="toggle-key"
+          className={cn(
+            toggleKeyVariants({ size }),
+            bevel && bevelWidths[bevel],
+          )}
+        >
+          {children}
+        </span>
+      ) : (
+        children
+      )}
+    </TogglePrimitive>
   );
 }
 
-export { Toggle, toggleVariants };
+export { Toggle, toggleKeyVariants, toggleVariants };
