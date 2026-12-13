@@ -902,7 +902,6 @@ function InstallationPanel({
       id="installation"
       className={cn(
         "flex min-w-0 flex-col gap-5",
-        // A Facet page's jump links stick under the site header, 40px more.
         style === "facet" ? facetJumpTargetClassName : "scroll-mt-14",
       )}
     >

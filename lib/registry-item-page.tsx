@@ -37,7 +37,6 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ComponentShowcase } from "@/components/component-showcase";
 import { FacetApiReference, FacetUsage } from "@/components/facet-item-docs";
-import { FacetPageLinks } from "@/components/facet-page-nav";
 import { facetSpecimens } from "@/components/facet-specimens";
 import {
   framedGutterClassName,
@@ -220,10 +219,8 @@ export async function RegistryItemPage({
   // sidebar. The sidebar is the way back, so there is no back link, and the
   // category its sidebar files the item under heads the page. The header's
   // foot and the showcase's head are tighter than the page's other breaks,
-  // so the demo sits about 64px under the jump links: the first thing a
-  // reader came to try is not held back by a blank band. On a page with jump
-  // links they are the band's foot, outside the header so they can stick
-  // under the site header, carrying the band's rule.
+  // so the demo sits close under the description: the first thing a reader
+  // came to try is not held back by a blank band.
   if (style !== defaultRegistryStyle) {
     return (
       <main className="flex w-full min-w-0 flex-1 flex-col">
@@ -236,11 +233,10 @@ export async function RegistryItemPage({
             .join(" · ")}
           title={(item.title ?? item.name).replace(/^Facet /, "")}
           description={item.description}
-          className={Specimens ? "border-b-0 pb-3 sm:pb-3" : "pb-6 sm:pb-6"}
+          className="pb-6 sm:pb-6"
         >
           {details}
         </FramedPageHeader>
-        {Specimens ? <FacetPageLinks docs={Boolean(facetDoc)} /> : null}
         <div
           className={cn(
             "flex min-w-0 flex-col gap-8 border-b pt-6 pb-8 sm:pt-7 sm:pb-10",

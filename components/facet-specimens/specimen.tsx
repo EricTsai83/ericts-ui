@@ -30,8 +30,7 @@ import {
  * right above its name; a pair whose footprints differ by a whole popup
  * captions over the part instead and hangs from the top line. Rows sit 32px
  * apart, closer than the 48px between the page's sections, so they read as
- * parts of one section. The heading lists them as jump links, which the
- * page header leaves to it.
+ * parts of one section. The heading lists them as jump links.
  *
  * Each plate of three or more splits into as many equal columns as it has
  * specimens, so no plate is left with an empty column at its end; `columns`
@@ -69,7 +68,7 @@ export function SpecimenSheet({
       className={cn(
         "flex flex-col",
         // A heading alone sits 20px over its content, as every docs section
-        // does; under the jump strip the first row takes the 32px the rows
+        // does; under its jump links the first row takes the 32px the rows
         // keep between themselves, so navigation parts from content.
         rows.length > 1 ? "gap-8" : "gap-5",
         facetJumpTargetClassName,

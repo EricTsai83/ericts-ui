@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { getFacetShape } from "@/lib/facet-shape.server";
 import { facetType } from "@/lib/facet-type";
@@ -17,6 +17,7 @@ import {
 } from "@/lib/registry-kind";
 import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
+import { FacetJumpLinks } from "@/components/facet-page-links";
 import { OpenDialog } from "@/components/facet-specimens/dialog";
 import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
 import { ShortcutSheet } from "@/components/facet-specimens/kbd";
@@ -30,9 +31,7 @@ import {
 import {
   Cell,
   CellGrid,
-  framedJumpListClassName,
   FramedPageHeader,
-  framedPageLinkClassName,
   PagePager,
 } from "@/components/framed-page";
 import { RegistryPreview } from "@/components/registry-preview";
@@ -160,21 +159,13 @@ export default async function FacetKindPage({ params }: PageProps) {
       >
         {/* One jump per category, so the index works as a lookup as well as
             a gallery. */}
-        <nav aria-label="Categories">
-          <ul className={framedJumpListClassName}>
-            {groups.map((group) => (
-              <li key={group.label}>
-                <a
-                  href={`#${groupId(group.label)}`}
-                  className={cn(framedPageLinkClassName, "min-h-8")}
-                >
-                  <ArrowDown className="size-3.5" aria-hidden="true" />
-                  {group.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <FacetJumpLinks
+          label="Categories"
+          links={groups.map((group) => ({
+            href: `#${groupId(group.label)}`,
+            label: group.label,
+          }))}
+        />
       </FramedPageHeader>
 
       {groups.map((group) => {
