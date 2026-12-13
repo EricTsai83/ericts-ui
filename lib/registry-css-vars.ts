@@ -28,14 +28,18 @@ const cssVarSelectors = [
  *
  * Their `css` rules follow, for the same reason: a Facet component's classes
  * name the bevel utilities its theme declares, so a manual install needs them.
+ *
+ * `skip` names dependencies left out with everything they bring: a theme a
+ * project adds once, which a page points to rather than repeating.
  */
 export function getRegistryCssVariablesSource(
   item: RegistryItem,
+  { skip = [] }: { skip?: readonly string[] } = {},
 ): string | undefined {
   const collected = new Map<RegistryCssVarScope, Map<string, string>>();
   const rules: CssRules = {};
 
-  collectCssVars(item, new Set([item.name]), collected, rules);
+  collectCssVars(item, new Set([item.name, ...skip]), collected, rules);
 
   const blocks = cssVarSelectors.flatMap(([scope, selector]) => {
     const variables = collected.get(scope);
@@ -94,4 +98,30 @@ function collectCssVars(
       collectCssVars(dependencyItem, visited, collected, rules);
     }
   }
+}
+
+/** Whether `item` builds on the item named `name`, directly or through others. */
+export function registryItemDependsOn(
+  item: RegistryItem,
+  name: string,
+  visited = new Set([item.name]),
+): boolean {
+  for (const dependency of item.registryDependencies ?? []) {
+    const dependencyName = getLocalRegistryDependencyName(dependency);
+
+    if (!dependencyName || visited.has(dependencyName)) continue;
+    if (dependencyName === name) return true;
+
+    visited.add(dependencyName);
+    const dependencyItem = getRegistryItem(dependencyName);
+
+    if (
+      dependencyItem &&
+      registryItemDependsOn(dependencyItem, name, visited)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
 }

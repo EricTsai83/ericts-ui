@@ -18,6 +18,10 @@ import {
   getRegistryMotionApiSnippets,
 } from "@/lib/registry-code";
 import {
+  getRegistryCssVariablesSource,
+  registryItemDependsOn,
+} from "@/lib/registry-css-vars";
+import {
   getRegistryDisplayCategoryDetails,
   getRegistryDisplayItem,
 } from "@/lib/registry-display";
@@ -35,7 +39,10 @@ import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { ComponentShowcase } from "@/components/component-showcase";
+import {
+  ComponentShowcase,
+  type ComponentCodeFile,
+} from "@/components/component-showcase";
 import { FacetApiReference, FacetUsage } from "@/components/facet-item-docs";
 import { facetSpecimens } from "@/components/facet-specimens";
 import {
@@ -50,6 +57,10 @@ import {
  * the room the frozen one already takes; the popover, shown alone, hangs from
  * the top of a stage tall enough to hold it open clear of the code bar.
  */
+/** The theme every Facet component reads, and where a project adds it. */
+const facetThemeName = "facet-theme";
+const facetThemeInstallHref = "/facet#install";
+
 const facetOverlayStages: Partial<Record<string, string>> = {
   "facet-dropdown-menu": "items-start",
   "facet-popover": "min-h-80 items-start",
@@ -105,17 +116,30 @@ export async function RegistryItemPage({
   const badges = getRegistryItemBadges(item);
   const guideSnippets = await getRegistryGuideSnippets(item.name);
   const motionApiSnippets = await getRegistryMotionApiSnippets(item.name);
+  // A Facet component reads the Facet theme, which a project adds once, on
+  // the Facet page's Install. Its manual install points there rather than
+  // repeating the whole stylesheet on every component's page (shadcn/ui's
+  // component pages leave the theme to its own page too), and sets out only
+  // what the component adds over the theme.
+  const themeInstallHref =
+    style === "facet" && registryItemDependsOn(item, facetThemeName)
+      ? facetThemeInstallHref
+      : undefined;
+  const cssVariablesSource = themeInstallHref
+    ? getRegistryCssVariablesSource(item, { skip: [facetThemeName] })
+    : codeModel.cssVariables?.source;
   // A Facet page sets the stylesheet in its own code well, so the variables
   // are tokenized for that well rather than in the default code block.
-  const cssVariables =
-    style === "facet" && codeModel.cssVariables
-      ? {
-          ...codeModel.cssVariables,
-          facetCode: await highlightFacetWell(
-            codeModel.cssVariables.source,
-            "css",
-          ),
-        }
+  const cssVariables: ComponentCodeFile | undefined =
+    style === "facet"
+      ? cssVariablesSource
+        ? {
+            name: "globals.css",
+            language: "css",
+            source: cssVariablesSource,
+            facetCode: await highlightFacetWell(cssVariablesSource, "css"),
+          }
+        : undefined
       : codeModel.cssVariables;
   // The manual install sets each source file in the same well, so a Facet
   // page tokenizes the files for it too, in the parts the well folds by.
@@ -189,6 +213,7 @@ export async function RegistryItemPage({
       dependencies={codeModel.dependencies}
       registryDependencies={item.registryDependencies}
       cssVariables={cssVariables}
+      themeInstallHref={themeInstallHref}
       replacesShadcnFile={codeModel.replacesShadcnFile}
       installWith={codeModel.installWith}
       guideSnippets={guideSnippets}
