@@ -51,7 +51,7 @@ export default function ToggleGroupSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="Facet Toggles in a row; the one that is on locks into the panel as a well."
+        description="Facet Toggles in a row; the one that is on stays pressed down."
       >
         <Specimen label="default">
           <Formats />

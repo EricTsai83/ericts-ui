@@ -89,7 +89,7 @@ export default function ButtonSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="States"
-        description="A press pushes the tile back into the page; a raised tile has no hover color. Invalid is shown on outline, beside outline at rest."
+        description="A press takes the key down, its shadow gone and its facets softened; a raised tile has no hover color. Invalid is shown on outline, beside outline at rest."
       >
         <Specimen label="rest">
           <Button>Export</Button>

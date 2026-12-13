@@ -25,7 +25,7 @@ const builtOn = [
     iconClassName: "h-4 w-3",
   },
   {
-    label: "Motion (motion.dev)",
+    label: "Motion",
     icon: MotionIcon,
     iconClassName: "h-4 w-12",
   },

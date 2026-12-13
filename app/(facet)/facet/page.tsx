@@ -321,31 +321,32 @@ export default async function FacetPage() {
         </MaterialCell>
         <MaterialCell
           title="Raised or sunk"
-          description="Controls are keycaps: a press pushes one back into the page, smaller, its colors kept, and a toggle that is on locks in as a well. Cards lie flat on the page; fields, tracks and wells sink into it."
+          description="Controls are keycaps: a toggle that is on, or a chosen tab, stays pressed down, level with the page. Fields, tracks and wells are cut into it and never move; cards lie flat on it."
         >
           <div className={materialRowClassName}>
-            {/* Raised, pressed and sunk are one control, magnified: a key
-                at rest, held down, and locked in as a Toggle that is on
-                draws it, on the latched floor with the latched walls and
-                lip (the deep walls, as on any 4px facet and up), so sunk
-                reads as the FLAC key in the hero and every latched toggle.
-                Its walls are magnified but its cast is a real well's, 3px
-                under a 3px lip: grown with the walls, the cast blurred 20px
-                round the floor and read as a gradient no real well has. */}
+            {/* The two kinds of depth, magnified: a key at rest and the
+                same key pressed down and left there (`bevel-down`, a Toggle
+                that is on or a chosen tab), then a well cut into the page,
+                a field's: its top and left walls shaded alike (the left at
+                `--bevel-well-left`), its lower lip lit. A key only goes
+                down; it never turns over into a well. Its shade falls off
+                from the rim as any well's does, held to 6px over 10px: grown
+                with the 10px walls, it ringed the floor as a vignette no
+                real well casts. */}
             <MaterialSpecimen label="raised">
-              <div className="bevel relative size-20 bg-secondary [--bevel:10px] sm:size-24" />
+              <div className="bevel relative size-20 bg-card [--bevel:10px] not-dark:[--bevel-face:var(--card)] sm:size-24" />
             </MaterialSpecimen>
-            <MaterialSpecimen label="pressed">
-              <div className="bevel relative size-20 bevel-pressed bg-secondary [--bevel:10px] sm:size-24" />
+            <MaterialSpecimen label="down">
+              <div className="bevel relative size-20 bevel-down [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="sunk">
-              <div className="bevel bevel-inset relative size-20 bg-(--bevel-latch-floor) [--bevel-bottom:var(--bevel-latch-deep-bottom)] [--bevel-cast:var(--bevel-latch-cast)] [--bevel-left:var(--bevel-latch-left)] [--bevel-right:var(--bevel-latch-deep-right)] [--bevel-top:var(--bevel-latch-top)] [--bevel:10px] before:shadow-[inset_0_3px_6px_var(--bevel-cast)]! sm:size-24" />
+              <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] before:shadow-[inset_6px_0_10px_color-mix(in_oklab,var(--bevel-well-left)_var(--bevel-well-shade),transparent),inset_0_6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-shade),transparent),inset_0_3px_6px_color-mix(in_oklab,var(--bevel-cast)_40%,transparent)]! sm:size-24" />
             </MaterialSpecimen>
           </div>
         </MaterialCell>
         <MaterialCell
           title="One action, one ring"
-          description="Crimson marks the action and the chosen tab; a square ring marks focus. Every text pairing, tints included, is tested for contrast."
+          description="Crimson marks the action; a square ring marks focus. Every text pairing, tints included, is tested for contrast."
         >
           {/* The same 80px tiles on a phone and 96px from sm as Raised or
               sunk's beside it, on its pitch, so the two rows read as one

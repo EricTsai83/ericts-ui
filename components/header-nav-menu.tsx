@@ -77,9 +77,11 @@ export function HeaderNavMenu({
             </NavigationMenuTrigger>
             <NavigationMenuContent>
               <div className="w-80">
-                <p className="px-3 pt-2 pb-1.5 text-xs leading-snug text-muted-foreground">
-                  {line.description}
-                </p>
+                {"description" in line ? (
+                  <p className="px-3 pt-2 pb-1.5 text-xs leading-snug text-muted-foreground">
+                    {line.description}
+                  </p>
+                ) : null}
                 <ul className="grid gap-1">
                   {line.items.map((item: NavEntry) => (
                     <NavItem

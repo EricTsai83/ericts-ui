@@ -1,10 +1,11 @@
 /**
  * The shadcn Button on Facet: the same variants, sizes and props. The solid
  * variants are keycaps on four beveled facets, seen from straight above.
- * Pressing pushes the tile back into the page, all at once: it shrinks a
- * little about its center, label and all, and loses its shadow, its colors
- * unchanged, since a key that springs back has nothing to say in color;
- * letting go brings the shadow back. The size steps rather than eases, so
+ * Pressing takes the key down: it shrinks a little about its center, label
+ * and all, loses its shadow and its facets soften to three fifths of their
+ * light, as a held-down Toggle's do, its face unchanged, since a key that
+ * moves under the same light has nothing to say in color; letting go
+ * brings it back up. The size steps rather than eases, so
  * the label is drawn sharp at both sizes and never shimmers. A trigger stays pressed
  * while the menu or popover it opened is showing. A raised tile has no hover color:
  * the facets already say it can be pressed. Ghost has no facets, so it
@@ -21,8 +22,8 @@
  * `--bevel-xs` to `--bevel-lg`, and outline one step thinner, so beside
  * secondary it reads by its lighter edge as well as its face, the way
  * shadcn's outline is the lighter of the two. In light its face is the
- * surface it stands on, ringed by a hairline of the field edge's color: a
- * cream face beside secondary's read as a second secondary. Dark keeps a
+ * surface it stands on, edged by its facets alone, with no hairline ring:
+ * a cream face beside secondary's read as a second secondary. Dark keeps a
  * card face, a clear step from secondary. Three props change one button
  * without touching the theme: `bevel` picks another facet width (or `none`),
  * `ledge` stands it on a side that many pixels tall (the theme's
@@ -64,7 +65,7 @@ const buttonVariants = cva(
         default:
           "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel-tint:var(--primary)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
         outline:
-          "bevel bg-transparent text-card-foreground outline-1 -outline-offset-1 outline-[color-mix(in_oklab,var(--input)_55%,transparent)] outline-solid not-dark:[--bevel-face:var(--background)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled dark:bg-card dark:not-aria-invalid:outline-0 dark:disabled:bevel-disabled dark:data-disabled:bevel-disabled",
+          "bevel bg-transparent text-card-foreground not-dark:[--bevel-face:var(--background)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled dark:bg-card dark:disabled:bevel-disabled dark:data-disabled:bevel-disabled",
         secondary:
           "bevel bg-secondary text-secondary-foreground not-dark:[--bevel-face:var(--secondary)] active:not-aria-[haspopup]:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
         ghost:

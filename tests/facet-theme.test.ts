@@ -320,77 +320,17 @@ describe("Facet theme", () => {
     }
   });
 
-  it("sets a flat key's on fill a step clear of the latched well in light", () => {
-    // A default Toggle that is on and an outline one that is on must not
-    // read as the same grey.
+  it("sets a flat key's on fill a step under the card face in light", () => {
+    // A default Toggle that is on and an outline one that is down, which
+    // keeps its card face, must not read as the same key.
     const { light } = facetTheme;
     const step =
-      parseOklch(light["bevel-flat-on"])[0] -
-      parseOklch(light["bevel-latch-floor"])[0];
+      parseOklch(light.card)[0] - parseOklch(light["bevel-flat-on"])[0];
 
     expect(step).toBeGreaterThanOrEqual(0.05);
     expect(
       contrast(light.foreground, light["bevel-flat-on"]),
     ).toBeGreaterThanOrEqual(7);
-  });
-
-  it("sinks a latched key well under a disabled key's face in light", () => {
-    // An outline Toggle that is on must read locked down, not powered off,
-    // its label still clear on the floor.
-    const { light } = facetTheme;
-    const floor = parseOklch(light["bevel-latch-floor"])[0];
-
-    expect(parseOklch(light["bevel-off"])[0] - floor).toBeGreaterThanOrEqual(
-      0.07,
-    );
-    expect(
-      contrast(light.foreground, light["bevel-latch-floor"]),
-    ).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("cuts a latched key's walls a clear step either side of its floor in light", () => {
-    // Both cut edges of an outline Toggle that is on must read: the shaded
-    // top and left walls under the floor, the lit lip at the card's face.
-    const { light } = facetTheme;
-    const floor = parseOklch(light["bevel-latch-floor"])[0];
-    const card = parseOklch(light.card)[0];
-
-    for (const wall of ["bevel-latch-bottom", "bevel-latch-right"] as const) {
-      const shade = parseOklch(light[wall])[0];
-      expect(floor - shade, wall).toBeGreaterThanOrEqual(0.09);
-      expect(floor - shade, wall).toBeLessThanOrEqual(0.11);
-    }
-    for (const lip of ["bevel-latch-top", "bevel-latch-left"] as const) {
-      expect(parseOklch(light[lip])[0], lip).toBeCloseTo(card, 2);
-      expect(parseOklch(light[lip])[0] - floor, lip).toBeGreaterThanOrEqual(
-        0.14,
-      );
-    }
-  });
-
-  it("cuts a large latched key's walls deeper than a small one's in light", () => {
-    // From a 4px facet up the well must read sunk, not as a flat grey
-    // square; the 2 and 3px walls keep their step.
-    const { light } = facetTheme;
-    const floor = parseOklch(light["bevel-latch-floor"])[0];
-
-    for (const side of ["bottom", "right"] as const) {
-      const deep = parseOklch(light[`bevel-latch-deep-${side}`])[0];
-      expect(floor - deep, side).toBeCloseTo(0.16, 2);
-      expect(
-        parseOklch(light[`bevel-latch-${side}`])[0] - deep,
-        side,
-      ).toBeGreaterThanOrEqual(0.05);
-    }
-  });
-
-  it("keeps a latched key's walls on the raised shade tints in dark", () => {
-    const { dark } = facetTheme;
-
-    expect(dark["bevel-latch-bottom"]).toBe(dark["bevel-bottom"]);
-    expect(dark["bevel-latch-right"]).toBe(dark["bevel-right"]);
-    expect(dark["bevel-latch-deep-bottom"]).toBe(dark["bevel-bottom"]);
-    expect(dark["bevel-latch-deep-right"]).toBe(dark["bevel-right"]);
   });
 
   it("lights a flat key under the pointer clearly short of its on fill in light", () => {

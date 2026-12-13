@@ -22,7 +22,7 @@ export default function ToggleSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="On, the outline key locks into the panel as a well; the flat default fills a shade under its hover. Each variant off, then on; the dashed box marks the flat default's hit area."
+        description="On, the outline key stays pressed down, level with the panel; the flat default fills a shade under its hover. Each variant off, then on; the dashed box marks the flat default's hit area."
       >
         <Specimen label="default">
           <HitArea>
@@ -75,7 +75,7 @@ export default function ToggleSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="States"
-        description="Shown on the outline variant. Held, it goes back into the page; on, it locks into the panel as a well. A raised tile has no hover color."
+        description="Shown on the outline variant. Held, it eases down and stays down once on; it never sinks into a well. A raised tile has no hover color."
       >
         <Specimen label="off">
           <Toggle variant="outline">
@@ -83,7 +83,7 @@ export default function ToggleSpecimens() {
           </Toggle>
         </Specimen>
         <Specimen label="held" forced>
-          <Toggle variant="outline" className="bevel-pressed">
+          <Toggle variant="outline" className="bevel-down">
             <Label />
           </Toggle>
         </Specimen>
