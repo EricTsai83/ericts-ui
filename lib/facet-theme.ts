@@ -24,7 +24,12 @@ import {
  * lit from it by `--bevel-tile-lift-top` and `--bevel-tile-lift-side`, its
  * foot shaded by `--bevel-tile-bottom`: a white tint washed the crimson top
  * toward pink and left the sides barely apart from the face, so the tile
- * read flat. Lit from the upper
+ * read flat. In dark a tile takes the grey key's own steps, its top 0.22
+ * and its sides 0.075 over the face and its foot the key's black at 55%,
+ * so every raised surface steps alike; sides shaded under a crimson face
+ * read flatter than the grey keys beside it. The lit top runs warm toward
+ * salmon, which is the crimson catching the light, not a white wash.
+ * Lit from the upper
  * left, a raised key's right and lower facets were both near black in dark
  * and read as one shadow, and its left facet barely differed from a cream
  * face in light, so it read as faceted on three sides.
@@ -191,11 +196,11 @@ import {
  * 10% over the popover, where 14% left the rust label at 5.2:1. In dark an
  * 18% wash read as a muddy brown-grey, and so did a face built from that
  * mix darkened 0.035 with its chroma doubled (about 0.325 0.07 45): the
- * lift and the hue's yellow side made it brown. It is the popover's 0.272
+ * lift and the hue's yellow side made it brown. It is the popover's 0.295
  * face carrying the destructive's hue the way a 17% share of it would,
- * 0.31 and chroma 0.06 at hue 40, a step redder than the ember label, set
+ * 0.33 and chroma 0.065 at hue 40, a step redder than the ember label, set
  * outright, since a 17% mix into a near-hueless face rises to 0.355 with
- * only 0.03 of chroma and reads grey; at 0.30 it sat under 1.1:1 off the
+ * only 0.03 of chroma and reads grey; at 0.325 it sat under 1.1:1 off the
  * popover. The ember label holds 5.5:1 on it in both modes. The row's shortcut follows its label: the destructive at
  * 70% at rest, full when the row is highlighted.
  *
@@ -205,10 +210,10 @@ import {
  * are lit from its face as a key's are. In light both are opaque, 0.80, the
  * card's hue kept, so the panel sits a step lower in relief than the keys
  * on it (their lower facets stay the darker tints). In dark a panel keeps
- * the tile's own shade. There a popup's took the tile's black at 60%,
- * which fell to about the page's lightness, so a popup's lower edge
- * vanished where it hung over the page; at 43% it sits 0.03 lighter, a step
- * over the page and still under the card, and the short cast under it
+ * a key's own shade, black at 55%, and so does a popup. On the old 0.272
+ * popover black at 60% fell to about the page's lightness, so a popup's
+ * lower edge vanished where it hung over the page; over the 0.295 popover
+ * the key's 55% still sits a step over the page, and the short cast under it
  * stays. A tooltip, inverted, unsets the popup's for its own.
  *
  * A code well lies on `--bevel-code-floor`. In light it is 0.01 over the
@@ -218,15 +223,15 @@ import {
  *
  * A flat control that stays on (a default Toggle, a Toggle Group item)
  * fills with `--bevel-flat-on`, set under its hover in both modes so "on"
- * reads as lowered, never as lit. In dark the accent's 0.36 read lighter
- * than the hover and raised; there it is 0.24, toward the floor, about
- * 0.03 under the hover over the page, its label the full ink. In light it
- * is 0.90, a step under the card face an outline key keeps when it is
- * down, so a flat "on" never reads as an outline key.
+ * reads as lowered, never as lit. In dark the accent's 0.435 read lighter
+ * than the hover and raised; there it is 0.275, toward the floor, 0.02 over
+ * the card face and about 0.02 under the hover over the page, its label
+ * the full ink. In light it is 0.90, a step under the card face an outline
+ * key keeps when it is down, so a flat "on" never reads as an outline key.
  *
  * Under the pointer, an off flat control lights to `--bevel-flat-hover`.
- * In dark it is the accent at half strength, about 0.27 over the page and
- * 0.29 over a card, both over the on fill. In light half the accent sat
+ * In dark it is the accent at half strength, about 0.30 over the page and
+ * 0.345 over a card, both over the on fill. In light half the accent sat
  * at 0.895, the "on" fill's own grey, so hovering read as turning it on;
  * there it is 0.93, 0.03 over the on fill and a shade under the page, a
  * tint that says "here" and never "on".
@@ -234,7 +239,7 @@ import {
  * A control that is on (a Toggle, either variant) prints its legend in
  * `--bevel-on-ink`, the action crimson lit as a lamp is, so "on" reads on a
  * lone key and not only beside one that is up. The primary itself held
- * 3.7:1 on a dark card, so dark lifts it to 0.70 and light takes it a step
+ * 3.7:1 on a dark card, so dark lifts it to 0.76 and light takes it a step
  * under the primary, to 0.52: each holds 4.5:1 on the page, the card, the
  * well and a flat key's on and hover fills.
  *
@@ -252,17 +257,17 @@ const dark = {
   radius: "0rem",
   background: "oklch(0.168 0.006 265)",
   foreground: "oklch(0.97 0.004 95)",
-  card: "oklch(0.215 0.008 268)",
+  card: "oklch(0.255 0.008 268)",
   "card-foreground": "oklch(0.97 0.004 95)",
-  popover: "oklch(0.272 0.009 268)",
+  popover: "oklch(0.295 0.009 268)",
   "popover-foreground": "oklch(0.97 0.004 95)",
   primary: "oklch(0.565 0.222 17.6)",
   "primary-foreground": "oklch(1 0 0)",
-  secondary: "oklch(0.3 0.011 268)",
+  secondary: "oklch(0.39 0.011 268)",
   "secondary-foreground": "oklch(0.97 0.004 95)",
   muted: "oklch(0.19 0.007 266)",
-  "muted-foreground": "oklch(0.72 0.008 95)",
-  accent: "oklch(0.36 0.013 268)",
+  "muted-foreground": "oklch(0.77 0.008 95)",
+  accent: "oklch(0.435 0.013 268)",
   "accent-foreground": "oklch(0.97 0.004 95)",
   destructive: "oklch(0.76 0.15 45)",
   "destructive-fill": "oklch(0.585 0.18 38)",
@@ -279,7 +284,7 @@ const dark = {
   "sidebar-foreground": "oklch(0.97 0.004 95)",
   "sidebar-primary": "oklch(0.565 0.222 17.6)",
   "sidebar-primary-foreground": "oklch(1 0 0)",
-  "sidebar-accent": "oklch(0.36 0.013 268)",
+  "sidebar-accent": "oklch(0.435 0.013 268)",
   "sidebar-accent-foreground": "oklch(0.97 0.004 95)",
   "sidebar-border": "oklch(0.3 0.012 268)",
   "sidebar-ring": "oklch(0.95 0.037 90.1)",
@@ -290,9 +295,9 @@ const dark = {
   "bevel-lg": "5px",
   "bevel-top": "oklch(1 0 0 / 0.28)",
   "bevel-side": "oklch(1 0 0 / 0.09)",
-  "bevel-tile-lift-top": "0.08",
-  "bevel-tile-lift-side": "-0.05",
-  "bevel-tile-bottom": "oklch(0 0 0 / 0.34)",
+  "bevel-tile-lift-top": "0.22",
+  "bevel-tile-lift-side": "0.075",
+  "bevel-tile-bottom": "oklch(0 0 0 / 0.55)",
   "bevel-lift-top": "0.22",
   "bevel-lift-side": "0.075",
   "bevel-bottom": "oklch(0 0 0 / 0.55)",
@@ -313,8 +318,8 @@ const dark = {
   "bevel-down-bottom": "oklch(0 0 0 / 0.48)",
   "bevel-popup-edge": "oklch(0 0 0 / 0.55)",
   "bevel-popup-cast": "oklch(0 0 0 / 0.6)",
-  "bevel-popup-bottom": "oklch(0 0 0 / 0.43)",
-  "bevel-panel-bottom": "oklch(0 0 0 / 0.6)",
+  "bevel-popup-bottom": "oklch(0 0 0 / 0.55)",
+  "bevel-panel-bottom": "oklch(0 0 0 / 0.55)",
   "bevel-cast": "oklch(0 0 0 / 0.85)",
   "bevel-well-lit": "100%",
   "bevel-well-shade": "28%",
@@ -330,11 +335,11 @@ const dark = {
   "bevel-tooltip-bottom": "oklch(0 0 0 / 0.42)",
   "bevel-tooltip-kbd": "oklch(0.825 0.003 97)",
   "bevel-scrim": "oklch(0 0 0 / 0.6)",
-  "bevel-destructive-highlight": "oklch(0.31 0.06 40)",
+  "bevel-destructive-highlight": "oklch(0.33 0.065 40)",
   "bevel-code-floor": "var(--muted)",
-  "bevel-flat-on": "oklch(0.24 0.01 268)",
+  "bevel-flat-on": "oklch(0.275 0.01 268)",
   "bevel-flat-hover": "color-mix(in oklab, var(--accent) 50%, transparent)",
-  "bevel-on-ink": "oklch(0.7 0.19 17.6)",
+  "bevel-on-ink": "oklch(0.76 0.17 17.6)",
 } satisfies FacetThemeTokens;
 
 const light = {
