@@ -1,9 +1,8 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
-import { Terminal, TriangleAlert } from "lucide-react";
+import { Fragment } from "react";
+import { Terminal } from "lucide-react";
 
-import { facetType } from "@/lib/facet-type";
 import {
   isPackageManager,
   packageManagers,
@@ -23,10 +22,9 @@ import {
  * A shell command in Facet's code well: the package managers on Facet's
  * line Tabs along the well's top lip, their bar on the lip's rule, and the
  * command under them, wrapped rather than clipped. The package manager is
- * the caller's, so every well on a page switches together. A `note` is what
- * to know before running the command: it heads the well's body, directly
- * over the command, behind a small warning mark in the destructive ink and
- * set in the body's ink, with no rule of its own.
+ * the caller's, so every well on a page switches together. The well holds
+ * only the command; what to know before running it is set on the page over
+ * the well (`FacetOverwriteNote`).
  */
 export function FacetCommandWell({
   commandFor,
@@ -35,7 +33,6 @@ export function FacetCommandWell({
   isPackageManagerReady,
   tabsLabel = "Package manager",
   copyLabel,
-  note,
   className,
 }: {
   commandFor: (packageManager: PackageManager) => string;
@@ -44,8 +41,6 @@ export function FacetCommandWell({
   isPackageManagerReady: boolean;
   tabsLabel?: string;
   copyLabel: string;
-  /** What to know before running it, over the command. */
-  note?: ReactNode;
   className?: string;
 }) {
   return (
@@ -85,30 +80,9 @@ export function FacetCommandWell({
             ))}
           </TabsList>
         </div>
-        {note ? (
-          <p
-            className={cn(
-              facetType.body,
-              "flex gap-2 px-4 pt-3.5 text-foreground",
-            )}
-          >
-            {/* On the first line's centre: 23px leading, a 14px mark. */}
-            <TriangleAlert
-              className="mt-[0.28125rem] size-3.5 shrink-0 text-destructive"
-              aria-hidden="true"
-            />
-            <span className="min-w-0">{note}</span>
-          </p>
-        ) : null}
         {packageManagers.map((item) => (
           <TabsContent key={item} value={item} className="mt-0 p-0">
-            <pre
-              className={cn(
-                "whitespace-pre-wrap",
-                facetCodeWell.body,
-                note && "pt-2",
-              )}
-            >
+            <pre className={cn("whitespace-pre-wrap", facetCodeWell.body)}>
               <code data-language="bash">
                 {/* Each argument stays whole, so a narrow column wraps
                     between them and never at a hyphen inside a package

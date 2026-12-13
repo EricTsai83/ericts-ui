@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 
 import type { FacetNavGroup } from "@/lib/facet-site-nav.server";
+import { useIntentPrefetch } from "@/lib/use-intent-prefetch";
 import { useNavigationLatch } from "@/lib/use-navigation-latch";
 import { isPathActive, NavLink } from "@/registry/base/ui/nav-link";
 
@@ -29,10 +30,15 @@ import { isPathActive, NavLink } from "@/registry/base/ui/nav-link";
  * being read comes from the URL, which changes only once the next page
  * arrives, so a click latches its row at once and the tile does not wait on
  * the network (see `useNavigationLatch`).
+ *
+ * Every page of the section is listed at once, so a row prefetches its page
+ * on hover, focus or touch rather than on entering the viewport, which would
+ * fetch the whole section on every load (see `useIntentPrefetch`).
  */
 export function FacetSidebar({ groups }: { groups: FacetNavGroup[] }) {
   const { pathname, latchedHref, latchOnClick } = useNavigationLatch();
   const currentPathname = latchedHref ?? pathname;
+  const intentPrefetch = useIntentPrefetch();
 
   return (
     <nav aria-label="Facet" className="flex flex-col gap-7 px-4 py-7">
@@ -58,6 +64,7 @@ export function FacetSidebar({ groups }: { groups: FacetNavGroup[] }) {
                 <li key={item.href}>
                   <NavLink
                     href={item.href}
+                    {...intentPrefetch(item.href)}
                     currentPathname={currentPathname}
                     onClick={(event) => latchOnClick(event, item.href)}
                     className="relative flex h-8 items-center px-3 text-sm text-muted-foreground transition duration-100 ease-out outline-none select-none hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/50 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid not-data-active:active:bg-accent/70 not-data-active:active:duration-0 data-active:font-medium data-active:text-foreground motion-reduce:transition-none"

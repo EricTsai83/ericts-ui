@@ -1,4 +1,5 @@
 import { highlight, type HighlightOptions } from "fumadocs-core/highlight";
+import { toHtml } from "hast-util-to-html";
 
 import { facetWellColorReplacements } from "@/lib/facet-code-colors";
 import { collapsesImports, getFacetSourceParts } from "@/lib/facet-code-fold";
@@ -33,6 +34,12 @@ export const facetCodeColors = {
  * first paint, whichever part of the file the well sets out. Each run of a
  * line between its spaces (`groupCodeRuns`) is grouped in one
  * `[data-code-run]` span, so a wrapped well breaks a line only at a space.
+ *
+ * The finished tokens reach the client as one HTML string in the `<code>`,
+ * as `CompactCodeBlock`'s do, rather than as thousands of React nodes in the
+ * RSC payload: about a quarter less to send and to parse, for every page and
+ * every prefetch of one. `toHtml` escapes the source text, so code that looks
+ * like HTML stays text.
  */
 export function highlightFacetCode(source: string, lang: "css" | "tsx") {
   const code = source.trimEnd();
@@ -40,11 +47,16 @@ export function highlightFacetCode(source: string, lang: "css" | "tsx") {
     .split("\n")
     .map((line) => /^ */.exec(line)?.[0].length ?? 0);
 
+  let html = "";
+
   return highlight(code, {
     lang,
     ...facetCodeColors,
     transformers: [
       {
+        root() {
+          html = toHtml(this.code.children);
+        },
         line(node, line) {
           const indent = indents[line - 1] ?? 0;
           if (indent > 0) {
@@ -61,6 +73,14 @@ export function highlightFacetCode(source: string, lang: "css" | "tsx") {
           className={cn(className, "w-max min-w-full py-3.5", facetCodeType)}
         />
       ),
+      code: (props) => {
+        const attributes = { ...props };
+        delete attributes.children;
+
+        return (
+          <code {...attributes} dangerouslySetInnerHTML={{ __html: html }} />
+        );
+      },
     },
   });
 }

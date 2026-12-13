@@ -103,6 +103,12 @@ type ComponentShowcaseProps = {
   previewDevice?: PreviewDeviceId;
   /** Theme variables the manual install adds to the global stylesheet. */
   cssVariables?: ComponentCodeFile;
+  /**
+   * Where a project adds the theme this item reads, once. Set, the manual
+   * install points there rather than repeating the theme, and
+   * `cssVariables` holds only what the item adds over it.
+   */
+  themeInstallHref?: string;
   /** The style whose section the page is in; it picks the demo's frame. */
   style?: RegistryStyle;
   /** The item replaces shadcn's file at `targetPath`, so it installs over it. */
@@ -131,6 +137,7 @@ export function ComponentShowcase({
   fullscreenHref: sourceFullscreenHref,
   previewDevice,
   cssVariables,
+  themeInstallHref,
   style = defaultRegistryStyle,
   replacesShadcnFile = false,
   installWith = [],
@@ -166,6 +173,7 @@ export function ComponentShowcase({
           primaryFiles={primaryFiles}
           motionApiSnippets={motionApiSnippets}
           cssVariables={cssVariables}
+          themeInstallHref={themeInstallHref}
           replacesShadcnFile={replacesShadcnFile}
           installWith={installWith}
           style={style}
@@ -200,6 +208,7 @@ export function ComponentShowcase({
         primaryFiles={primaryFiles}
         motionApiSnippets={motionApiSnippets}
         cssVariables={cssVariables}
+        themeInstallHref={themeInstallHref}
         replacesShadcnFile={replacesShadcnFile}
         installWith={installWith}
         style={style}
@@ -860,6 +869,7 @@ function InstallationPanel({
   primaryFiles,
   motionApiSnippets,
   cssVariables,
+  themeInstallHref,
   replacesShadcnFile,
   installWith,
   style = defaultRegistryStyle,
@@ -873,6 +883,7 @@ function InstallationPanel({
   primaryFiles: ManualSourceFile[];
   motionApiSnippets: ComponentCodeFile[];
   cssVariables?: ComponentCodeFile;
+  themeInstallHref?: string;
   replacesShadcnFile: boolean;
   installWith: string[];
   style?: RegistryStyle;
@@ -892,7 +903,7 @@ function InstallationPanel({
         {replacesShadcnFile && style === "facet" ? (
           // What the command replaces and what it needs, one paragraph
           // read before the command rather than folded away under it. What
-          // to do before running it heads the command's own panel.
+          // to do before running it stands over the command's panel.
           <p
             className={cn(facetType.body, "max-w-[68ch] text-muted-foreground")}
           >
@@ -927,16 +938,14 @@ function InstallationPanel({
         // an equal tab; the package-manager tabs in the well are then the
         // only tabs in the section.
         <div className="flex min-w-0 flex-col">
+          {/* The one instruction in the section, on the page 12px over the
+              command it is about; the well holds only the command. */}
+          {replacesShadcnFile ? <FacetOverwriteNote className="mb-3" /> : null}
           <RegistryInstallCommand
             name={name}
             installWith={installWith}
             overwrite={replacesShadcnFile}
             appearance="facet"
-            note={
-              // The one instruction in the section, so it heads the
-              // command's own panel.
-              replacesShadcnFile ? <FacetOverwriteNote /> : undefined
-            }
           />
           {/* Facet's one disclosure, 12px under the command it extends.
               Opened, the steps sit on the page with their crimson numerals
@@ -951,6 +960,7 @@ function InstallationPanel({
               cssOnlyFiles={cssOnlyFiles}
               primaryFiles={primaryFiles}
               cssVariables={cssVariables}
+              themeInstallHref={themeInstallHref}
               showHeading={false}
               facet
             />
@@ -1068,6 +1078,7 @@ function ManualInstall({
   cssOnlyFiles,
   primaryFiles,
   cssVariables,
+  themeInstallHref,
   showHeading = true,
   facet = false,
 }: {
@@ -1078,6 +1089,7 @@ function ManualInstall({
   cssOnlyFiles: ManualSourceFile[];
   primaryFiles: ManualSourceFile[];
   cssVariables?: ComponentCodeFile;
+  themeInstallHref?: string;
   /** Off under a disclosure, whose summary already names the section. */
   showHeading?: boolean;
   /** Draw the steps in Facet's material. */
@@ -1116,6 +1128,7 @@ function ManualInstall({
           cssOnlyFiles={cssOnlyFiles}
           primaryFiles={primaryFiles}
           cssVariables={cssVariables}
+          themeInstallHref={themeInstallHref}
           packageManager={packageManager}
           onPackageManagerChange={setPackageManager}
           isPackageManagerReady={isPackageManagerReady}
@@ -1133,6 +1146,7 @@ function ManualInstallSteps({
   cssOnlyFiles,
   primaryFiles,
   cssVariables,
+  themeInstallHref,
   packageManager,
   onPackageManagerChange,
   isPackageManagerReady,
@@ -1144,6 +1158,7 @@ function ManualInstallSteps({
   cssOnlyFiles: ManualSourceFile[];
   primaryFiles: ManualSourceFile[];
   cssVariables?: ComponentCodeFile;
+  themeInstallHref?: string;
   packageManager: PackageManager;
   onPackageManagerChange: (packageManager: PackageManager) => void;
   isPackageManagerReady: boolean;
@@ -1210,7 +1225,8 @@ function ManualInstallSteps({
   const cssStep = copyStep + 1;
   const stepLabel = (step: number) =>
     isFacet ? String(step).padStart(2, "0") : String(step);
-  const facetByHandNote = `The Facet theme and items it builds on come in by hand: their files in step ${stepLabel(copyStep)}${cssVariables ? `, the theme's CSS in step ${stepLabel(cssStep)}` : ""}.`;
+  const hasCssStep = Boolean(cssVariables || themeInstallHref);
+  const facetByHandNote = `The Facet theme and items it builds on come in by hand: their files in step ${stepLabel(copyStep)}${hasCssStep ? `, the theme in step ${stepLabel(cssStep)}` : ""}.`;
   const nothingToAdd = [
     hasRegistryStep ? null : "shadcn/ui primitives",
     hasPackageStep ? null : "runtime packages",
@@ -1318,8 +1334,40 @@ function ManualInstallSteps({
           isPackageManagerReady={isPackageManagerReady}
         />
         {/* The command writes these into the project's stylesheet; copied
-            files alone leave the component's color variables undefined. */}
-        {cssVariables ? (
+            files alone leave the component's color variables undefined. A
+            theme the project adds once is pointed to, not repeated. */}
+        {themeInstallHref ? (
+          <ManualInstallStep
+            number={cssStep}
+            title="Add the theme"
+            description={
+              <>
+                Once per project, not per component: the source reads its
+                colors, bevels and type from the Facet theme. If your stylesheet
+                doesn&apos;t have it yet, add it from{" "}
+                <Link
+                  href={themeInstallHref}
+                  className="text-foreground underline decoration-muted-foreground/50 underline-offset-4 outline-none hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                >
+                  the Facet install
+                </Link>
+                .
+                {cssVariables
+                  ? " Then add the variables this component sets over it."
+                  : null}
+              </>
+            }
+            packageManager={packageManager}
+            onPackageManagerChange={onPackageManagerChange}
+            isPackageManagerReady={isPackageManagerReady}
+          >
+            {cssVariables ? (
+              <div className="mt-3 min-w-0">
+                <ManualCssVariables snippet={cssVariables} />
+              </div>
+            ) : null}
+          </ManualInstallStep>
+        ) : cssVariables ? (
           <ManualInstallStep
             number={cssStep}
             title="Add the CSS variables"

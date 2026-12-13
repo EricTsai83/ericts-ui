@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -39,6 +41,15 @@ export function FacetDisclosureChevron({ open }: { open?: boolean }) {
 /**
  * A disclosure on the page: the summary 12px under the block it extends,
  * and what it opens 12px under the summary. `label` is lowercase.
+ *
+ * What it opens is rendered the first time it opens and kept from then on,
+ * as an inactive Tabs panel is left out until chosen. A closed `<details>`
+ * only hides its content: the content stays in the DOM, and every style
+ * pass over the page walks it. "install by hand instead" holds the item's
+ * source and the whole theme stylesheet, about nine nodes in ten of a
+ * component page, so left in place it made every post-hydration style pass
+ * there several times dearer. The cost is that find-in-page does not reach
+ * the content until it has been opened once.
  */
 export function FacetDisclosure({
   label,
@@ -49,13 +60,20 @@ export function FacetDisclosure({
   className?: string;
   children: ReactNode;
 }) {
+  const [opened, setOpened] = useState(false);
+
   return (
-    <details className={cn("group mt-3 min-w-0", className)}>
+    <details
+      className={cn("group mt-3 min-w-0", className)}
+      onToggle={(event) => {
+        if (event.currentTarget.open) setOpened(true);
+      }}
+    >
       <summary className={facetDisclosureClassName}>
         {label}
         <FacetDisclosureChevron />
       </summary>
-      <div className="mt-3 min-w-0">{children}</div>
+      <div className="mt-3 min-w-0">{opened ? children : null}</div>
     </details>
   );
 }

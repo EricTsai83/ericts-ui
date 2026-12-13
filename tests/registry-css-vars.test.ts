@@ -32,6 +32,17 @@ describe("registry CSS variables for manual installs", () => {
     expect(sourceFor("like-button")).toContain("--ericts-like:");
   });
 
+  it("leaves out a skipped dependency and everything it brings", () => {
+    // A theme a project adds once is pointed to rather than repeated.
+    const item = getRegistryItem("like-button");
+
+    if (!item) throw new Error("Missing registry item like-button");
+
+    expect(getRegistryCssVariablesSource(item, { skip: ["like"] })).toBe(
+      undefined,
+    );
+  });
+
   it("returns nothing for items that need no variables", () => {
     expect(sourceFor("smooth-height")).toBeUndefined();
   });
