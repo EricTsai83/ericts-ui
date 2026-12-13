@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -42,14 +42,18 @@ export function FacetDisclosureChevron({ open }: { open?: boolean }) {
  * A disclosure on the page: the summary 12px under the block it extends,
  * and what it opens 12px under the summary. `label` is lowercase.
  *
- * What it opens is rendered the first time it opens and kept from then on,
- * as an inactive Tabs panel is left out until chosen. A closed `<details>`
- * only hides its content: the content stays in the DOM, and every style
- * pass over the page walks it. "install by hand instead" holds the item's
- * source and the whole theme stylesheet, about nine nodes in ten of a
- * component page, so left in place it made every post-hydration style pass
- * there several times dearer. The cost is that find-in-page does not reach
- * the content until it has been opened once.
+ * What it opens mounts on the first open and stays mounted after. A closed
+ * `<details>` still builds its content: under "install by hand instead" an
+ * item page held every source file and the theme's stylesheet tokenized,
+ * about 12,000 nodes the reader never saw, and building them on each
+ * navigation held the next page back by 100–170ms (several times that on
+ * a slower CPU). Until it opens, find-in-page does not reach the content.
+ *
+ * The summary's click opens it in the same render that mounts the content,
+ * so the panel never paints empty for a frame. `onToggle` follows any open
+ * the browser makes itself, and a click that lands before the page is
+ * interactive opens the `<details>` natively with nothing in it, so on
+ * hydration a disclosure found open mounts its content.
  */
 export function FacetDisclosure({
   label,
@@ -60,20 +64,40 @@ export function FacetDisclosure({
   className?: string;
   children: ReactNode;
 }) {
-  const [opened, setOpened] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (detailsRef.current?.open) {
+      setOpen(true);
+      setHasOpened(true);
+    }
+  }, []);
 
   return (
     <details
-      className={cn("group mt-3 min-w-0", className)}
+      ref={detailsRef}
+      open={open}
       onToggle={(event) => {
-        if (event.currentTarget.open) setOpened(true);
+        const next = event.currentTarget.open;
+        setOpen(next);
+        if (next) setHasOpened(true);
       }}
+      className={cn("group mt-3 min-w-0", className)}
     >
-      <summary className={facetDisclosureClassName}>
+      <summary
+        className={facetDisclosureClassName}
+        onClick={(event) => {
+          event.preventDefault();
+          setOpen(!open);
+          setHasOpened(true);
+        }}
+      >
         {label}
         <FacetDisclosureChevron />
       </summary>
-      <div className="mt-3 min-w-0">{opened ? children : null}</div>
+      <div className="mt-3 min-w-0">{hasOpened ? children : null}</div>
     </details>
   );
 }
