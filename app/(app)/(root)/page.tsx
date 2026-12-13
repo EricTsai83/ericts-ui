@@ -67,9 +67,7 @@ export default function Home() {
                 Motion &amp; Style for shadcn/ui
               </h1>
               <p className="max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">
-                Animated components, hooks, and blocks, and new styles for the
-                shadcn components you already use. The code goes into your repo,
-                so you can change anything.
+                Motion and new styles for the shadcn/ui you already use.
               </p>
             </div>
 
