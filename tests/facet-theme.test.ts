@@ -491,6 +491,37 @@ describe("Facet theme", () => {
     );
   });
 
+  it("lays one grain over every raised surface's face and facets, under its content", () => {
+    for (const utility of [
+      "@utility bevel",
+      "@utility bevel-panel",
+      "@utility bevel-popup",
+    ] as const) {
+      const rules = bevelUtilities[utility] as Record<string, unknown>;
+      const facets = rules["&::before"] as Record<string, string>;
+      const grain = rules["&::after"] as Record<string, string>;
+
+      // The surface stacks its own layers so both can go under its label.
+      expect(rules.isolation, utility).toBe("isolate");
+      expect(facets["z-index"], utility).toBe("-1");
+      // The grain covers the whole tile, facets included, after them in
+      // tree order so it lies over them, and never takes a click.
+      expect(grain, utility).toMatchObject({
+        position: "absolute",
+        inset: "0",
+        "z-index": "-1",
+        "border-radius": "inherit",
+        opacity: "var(--bevel-grain, 0)",
+        "pointer-events": "none",
+      });
+    }
+    for (const mode of modes) {
+      const grain = Number(facetTheme[mode]["bevel-grain"]);
+      expect(grain, mode).toBeGreaterThan(0);
+      expect(grain, mode).toBeLessThanOrEqual(0.1);
+    }
+  });
+
   it("gives every raised and sunk overlay the same shadow layers", () => {
     // A press lays `bevel-pressed` over `bevel`, and a tile can change
     // between raised, panel and sunk; box-shadow only interpolates between

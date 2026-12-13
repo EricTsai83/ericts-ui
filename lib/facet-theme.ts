@@ -151,6 +151,11 @@ import {
  * card or an overlay names its face in `--bevel-panel-face` the same way, a
  * name of its own so the keys on it never take it up.
  *
+ * Every raised surface carries a fine grain over its face and its four
+ * facets alike, at `--bevel-grain` opacity: 0.07 in dark, 0.06 in light,
+ * where the cream keys show it more. It gives the flat faces the tooth of
+ * molded plastic without moving any facet off its step.
+ *
  * A named face is never drawn lighter than `--bevel-face-max` (0.97). A
  * lit facet needs a face below white to be lighter than; on a theme whose
  * page and cards are white, a white key's top and side facets vanished
@@ -293,6 +298,7 @@ const dark = {
   "bevel-bottom": "oklch(0 0 0 / 0.55)",
   "bevel-well-side": "oklch(0 0 0 / 0.48)",
   "bevel-depth": "0px",
+  "bevel-grain": "0.07",
   "bevel-press-scale": "0.94",
   "bevel-down-scale": "0.96",
   "bevel-off": "oklch(0.25 0.008 268)",
@@ -381,6 +387,7 @@ const light = {
   "bevel-bottom": "oklch(0.2 0.02 268 / 0.22)",
   "bevel-well-side": "oklch(0.2 0.02 268 / 0.34)",
   "bevel-depth": "0px",
+  "bevel-grain": "0.06",
   "bevel-press-scale": "0.94",
   "bevel-down-scale": "0.96",
   "bevel-off": "oklch(0.9 0.006 90)",
@@ -582,6 +589,47 @@ function facetOverlay(
   };
 }
 
+// The grain of the material. A raised surface (a key, a panel, a popup) is
+// one molded piece, so the grain lies over its face and all four facets
+// alike, one layer over both: a tile of fine grey noise spread from black
+// to white about a middle grey, at `--bevel-grain` opacity (0 for none),
+// so each speck is a shade lighter or darker than what it lies on and the
+// facets keep their steps. It is laid plainly, not blended: soft-light and
+// overlay greyed the pale keys in light to a dirty stone. The surface holds
+// its own stacking (`isolation`), and the facets and the grain go under its
+// content (`z-index: -1`), the grain over the facets, so a label or a
+// menu's rows lie on the grain rather than under it, and a focus ring is
+// drawn over the tile's shadow rather than dimmed by it. The tile is drawn
+// once and repeated, never animated.
+const grainNoise = [
+  "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'>",
+  "<filter id='g' x='0' y='0' color-interpolation-filters='sRGB'>",
+  "<feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/>",
+  "<feColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/>",
+  "<feComponentTransfer>",
+  "<feFuncR type='linear' slope='2.2' intercept='-0.6'/>",
+  "<feFuncG type='linear' slope='2.2' intercept='-0.6'/>",
+  "<feFuncB type='linear' slope='2.2' intercept='-0.6'/>",
+  "</feComponentTransfer>",
+  "</filter>",
+  "<rect width='160' height='160' filter='url(%23g)'/>",
+  "</svg>",
+].join("");
+const grainLayer = {
+  isolation: "isolate",
+  "&::after": {
+    content: '""',
+    position: "absolute",
+    inset: "0",
+    "z-index": "-1",
+    "border-radius": "inherit",
+    "background-image": `url("data:image/svg+xml,${grainNoise}")`,
+    "background-size": "160px 160px",
+    opacity: "var(--bevel-grain, 0)",
+    "pointer-events": "none",
+  },
+};
+
 // Depth beyond the facets. A control (`bevel`) lifts off the page on the
 // `--bevel-crease` where it meets it, a tight `--bevel-near` shadow on every
 // edge and a wider one as wide as the tile, then a faint `--bevel-far` one,
@@ -675,30 +723,27 @@ const wellOverlayShadow = [
 export const bevelUtilities = {
   "@utility bevel": {
     ...cappedFaceDeclarations("--bevel-face"),
-    ...facetOverlay(
-      facetEdges,
-      raisedShadow,
-      raisedFacetColor,
-      litFaceDeclarations("--bevel-face"),
-    ),
+    ...facetOverlay(facetEdges, raisedShadow, raisedFacetColor, {
+      ...litFaceDeclarations("--bevel-face"),
+      "z-index": "-1",
+    }),
+    ...grainLayer,
   },
   "@utility bevel-panel": {
     ...cappedFaceDeclarations("--bevel-panel-face"),
-    ...facetOverlay(
-      facetEdges,
-      panelShadow,
-      panelFacetColor,
-      litFaceDeclarations("--bevel-panel-face"),
-    ),
+    ...facetOverlay(facetEdges, panelShadow, panelFacetColor, {
+      ...litFaceDeclarations("--bevel-panel-face"),
+      "z-index": "-1",
+    }),
+    ...grainLayer,
   },
   "@utility bevel-popup": {
     ...cappedFaceDeclarations("--bevel-panel-face"),
-    ...facetOverlay(
-      facetEdges,
-      popupShadow,
-      popupFacetColor,
-      litFaceDeclarations("--bevel-panel-face"),
-    ),
+    ...facetOverlay(facetEdges, popupShadow, popupFacetColor, {
+      ...litFaceDeclarations("--bevel-panel-face"),
+      "z-index": "-1",
+    }),
+    ...grainLayer,
   },
   // A keycap pressed back into the page, set on a `bevel` tile while it is
   // held down or its menu is open: smaller about its center, label and all,
