@@ -557,12 +557,12 @@ export default async function FacetPage() {
               </>
             }
           >
+            <FacetOverwriteNote className="mb-3" />
             <RegistryInstallCommand
               name="facet-button"
               installWith={["facet-theme"]}
               overwrite
               appearance="facet"
-              note={<FacetOverwriteNote />}
             />
           </InstallStep>
           <InstallStep

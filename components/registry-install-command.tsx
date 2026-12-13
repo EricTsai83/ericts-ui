@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { Terminal } from "lucide-react";
 
 import {
@@ -28,7 +27,6 @@ export function RegistryInstallCommand({
   overwrite = false,
   defaultPackageManager = DEFAULT_PACKAGE_MANAGER,
   appearance = "default",
-  note,
 }: {
   name: string;
   /**
@@ -47,8 +45,6 @@ export function RegistryInstallCommand({
    * copied text is the same either way.
    */
   appearance?: "default" | "facet";
-  /** On a Facet well, what to know before running it, over the command. */
-  note?: ReactNode;
 }) {
   const [packageManager, setPackageManager, isPackageManagerReady] =
     usePackageManager(defaultPackageManager);
@@ -69,7 +65,6 @@ export function RegistryInstallCommand({
         onPackageManagerChange={setPackageManager}
         isPackageManagerReady={isPackageManagerReady}
         copyLabel="Copy installation command"
-        note={note}
         className={cn("text-sm", className)}
       />
     );

@@ -895,7 +895,7 @@ function InstallationPanel({
         {replacesShadcnFile && style === "facet" ? (
           // What the command replaces and what it needs, one paragraph
           // read before the command rather than folded away under it. What
-          // to do before running it heads the command's own panel.
+          // to do before running it stands over the command's panel.
           <p
             className={cn(facetType.body, "max-w-[68ch] text-muted-foreground")}
           >
@@ -930,16 +930,14 @@ function InstallationPanel({
         // an equal tab; the package-manager tabs in the well are then the
         // only tabs in the section.
         <div className="flex min-w-0 flex-col">
+          {/* The one instruction in the section, on the page 12px over the
+              command it is about; the well holds only the command. */}
+          {replacesShadcnFile ? <FacetOverwriteNote className="mb-3" /> : null}
           <RegistryInstallCommand
             name={name}
             installWith={installWith}
             overwrite={replacesShadcnFile}
             appearance="facet"
-            note={
-              // The one instruction in the section, so it heads the
-              // command's own panel.
-              replacesShadcnFile ? <FacetOverwriteNote /> : undefined
-            }
           />
           {/* Facet's one disclosure, 12px under the command it extends.
               Opened, the steps sit on the page with their crimson numerals
