@@ -6,8 +6,8 @@
  * into the floor alike and its lower and right lips lit, so a 16px box reads as a hole rather than a
  * frame with a bar along its top (a field's walls, set for a 30px input,
  * shade the left one at half the top's); checked, a crimson tile raised out of it on the
- * narrowest facets (`--bevel-xs`; `bevel` picks another width). The tile changes at once, like a key, and only the check
- * pops in.
+ * narrowest facets (`--bevel-xs`; `bevel` picks another width). The tile and
+ * its check change at once, like a key, so the check never trails the colour.
  */
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { CheckIcon } from "lucide-react";
@@ -44,7 +44,7 @@ function Checkbox({
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-50 data-starting-style:opacity-0 motion-reduce:transition-none [&>svg]:size-3.5"
+        className="grid place-content-center text-current [&>svg]:size-3.5"
       >
         <CheckIcon aria-hidden="true" strokeWidth={3} />
       </CheckboxPrimitive.Indicator>

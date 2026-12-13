@@ -6,7 +6,8 @@
  * upper left, a crescent of wall above a lit lower lip, so it reads as a
  * hole (`bevel` on an item picks another width). Selected fills it with the action color
  * around a center dot. Radios stay round so they never read as checkboxes.
- * The well fills at once and only the dot pops in.
+ * The well and its dot fill at once, like a key, so the dot never trails
+ * the colour.
  */
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
@@ -53,7 +54,7 @@ function RadioGroupItem({
     >
       <RadioPrimitive.Indicator
         data-slot="radio-group-indicator"
-        className="flex size-full items-center justify-center transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-50 data-starting-style:opacity-0 motion-reduce:transition-none"
+        className="flex size-full items-center justify-center"
       >
         <span className="size-1.5 rounded-full bg-primary-foreground" />
       </RadioPrimitive.Indicator>
