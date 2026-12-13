@@ -57,7 +57,7 @@ export default function TabsSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="A raised tile in a sunk track, or a flat bar under the label; either slides to the choice."
+        description="Raised keys in a sunk tray with the chosen one pressed flat, or a flat bar under the label; either slides to the choice."
       >
         <Specimen label="default">
           <SessionTabs />
@@ -71,7 +71,7 @@ export default function TabsSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="Orientation"
-        description="Vertical stacks the tabs and keeps the same tile or bar."
+        description="Vertical stacks the keys and keeps the same flat face or bar."
       >
         <Specimen label="horizontal" captionTop>
           <SessionTabs />
