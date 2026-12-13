@@ -9,9 +9,10 @@
  * the ink, so it never passes for an empty field. Focus is the same square ring as
  * every Facet control, laid over the field's edge rather than set off from
  * it: a ring floating clear of a sunk edge stacked into a third frame. An
- * invalid field repaints its edge in destructive; focused, it keeps that
- * edge and takes the same ring just outside it, so focus reads the same on
- * every field.
+ * invalid field repaints its edge in destructive; focused, the same ring
+ * lays over that edge in destructive too, as on Checkbox, Radio and Switch,
+ * so the field keeps one frame that thickens rather than a ring stacked
+ * against a red edge.
  */
 import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
@@ -42,7 +43,7 @@ function Input({
       type={type}
       data-slot="input"
       className={cn(
-        "h-8 w-full min-w-0 rounded-none bevel-field bg-card px-2.5 py-1 text-base transition-colors outline-none [--bevel:var(--bevel-sm)] file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:cursor-not-allowed disabled:bevel-field-disabled aria-invalid:border-destructive aria-invalid:focus-visible:outline-offset-0 md:text-sm dark:not-disabled:bg-muted",
+        "h-8 w-full min-w-0 rounded-none bevel-field bg-card px-2.5 py-1 text-base transition-colors outline-none [--bevel:var(--bevel-sm)] file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:cursor-not-allowed disabled:bevel-field-disabled aria-invalid:border-destructive aria-invalid:focus-visible:outline-destructive md:text-sm dark:not-disabled:bg-muted",
         bevel && bevelWidths[bevel],
         className,
       )}
