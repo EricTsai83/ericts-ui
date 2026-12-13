@@ -27,7 +27,6 @@ import { Input } from "@/registry/facet/ui/input";
 import { Kbd, KbdGroup } from "@/registry/facet/ui/kbd";
 import { Switch } from "@/registry/facet/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/registry/facet/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/registry/facet/ui/toggle-group";
 
 /**
  * Facet's faces, without a preload: this module only loads when a reader
@@ -205,7 +204,7 @@ export function HomeStylesPage() {
 
 /**
  * A small panel from an audio app, built only from Facet components: a
- * card, a badge, tabs, a field, a toggle group, a switch, a checkbox, keys
+ * card, a badge, two sets of tabs, a field, a switch, a checkbox, keys
  * and buttons. Uncontrolled, so it works without any state here.
  */
 function SessionCard() {
@@ -234,16 +233,13 @@ function SessionCard() {
           <span id="home-facet-format" className="text-sm font-medium">
             Format
           </span>
-          <ToggleGroup
-            variant="outline"
-            spacing={0}
-            defaultValue={["wav"]}
-            aria-labelledby="home-facet-format"
-          >
-            <ToggleGroupItem value="wav">WAV</ToggleGroupItem>
-            <ToggleGroupItem value="flac">FLAC</ToggleGroupItem>
-            <ToggleGroupItem value="mp3">MP3</ToggleGroupItem>
-          </ToggleGroup>
+          <Tabs defaultValue="wav">
+            <TabsList aria-labelledby="home-facet-format">
+              <TabsTrigger value="wav">WAV</TabsTrigger>
+              <TabsTrigger value="flac">FLAC</TabsTrigger>
+              <TabsTrigger value="mp3">MP3</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
         <label className="flex items-center justify-between gap-4 text-sm font-medium">
           Normalize loudness

@@ -13,11 +13,17 @@
  * reads at a glance as down among them. Keys in the tray cast no shadow
  * onto it, so the tray stays exactly as it is whichever key is down: with
  * a shadow, the floor and lit lip under the chosen key turned pale as its
- * shadow went. The press alone marks the choice, so it carries no lamp.
- * `bevel`
+ * shadow went.
+ *
+ * The chosen tab prints its legend, label and icon, in the theme's
+ * `--bevel-on-ink`, the crimson lit as a Toggle's legend is while on, and
+ * every other tab sets its legend in the full foreground, not a dimmed
+ * one, so the only color in the row is the choice. The legend lights the
+ * moment the pointer goes down, with the key starting down, and never
+ * fades in. A disabled tab takes the muted foreground. `bevel`
  * on the list sets the tray's facet width. The line variant stays flat on a
- * 1px rail and marks the chosen tab with a crimson bar laid on the rail,
- * the color every Facet selection takes; vertical, the rail runs down the
+ * 1px rail and marks the chosen tab with a crimson bar laid on the rail
+ * under its crimson legend, the color every Facet selection takes; vertical, the rail runs down the
  * leading edge.
  *
  * Nothing slides: the chosen key eases down over 150ms as the pointer
@@ -26,7 +32,7 @@
  * together, and the one it replaces eases back up over 200ms,
  * as a Toggle's key does; the line variant's bar jumps to its tab. A
  * raised key takes no hover color, its facets already saying it can be
- * pressed: hover lights only its label. A disabled key keeps its facets,
+ * pressed. A disabled key keeps its facets,
  * dimmed as a disabled Button's are (the theme's `bevel-disabled`).
  *
  * A tab is chosen as the pointer goes down on it, as the Radix tabs under
@@ -139,7 +145,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-[variant=default]/tabs-list:bevel group-data-[variant=default]/tabs-list:bg-card group-data-[variant=default]/tabs-list:transition-[background-color,border-color,border-width,box-shadow,scale] group-data-[variant=default]/tabs-list:duration-200 group-data-[variant=default]/tabs-list:ease-out group-data-[variant=default]/tabs-list:[--bevel:var(--bevel-sm)] group-data-[variant=default]/tabs-list:not-data-active:not-active:not-data-disabled:bevel-up not-dark:group-data-[variant=default]/tabs-list:[--bevel-face:var(--card)] hover:text-foreground group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid group-data-[variant=default]/tabs-list:focus-visible:-outline-offset-2 group-data-[variant=default]/tabs-list:active:duration-150 group-data-[variant=default]/tabs-list:active:not-data-disabled:bevel-down disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground group-data-[variant=default]/tabs-list:data-active:bevel-down group-data-[variant=default]/tabs-list:data-active:duration-150 group-data-[variant=default]/tabs-list:data-disabled:opacity-100 group-data-[variant=default]/tabs-list:not-data-active:data-disabled:bevel-disabled motion-reduce:transition-none dark:group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-foreground uppercase outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-[variant=default]/tabs-list:bevel group-data-[variant=default]/tabs-list:bg-card group-data-[variant=default]/tabs-list:transition-[background-color,border-color,border-width,box-shadow,scale] group-data-[variant=default]/tabs-list:duration-200 group-data-[variant=default]/tabs-list:ease-out group-data-[variant=default]/tabs-list:[--bevel:var(--bevel-sm)] group-data-[variant=default]/tabs-list:not-data-active:not-active:not-data-disabled:bevel-up not-dark:group-data-[variant=default]/tabs-list:[--bevel-face:var(--card)] group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid group-data-[variant=default]/tabs-list:focus-visible:-outline-offset-2 active:not-data-disabled:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:active:duration-150 group-data-[variant=default]/tabs-list:active:not-data-disabled:bevel-down disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:data-active:bevel-down group-data-[variant=default]/tabs-list:data-active:duration-150 data-disabled:text-muted-foreground group-data-[variant=default]/tabs-list:data-disabled:opacity-100 group-data-[variant=default]/tabs-list:not-data-active:data-disabled:bevel-disabled motion-reduce:transition-none dark:group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

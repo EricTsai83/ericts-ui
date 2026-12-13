@@ -2298,7 +2298,7 @@
       "name": "facet-tabs",
       "type": "registry:ui",
       "title": "Facet Tabs",
-      "description": "Raised keys in a sunk tray with the chosen one pressed down, plus a flat line variant.",
+      "description": "Raised keys in a sunk tray with the chosen one pressed down and its legend lit crimson, plus a flat line variant.",
       "categories": ["navigation"],
       "meta": {
         "tags": ["facet", "tabs", "segmented", "bevel"]
