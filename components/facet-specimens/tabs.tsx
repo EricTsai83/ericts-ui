@@ -57,7 +57,7 @@ export default function TabsSpecimens() {
     <SpecimenSheet>
       <SpecimenRow
         title="Variants"
-        description="Raised keys in a sunk tray with the chosen one pressed down, or a flat bar under the label."
+        description="Raised keys in a sunk tray with the chosen one pressed down, or a flat bar under the label; either way its legend lights crimson."
       >
         <Specimen label="default">
           <SessionTabs />
