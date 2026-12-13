@@ -26,11 +26,9 @@
  * secondary it reads by its lighter edge as well as its face, the way
  * shadcn's outline is the lighter of the two. In light its face is the
  * surface it stands on, edged by its facets alone, with no hairline ring:
- * a cream face beside secondary's read as a second secondary. Its left
- * facet sits a step under that face (`--bevel-lift-left`, -0.025) rather
- * than over it: lit a little above the face, as the other keys' are, the
- * left and top facets of a face that is the page itself read as one pale
- * rim, so the left one now reads between the lit top and the shaded right. Dark keeps a
+ * a cream face beside secondary's read as a second secondary. Its sides
+ * sit a step under that face, as every pale key's do (the theme's
+ * `--bevel-lift-side`), between the lit top and the shaded foot. Dark keeps a
  * card face, a clear step from secondary. Three props change one button
  * without touching the theme: `bevel` picks another facet width (or `none`),
  * `ledge` stands it on a side that many pixels tall (the theme's
@@ -44,6 +42,13 @@
  * the label drops to 40% of the ink. Fading let the page show through and
  * read on crimson as a second, pink variant; a tile taken flat read as
  * pressed. Ghost and link have no tile, so they only mute their label.
+ *
+ * The crimson and vermilion tiles name their color as their face and are
+ * lit from it (the theme's `--bevel-tile-*`): the top a step lighter, the
+ * sides a step darker, the foot darker still, hue and chroma kept, so each
+ * facet meets the next on a clear edge. The white tint every grey key
+ * takes washed the crimson top out toward pink and left the sides barely
+ * apart from the face.
  *
  * Destructive is a solid tile like the default one, in vermilion with a
  * white label. It leans orange, away from the crimson action, so a Delete
@@ -70,15 +75,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel-tint:var(--primary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
+          "bevel bg-primary text-primary-foreground bevel-tile [--bevel-face:var(--primary)] [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel-tint:var(--primary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
         outline:
-          "bevel bg-transparent text-card-foreground not-dark:[--bevel-face:var(--background)] not-dark:[--bevel-lift-left:-0.025] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled dark:bg-card dark:disabled:bevel-disabled dark:data-disabled:bevel-disabled",
+          "bevel bg-transparent text-card-foreground not-dark:[--bevel-face:var(--background)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled dark:bg-card dark:[--bevel-face:var(--card)] dark:disabled:bevel-disabled dark:data-disabled:bevel-disabled",
         secondary:
-          "bevel bg-secondary text-secondary-foreground not-dark:[--bevel-face:var(--secondary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
+          "bevel bg-secondary text-secondary-foreground [--bevel-face:var(--secondary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
         ghost:
           "hover:bg-accent/50 active:bevel-pressed active:bg-accent disabled:text-muted-foreground aria-expanded:bevel-pressed aria-expanded:bg-accent data-disabled:text-muted-foreground",
         destructive:
-          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)] [--bevel-tint:var(--destructive-fill)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
+          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) bevel-tile [--bevel-face:var(--destructive-fill)] [--bevel-ledge:var(--bevel-ledge-destructive)] [--bevel-tint:var(--destructive-fill)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
         link: "text-sm font-medium tracking-normal text-foreground normal-case underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px disabled:text-muted-foreground data-disabled:text-muted-foreground",
       },
       size: {

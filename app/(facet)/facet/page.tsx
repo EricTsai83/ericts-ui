@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
-import { ArrowDownRight, ArrowRight, Repeat } from "lucide-react";
+import { ArrowDown, ArrowRight, Repeat } from "lucide-react";
 
 import { highlightFacetWell } from "@/lib/facet-code";
 import { getFacetComponentEntries } from "@/lib/facet-site-nav.server";
@@ -111,7 +111,7 @@ const rampSurfaceClassName = {
   sunk: "bevel-inset",
   base: `${facetStageGridLines} bg-size-[12px_12px] bg-center shadow-[inset_0_0_0_1px_var(--bevel-bottom),inset_0_0_0_2px_var(--bevel-top)] [--stage-grid-line:color-mix(in_oklab,var(--border)_40%,transparent)]`,
   raised: "bevel-panel not-dark:[--bevel-panel-face:var(--swatch)]",
-  interactive: "bevel not-dark:[--bevel-face:var(--swatch)]",
+  interactive: "bevel [--bevel-face:var(--swatch)]",
 } as const satisfies Record<(typeof facetRamp)[number]["group"], string>;
 
 /** The surfaces grouped in the order they are listed. */
@@ -315,7 +315,7 @@ export default async function FacetPage() {
       <CellGrid className="border-b" listClassName="md:grid-cols-2">
         <MaterialCell
           title="Four facets, one face"
-          description="Every surface keeps one flat color under its content. Four facets ring it and meet on true diagonals, lit from the upper left."
+          description="Every surface keeps one flat color under its content. Four facets ring it on true diagonals, lit from straight above: the top catches the light, the two sides take less, the foot falls in shade, in the same steps on every key."
         >
           <BevelAnatomy />
         </MaterialCell>
@@ -328,21 +328,21 @@ export default async function FacetPage() {
                 as a Toggle that is off does (`bevel-up`), and the
                 same key pressed down and left there (`bevel-down`, a Toggle
                 that is on or a chosen tab), then a well cut into the page,
-                a field's: its top and left walls shaded alike (the left at
-                `--bevel-well-left`), its lower lip lit with a very faint
+                a field's: its top and side walls shaded alike (the sides at
+                `--bevel-well-side`), its lower lip lit with a very faint
                 shade inside it (`--bevel-well-far`). A key only goes
                 down; it never turns over into a well. Its shade falls off
                 from the rim as any well's does, held to 6px over 10px: grown
                 with the 10px walls, it ringed the floor as a vignette no
                 real well casts. */}
             <MaterialSpecimen label="raised">
-              <div className="bevel relative size-20 bevel-up bg-card [--bevel:10px] not-dark:[--bevel-face:var(--card)] sm:size-24" />
+              <div className="bevel relative size-20 bevel-up bg-card [--bevel-face:var(--card)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="down">
-              <div className="bevel relative size-20 bevel-down [--bevel:10px] sm:size-24" />
+              <div className="bevel relative size-20 bevel-down bg-card [--bevel-face:var(--card)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="sunk">
-              <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] before:shadow-[inset_-6px_0_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-far),transparent),inset_0_-6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-far),transparent),inset_6px_0_10px_color-mix(in_oklab,var(--bevel-well-left)_var(--bevel-well-shade),transparent),inset_0_6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-shade),transparent),inset_0_3px_6px_color-mix(in_oklab,var(--bevel-cast)_40%,transparent)]! sm:size-24" />
+              <div className="bevel-inset relative size-20 bg-muted [--bevel:10px] before:shadow-[0_0_0_0_transparent,inset_0_-6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-far),transparent),inset_6px_0_10px_color-mix(in_oklab,var(--bevel-well-side)_var(--bevel-well-shade),transparent),inset_-6px_0_10px_color-mix(in_oklab,var(--bevel-well-side)_var(--bevel-well-shade),transparent),inset_0_6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-shade),transparent),inset_0_3px_6px_color-mix(in_oklab,var(--bevel-cast)_40%,transparent)]! sm:size-24" />
             </MaterialSpecimen>
           </div>
         </MaterialCell>
@@ -357,10 +357,10 @@ export default async function FacetPage() {
               its 2px collar read as a hairline at 80px. */}
           <div className={materialRowClassName}>
             <MaterialSpecimen label="action">
-              <div className="bevel relative size-20 bg-primary [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px] sm:size-24" />
+              <div className="bevel relative size-20 bg-primary bevel-tile [--bevel-face:var(--primary)] [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="focus">
-              <div className="bevel relative size-20 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel:10px] sm:size-24" />
+              <div className="bevel relative size-20 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel-face:var(--card)] [--bevel:10px] sm:size-24" />
             </MaterialSpecimen>
             <MaterialSpecimen label="latched">
               <Toggle
@@ -470,7 +470,7 @@ export default async function FacetPage() {
               <div
                 className={cn(
                   swatchClassName,
-                  "bevel bg-primary text-primary-foreground [--bevel-ledge:var(--bevel-ledge-primary)]",
+                  "bevel bg-primary text-primary-foreground bevel-tile [--bevel-face:var(--primary)] [--bevel-ledge:var(--bevel-ledge-primary)]",
                 )}
               >
                 Aa
@@ -478,7 +478,7 @@ export default async function FacetPage() {
               <div
                 className={cn(
                   swatchClassName,
-                  "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) [--bevel-ledge:var(--bevel-ledge-destructive)]",
+                  "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) bevel-tile [--bevel-face:var(--destructive-fill)] [--bevel-ledge:var(--bevel-ledge-destructive)]",
                 )}
               >
                 Aa
@@ -602,7 +602,10 @@ export default async function FacetPage() {
  * The tile the theme is named for, taken apart: the light, the lit and
  * shaded facets, the face, and the shadow it lifts off the page on, each
  * labelled in mono
- * on a leader line. The tile is a real `bevel` at a display width.
+ * on a leader line. The tile is a real secondary key at a display width,
+ * its face and facets the secondary Button's, so the steps it shows from
+ * the lit top through the sides to the shaded foot are the ones every key
+ * on the site keeps.
  */
 function BevelAnatomy() {
   const label =
@@ -624,22 +627,25 @@ function BevelAnatomy() {
   // In dark a raised tile's shadow vanished into the graphite page, leaving
   // the `shadow` leader pointing at nothing, so there the tile stands as an
   // anchored popup does, on the hard 2px `--bevel-popup-edge` and the short
-  // `--bevel-popup-cast`. The light falls from the upper left, so the cast
-  // is deepest under the tile's right half: `shadow` is labelled from the
-  // right, its leader at y 123, 3px under the bottom edge (just under the
-  // dark edge), ending 66px across the tile (69%) on the cast rather than on
-  // the bottom-left corner, where the cast is thinnest. `shaded` moves up
-  // the right facet, to its middle at y 90, so the two right-hand labels
-  // stand apart, the face's, the shaded facet's and the shadow's leaders
-  // stepping down the tile's right side.
+  // `--bevel-popup-cast`. The light falls from straight above, so the left
+  // column names what it lights, top to bottom: `lit facet` on the top facet
+  // at y 31, `side` on the left facet at its middle, y 65, and `shadow` on
+  // the cast at y 123, 3px under the bottom edge (just under the dark edge),
+  // ending a third of the way across, where the cast is as deep as at the
+  // middle. The right column names the face at y 65 and the `shaded` lower
+  // facet at y 113, its leader ending inside the facet clear of its mitre.
   return (
     <div className="relative h-[8.0625rem] w-72" aria-hidden="true">
-      <div className="bevel absolute top-6 left-24 size-24 bg-card [--bevel:14px] dark:before:shadow-[0_2px_0_0_var(--bevel-popup-edge),0_1px_1px_0_var(--bevel-crease),0_1px_3px_0_var(--bevel-near),0_2px_6px_0_var(--bevel-near),0_6px_14px_-4px_var(--bevel-popup-cast)]!" />
+      <div className="bevel absolute top-6 left-24 size-24 bg-secondary [--bevel-face:var(--secondary)] [--bevel:14px] dark:before:shadow-[0_2px_0_0_var(--bevel-popup-edge),0_1px_1px_0_var(--bevel-crease),0_1px_3px_0_var(--bevel-near),0_2px_6px_0_var(--bevel-near),0_6px_14px_-4px_var(--bevel-popup-cast)]!" />
       <span className={cn(label, "top-1 left-0 flex items-center gap-1")}>
         light
-        <ArrowDownRight className="size-3" />
+        <ArrowDown className="size-3" />
       </span>
-      <span className={cn(label, "top-[3.75rem] left-0")}>lit facet</span>
+      <span className={cn(label, "top-[1.6875rem] left-0")}>lit facet</span>
+      <span
+        className={cn(fromLeft, "top-[1.9375rem] left-[4.75rem] w-[2.625rem]")}
+      />
+      <span className={cn(label, "top-[3.75rem] left-0")}>side</span>
       <span
         className={cn(fromLeft, "top-[4.06rem] left-[4.75rem] w-[1.75rem]")}
       />
@@ -647,16 +653,16 @@ function BevelAnatomy() {
       <span
         className={cn(fromRight, "top-[4.06rem] right-[2.5rem] w-[6rem]")}
       />
-      <span className={cn(label, "top-[5.3125rem] right-0")}>shaded</span>
-      <span
-        className={cn(fromRight, "top-[5.625rem] right-[3.75rem] w-[2.75rem]")}
-      />
-      <span className={cn(label, "top-[7.375rem] right-0")}>shadow</span>
+      <span className={cn(label, "top-[6.7rem] right-0")}>shaded</span>
       <span
         className={cn(
           fromRight,
-          "top-[7.6875rem] right-[3.75rem] w-[4.125rem]",
+          "top-[7.0625rem] right-[3.75rem] w-[3.9375rem]",
         )}
+      />
+      <span className={cn(label, "top-[7.375rem] left-0")}>shadow</span>
+      <span
+        className={cn(fromLeft, "top-[7.6875rem] left-[4.75rem] w-[3.375rem]")}
       />
     </div>
   );

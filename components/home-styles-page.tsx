@@ -133,16 +133,16 @@ export function HomeStylesPage() {
 
         <SampleCell
           title="Four facets, one face"
-          description="Every surface keeps one flat color under its content. Four facets ring it, lit from the upper left."
+          description="Every surface keeps one flat color under its content. Four facets ring it, lit from straight above: a bright top, softer sides, a shaded foot."
         >
-          <div className="bevel relative size-24 bg-card [--bevel:14px]" />
+          <div className="bevel relative size-24 bg-secondary [--bevel-face:var(--secondary)] [--bevel:14px]" />
         </SampleCell>
         <SampleCell
           title="Raised or sunk"
           description="Controls are keycaps, and a press takes one down, level with the page. Fields and wells are cut into it."
         >
           <div className="flex items-center gap-4">
-            <div className="bevel relative size-16 bg-card [--bevel:8px]" />
+            <div className="bevel relative size-16 bg-card [--bevel-face:var(--card)] [--bevel:8px]" />
             <div className="bevel-inset relative size-16 bg-muted [--bevel:8px]" />
             <Button variant="outline">Press</Button>
           </div>
@@ -152,8 +152,8 @@ export function HomeStylesPage() {
           description="Crimson marks the action. A square cream ring, set off from the tile, marks focus."
         >
           <div className="flex items-center gap-5">
-            <div className="bevel relative size-16 bg-primary [--bevel:8px]" />
-            <div className="bevel relative size-16 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel:8px]" />
+            <div className="bevel relative size-16 bg-primary bevel-tile [--bevel-face:var(--primary)] [--bevel:8px]" />
+            <div className="bevel relative size-16 bg-card outline-2 outline-offset-2 outline-ring outline-solid [--bevel-face:var(--card)] [--bevel:8px]" />
           </div>
         </SampleCell>
         <SampleCell
@@ -167,19 +167,24 @@ export function HomeStylesPage() {
                 role={step.role}
                 token={step.token}
                 className={step.token === "muted" ? "bevel-inset" : "bevel"}
-                style={{ background: `var(--${step.token})` }}
+                style={
+                  {
+                    background: `var(--${step.token})`,
+                    "--bevel-face": `var(--${step.token})`,
+                  } as CSSProperties
+                }
               />
             ))}
             <Swatch
               role="Action"
               token="primary"
-              className="bevel bg-primary text-primary-foreground"
+              className="bevel bg-primary text-primary-foreground bevel-tile [--bevel-face:var(--primary)]"
               tokenClassName="text-primary-foreground"
             />
             <Swatch
               role="Focus"
               token="ring"
-              className="bevel bg-card outline-2 -outline-offset-4 outline-ring outline-solid"
+              className="bevel bg-card outline-2 -outline-offset-4 outline-ring outline-solid [--bevel-face:var(--card)]"
             />
           </div>
         </SampleCell>

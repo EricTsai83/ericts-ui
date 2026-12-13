@@ -11,7 +11,9 @@
  * the key is the socket's height less its 2px collar, and each size pads it
  * so the label sits where it did. The key casts no shadow into its socket,
  * as keys in a tray cast none, so the collar stays as it is whichever way
- * the key is.
+ * the key is. The socket draws no lit lip: the dark collar the same 2px on
+ * every side is what says it is sunk, so a key standing up still shows its
+ * socket's lower edge.
  *
  * Turned on, the key stays pressed down (the theme's `bevel-down`), its
  * shaded facets at three fifths, its lit ones keeping their light in light
@@ -20,7 +22,8 @@
  * the collar shows a little more around it. It never turns into a well: the
  * socket is the well, and a key only goes down and comes back up. Off, it
  * stands a step taller than a Button (the theme's `bevel-up`: facets 1px
- * wider and harder).
+ * wider), its sides in light about halfway between its lit top
+ * and its shaded foot (the theme's `--bevel-up-lift-side`).
  *
  * On, either variant prints its legend, label and icon, in the theme's
  * `--bevel-on-ink`, the crimson lit as a key's lamp is. Depth alone said
@@ -37,12 +40,15 @@
  * letting go elsewhere cancels and it eases back up. Turned off, it comes
  * up over 200ms. Its facets keep the width they stood up with, only their
  * light softening, since a facet that went a pixel thinner snapped rather
- * than eased. The socket never moves.
+ * than eased. Its size never eases: it steps to `--bevel-down-scale` at
+ * the press and back at the release, as a Button's does, so the label is
+ * drawn sharp at both sizes; eased, it shook and blurred as each glyph
+ * snapped to the pixel grid on the way. The socket never moves.
  *
  * The flat variant has no facets and no socket, so it lights to the
  * theme's `--bevel-flat-hover` on hover, a shade clearly lighter than the
  * on fill, fills with the theme's `--bevel-flat-on` while on, and eases its
- * fill and press the same way. The label is set like a Button's, in caps
+ * fill the same way, its press stepping as a Button's does. The label is set like a Button's, in caps
  * with a little tracking.
  *
  * Disabled, the key is a key with the power off, like a disabled Button
@@ -59,16 +65,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const toggleVariants = cva(
-  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[background-color,border-color,border-width,outline-color,box-shadow,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:text-(--bevel-on-ink) disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none not-disabled:not-data-disabled:data-pressed:not-data-releasing:text-(--bevel-on-ink) motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[background-color,border-color,border-width,outline-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:text-(--bevel-on-ink) disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none not-disabled:not-data-disabled:data-pressed:not-data-releasing:text-(--bevel-on-ink) motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
           "bg-transparent text-foreground hover:bg-(--bevel-flat-hover) active:bevel-pressed active:bg-(--bevel-flat-on) disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-(--bevel-flat-on)",
         // The socket: a well with a 2px collar the key stands in. The key
-        // casts no shadow into it, as keys in a tray cast none.
+        // casts no shadow into it, as keys in a tray cast none. It has no
+        // lit lip (`--bevel-well-lip: 0px`): the lip took 1px of the lower
+        // and right collar, so a key standing up met the page with no collar
+        // under it, only a bright line as bright as its own lit facet.
         outline:
-          "bevel-inset bg-muted p-0.5 text-card-foreground [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel:var(--bevel-xs)]",
+          "bevel-inset bg-muted p-0.5 text-card-foreground [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel-well-lip:0px] [--bevel:var(--bevel-xs)]",
       },
       size: {
         default: "h-8 min-w-8",
@@ -110,7 +119,7 @@ const toggleVariants = cva(
  * its label sits where the flat one's does.
  */
 const toggleKeyVariants = cva(
-  "bevel relative flex flex-1 items-center justify-center gap-1 self-stretch bg-card transition-[background-color,border-color,border-width,box-shadow,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] not-dark:[--bevel-face:var(--card)] group-not-active/toggle:group-not-disabled/toggle:group-not-data-disabled/toggle:group-not-data-pressed/toggle:bevel-up group-active/toggle:bevel-down group-active/toggle:duration-150 group-active/toggle:ease-out group-disabled/toggle:bevel-disabled group-data-disabled/toggle:bevel-disabled group-data-pressed/toggle:group-not-data-releasing/toggle:bevel-down motion-reduce:transition-none",
+  "bevel relative flex flex-1 items-center justify-center gap-1 self-stretch bg-card transition-[background-color,border-color,border-width,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] [--bevel-face:var(--card)] group-not-active/toggle:group-not-disabled/toggle:group-not-data-disabled/toggle:group-not-data-pressed/toggle:bevel-up group-active/toggle:bevel-down group-active/toggle:duration-150 group-active/toggle:ease-out group-disabled/toggle:bevel-disabled group-data-disabled/toggle:bevel-disabled group-data-pressed/toggle:group-not-data-releasing/toggle:bevel-down motion-reduce:transition-none",
   {
     variants: {
       size: {

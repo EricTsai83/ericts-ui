@@ -307,11 +307,14 @@ describe("Facet theme", () => {
         );
       }
       expect(tokens.bevel).toBe("var(--bevel-md)");
-      for (const token of ["top", "left", "right", "bottom"]) {
+      for (const token of ["top", "side", "bottom"]) {
         expect(alpha(`bevel-${token}`), `${mode} ${token}`).toBeGreaterThan(0);
       }
-      expect(alpha("bevel-top")).toBeGreaterThan(alpha("bevel-left"));
-      expect(alpha("bevel-bottom")).toBeGreaterThan(alpha("bevel-right"));
+      // Lit from straight above: the top catches more light than the sides,
+      // and there is no right-hand facet of its own to shade.
+      expect(alpha("bevel-top")).toBeGreaterThan(alpha("bevel-side"));
+      expect(tokens).not.toHaveProperty("bevel-left");
+      expect(tokens).not.toHaveProperty("bevel-right");
       // Translucent, so a lit facet lightens the face it rings; opaque
       // white capped the crimson and vermilion tiles in white.
       expect(alpha("bevel-top"), mode).toBeLessThanOrEqual(0.5);
@@ -440,7 +443,7 @@ describe("Facet theme", () => {
 
   it("sets the light tooltip a step off the ink, its cream label over 4.5:1", () => {
     // The inverted tile: lifted from the ink so it is not the heaviest
-    // thing on the page, lit above and to the left, shaded softly below.
+    // thing on the page, lit above and at its sides, shaded softly below.
     const { light } = facetTheme;
     const face = parseOklch(light["bevel-tooltip-face"])[0];
 
@@ -449,15 +452,10 @@ describe("Facet theme", () => {
       contrast(light.background, light["bevel-tooltip-face"]),
     ).toBeGreaterThanOrEqual(4.5);
     expect(parseOklch(light["bevel-tooltip-top"])[0]).toBeGreaterThan(face);
-    expect(parseOklch(light["bevel-tooltip-left"])[0]).toBeGreaterThan(face);
-    for (const side of [
-      "bevel-tooltip-right",
-      "bevel-tooltip-bottom",
-    ] as const) {
-      const shade = face - parseOklch(light[side])[0];
-      expect(shade, side).toBeGreaterThan(0);
-      expect(shade, side).toBeLessThanOrEqual(0.04);
-    }
+    expect(parseOklch(light["bevel-tooltip-side"])[0]).toBeGreaterThan(face);
+    const shade = face - parseOklch(light["bevel-tooltip-bottom"])[0];
+    expect(shade).toBeGreaterThan(0);
+    expect(shade).toBeLessThanOrEqual(0.04);
   });
 
   it("sets a dark tooltip's keycap a step under its face, the ink label over 4.5:1", () => {
@@ -491,6 +489,37 @@ describe("Facet theme", () => {
     expect(light["bevel-tooltip-kbd"]).toBe(
       "color-mix(in oklab, var(--background) 20%, transparent)",
     );
+  });
+
+  it("lays one grain over every raised surface's face and facets, under its content", () => {
+    for (const utility of [
+      "@utility bevel",
+      "@utility bevel-panel",
+      "@utility bevel-popup",
+    ] as const) {
+      const rules = bevelUtilities[utility] as Record<string, unknown>;
+      const facets = rules["&::before"] as Record<string, string>;
+      const grain = rules["&::after"] as Record<string, string>;
+
+      // The surface stacks its own layers so both can go under its label.
+      expect(rules.isolation, utility).toBe("isolate");
+      expect(facets["z-index"], utility).toBe("-1");
+      // The grain covers the whole tile, facets included, after them in
+      // tree order so it lies over them, and never takes a click.
+      expect(grain, utility).toMatchObject({
+        position: "absolute",
+        inset: "0",
+        "z-index": "-1",
+        "border-radius": "inherit",
+        opacity: "var(--bevel-grain, 0)",
+        "pointer-events": "none",
+      });
+    }
+    for (const mode of modes) {
+      const grain = Number(facetTheme[mode]["bevel-grain"]);
+      expect(grain, mode).toBeGreaterThan(0);
+      expect(grain, mode).toBeLessThanOrEqual(0.1);
+    }
   });
 
   it("gives every raised and sunk overlay the same shadow layers", () => {

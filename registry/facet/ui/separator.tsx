@@ -2,9 +2,10 @@
 
 /**
  * The shadcn Separator on Facet: a groove cut into the surface
- * (`bevel-groove`, or `bevel-groove-y` upright), its shaded wall on the side
- * away from the light and its lit wall facing it. Without the theme's bevel
- * tokens it is a plain 1px `--border` line.
+ * (`bevel-groove`, or `bevel-groove-y` upright). Across, its shaded wall is
+ * the upper one, away from the light, and its lit wall faces it; upright,
+ * neither wall faces the light, so both take the same soft shade. Without
+ * the theme's bevel tokens it is a plain 1px `--border` line.
  */
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
 
