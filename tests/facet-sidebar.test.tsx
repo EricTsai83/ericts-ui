@@ -6,10 +6,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FacetNavGroup } from "@/lib/facet-site-nav.server";
 import { FacetSidebar } from "@/components/facet-sidebar";
 
-const navigation = vi.hoisted(() => ({ pathname: "/facet/toggle" }));
+const navigation = vi.hoisted(() => ({
+  pathname: "/facet/toggle",
+  prefetch: vi.fn(),
+  linkPrefetch: [] as unknown[],
+}));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
+  useRouter: () => ({ prefetch: navigation.prefetch }),
 }));
 
 vi.mock("next/link", async () => {
@@ -17,14 +22,21 @@ vi.mock("next/link", async () => {
 
   return {
     // The router takes the click over; jsdom must not try to navigate.
-    default: ({ onClick, ...props }: ComponentProps<"a">) =>
-      createElement("a", {
+    default: ({
+      onClick,
+      prefetch,
+      ...props
+    }: ComponentProps<"a"> & { prefetch?: unknown }) => {
+      navigation.linkPrefetch.push(prefetch);
+
+      return createElement("a", {
         ...props,
         onClick: (event: MouseEvent<HTMLAnchorElement>) => {
           onClick?.(event);
           event.preventDefault();
         },
-      }),
+      });
+    },
     useLinkStatus: () => ({ pending: false }),
   };
 });
@@ -32,6 +44,8 @@ vi.mock("next/link", async () => {
 afterEach(() => {
   cleanup();
   navigation.pathname = "/facet/toggle";
+  navigation.prefetch.mockReset();
+  navigation.linkPrefetch = [];
 });
 
 const groups: FacetNavGroup[] = [
@@ -106,5 +120,20 @@ describe("FacetSidebar", () => {
     const { container } = render(<FacetSidebar groups={groups} />);
 
     expect(tiles(container)).toHaveLength(0);
+  });
+
+  it("prefetches a page when its row is pointed at, not when it is shown", () => {
+    const { getByRole } = render(<FacetSidebar groups={groups} />);
+
+    // In view, Next would prefetch every page of the section on each load.
+    expect(navigation.linkPrefetch.length).toBeGreaterThan(0);
+    expect(navigation.linkPrefetch.every((value) => value === false)).toBe(
+      true,
+    );
+    expect(navigation.prefetch).not.toHaveBeenCalled();
+
+    fireEvent.mouseEnter(getByRole("link", { name: "Input" }));
+
+    expect(navigation.prefetch).toHaveBeenCalledWith("/facet/input");
   });
 });

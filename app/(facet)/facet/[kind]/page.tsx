@@ -1,6 +1,5 @@
 import type { ComponentType } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
@@ -34,6 +33,7 @@ import {
   FramedPageHeader,
   PagePager,
 } from "@/components/framed-page";
+import { IntentPrefetchLink } from "@/components/intent-prefetch-link";
 import { RegistryPreview } from "@/components/registry-preview";
 
 type PageProps = {
@@ -325,7 +325,9 @@ function FacetItemCell({
         )}
       >
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <Link
+          {/* The index lists the whole category at once, so a cell
+              prefetches its page on intent, not in view. */}
+          <IntentPrefetchLink
             href={href}
             data-cell-link=""
             className={cn(
@@ -337,7 +339,7 @@ function FacetItemCell({
           >
             {stripStylePrefix(title)}
             <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+          </IntentPrefetchLink>
           {frozen ? (
             // The stage is a picture of the popup, inert, so the cell says
             // so before a click on it gets no answer; the live one is on
