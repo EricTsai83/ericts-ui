@@ -17,7 +17,6 @@ import {
 import { Checkbox } from "@/registry/facet/ui/checkbox";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -208,11 +207,11 @@ export function FacetExportDemo() {
                 </div>
               ))}
             </dl>
-            <DialogFooter>
-              <DialogClose render={<Button variant="ghost" />}>
-                Close
-              </DialogClose>
-            </DialogFooter>
+            {/* Close is the only way out, so it is a raised key, the
+                footer's own outline Close, not a ghost: on the footer's
+                tray a ghost read as a bare label, and its press filled a
+                box behind the word like selected text. */}
+            <DialogFooter showCloseButton />
           </DialogContent>
         </Dialog>
         <Button className="ms-auto" onClick={exportTake}>
