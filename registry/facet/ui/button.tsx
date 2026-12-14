@@ -10,7 +10,9 @@
  * shadow and facets ease both ways, so the shadow never pops in or out. A
  * trigger goes down as the pointer does, like any key, even one whose
  * dialog or popover opens only at the release, and stays pressed while the
- * menu or popover it opened is showing. A raised tile has no hover color:
+ * menu or popover it opened is showing. A touch holds it down from the
+ * finger landing to the click (`data-pressing`, see `useHeldPress`), so it
+ * goes down once and comes up once, as under a mouse. A raised tile has no hover color:
  * the facets already say it can be pressed. Ghost has no facets, so it
  * lights on hover and fills while pressed or open; link stays flat. The
  * facets are the only edge a tile has, so no variant paints a border, and
@@ -63,7 +65,7 @@
  * variant drops its rim, but never that ring. Focused, the ring turns to
  * the focus ring, 2px and 2px out, like any focused key.
  */
-import type * as React from "react";
+import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 
@@ -75,16 +77,16 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bevel bg-primary text-primary-foreground bevel-tile [--bevel-face:var(--primary)] [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel-tint:var(--primary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
+          "bevel bg-primary text-primary-foreground bevel-tile [--bevel-face:var(--primary)] [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel-tint:var(--primary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled data-pressing:bevel-pressed",
         outline:
-          "bevel bg-transparent text-card-foreground not-dark:[--bevel-face:var(--background)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled dark:bg-card dark:[--bevel-face:var(--card)] dark:disabled:bevel-disabled dark:data-disabled:bevel-disabled",
+          "bevel bg-transparent text-card-foreground not-dark:[--bevel-face:var(--background)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled data-pressing:bevel-pressed dark:bg-card dark:[--bevel-face:var(--card)] dark:disabled:bevel-disabled dark:data-disabled:bevel-disabled",
         secondary:
-          "bevel bg-secondary text-secondary-foreground [--bevel-face:var(--secondary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
+          "bevel bg-secondary text-secondary-foreground [--bevel-face:var(--secondary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled data-pressing:bevel-pressed",
         ghost:
-          "hover:bg-accent/50 active:bevel-pressed active:bg-accent disabled:text-muted-foreground aria-expanded:bevel-pressed aria-expanded:bg-accent data-disabled:text-muted-foreground",
+          "hover:bg-accent/50 active:bevel-pressed active:bg-accent disabled:text-muted-foreground aria-expanded:bevel-pressed aria-expanded:bg-accent data-disabled:text-muted-foreground data-pressing:bevel-pressed data-pressing:bg-accent",
         destructive:
-          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) bevel-tile [--bevel-face:var(--destructive-fill)] [--bevel-ledge:var(--bevel-ledge-destructive)] [--bevel-tint:var(--destructive-fill)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled",
-        link: "text-sm font-medium tracking-normal text-foreground normal-case underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px disabled:text-muted-foreground data-disabled:text-muted-foreground",
+          "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) bevel-tile [--bevel-face:var(--destructive-fill)] [--bevel-ledge:var(--bevel-ledge-destructive)] [--bevel-tint:var(--destructive-fill)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled data-pressing:bevel-pressed",
+        link: "text-sm font-medium tracking-normal text-foreground normal-case underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressing:not-aria-[haspopup]:translate-y-px",
       },
       size: {
         default:
@@ -163,6 +165,126 @@ function withPress<State>(
     : { ...press, ...style };
 }
 
+/**
+ * How long a press released over a key waits for its click before letting
+ * go anyway, in case the browser never sends one.
+ */
+const clickGraceMs = 1000;
+
+// Typed by the events a component's own handlers take, so Base UI's
+// wrapped events pass through unchanged.
+type HeldPressHandlers<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+> = {
+  onPointerDown?: (event: P) => void;
+  onClick?: (event: C) => void;
+  onDragStart?: (event: D) => void;
+};
+
+type HeldPress<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+> = HeldPressHandlers<P, C, D> & { "data-pressing"?: "" };
+
+/**
+ * Holds a key down (`data-pressing`) from the pointer going down until its
+ * click lands, so it is drawn pressed whatever `:active` does meanwhile. On
+ * a phone, Safari drops `:active` when the finger lifts, sets it again for
+ * the mouse events it sends after the touch, drops it once more and only
+ * then sends the click, so a key drawn from `:active` alone bobbed up and
+ * down twice before it rose, or before the popup it opened held it down.
+ * A release off the key, a cancelled press (a scroll), a drag or a click
+ * that never comes lets it go. Keys pressed from the keyboard are left to
+ * `:active`. The handlers given are called first, and one that prevents
+ * the pointer's default keeps the key from being held.
+ */
+function useHeldPress<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+>({
+  onPointerDown,
+  onClick,
+  onDragStart,
+}: HeldPressHandlers<P, C, D>): HeldPress<P, C, D> {
+  const [held, setHeld] = React.useState(false);
+  const stopRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(
+    () => () => {
+      stopRef.current?.();
+    },
+    [],
+  );
+
+  function letGo() {
+    stopRef.current?.();
+    setHeld(false);
+  }
+
+  return {
+    "data-pressing": held ? "" : undefined,
+    onPointerDown(event: P) {
+      onPointerDown?.(event);
+      if (event.defaultPrevented || !event.isPrimary || event.button !== 0) {
+        return;
+      }
+      stopRef.current?.();
+      const node = event.currentTarget;
+      const view = node.ownerDocument.defaultView ?? window;
+      const { pointerId } = event;
+      let timer: number | undefined;
+      const release = (up: PointerEvent) => {
+        if (up.pointerId !== pointerId) return;
+        view.removeEventListener("pointerup", release, true);
+        const { left, right, top, bottom } = node.getBoundingClientRect();
+        const over =
+          up.clientX >= left &&
+          up.clientX <= right &&
+          up.clientY >= top &&
+          up.clientY <= bottom;
+        // Released over the key, a click follows; the timer lets go if it
+        // never arrives.
+        if (over) timer = view.setTimeout(letGo, clickGraceMs);
+        else letGo();
+      };
+      const cancel = (cancelled: PointerEvent) => {
+        if (cancelled.pointerId === pointerId) letGo();
+      };
+      view.addEventListener("pointerup", release, true);
+      view.addEventListener("pointercancel", cancel, true);
+      stopRef.current = () => {
+        view.removeEventListener("pointerup", release, true);
+        view.removeEventListener("pointercancel", cancel, true);
+        view.clearTimeout(timer);
+        stopRef.current = null;
+      };
+      setHeld(true);
+    },
+    onClick(event: C) {
+      onClick?.(event);
+      letGo();
+    },
+    onDragStart(event: D) {
+      onDragStart?.(event);
+      letGo();
+    },
+  };
+}
+
+/**
+ * The press a key takes where it renders. A Server Component has no state
+ * and is never pressed, and React there has no `useState`, so it passes
+ * the handlers it was given on untouched and leaves the press to `:active`;
+ * the module is bundled apart for server and client, so each always calls
+ * the same hook.
+ */
+const usePress: typeof useHeldPress =
+  typeof React.useState === "function" ? useHeldPress : (handlers) => handlers;
+
 function Button({
   className,
   variant = "default",
@@ -171,6 +293,9 @@ function Button({
   ledge,
   pressScale,
   style,
+  onPointerDown,
+  onClick,
+  onDragStart,
   ...props
 }: ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
@@ -181,6 +306,7 @@ function Button({
     /** Scale a press takes the tile to; 1 keeps it in place. */
     pressScale?: number;
   }) {
+  const press = usePress({ onPointerDown, onClick, onDragStart });
   return (
     <ButtonPrimitive
       data-slot="button"
@@ -191,8 +317,9 @@ function Button({
       )}
       style={withPress(style, ledge, pressScale)}
       {...props}
+      {...press}
     />
   );
 }
 
-export { Button, buttonVariants };
+export { Button, buttonVariants, useHeldPress };

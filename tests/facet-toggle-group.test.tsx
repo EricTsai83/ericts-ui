@@ -64,6 +64,32 @@ describe("Facet ToggleGroup interlock", () => {
     expect(button("B").hasAttribute("data-pressed")).toBe(true);
   });
 
+  it("keeps the item popped through a touch's late click", () => {
+    render(<Group spacing={0} />);
+
+    // Safari lifts the finger, then sends the mouse events and the click
+    // later; the popped key must not drop back down in between.
+    fireEvent.pointerDown(button("B"), { button: 0 });
+    fireEvent.pointerUp(window);
+    vi.advanceTimersToNextFrame();
+    expect(button("A").hasAttribute("data-releasing")).toBe(true);
+
+    fireEvent.click(button("B"));
+    vi.advanceTimersToNextFrame();
+    expect(button("A").hasAttribute("data-releasing")).toBe(false);
+  });
+
+  it("drops the popped item back when released off the item", () => {
+    render(<Group spacing={0} />);
+
+    fireEvent.pointerDown(button("B"), { button: 0 });
+    fireEvent.pointerUp(window, { clientX: 50, clientY: 50 });
+    vi.advanceTimersToNextFrame();
+
+    expect(button("A").hasAttribute("data-pressed")).toBe(true);
+    expect(button("A").hasAttribute("data-releasing")).toBe(false);
+  });
+
   it("drops the popped item back when the press is cancelled", () => {
     render(<Group spacing={0} />);
 
@@ -98,8 +124,9 @@ describe("Facet ToggleGroup interlock", () => {
     fireEvent.pointerDown(button("B"), { button: 0 });
     unmount();
 
-    expect(remove).toHaveBeenCalledWith("pointerup", expect.any(Function));
-    expect(remove).toHaveBeenCalledWith("pointercancel", expect.any(Function));
+    for (const type of ["pointerup", "pointercancel", "click"]) {
+      expect(remove).toHaveBeenCalledWith(type, expect.any(Function), true);
+    }
     remove.mockRestore();
   });
 });

@@ -137,12 +137,16 @@ function SelectValue({
 }
 
 /**
- * A raised card-faced keycap that stays pressed while the list is open,
+ * A raised card-faced keycap that goes down as the pointer does, like a
+ * Button, and stays pressed while the list is open,
  * smaller and without its shadow, its colors kept, its chevron turned up
  * (at once under reduced motion). Disabled, it is a key
  * with the power off like a disabled Facet Button (the theme's
  * `bevel-disabled`): its shape kept, its shadow gone, its face dulled, and
  * its chevron takes the value's 40% ink, so the whole key powers off.
+ * A touch holds it down from the finger landing to the click
+ * (`data-pressing`, see `useHeldPress`): the list opens only after the
+ * finger lifts, and the key would otherwise stand up until it did.
  */
 // The facet widths a `bevel` prop picks, from the theme's scale. It is
 // applied after the component's own width, so it wins.
@@ -178,6 +182,116 @@ function withPress<State>(
     : { ...press, ...style };
 }
 
+/**
+ * How long a press released over a key waits for its click before letting
+ * go anyway, in case the browser never sends one.
+ */
+const clickGraceMs = 1000;
+
+// Typed by the events a component's own handlers take, so Base UI's
+// wrapped events pass through unchanged.
+type HeldPressHandlers<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+> = {
+  onPointerDown?: (event: P) => void;
+  onClick?: (event: C) => void;
+  onDragStart?: (event: D) => void;
+};
+
+type HeldPress<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+> = HeldPressHandlers<P, C, D> & { "data-pressing"?: "" };
+
+/**
+ * Holds a key down (`data-pressing`) from the pointer going down until its
+ * click lands, so it is drawn pressed whatever `:active` does meanwhile. On
+ * a phone, Safari drops `:active` when the finger lifts, sets it again for
+ * the mouse events it sends after the touch, drops it once more and only
+ * then sends the click, so a key drawn from `:active` alone bobbed up and
+ * down twice before it rose, or before the popup it opened held it down.
+ * A release off the key, a cancelled press (a scroll), a drag or a click
+ * that never comes lets it go. Keys pressed from the keyboard are left to
+ * `:active`. The handlers given are called first, and one that prevents
+ * the pointer's default keeps the key from being held.
+ */
+function useHeldPress<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+>({
+  onPointerDown,
+  onClick,
+  onDragStart,
+}: HeldPressHandlers<P, C, D>): HeldPress<P, C, D> {
+  const [held, setHeld] = React.useState(false);
+  const stopRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(
+    () => () => {
+      stopRef.current?.();
+    },
+    [],
+  );
+
+  function letGo() {
+    stopRef.current?.();
+    setHeld(false);
+  }
+
+  return {
+    "data-pressing": held ? "" : undefined,
+    onPointerDown(event: P) {
+      onPointerDown?.(event);
+      if (event.defaultPrevented || !event.isPrimary || event.button !== 0) {
+        return;
+      }
+      stopRef.current?.();
+      const node = event.currentTarget;
+      const view = node.ownerDocument.defaultView ?? window;
+      const { pointerId } = event;
+      let timer: number | undefined;
+      const release = (up: PointerEvent) => {
+        if (up.pointerId !== pointerId) return;
+        view.removeEventListener("pointerup", release, true);
+        const { left, right, top, bottom } = node.getBoundingClientRect();
+        const over =
+          up.clientX >= left &&
+          up.clientX <= right &&
+          up.clientY >= top &&
+          up.clientY <= bottom;
+        // Released over the key, a click follows; the timer lets go if it
+        // never arrives.
+        if (over) timer = view.setTimeout(letGo, clickGraceMs);
+        else letGo();
+      };
+      const cancel = (cancelled: PointerEvent) => {
+        if (cancelled.pointerId === pointerId) letGo();
+      };
+      view.addEventListener("pointerup", release, true);
+      view.addEventListener("pointercancel", cancel, true);
+      stopRef.current = () => {
+        view.removeEventListener("pointerup", release, true);
+        view.removeEventListener("pointercancel", cancel, true);
+        view.clearTimeout(timer);
+        stopRef.current = null;
+      };
+      setHeld(true);
+    },
+    onClick(event: C) {
+      onClick?.(event);
+      letGo();
+    },
+    onDragStart(event: D) {
+      onDragStart?.(event);
+      letGo();
+    },
+  };
+}
+
 function SelectTrigger({
   className,
   size = "default",
@@ -187,6 +301,9 @@ function SelectTrigger({
   style,
   ref,
   children,
+  onPointerDown,
+  onClick,
+  onDragStart,
   ...props
 }: SelectPrimitive.Trigger.Props & {
   size?: "sm" | "default";
@@ -198,13 +315,14 @@ function SelectTrigger({
   pressScale?: number;
 }) {
   const atRestRef = useAtRestRef(ref, selfHost);
+  const press = useHeldPress({ onPointerDown, onClick, onDragStart });
   return (
     <SelectPrimitive.Trigger
       ref={atRestRef}
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none [--bevel-face:var(--card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:bevel-disabled data-placeholder:text-muted-foreground data-popup-open:bevel-pressed data-[size=default]:h-8 data-[size=sm]:h-7 data-disabled:*:data-[slot=select-icon]:text-current data-popup-open:*:data-[slot=select-icon]:rotate-180 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "bevel relative flex w-fit items-center justify-between gap-1.5 rounded-none bg-card py-2 pr-2 pl-2.5 text-sm whitespace-nowrap text-card-foreground transition-[color,background-color,border-color,outline-color,box-shadow] duration-100 ease-out outline-none select-none [--bevel-face:var(--card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:bevel-pressed aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:bevel-disabled data-placeholder:text-muted-foreground data-popup-open:bevel-pressed data-pressing:bevel-pressed data-[size=default]:h-8 data-[size=sm]:h-7 data-disabled:*:data-[slot=select-icon]:text-current data-popup-open:*:data-[slot=select-icon]:rotate-180 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         size === "sm"
           ? "[--bevel:var(--bevel-xs)]"
           : "[--bevel:var(--bevel-sm)]",
@@ -213,6 +331,7 @@ function SelectTrigger({
       )}
       style={withPress(style, ledge, pressScale)}
       {...props}
+      {...press}
     >
       {children}
       <SelectPrimitive.Icon

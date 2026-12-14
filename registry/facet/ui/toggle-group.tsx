@@ -28,7 +28,7 @@ import { type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-import { toggleKeyVariants, toggleVariants } from "./toggle";
+import { toggleKeyVariants, toggleVariants, useHeldPress } from "./toggle";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
@@ -45,10 +45,19 @@ const ToggleGroupContext = React.createContext<
 const ITEM = "[data-slot=toggle-group-item]";
 
 /**
+ * How long a press released over an item waits for its click before the
+ * items it popped settle anyway, in case the browser never sends one.
+ */
+const clickGraceMs = 1000;
+
+/**
  * Pops the pressed items of a one-pick group up while the pointer holds
- * another one down, by marking them `data-releasing`. The click that
- * commits lands after pointerup, so the mark clears a frame later, once
- * the group has moved its value (or kept it, when the press was cancelled).
+ * another one down, by marking them `data-releasing`. The mark clears a
+ * frame after the click that commits, once the group has moved its value.
+ * A touch is clicked well after its pointerup (Safari sends the mouse
+ * events and the click later), so clearing at the pointerup let a popped
+ * key drop back down before it rose for good. A release off the item, a
+ * cancelled press or a click that never comes clears it without one.
  */
 function useInterlock(enabled: boolean) {
   const stopRef = React.useRef<(() => void) | null>(null);
@@ -82,23 +91,47 @@ function useInterlock(enabled: boolean) {
       if (popped.length === 0) return;
       popped.forEach((node) => node.setAttribute("data-releasing", ""));
 
+      const { pointerId } = event;
       let frame = 0;
+      let timer: number | undefined;
       const clear = () => {
         popped.forEach((node) => node.removeAttribute("data-releasing"));
       };
-      const release = () => {
-        window.removeEventListener("pointerup", release);
-        window.removeEventListener("pointercancel", release);
+      const unlisten = () => {
+        window.removeEventListener("pointerup", lift, true);
+        window.removeEventListener("pointercancel", cancel, true);
+        window.removeEventListener("click", commit, true);
+        window.clearTimeout(timer);
+      };
+      // Clears a frame on, once the group has moved its value or kept it.
+      const settle = () => {
+        unlisten();
         frame = requestAnimationFrame(() => {
           clear();
           stopRef.current = null;
         });
       };
-      window.addEventListener("pointerup", release);
-      window.addEventListener("pointercancel", release);
+      const lift = (up: PointerEvent) => {
+        if (up.pointerId !== pointerId) return;
+        window.removeEventListener("pointerup", lift, true);
+        const { left, right, top, bottom } = item.getBoundingClientRect();
+        const over =
+          up.clientX >= left &&
+          up.clientX <= right &&
+          up.clientY >= top &&
+          up.clientY <= bottom;
+        if (over) timer = window.setTimeout(settle, clickGraceMs);
+        else settle();
+      };
+      const cancel = (cancelled: PointerEvent) => {
+        if (cancelled.pointerId === pointerId) settle();
+      };
+      const commit = () => settle();
+      window.addEventListener("pointerup", lift, true);
+      window.addEventListener("pointercancel", cancel, true);
+      window.addEventListener("click", commit, true);
       stopRef.current = () => {
-        window.removeEventListener("pointerup", release);
-        window.removeEventListener("pointercancel", release);
+        unlisten();
         cancelAnimationFrame(frame);
         clear();
         stopRef.current = null;
@@ -205,6 +238,9 @@ function ToggleGroupItem({
   ledge,
   pressScale,
   style,
+  onPointerDown,
+  onClick,
+  onDragStart,
   ...props
 }: TogglePrimitive.Props &
   VariantProps<typeof toggleVariants> & {
@@ -216,6 +252,7 @@ function ToggleGroupItem({
     pressScale?: number;
   }) {
   const context = React.useContext(ToggleGroupContext);
+  const press = useHeldPress({ onPointerDown, onClick, onDragStart });
   const resolvedVariant = context.variant || variant;
   // Outline items stay raised keys even when joined (the group sets them in
   // a tray); flat joined items sit flush and only fill when pressed.
@@ -249,6 +286,7 @@ function ToggleGroupItem({
       )}
       style={withPress(style, ledge, pressScale)}
       {...props}
+      {...press}
     >
       {keyed ? (
         <span
@@ -257,7 +295,7 @@ function ToggleGroupItem({
             toggleKeyVariants({ size: resolvedSize }),
             // An outline key holds down only while not releasing, so it
             // comes up by itself, standing as tall as its neighbours.
-            "group-data-pressed/toggle:group-data-releasing/toggle:group-not-active/toggle:bevel-up",
+            "group-data-pressed/toggle:group-data-releasing/toggle:group-not-active/toggle:group-not-data-pressing/toggle:bevel-up",
             bevel && bevelWidths[bevel],
           )}
         >
