@@ -43,7 +43,9 @@
  * shadcn's original do, and arrow keys choose as they move focus. The key
  * also goes down on `:active`, since the choice rides on focus and Safari
  * does not focus a button under the pointer: there the tab is chosen only
- * at the release, but its key still sinks at the press. Pass
+ * at the release, but its key still sinks at the press, and a touch holds
+ * it down until that release's click lands (`data-pressing`, see
+ * `useHeldPress`), so it never bobs up in between. Pass
  * `activateOnFocus={false}` to choose with Enter or Space instead.
  *
  * A focused tab's ring is drawn inside its own footprint in the sunk tray
@@ -51,6 +53,7 @@
  * tray's facets rather than standing 2px proud of the tray; the line
  * variant, with no tray to clear, keeps the ring 2px off the tab.
  */
+import * as React from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 
@@ -144,15 +147,133 @@ function TabsList({
   );
 }
 
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+/**
+ * How long a press released over a key waits for its click before letting
+ * go anyway, in case the browser never sends one.
+ */
+const clickGraceMs = 1000;
+
+// Typed by the events a component's own handlers take, so Base UI's
+// wrapped events pass through unchanged.
+type HeldPressHandlers<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+> = {
+  onPointerDown?: (event: P) => void;
+  onClick?: (event: C) => void;
+  onDragStart?: (event: D) => void;
+};
+
+type HeldPress<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+> = HeldPressHandlers<P, C, D> & { "data-pressing"?: "" };
+
+/**
+ * Holds a key down (`data-pressing`) from the pointer going down until its
+ * click lands, so it is drawn pressed whatever `:active` does meanwhile. On
+ * a phone, Safari drops `:active` when the finger lifts, sets it again for
+ * the mouse events it sends after the touch, drops it once more and only
+ * then sends the click, so a key drawn from `:active` alone bobbed up and
+ * down twice before it rose, or before the popup it opened held it down.
+ * A release off the key, a cancelled press (a scroll), a drag or a click
+ * that never comes lets it go. Keys pressed from the keyboard are left to
+ * `:active`. The handlers given are called first, and one that prevents
+ * the pointer's default keeps the key from being held.
+ */
+function useHeldPress<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+>({
+  onPointerDown,
+  onClick,
+  onDragStart,
+}: HeldPressHandlers<P, C, D>): HeldPress<P, C, D> {
+  const [held, setHeld] = React.useState(false);
+  const stopRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(
+    () => () => {
+      stopRef.current?.();
+    },
+    [],
+  );
+
+  function letGo() {
+    stopRef.current?.();
+    setHeld(false);
+  }
+
+  return {
+    "data-pressing": held ? "" : undefined,
+    onPointerDown(event: P) {
+      onPointerDown?.(event);
+      if (event.defaultPrevented || !event.isPrimary || event.button !== 0) {
+        return;
+      }
+      stopRef.current?.();
+      const node = event.currentTarget;
+      const view = node.ownerDocument.defaultView ?? window;
+      const { pointerId } = event;
+      let timer: number | undefined;
+      const release = (up: PointerEvent) => {
+        if (up.pointerId !== pointerId) return;
+        view.removeEventListener("pointerup", release, true);
+        const { left, right, top, bottom } = node.getBoundingClientRect();
+        const over =
+          up.clientX >= left &&
+          up.clientX <= right &&
+          up.clientY >= top &&
+          up.clientY <= bottom;
+        // Released over the key, a click follows; the timer lets go if it
+        // never arrives.
+        if (over) timer = view.setTimeout(letGo, clickGraceMs);
+        else letGo();
+      };
+      const cancel = (cancelled: PointerEvent) => {
+        if (cancelled.pointerId === pointerId) letGo();
+      };
+      view.addEventListener("pointerup", release, true);
+      view.addEventListener("pointercancel", cancel, true);
+      stopRef.current = () => {
+        view.removeEventListener("pointerup", release, true);
+        view.removeEventListener("pointercancel", cancel, true);
+        view.clearTimeout(timer);
+        stopRef.current = null;
+      };
+      setHeld(true);
+    },
+    onClick(event: C) {
+      onClick?.(event);
+      letGo();
+    },
+    onDragStart(event: D) {
+      onDragStart?.(event);
+      letGo();
+    },
+  };
+}
+
+function TabsTrigger({
+  className,
+  onPointerDown,
+  onClick,
+  onDragStart,
+  ...props
+}: TabsPrimitive.Tab.Props) {
+  const press = useHeldPress({ onPointerDown, onClick, onDragStart });
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-foreground uppercase outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-[variant=default]/tabs-list:bevel group-data-[variant=default]/tabs-list:bg-card group-data-[variant=default]/tabs-list:transition-[background-color,border-color,border-width,box-shadow] group-data-[variant=default]/tabs-list:duration-200 group-data-[variant=default]/tabs-list:ease-out group-data-[variant=default]/tabs-list:[--bevel-face:var(--card)] group-data-[variant=default]/tabs-list:[--bevel:var(--bevel-sm)] group-data-[variant=default]/tabs-list:not-data-active:not-active:not-data-disabled:bevel-up group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid group-data-[variant=default]/tabs-list:focus-visible:-outline-offset-2 active:not-data-disabled:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:active:duration-150 group-data-[variant=default]/tabs-list:active:not-data-disabled:bevel-down disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:data-active:bevel-down group-data-[variant=default]/tabs-list:data-active:duration-150 data-disabled:text-muted-foreground group-data-[variant=default]/tabs-list:data-disabled:opacity-100 group-data-[variant=default]/tabs-list:not-data-active:data-disabled:bevel-disabled motion-reduce:transition-none dark:group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-0.5 text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap text-foreground uppercase outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:py-1.5 group-data-[variant=default]/tabs-list:bevel group-data-[variant=default]/tabs-list:bg-card group-data-[variant=default]/tabs-list:transition-[background-color,border-color,border-width,box-shadow] group-data-[variant=default]/tabs-list:duration-200 group-data-[variant=default]/tabs-list:ease-out group-data-[variant=default]/tabs-list:[--bevel-face:var(--card)] group-data-[variant=default]/tabs-list:[--bevel:var(--bevel-sm)] group-data-[variant=default]/tabs-list:not-data-active:not-active:not-data-pressing:not-data-disabled:bevel-up group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/40 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid group-data-[variant=default]/tabs-list:focus-visible:-outline-offset-2 active:not-data-disabled:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:active:duration-150 group-data-[variant=default]/tabs-list:active:not-data-disabled:bevel-down disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:data-active:bevel-down group-data-[variant=default]/tabs-list:data-active:duration-150 data-disabled:text-muted-foreground group-data-[variant=default]/tabs-list:data-disabled:opacity-100 group-data-[variant=default]/tabs-list:not-data-active:data-disabled:bevel-disabled data-pressing:not-data-disabled:text-(--bevel-on-ink) group-data-[variant=default]/tabs-list:data-pressing:duration-150 group-data-[variant=default]/tabs-list:data-pressing:not-data-disabled:bevel-down motion-reduce:transition-none dark:group-data-[variant=line]/tabs-list:not-data-active:hover:bg-accent/45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
+      {...press}
     />
   );
 }

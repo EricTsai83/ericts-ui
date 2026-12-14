@@ -57,18 +57,18 @@ describe("FacetLinkButton", () => {
     const { link } = renderButton();
 
     fireEvent.pointerDown(link, touch);
-    expect(link.hasAttribute("data-pressed")).toBe(true);
+    expect(link.hasAttribute("data-pressing")).toBe(true);
 
     // Safari lifts the finger, then sends mouse events and the click later.
     fireEvent.pointerUp(link, touch);
-    expect(link.hasAttribute("data-pressed")).toBe(true);
+    expect(link.hasAttribute("data-pressing")).toBe(true);
     fireEvent.mouseDown(link);
     fireEvent.mouseUp(link);
-    expect(link.hasAttribute("data-pressed")).toBe(true);
+    expect(link.hasAttribute("data-pressing")).toBe(true);
 
     // The pathname has not changed yet: the next page is still loading.
     fireEvent.click(link);
-    expect(link.hasAttribute("data-pressed")).toBe(false);
+    expect(link.hasAttribute("data-pressing")).toBe(false);
   });
 
   it("rises when the press is cancelled, as a scroll does", () => {
@@ -76,7 +76,7 @@ describe("FacetLinkButton", () => {
 
     fireEvent.pointerDown(link, touch);
     fireEvent.pointerCancel(link, touch);
-    expect(link.hasAttribute("data-pressed")).toBe(false);
+    expect(link.hasAttribute("data-pressing")).toBe(false);
   });
 
   it("rises after a modified click, which opens a tab instead", () => {
@@ -85,7 +85,7 @@ describe("FacetLinkButton", () => {
     fireEvent.pointerDown(link, { button: 0 });
     fireEvent.pointerUp(link, { button: 0 });
     fireEvent.click(link, { metaKey: true });
-    expect(link.hasAttribute("data-pressed")).toBe(false);
+    expect(link.hasAttribute("data-pressing")).toBe(false);
   });
 
   it("lets go if no click follows the release", () => {
@@ -94,16 +94,16 @@ describe("FacetLinkButton", () => {
 
     fireEvent.pointerDown(link, touch);
     fireEvent.pointerUp(link, touch);
-    expect(link.hasAttribute("data-pressed")).toBe(true);
+    expect(link.hasAttribute("data-pressing")).toBe(true);
 
     act(() => vi.advanceTimersByTime(1000));
-    expect(link.hasAttribute("data-pressed")).toBe(false);
+    expect(link.hasAttribute("data-pressing")).toBe(false);
   });
 
   it("ignores a secondary button", () => {
     const { link } = renderButton();
 
     fireEvent.pointerDown(link, { button: 2 });
-    expect(link.hasAttribute("data-pressed")).toBe(false);
+    expect(link.hasAttribute("data-pressing")).toBe(false);
   });
 });

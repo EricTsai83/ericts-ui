@@ -21,14 +21,24 @@ import { XIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-import { Button } from "./button";
+import { Button, useHeldPress } from "./button";
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
+// The trigger holds the press itself, so a Facet key it renders is held
+// even when that key was made in a Server Component, where it has no state.
+function DialogTrigger({
+  onPointerDown,
+  onClick,
+  onDragStart,
+  ...props
+}: DialogPrimitive.Trigger.Props) {
+  const press = useHeldPress({ onPointerDown, onClick, onDragStart });
+  return (
+    <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} {...press} />
+  );
 }
 
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {

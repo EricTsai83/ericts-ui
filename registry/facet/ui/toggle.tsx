@@ -37,7 +37,10 @@
  * on a decelerating curve while held, so its light has settled by the time
  * it reaches the bottom, rather than snapping down at the release. Letting
  * go on it turns it on, already down, so nothing moves at the release;
- * letting go elsewhere cancels and it eases back up. Turned off, it comes
+ * letting go elsewhere cancels and it eases back up. A touch holds it
+ * down until its click lands (`data-pressing`, see `useHeldPress`), since
+ * Safari lets `:active` go at the lift and clicks only later, which let the
+ * key bob up and back down before it latched. Turned off, it comes
  * up over 200ms. Its facets keep the width they stood up with, only their
  * light softening, since a facet that went a pixel thinner snapped rather
  * than eased. Its size never eases: it steps to `--bevel-down-scale` at
@@ -58,19 +61,19 @@
  * `ledge` stands it on a side, and `pressScale` sets how far a flat
  * toggle's press takes it back.
  */
-import type * as React from "react";
+import * as React from "react";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
 const toggleVariants = cva(
-  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[background-color,border-color,border-width,outline-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:text-(--bevel-on-ink) disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none not-disabled:not-data-disabled:data-pressed:not-data-releasing:text-(--bevel-on-ink) motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle relative inline-flex items-center justify-center gap-1 rounded-none text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition-[background-color,border-color,border-width,outline-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:text-(--bevel-on-ink) disabled:pointer-events-none aria-invalid:outline-2 aria-invalid:outline-offset-1 aria-invalid:outline-destructive aria-invalid:outline-solid aria-invalid:[--bevel-ledge:var(--destructive)] aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring data-disabled:pointer-events-none not-disabled:not-data-disabled:data-pressed:not-data-releasing:text-(--bevel-on-ink) data-pressing:text-(--bevel-on-ink) motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-transparent text-foreground hover:bg-(--bevel-flat-hover) active:bevel-pressed active:bg-(--bevel-flat-on) disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-(--bevel-flat-on)",
+          "bg-transparent text-foreground hover:bg-(--bevel-flat-hover) active:bevel-pressed active:bg-(--bevel-flat-on) disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressed:bg-(--bevel-flat-on) data-pressing:bevel-pressed data-pressing:bg-(--bevel-flat-on)",
         // The socket: a well with a 2px collar the key stands in. The key
         // casts no shadow into it, as keys in a tray cast none. It has no
         // lit lip (`--bevel-well-lip: 0px`): the lip took 1px of the lower
@@ -119,7 +122,7 @@ const toggleVariants = cva(
  * its label sits where the flat one's does.
  */
 const toggleKeyVariants = cva(
-  "bevel relative flex flex-1 items-center justify-center gap-1 self-stretch bg-card transition-[background-color,border-color,border-width,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] [--bevel-face:var(--card)] group-not-active/toggle:group-not-disabled/toggle:group-not-data-disabled/toggle:group-not-data-pressed/toggle:bevel-up group-active/toggle:bevel-down group-active/toggle:duration-150 group-active/toggle:ease-out group-disabled/toggle:bevel-disabled group-data-disabled/toggle:bevel-disabled group-data-pressed/toggle:group-not-data-releasing/toggle:bevel-down motion-reduce:transition-none",
+  "bevel relative flex flex-1 items-center justify-center gap-1 self-stretch bg-card transition-[background-color,border-color,border-width,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] [--bevel-face:var(--card)] group-not-active/toggle:group-not-data-pressing/toggle:group-not-disabled/toggle:group-not-data-disabled/toggle:group-not-data-pressed/toggle:bevel-up group-active/toggle:bevel-down group-active/toggle:duration-150 group-active/toggle:ease-out group-disabled/toggle:bevel-disabled group-data-disabled/toggle:bevel-disabled group-data-pressed/toggle:group-not-data-releasing/toggle:bevel-down group-data-pressing/toggle:bevel-down group-data-pressing/toggle:duration-150 group-data-pressing/toggle:ease-out motion-reduce:transition-none",
   {
     variants: {
       size: {
@@ -169,6 +172,116 @@ function withPress<State>(
     : { ...press, ...style };
 }
 
+/**
+ * How long a press released over a key waits for its click before letting
+ * go anyway, in case the browser never sends one.
+ */
+const clickGraceMs = 1000;
+
+// Typed by the events a component's own handlers take, so Base UI's
+// wrapped events pass through unchanged.
+type HeldPressHandlers<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+> = {
+  onPointerDown?: (event: P) => void;
+  onClick?: (event: C) => void;
+  onDragStart?: (event: D) => void;
+};
+
+type HeldPress<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+> = HeldPressHandlers<P, C, D> & { "data-pressing"?: "" };
+
+/**
+ * Holds a key down (`data-pressing`) from the pointer going down until its
+ * click lands, so it is drawn pressed whatever `:active` does meanwhile. On
+ * a phone, Safari drops `:active` when the finger lifts, sets it again for
+ * the mouse events it sends after the touch, drops it once more and only
+ * then sends the click, so a key drawn from `:active` alone bobbed up and
+ * down twice before it rose, or before the popup it opened held it down.
+ * A release off the key, a cancelled press (a scroll), a drag or a click
+ * that never comes lets it go. Keys pressed from the keyboard are left to
+ * `:active`. The handlers given are called first, and one that prevents
+ * the pointer's default keeps the key from being held.
+ */
+function useHeldPress<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+>({
+  onPointerDown,
+  onClick,
+  onDragStart,
+}: HeldPressHandlers<P, C, D>): HeldPress<P, C, D> {
+  const [held, setHeld] = React.useState(false);
+  const stopRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(
+    () => () => {
+      stopRef.current?.();
+    },
+    [],
+  );
+
+  function letGo() {
+    stopRef.current?.();
+    setHeld(false);
+  }
+
+  return {
+    "data-pressing": held ? "" : undefined,
+    onPointerDown(event: P) {
+      onPointerDown?.(event);
+      if (event.defaultPrevented || !event.isPrimary || event.button !== 0) {
+        return;
+      }
+      stopRef.current?.();
+      const node = event.currentTarget;
+      const view = node.ownerDocument.defaultView ?? window;
+      const { pointerId } = event;
+      let timer: number | undefined;
+      const release = (up: PointerEvent) => {
+        if (up.pointerId !== pointerId) return;
+        view.removeEventListener("pointerup", release, true);
+        const { left, right, top, bottom } = node.getBoundingClientRect();
+        const over =
+          up.clientX >= left &&
+          up.clientX <= right &&
+          up.clientY >= top &&
+          up.clientY <= bottom;
+        // Released over the key, a click follows; the timer lets go if it
+        // never arrives.
+        if (over) timer = view.setTimeout(letGo, clickGraceMs);
+        else letGo();
+      };
+      const cancel = (cancelled: PointerEvent) => {
+        if (cancelled.pointerId === pointerId) letGo();
+      };
+      view.addEventListener("pointerup", release, true);
+      view.addEventListener("pointercancel", cancel, true);
+      stopRef.current = () => {
+        view.removeEventListener("pointerup", release, true);
+        view.removeEventListener("pointercancel", cancel, true);
+        view.clearTimeout(timer);
+        stopRef.current = null;
+      };
+      setHeld(true);
+    },
+    onClick(event: C) {
+      onClick?.(event);
+      letGo();
+    },
+    onDragStart(event: D) {
+      onDragStart?.(event);
+      letGo();
+    },
+  };
+}
+
 function Toggle({
   className,
   variant = "default",
@@ -178,6 +291,9 @@ function Toggle({
   pressScale,
   style,
   children,
+  onPointerDown,
+  onClick,
+  onDragStart,
   ...props
 }: TogglePrimitive.Props &
   VariantProps<typeof toggleVariants> & {
@@ -189,6 +305,7 @@ function Toggle({
     pressScale?: number;
   }) {
   const keyed = variant === "outline";
+  const press = useHeldPress({ onPointerDown, onClick, onDragStart });
 
   return (
     <TogglePrimitive
@@ -200,6 +317,7 @@ function Toggle({
       )}
       style={withPress(style, ledge, pressScale)}
       {...props}
+      {...press}
     >
       {keyed ? (
         <span
@@ -218,4 +336,4 @@ function Toggle({
   );
 }
 
-export { Toggle, toggleKeyVariants, toggleVariants };
+export { Toggle, toggleKeyVariants, toggleVariants, useHeldPress };

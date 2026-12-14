@@ -6,7 +6,8 @@
  * with a drop shadow to lift it off the page, like Facet Select's list. It
  * grows from its trigger and drops the motion when reduced motion is asked
  * for. It is placed from its trigger at rest, though a Facet key stays
- * pressed, drawn smaller, while it is open (see `readAtRest`).
+ * pressed, drawn smaller, while it is open (see `readAtRest`), and a touch
+ * holds it down until the click that opens it (`useHeldPress`).
  * The description is set at 92% width, so a paragraph of Tektur reads easily.
  */
 import * as React from "react";
@@ -90,13 +91,133 @@ function useAtRestRef<T extends Element>(ref: React.Ref<T> | undefined) {
   );
 }
 
-function PopoverTrigger({ ref, ...props }: PopoverPrimitive.Trigger.Props) {
+/**
+ * How long a press released over a key waits for its click before letting
+ * go anyway, in case the browser never sends one.
+ */
+const clickGraceMs = 1000;
+
+// Typed by the events a component's own handlers take, so Base UI's
+// wrapped events pass through unchanged.
+type HeldPressHandlers<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+> = {
+  onPointerDown?: (event: P) => void;
+  onClick?: (event: C) => void;
+  onDragStart?: (event: D) => void;
+};
+
+type HeldPress<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+> = HeldPressHandlers<P, C, D> & { "data-pressing"?: "" };
+
+/**
+ * Holds a key down (`data-pressing`) from the pointer going down until its
+ * click lands, so it is drawn pressed whatever `:active` does meanwhile. On
+ * a phone, Safari drops `:active` when the finger lifts, sets it again for
+ * the mouse events it sends after the touch, drops it once more and only
+ * then sends the click, so a key drawn from `:active` alone bobbed up and
+ * down twice before it rose, or before the popup it opened held it down.
+ * A release off the key, a cancelled press (a scroll), a drag or a click
+ * that never comes lets it go. Keys pressed from the keyboard are left to
+ * `:active`. The handlers given are called first, and one that prevents
+ * the pointer's default keeps the key from being held.
+ */
+function useHeldPress<
+  P extends React.PointerEvent,
+  C extends React.MouseEvent,
+  D extends React.DragEvent,
+>({
+  onPointerDown,
+  onClick,
+  onDragStart,
+}: HeldPressHandlers<P, C, D>): HeldPress<P, C, D> {
+  const [held, setHeld] = React.useState(false);
+  const stopRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(
+    () => () => {
+      stopRef.current?.();
+    },
+    [],
+  );
+
+  function letGo() {
+    stopRef.current?.();
+    setHeld(false);
+  }
+
+  return {
+    "data-pressing": held ? "" : undefined,
+    onPointerDown(event: P) {
+      onPointerDown?.(event);
+      if (event.defaultPrevented || !event.isPrimary || event.button !== 0) {
+        return;
+      }
+      stopRef.current?.();
+      const node = event.currentTarget;
+      const view = node.ownerDocument.defaultView ?? window;
+      const { pointerId } = event;
+      let timer: number | undefined;
+      const release = (up: PointerEvent) => {
+        if (up.pointerId !== pointerId) return;
+        view.removeEventListener("pointerup", release, true);
+        const { left, right, top, bottom } = node.getBoundingClientRect();
+        const over =
+          up.clientX >= left &&
+          up.clientX <= right &&
+          up.clientY >= top &&
+          up.clientY <= bottom;
+        // Released over the key, a click follows; the timer lets go if it
+        // never arrives.
+        if (over) timer = view.setTimeout(letGo, clickGraceMs);
+        else letGo();
+      };
+      const cancel = (cancelled: PointerEvent) => {
+        if (cancelled.pointerId === pointerId) letGo();
+      };
+      view.addEventListener("pointerup", release, true);
+      view.addEventListener("pointercancel", cancel, true);
+      stopRef.current = () => {
+        view.removeEventListener("pointerup", release, true);
+        view.removeEventListener("pointercancel", cancel, true);
+        view.clearTimeout(timer);
+        stopRef.current = null;
+      };
+      setHeld(true);
+    },
+    onClick(event: C) {
+      onClick?.(event);
+      letGo();
+    },
+    onDragStart(event: D) {
+      onDragStart?.(event);
+      letGo();
+    },
+  };
+}
+
+// The trigger holds the press itself, so a Facet key it renders is held
+// even when that key was made in a Server Component, where it has no state.
+function PopoverTrigger({
+  ref,
+  onPointerDown,
+  onClick,
+  onDragStart,
+  ...props
+}: PopoverPrimitive.Trigger.Props) {
   const atRestRef = useAtRestRef(ref);
+  const press = useHeldPress({ onPointerDown, onClick, onDragStart });
   return (
     <PopoverPrimitive.Trigger
       ref={atRestRef}
       data-slot="popover-trigger"
       {...props}
+      {...press}
     />
   );
 }
