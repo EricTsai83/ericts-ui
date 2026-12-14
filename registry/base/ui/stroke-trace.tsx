@@ -138,6 +138,14 @@ function cssMs(value: string, fallback: number) {
     : fallback;
 }
 
+function queryShapes(node: SVGSVGElement) {
+  return [
+    ...node.querySelectorAll<SVGElement>(
+      "[pathLength]:not(.stroke-trace-track)",
+    ),
+  ];
+}
+
 /** Animate the visible segment's length and tail, without per-frame React state.
  * Snapshot before canceling so every interruption starts at the current image. */
 function useDrawAnimation(
@@ -149,20 +157,16 @@ function useDrawAnimation(
     exitDuration,
     exitDirection = "reverse",
   }: StrokeTraceOptions,
-  content: unknown,
   track = false,
   stagger = 0,
 ) {
   const managedShapes = useRef(new WeakSet<SVGElement>());
+  const playedShapes = useRef<readonly SVGElement[]>([]);
+  const replay = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
     if (!node) return;
-    const shapes = [
-      ...node.querySelectorAll<SVGElement>(
-        "[pathLength]:not(.stroke-trace-track)",
-      ),
-    ];
     if (mode !== "draw") {
-      for (const shape of shapes) {
+      for (const shape of queryShapes(node)) {
         if (!managedShapes.current.has(shape)) continue;
         shape.style.removeProperty("stroke-dasharray");
         shape.style.removeProperty("stroke-dashoffset");
@@ -176,6 +180,8 @@ function useDrawAnimation(
     let stop = () => {};
     const play = () => {
       stop();
+      const shapes = queryShapes(node);
+      playedShapes.current = shapes;
       const stops = shapes.map((shape) => {
         managedShapes.current.add(shape);
         const computed = getComputedStyle(shape);
@@ -264,8 +270,10 @@ function useDrawAnimation(
       stop = () => stops.forEach((cancel) => cancel());
     };
     play();
+    replay.current = play;
     media.addEventListener("change", play);
     return () => {
+      replay.current = null;
       media.removeEventListener("change", play);
       stop();
     };
@@ -276,10 +284,25 @@ function useDrawAnimation(
     duration,
     exitDuration,
     exitDirection,
-    content,
     track,
     stagger,
   ]);
+
+  // Children are a new object on every parent render, so keying the effect
+  // above on them would cancel and restart every animation (stalling staggered
+  // shapes) on unrelated re-renders. Replay only when the shape nodes change.
+  useLayoutEffect(() => {
+    if (!node || !replay.current) return;
+    const shapes = queryShapes(node);
+    const played = playedShapes.current;
+    if (
+      shapes.length === played.length &&
+      shapes.every((shape, index) => shape === played[index])
+    ) {
+      return;
+    }
+    replay.current();
+  });
 }
 
 /**
@@ -353,7 +376,6 @@ export function StrokeTrace({
   useDrawAnimation(
     node,
     { mode, active, duration, exitDuration, exitDirection },
-    children,
     track,
     stagger,
   );
@@ -414,11 +436,13 @@ export function StrokeTraceBorder({
   const state = useTraceState(active);
   const [node, setRefs] = useTraceNode(ref);
   const [box, setBox] = useState<BorderBox | null>(null);
-  useDrawAnimation(
-    node,
-    { mode, active, duration, exitDuration, exitDirection },
-    box,
-  );
+  useDrawAnimation(node, {
+    mode,
+    active,
+    duration,
+    exitDuration,
+    exitDirection,
+  });
 
   useLayoutEffect(() => {
     const parent = node?.parentElement;

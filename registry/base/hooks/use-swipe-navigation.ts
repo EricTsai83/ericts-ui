@@ -70,10 +70,6 @@ export type UseSwipeNavigationOptions<T extends HTMLElement = HTMLElement> = {
   directionLockRatio?: number;
   /** Built-in transform feedback, or `false` when the consumer renders it. */
   feedback?: boolean | SwipeNavigationFeedbackOptions;
-  /** @deprecated Use `feedback.distance`. */
-  feedbackDistance?: number;
-  /** @deprecated Use `feedback.resistance`. */
-  feedbackResistance?: number;
 };
 
 const DEFAULT_DISTANCE_THRESHOLD = 52;
@@ -118,8 +114,6 @@ export function useSwipeNavigation<T extends HTMLElement>({
   directionLockThreshold = DEFAULT_DIRECTION_LOCK_THRESHOLD,
   directionLockRatio = DEFAULT_DIRECTION_LOCK_RATIO,
   feedback = true,
-  feedbackDistance,
-  feedbackResistance,
 }: UseSwipeNavigationOptions<T>) {
   const elementRef = useRef<T>(null);
   const swipeStateRef = useRef<SwipeState | null>(null);
@@ -136,12 +130,10 @@ export function useSwipeNavigation<T extends HTMLElement>({
   const feedbackEnabled =
     feedback !== false && feedbackOptions?.enabled !== false;
   const resolvedFeedbackDistance = nonNegative(
-    feedbackOptions?.distance ?? feedbackDistance ?? DEFAULT_FEEDBACK_DISTANCE,
+    feedbackOptions?.distance ?? DEFAULT_FEEDBACK_DISTANCE,
   );
   const resolvedFeedbackResistance = nonNegative(
-    feedbackOptions?.resistance ??
-      feedbackResistance ??
-      DEFAULT_FEEDBACK_RESISTANCE,
+    feedbackOptions?.resistance ?? DEFAULT_FEEDBACK_RESISTANCE,
   );
   const edgeFeedbackDistance = nonNegative(
     feedbackOptions?.edgeDistance ?? DEFAULT_EDGE_FEEDBACK_DISTANCE,

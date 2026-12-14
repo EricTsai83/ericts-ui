@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { ComponentCodeFile } from "@/components/component-showcase";
+import type { ComponentCodeFile } from "@/lib/code-model";
 
 export function InlineCode({ children }: { children: ReactNode }) {
   return (

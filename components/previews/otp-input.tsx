@@ -83,7 +83,7 @@ export default function Preview() {
       <OTPInput
         label="Security code"
         value={value}
-        onChange={(nextValue) => {
+        onValueChange={(nextValue) => {
           setValue(nextValue);
           if (status === "error") {
             setStatus("idle");

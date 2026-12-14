@@ -41,10 +41,10 @@ export const facetFoldWrapped = {
 } as const satisfies Record<FacetFoldKind, boolean>;
 
 /** The shortest import block a well collapses to its one-line row. */
-export const importCollapseMinLines = 4;
+const importCollapseMinLines = 4;
 
 /** How many lines a fold may grow or shrink by to end on a statement. */
-export const foldSlack = 3;
+const foldSlack = 3;
 
 /**
  * How far past its kind's height a view may run and still show whole, as a
@@ -52,13 +52,13 @@ export const foldSlack = 3;
  * stylesheet of up to 15. Cutting a file a few lines short of its end hides
  * almost nothing.
  */
-export const foldOverrun = 0.25;
+const foldOverrun = 0.25;
 
 /** A code line's height in a well: 13.5px type on a 1.6 line. */
 export const facetCodeLineRem = 1.35;
 
 /** A well's top and bottom padding around its code: 14px. */
-export const facetCodePadRem = 0.875;
+const facetCodePadRem = 0.875;
 
 export type FacetSourceParts = {
   /** The file's lines, trailing blank lines trimmed. */
@@ -119,7 +119,7 @@ export function getFacetSourceParts(source: string): FacetSourceParts {
 }
 
 /** Whether a well collapses this many import lines to its one-line row. */
-export function collapsesImports(parts: FacetSourceParts) {
+function collapsesImports(parts: FacetSourceParts) {
   return (
     parts.imports >= importCollapseMinLines &&
     parts.bodyStart < parts.lines.length

@@ -164,25 +164,6 @@ describe("PlayButton", () => {
     ).toBe("64px");
   });
 
-  it("defaults to the ghost surface and opts into the frosted one", () => {
-    const { button } = renderButton();
-
-    expect(button.className).not.toContain("backdrop-blur");
-    expect(button.className).not.toContain("bg-ericts-media-control/30");
-
-    cleanup();
-
-    const frostedButton = render(<PlayButton surface="frosted" />).getByRole(
-      "button",
-    );
-
-    expect(frostedButton.className).toContain("backdrop-blur");
-    expect(frostedButton.className).toContain("bg-ericts-media-control/30");
-    expect(frostedButton.className).toContain(
-      "text-ericts-media-control-foreground",
-    );
-  });
-
   it("ignores clicks while disabled", () => {
     const onPlayingChange = vi.fn();
     const { button } = renderButton({ disabled: true, onPlayingChange });

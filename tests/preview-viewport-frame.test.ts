@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { isPreviewDeviceId } from "@/lib/preview-device";
 import {
-  isPreviewDeviceId,
   previewDeviceHref,
   previewFrameGeometry,
 } from "@/components/previews/preview-viewport-frame";

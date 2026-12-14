@@ -116,23 +116,31 @@ function coords([x, y]: Point) {
 }
 
 function shapeToPath(shape: Shape) {
-  const count = shape.length;
+  const first = shape[0];
+  const last = shape[shape.length - 1];
+  if (!first || !last) return "";
+
+  // Each corner rounds against its neighbors on the closed outline.
   const fillets = shape.map((corner, index) =>
     filletCorner(
-      shape[(index + count - 1) % count].point,
+      (shape[index - 1] ?? last).point,
       corner,
-      shape[(index + 1) % count].point,
+      (shape[index + 1] ?? first).point,
     ),
   );
-  let path = `M ${coords(fillets[count - 1].exit)}`;
+
+  // The outline opens where the last fillet exits, so it closes seamlessly.
+  let segments = "";
+  let start: Point = last.point;
 
   for (const fillet of fillets) {
-    path += ` L ${coords(fillet.entry)} C ${coords(fillet.control1)} ${coords(
+    segments += ` L ${coords(fillet.entry)} C ${coords(fillet.control1)} ${coords(
       fillet.control2,
     )} ${coords(fillet.exit)}`;
+    start = fillet.exit;
   }
 
-  return `${path} Z`;
+  return `M ${coords(start)}${segments} Z`;
 }
 
 const TRIANGLE_PATH = [TRIANGLE_BODY, TRIANGLE_TIP].map(shapeToPath).join(" ");
@@ -366,13 +374,6 @@ export function slidingPlayPauseIconTransitionStyles(
   return iconValuesToStyles(transitionIconValues(progress, playing, from));
 }
 
-/** Backward-compatible shorthand for the play → pause direction. */
-export function slidingPlayPauseIconStyles(
-  progress: number,
-): SlidingPlayPauseIconStyles {
-  return slidingPlayPauseIconTransitionStyles(progress, true);
-}
-
 function transitionDistance(
   values: SlidingPlayPauseIconValues,
   target: SlidingPlayPauseIconValues,
@@ -401,7 +402,7 @@ const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 export type SlidingPlayButtonProps = Omit<
-  React.ComponentPropsWithoutRef<"button">,
+  React.ComponentProps<"button">,
   "aria-label" | "children"
 > & {
   /** Controlled playing state. */
@@ -425,28 +426,23 @@ export type SlidingPlayButtonProps = Omit<
   surface?: "ghost" | "frosted";
 };
 
-export const SlidingPlayButton = React.forwardRef<
-  HTMLButtonElement,
-  SlidingPlayButtonProps
->(function SlidingPlayButton(
-  {
-    playing,
-    defaultPlaying = false,
-    onPlayingChange,
-    size = SURFACE_SIZE,
-    transition,
-    playLabel = "Play",
-    pauseLabel = "Pause",
-    surface = "ghost",
-    className,
-    style,
-    type = "button",
-    disabled,
-    onClick,
-    ...props
-  },
+export function SlidingPlayButton({
+  playing,
+  defaultPlaying = false,
+  onPlayingChange,
+  size = SURFACE_SIZE,
+  transition,
+  playLabel = "Play",
+  pauseLabel = "Pause",
+  surface = "ghost",
+  className,
+  style,
+  type = "button",
+  disabled,
+  onClick,
   ref,
-) {
+  ...props
+}: SlidingPlayButtonProps) {
   const [internalPlaying, setInternalPlaying] = React.useState(defaultPlaying);
   const leftBarRef = React.useRef<SVGRectElement | null>(null);
   const rightBarRef = React.useRef<SVGRectElement | null>(null);
@@ -456,6 +452,10 @@ export const SlidingPlayButton = React.forwardRef<
   const isPlaying = controlled ? playing : internalPlaying;
   const progress = useMotionValue(1);
   const instantTarget = React.useRef<boolean | null>(null);
+  // Bumped by every click so the commit answering it always runs the effect
+  // that disarms `instantTarget`, even when a controlled parent refuses the
+  // change and nothing else re-renders.
+  const [clickRequest, setClickRequest] = React.useState(0);
   const currentValues = React.useRef<SlidingPlayPauseIconValues | undefined>(
     undefined,
   );
@@ -466,10 +466,11 @@ export const SlidingPlayButton = React.forwardRef<
     from: SlidingPlayPauseIconValues;
     playing: boolean;
   } | null>(null);
-  const initialStyles = React.useRef<SlidingPlayPauseIconStyles | undefined>(
-    undefined,
+  // The mount-time pose, read in render; every later pose is written to the
+  // DOM directly, so this never changes after the first render.
+  const [initialStyles] = React.useState<SlidingPlayPauseIconStyles>(() =>
+    iconValuesToStyles(isPlaying ? PAUSE_ICON_VALUES : PLAY_ICON_VALUES),
   );
-  initialStyles.current ??= iconValuesToStyles(currentValues.current);
   const requestedDuration = transition?.duration;
   const morphDuration =
     typeof requestedDuration === "number" && Number.isFinite(requestedDuration)
@@ -563,6 +564,12 @@ export const SlidingPlayButton = React.forwardRef<
     return () => controls.stop();
   }, [applyIconValues, isPlaying, morphDuration, progress, shouldReduceMotion]);
 
+  // Runs after the morph effect above, which consumes an accepted request. A
+  // refused one must not make a later, pointer-driven change instant.
+  useIsomorphicLayoutEffect(() => {
+    instantTarget.current = null;
+  }, [clickRequest]);
+
   const handleClick = React.useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
       onClick?.(event);
@@ -574,6 +581,7 @@ export const SlidingPlayButton = React.forwardRef<
       // Keep those high-frequency interactions immediate instead of making the
       // user wait for the decorative transform sequence.
       instantTarget.current = event.detail === 0 ? nextPlaying : null;
+      setClickRequest((request) => request + 1);
 
       if (!controlled) {
         setInternalPlaying(nextPlaying);
@@ -631,8 +639,8 @@ export const SlidingPlayButton = React.forwardRef<
           height={BAR_HEIGHT}
           rx={BAR_RADIUS}
           style={{
-            opacity: initialStyles.current.leftBar.opacity,
-            transform: initialStyles.current.leftBar.transform,
+            opacity: initialStyles.leftBar.opacity,
+            transform: initialStyles.leftBar.transform,
             transformBox: "view-box",
             transformOrigin: LEFT_BAR_ORIGIN,
             willChange: "transform, opacity",
@@ -648,8 +656,8 @@ export const SlidingPlayButton = React.forwardRef<
           height={BAR_HEIGHT}
           rx={BAR_RADIUS}
           style={{
-            opacity: initialStyles.current.rightBar.opacity,
-            transform: initialStyles.current.rightBar.transform,
+            opacity: initialStyles.rightBar.opacity,
+            transform: initialStyles.rightBar.transform,
             transformBox: "view-box",
             transformOrigin: RIGHT_BAR_ORIGIN,
             willChange: "transform, opacity",
@@ -660,8 +668,8 @@ export const SlidingPlayButton = React.forwardRef<
           data-slot="sliding-play-button-triangle"
           d={TRIANGLE_PATH}
           style={{
-            opacity: initialStyles.current.triangle.opacity,
-            transform: initialStyles.current.triangle.transform,
+            opacity: initialStyles.triangle.opacity,
+            transform: initialStyles.triangle.transform,
             transformBox: "view-box",
             transformOrigin: TRIANGLE_ORIGIN,
             willChange: "transform",
@@ -670,4 +678,4 @@ export const SlidingPlayButton = React.forwardRef<
       </svg>
     </button>
   );
-});
+}

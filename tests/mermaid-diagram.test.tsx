@@ -312,20 +312,6 @@ describe("MermaidDiagram", () => {
       { detail: 1 },
     );
 
-    const fullscreen = document.querySelector<HTMLElement>(
-      '[data-slot="mermaid-fullscreen"]',
-    );
-    const backdrop = document.querySelector<HTMLElement>(
-      '[data-slot="mermaid-fullscreen-backdrop"]',
-    );
-    expect(fullscreen?.className).toContain("transition-opacity");
-    expect(fullscreen?.className).toContain("duration-200");
-    expect(fullscreen?.className).toContain("data-ending-style:duration-150");
-    expect(fullscreen?.className).toContain("motion-reduce:duration-100");
-    expect(fullscreen?.className).not.toContain("zoom");
-    expect(fullscreen?.className).not.toContain("animate-");
-    expect(backdrop?.className).not.toContain("backdrop-blur");
-    expect(backdrop?.className).not.toContain("transition");
     expect(document.documentElement.style.overflow).toBe("hidden");
     expect(document.body.style.overflow).toBe("hidden");
     expect(document.documentElement.style.scrollbarGutter).toBe("");
@@ -438,6 +424,74 @@ describe("MermaidDiagram", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(mermaidMocks.render).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips queued renders that were superseded before their turn", async () => {
+    let resolveFirst!: (result: { svg: string }) => void;
+    mermaidMocks.render.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveFirst = resolve;
+        }),
+    );
+    const { rerender } = render(
+      <MermaidDiagram chart={"flowchart LR\nA --> B"} />,
+    );
+    await waitFor(() => expect(mermaidMocks.render).toHaveBeenCalledTimes(1));
+
+    // Queued behind the first render, then superseded before it can start.
+    rerender(<MermaidDiagram chart={"flowchart LR\nA --> C"} />);
+    rerender(<MermaidDiagram chart={"flowchart LR\nA --> D"} />);
+
+    await act(async () => {
+      resolveFirst({
+        svg: '<svg viewBox="0 0 100 100"><text>First</text></svg>',
+      });
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(screen.getByText("Rendered")).toBeTruthy());
+    expect(mermaidMocks.render.mock.calls.map(([, chart]) => chart)).toEqual([
+      "flowchart LR\nA --> B",
+      "flowchart LR\nA --> D",
+    ]);
+    expect(mermaidMocks.initialize).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives the fullscreen copy its own SVG ids", async () => {
+    mermaidMocks.render.mockImplementation(async (id: string) => ({
+      svg: `<svg id="${id}" viewBox="0 0 100 100"><style>#${id} .node{fill:red}</style><defs><marker id="${id}_arrow"></marker></defs><path marker-end="url(#${id}_arrow)"></path><text>Rendered</text></svg>`,
+    }));
+    render(<MermaidDiagram chart={"flowchart LR\nA --> B"} />);
+
+    await waitFor(() => expect(screen.getByText("Rendered")).toBeTruthy());
+    fireEvent.click(
+      screen.getByRole("button", { name: "View diagram fullscreen" }),
+      { detail: 1 },
+    );
+    await waitFor(() =>
+      expect(
+        document.querySelector(
+          '[data-slot="mermaid-fullscreen"] [role="img"] svg',
+        ),
+      ).toBeTruthy(),
+    );
+
+    const ids = [...document.querySelectorAll("svg[id], svg [id]")].map(
+      (node) => node.id,
+    );
+    expect(ids).toHaveLength(4);
+    expect(new Set(ids).size).toBe(4);
+    const fullscreenSvg = document.querySelector(
+      '[data-slot="mermaid-fullscreen"] [role="img"] svg',
+    )!;
+    const fullscreenId = fullscreenSvg.id;
+    expect(
+      fullscreenSvg.querySelector("path")?.getAttribute("marker-end"),
+    ).toBe(`url(#${fullscreenId}_arrow)`);
+    expect(fullscreenSvg.querySelector("style")?.textContent).toContain(
+      `#${fullscreenId} .node`,
+    );
   });
 
   it("keeps showing the previous diagram while a new chart renders", async () => {

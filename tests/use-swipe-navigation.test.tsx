@@ -208,20 +208,6 @@ describe("useSwipeNavigation", () => {
     expect(options.onNext).not.toHaveBeenCalled();
   });
 
-  it("keeps the deprecated flat feedback options working", () => {
-    const options = createOptions({
-      feedbackDistance: 40,
-      feedbackResistance: 0.5,
-    });
-    render(<SwipeHarness {...options} />);
-
-    const surface = screen.getByTestId("swipe-surface");
-    startSwipe(surface, [180, 20]);
-    moveSwipe(surface, [96, 20]);
-
-    expect(surface.style.transform).toBe("translate3d(-40px, 0, 0)");
-  });
-
   it("reports reduced motion while keeping navigation available", () => {
     vi.stubGlobal(
       "matchMedia",

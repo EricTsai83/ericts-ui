@@ -44,7 +44,7 @@ export type AdaptiveDrawerPanel = {
 };
 
 export type AdaptiveDrawerProps = {
-  panels: AdaptiveDrawerPanel[];
+  panels: readonly AdaptiveDrawerPanel[];
   panel?: string;
   defaultPanel?: string;
   onPanelChange?: (panel: string) => void;
@@ -99,6 +99,8 @@ export function AdaptiveDrawer({
   const [contentElement, setContentElement] =
     React.useState<HTMLDivElement | null>(null);
   const frameRef = React.useRef<number | null>(null);
+  const panelRegionRef = React.useRef<HTMLDivElement>(null);
+  const focusedPanelRef = React.useRef<string | undefined>(undefined);
   const previousHeightRef = React.useRef<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const isControlledOpen = open !== undefined;
@@ -234,6 +236,36 @@ export function AdaptiveDrawer({
     };
   }, [activePanel?.id, contentElement, isOpen, shouldReduceMotion]);
 
+  // A panel switch unmounts the control that triggered it (once its exit ends),
+  // which would drop keyboard focus to the body. When focus was in the old
+  // panel, it moves to the new panel's heading instead.
+  React.useLayoutEffect(() => {
+    const panelId = activePanel?.id;
+    const previousPanelId = focusedPanelRef.current;
+    focusedPanelRef.current = panelId;
+
+    if (
+      !isOpen ||
+      previousPanelId === undefined ||
+      previousPanelId === panelId
+    ) {
+      return;
+    }
+
+    const region = panelRegionRef.current;
+    const focused = document.activeElement;
+
+    if (!region || (focused !== document.body && !region.contains(focused))) {
+      return;
+    }
+
+    const heading = Array.from(
+      region.querySelectorAll<HTMLElement>("[data-adaptive-drawer-heading]"),
+    ).find((node) => node.dataset.adaptiveDrawerHeading === panelId);
+
+    heading?.focus({ preventScroll: true });
+  }, [activePanel?.id, isOpen]);
+
   const resolvedHeightTransition: MotionTransition = shouldReduceMotion
     ? { duration: 0 }
     : (heightTransition ?? { duration: 0.27, ease: [0.25, 1, 0.5, 1] });
@@ -313,7 +345,10 @@ export function AdaptiveDrawer({
                   </DrawerClose>
                 </div>
 
-                <div className="relative mt-6 overflow-hidden">
+                <div
+                  ref={panelRegionRef}
+                  className="relative mt-6 overflow-hidden"
+                >
                   <AnimatePresence initial={false} mode="popLayout">
                     <motion.div
                       key={activePanel.id}
@@ -323,7 +358,11 @@ export function AdaptiveDrawer({
                       transition={resolvedPanelTransition}
                     >
                       <div>
-                        <h3 className="text-lg font-semibold tracking-tight">
+                        <h3
+                          data-adaptive-drawer-heading={activePanel.id}
+                          tabIndex={-1}
+                          className="text-lg font-semibold tracking-tight outline-none"
+                        >
                           {activePanel.title}
                         </h3>
                         {activePanel.description ? (

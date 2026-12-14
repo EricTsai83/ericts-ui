@@ -182,21 +182,27 @@ describe("FilterTags", () => {
     render(<FilterTags items={items} showArrows />);
     const backward = screen.getByRole("button", { name: "Scroll tags left" });
     const forward = screen.getByRole("button", { name: "Scroll tags right" });
-    expect(backward.hasAttribute("disabled")).toBe(true);
-    expect(forward.hasAttribute("disabled")).toBe(true);
+    // Edge arrows report disabled without the attribute, so focus survives.
+    const isDisabled = (button: HTMLElement) =>
+      button.getAttribute("aria-disabled") === "true" &&
+      !button.hasAttribute("disabled");
+    expect(isDisabled(backward)).toBe(true);
+    expect(isDisabled(forward)).toBe(true);
 
     vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(400);
     fireEvent.scroll(viewport());
-    expect(backward.hasAttribute("disabled")).toBe(true);
-    expect(forward.hasAttribute("disabled")).toBe(false);
+    expect(isDisabled(backward)).toBe(true);
+    expect(isDisabled(forward)).toBe(false);
 
+    forward.focus();
     click(forward);
     expect(scrollBy).toHaveBeenLastCalledWith({ left: 80, behavior: "smooth" });
 
     viewport().scrollLeft = 300;
     fireEvent.scroll(viewport());
-    expect(backward.hasAttribute("disabled")).toBe(false);
-    expect(forward.hasAttribute("disabled")).toBe(true);
+    expect(isDisabled(backward)).toBe(false);
+    expect(isDisabled(forward)).toBe(true);
+    expect(document.activeElement).toBe(forward);
 
     fireEvent.click(backward, { detail: 0 });
     expect(scrollBy).toHaveBeenLastCalledWith({

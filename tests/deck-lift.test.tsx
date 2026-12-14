@@ -320,6 +320,32 @@ describe("DeckLift", () => {
     expect(getStage(container).dataset.state).toBe("closed");
   });
 
+  it("returns focus to the open card when its owner closes the deck", () => {
+    const withAction: readonly DeckLiftItem[] = [
+      { ...items[0], detail: <button type="button">Freeze card</button> },
+      items[1],
+    ];
+    const view = render(
+      <DeckLift items={withAction} value="virtual">
+        <p>Total balance</p>
+      </DeckLift>,
+    );
+    const detailButton = screen.getByRole("button", { name: "Freeze card" });
+    detailButton.focus();
+    expect(document.activeElement).toBe(detailButton);
+
+    view.rerender(
+      <DeckLift items={withAction} value={null}>
+        <p>Total balance</p>
+      </DeckLift>,
+    );
+
+    expect(getStage(view.container).dataset.state).toBe("closed");
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Virtual card" }),
+    );
+  });
+
   it("reports selection without latching when the value is controlled", () => {
     const onValueChange = vi.fn();
     const { container } = renderDeckLift({ value: null, onValueChange });

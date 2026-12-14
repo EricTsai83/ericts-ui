@@ -133,12 +133,15 @@ export function VerticalScene({
     defaultValue ?? items[0]?.value ?? "",
   );
   const controlled = value !== undefined;
-  const selectedValue = controlled ? value : internalValue;
+  const requestedValue = controlled ? value : internalValue;
   const selectedIndex = Math.max(
     0,
-    items.findIndex((item) => item.value === selectedValue),
+    items.findIndex((item) => item.value === requestedValue),
   );
   const selectedItem = items[selectedIndex];
+  // An unknown value shows the first scene, so everything downstream (the
+  // media, and the selector's tab stop) follows the scene actually shown.
+  const selectedValue = selectedItem?.value ?? requestedValue;
   const selectorItems = React.useMemo<SlidingListItem[]>(
     () =>
       items.map((item, index) => ({

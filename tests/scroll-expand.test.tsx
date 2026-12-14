@@ -374,6 +374,33 @@ describe("ScrollExpand", () => {
     expect(item?.style.transform).toBe("translate3d(0, 0px, 0) scale(1)");
   });
 
+  it("still registers and animates an item when the consumer passes a ref", () => {
+    const itemRef = { current: null as HTMLDivElement | null };
+    const { container } = render(
+      <ScrollExpand src="/hero.jpg" smoothing={0}>
+        <ScrollExpandItem ref={itemRef}>
+          <button type="button">Explore</button>
+        </ScrollExpandItem>
+      </ScrollExpand>,
+    );
+    const root = container.querySelector<HTMLElement>(
+      "[data-slot='scroll-expand']",
+    )!;
+    const item = container.querySelector<HTMLElement>(".scroll-expand__item");
+
+    expect(itemRef.current).toBe(item);
+
+    Object.defineProperty(root, "clientHeight", {
+      configurable: true,
+      value: 500,
+    });
+    fireEvent(window, new Event("resize"));
+    root.scrollTop = 600;
+    fireEvent.scroll(root);
+
+    expect(item?.style.opacity).toBe("1");
+  });
+
   it("removes the extra scroll track when expansion is disabled", () => {
     const { container } = render(
       <ScrollExpand src="/hero.jpg" enabled={false} />,

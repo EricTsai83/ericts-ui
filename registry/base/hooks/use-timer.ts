@@ -42,9 +42,17 @@ export type UseCountUpOptions = Omit<
 };
 
 type TimerAnchor = {
-  startedAt: number;
+  /** `performance.now()` when the current run began; `null` before any run. */
+  startedAt: number | null;
   valueMs: number;
 };
+
+// Elapsed time is measured on the monotonic clock. The wall clock jumps on NTP
+// corrections and manual changes, which would make a running timer skip or
+// rewind; no option is a wall-clock target, so nothing here needs epoch time.
+function now() {
+  return performance.now();
+}
 
 export function useTimer({
   direction,
@@ -73,7 +81,7 @@ export function useTimer({
   const valueRef = useRef(initialMs);
   const statusRef = useRef<TimerStatus>(initialStatus);
   const anchorRef = useRef<TimerAnchor>({
-    startedAt: 0,
+    startedAt: null,
     valueMs: initialMs,
   });
   const definitionRef = useRef({ direction, initialMs, endMs });
@@ -94,8 +102,9 @@ export function useTimer({
   }, []);
 
   const readCurrentValue = useCallback(
-    (now: number) => {
-      const elapsed = Math.max(0, now - anchorRef.current.startedAt);
+    (at: number) => {
+      const { startedAt } = anchorRef.current;
+      const elapsed = startedAt === null ? 0 : Math.max(0, at - startedAt);
       const nextValue =
         direction === "down"
           ? anchorRef.current.valueMs - elapsed
@@ -121,7 +130,7 @@ export function useTimer({
   const freeze = useCallback(() => {
     if (statusRef.current !== "running") return;
 
-    const nextValue = readCurrentValue(Date.now());
+    const nextValue = readCurrentValue(now());
 
     if (hasReachedBoundary(direction, nextValue, endMs)) {
       complete(nextValue);
@@ -147,7 +156,7 @@ export function useTimer({
 
     resumeAfterDisabledRef.current = false;
     anchorRef.current = {
-      startedAt: Date.now(),
+      startedAt: now(),
       valueMs: valueRef.current,
     };
     commit(valueRef.current, "running");
@@ -156,7 +165,7 @@ export function useTimer({
   const reset = useCallback(() => {
     resumeAfterDisabledRef.current = false;
     completionNotifiedRef.current = startsAtBoundary;
-    anchorRef.current = { startedAt: Date.now(), valueMs: initialMs };
+    anchorRef.current = { startedAt: now(), valueMs: initialMs };
     commit(initialMs, startsAtBoundary ? "completed" : "idle");
   }, [commit, initialMs, startsAtBoundary]);
 
@@ -164,7 +173,7 @@ export function useTimer({
     if (disabled) return;
 
     completionNotifiedRef.current = startsAtBoundary;
-    anchorRef.current = { startedAt: Date.now(), valueMs: initialMs };
+    anchorRef.current = { startedAt: now(), valueMs: initialMs };
     commit(initialMs, startsAtBoundary ? "completed" : "running");
   }, [commit, disabled, initialMs, startsAtBoundary]);
 
@@ -179,7 +188,7 @@ export function useTimer({
 
     definitionRef.current = { direction, initialMs, endMs };
     completionNotifiedRef.current = startsAtBoundary;
-    anchorRef.current = { startedAt: Date.now(), valueMs: initialMs };
+    anchorRef.current = { startedAt: now(), valueMs: initialMs };
     commit(
       initialMs,
       startsAtBoundary
@@ -219,15 +228,15 @@ export function useTimer({
 
     let timeout = 0;
 
-    if (anchorRef.current.startedAt === 0) {
+    if (anchorRef.current.startedAt === null) {
       anchorRef.current = {
-        startedAt: Date.now(),
+        startedAt: now(),
         valueMs: valueRef.current,
       };
     }
 
     function tick() {
-      const nextValue = readCurrentValue(Date.now());
+      const nextValue = readCurrentValue(now());
 
       if (hasReachedBoundary(direction, nextValue, endMs)) {
         complete(nextValue);

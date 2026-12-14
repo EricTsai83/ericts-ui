@@ -8,7 +8,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ComponentShowcase } from "@/components/component-showcase";
+import { RegistryGuide } from "@/components/registry-guide";
+import { BaseShowcase } from "@/components/showcase/base-showcase";
+import { FacetShowcase } from "@/components/showcase/facet-showcase";
 
 vi.mock("next/dynamic", () => ({
   default: () => {
@@ -26,7 +28,7 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-describe("ComponentShowcase manual installation", () => {
+describe("BaseShowcase manual installation", () => {
   it("carries the list arrangement from the detail URL into fullscreen", () => {
     window.history.replaceState(
       null,
@@ -34,7 +36,7 @@ describe("ComponentShowcase manual installation", () => {
       "/components/example-item#order=category",
     );
     render(
-      <ComponentShowcase
+      <BaseShowcase
         name="example-item"
         codeVariants={[]}
         targetPath="components/ui/example-item.tsx"
@@ -51,7 +53,7 @@ describe("ComponentShowcase manual installation", () => {
 
   it("keeps the package manager picker attached to manual command blocks", () => {
     render(
-      <ComponentShowcase
+      <BaseShowcase
         name="example-item"
         codeVariants={[]}
         targetPath="components/ui/example-item.tsx"
@@ -88,7 +90,7 @@ describe("ComponentShowcase manual installation", () => {
 
   it("guides CSS-only installs through manual copy steps", () => {
     render(
-      <ComponentShowcase
+      <BaseShowcase
         name="example-item"
         codeVariants={[
           {
@@ -185,7 +187,7 @@ describe("ComponentShowcase manual installation", () => {
 
   it("states a dependency step with nothing to run instead of numbering it", () => {
     render(
-      <ComponentShowcase
+      <BaseShowcase
         name="example-item"
         codeVariants={[]}
         targetPath="components/ui/example-item.tsx"
@@ -206,7 +208,7 @@ describe("ComponentShowcase manual installation", () => {
   it("adds a CSS variables step only for items that need theme variables", () => {
     const source = ":root {\n  --ericts-example: oklch(0.6 0.2 20);\n}\n";
     const { rerender } = render(
-      <ComponentShowcase
+      <BaseShowcase
         name="example-item"
         codeVariants={[]}
         targetPath="components/ui/example-item.tsx"
@@ -227,7 +229,7 @@ describe("ComponentShowcase manual installation", () => {
     );
 
     rerender(
-      <ComponentShowcase
+      <BaseShowcase
         name="example-item"
         codeVariants={[]}
         targetPath="components/ui/example-item.tsx"
@@ -239,7 +241,7 @@ describe("ComponentShowcase manual installation", () => {
   });
 });
 
-describe("ComponentShowcase component guides", () => {
+describe("BaseShowcase component guides", () => {
   const navLinkSnippets = [
     {
       name: "sidebar-nav.tsx",
@@ -269,52 +271,29 @@ describe("ComponentShowcase component guides", () => {
 
   it("renders no guide for an item without one", () => {
     render(
-      <ComponentShowcase
+      <BaseShowcase
         name="example-item"
         codeVariants={[]}
         targetPath="components/ui/example-item.tsx"
+        guide={<RegistryGuide name="example-item" snippets={[]} />}
       />,
     );
 
     expect(screen.queryByText("Why not just next/link?")).toBeNull();
   });
 
-  it("frames NavLink as three navigation-state pain points", () => {
-    render(
-      <ComponentShowcase
-        name="nav-link"
-        codeVariants={[]}
-        targetPath="components/ui/nav-link.tsx"
-        guideSnippets={navLinkSnippets}
-      />,
-    );
-
-    for (const heading of [
-      "Why not just next/link?",
-      "Link does not know if it is the current location",
-      "The current page can also belong to a parent section",
-      "A slow navigation gives no feedback",
-      "State it exposes",
-      "Design notes",
-    ]) {
-      expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
-    }
-
-    // The sections the earlier draft padded the page with.
-    expect(
-      screen.queryByText("How the code maps to those problems"),
-    ).toBeNull();
-    expect(screen.queryByText("Performance and boundaries")).toBeNull();
-    expect(screen.queryByRole("table")).toBeNull();
-  });
-
   it("places each guide snippet by name, not by array order", () => {
     render(
-      <ComponentShowcase
+      <BaseShowcase
         name="nav-link"
         codeVariants={[]}
         targetPath="components/ui/nav-link.tsx"
-        guideSnippets={[...navLinkSnippets].reverse()}
+        guide={
+          <RegistryGuide
+            name="nav-link"
+            snippets={[...navLinkSnippets].reverse()}
+          />
+        }
       />,
     );
 
@@ -337,30 +316,36 @@ describe("ComponentShowcase component guides", () => {
       expect(within(article!).getByText(snippet)).toBeTruthy();
     }
   });
+});
 
-  it("keeps guide prose at full contrast and inline code on a muted chip", () => {
+describe("BaseShowcase hooks", () => {
+  it("sets the server-rendered intro over a hook's demo and its notes under the installation", () => {
     render(
-      <ComponentShowcase
-        name="nav-link"
+      <BaseShowcase
+        name="use-example"
+        type="registry:hook"
         codeVariants={[]}
-        targetPath="components/ui/nav-link.tsx"
-        guideSnippets={navLinkSnippets}
+        targetPath="hooks/use-example.ts"
+        hookIntro={<p>Why this hook matters</p>}
+        guide={<p>Guide prose</p>}
+        installationNotes={<p>Choose the right trade-off</p>}
       />,
     );
 
-    const prose = screen.getByText(/never reports a wait/);
-
-    expect(prose.className).toContain("text-foreground");
-    expect(prose.className).not.toContain("text-muted-foreground");
+    expect(screen.getByText("Why this hook matters")).toBeTruthy();
+    // A hook's page has no guide band; its notes close the installation.
+    expect(screen.queryByText("Guide prose")).toBeNull();
+    const installation = document.getElementById("installation");
+    expect(installation).not.toBeNull();
     expect(
-      screen
-        .getAllByText("usePathname()")
-        .every((term) => term.className.includes("bg-muted")),
-    ).toBe(true);
+      within(installation as HTMLElement).getByText(
+        "Choose the right trade-off",
+      ),
+    ).toBeTruthy();
   });
 });
 
-describe("ComponentShowcase Facet source bar", () => {
+describe("FacetShowcase source bar", () => {
   // The well watches its scroller's size for its Wrap key; jsdom has no
   // ResizeObserver.
   beforeEach(() => {
@@ -381,9 +366,8 @@ describe("ComponentShowcase Facet source bar", () => {
   it("shows the source in the Facet well the page tokenized, not a second highlighting", () => {
     const source = 'export function Example() {\n  return "facet";\n}';
     render(
-      <ComponentShowcase
+      <FacetShowcase
         name="facet-example"
-        style="facet"
         codeVariants={[
           {
             value: "motion",
@@ -422,5 +406,53 @@ describe("ComponentShowcase Facet source bar", () => {
         name: "Copy example.tsx",
       }),
     ).toBeTruthy();
+  });
+});
+
+describe("FacetShowcase manual installation", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("brings linked items in by hand and numbers the steps in two digits", () => {
+    render(
+      <FacetShowcase
+        name="facet-example"
+        codeVariants={[]}
+        targetPath="components/ui/example.tsx"
+        registryDependencies={[
+          "button",
+          "https://ui.ericts.com/r/facet-theme.json",
+        ]}
+        replacesShadcnFile
+        themeInstallHref="/facet#install"
+      />,
+    );
+
+    expect(screen.getByRole("note")).toBeTruthy();
+    fireEvent.click(screen.getByText("install by hand instead"));
+
+    expect(
+      screen.getByText(
+        "Add the shadcn/ui primitives this item imports. The Facet theme and items it builds on come in by hand: their files in step 02, the theme in step 03.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("Add the theme")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: "the Facet install" })
+        .getAttribute("href"),
+    ).toBe("/facet#install");
   });
 });

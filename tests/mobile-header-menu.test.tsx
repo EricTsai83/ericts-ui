@@ -60,13 +60,6 @@ describe("MobileHeaderMenu", () => {
     ).toBe("location");
   });
 
-  it("lists each line under its own heading", () => {
-    openMenu("/hooks");
-
-    expect(screen.getByText("Motion")).toBeTruthy();
-    expect(screen.getByText("Styles")).toBeTruthy();
-  });
-
   it("lists the styles under their own heading, current on their routes", () => {
     openMenu("/facet/components");
 

@@ -9,6 +9,7 @@ import {
   getRegistryStylePathPrefix,
   type RegistryStyle,
 } from "@/lib/registry-style";
+import { normalizeSearchText, uniqueStrings } from "@/lib/text";
 import registry from "@/registry.json";
 
 type RegistryFile = {
@@ -133,8 +134,12 @@ export const registryItems: RegistryItem[] = registrySourceItems.map((item) => {
   };
 });
 
+const registryItemByName = new Map(
+  registryItems.map((item) => [item.name, item]),
+);
+
 export function getRegistryItem(name: string) {
-  return registryItems.find((item) => item.name === name);
+  return registryItemByName.get(name);
 }
 
 export function getRegistryItemsByCategory(
@@ -143,16 +148,6 @@ export function getRegistryItemsByCategory(
 ) {
   return registryItems.filter(
     (item) => item.category === category && item.style === style,
-  );
-}
-
-export function getRegistryCategories() {
-  return Array.from(new Set(registryItems.map((item) => item.category)));
-}
-
-export function getRegistryItemFacets(items: RegistryItem[] = registryItems) {
-  return uniqueStrings(items.flatMap((item) => item.categories ?? [])).sort(
-    (a, b) => a.localeCompare(b),
   );
 }
 
@@ -192,8 +187,53 @@ export function getRegistryItemBadges(item: RegistryItem, limit = 5) {
   };
 }
 
-function uniqueStrings(values: Array<string | undefined>) {
-  return Array.from(
-    new Set(values.filter((value): value is string => Boolean(value))),
-  );
+/**
+ * What a list of items (`RegistryItemsBrowser`) needs of one item, worked out
+ * here on the server so the browser receives two strings rather than the
+ * item's metadata and the rules for reading it.
+ */
+export type RegistryListItem = {
+  name: string;
+  title?: string;
+  href: string;
+  viewHref?: string;
+  /** The item's group label, shown on a card outside its group. */
+  categoryLabel?: string;
+  /** Short facts shown after the category: framework, effect, CSS-only. */
+  traits: string[];
+  /** Everything a search may match, already normalized. */
+  searchText: string;
+};
+
+type RegistryListSource = Pick<
+  RegistryItem,
+  "name" | "title" | "href" | "categories" | "meta"
+> &
+  Partial<Pick<RegistryItem, "hasCssOnly" | "searchTerms">>;
+
+export function toRegistryListItem(
+  item: RegistryListSource,
+  placement: { groupLabel?: string; viewHref?: string } = {},
+): RegistryListItem {
+  return {
+    name: item.name,
+    title: item.title,
+    href: item.href,
+    viewHref: placement.viewHref,
+    // `groupLabel` is the taxonomy the group headings use; the raw slug is
+    // only a fallback for an item with no display config.
+    categoryLabel: placement.groupLabel ?? item.categories?.[0],
+    traits: uniqueStrings([
+      item.meta?.tags?.includes("nextjs-only") ? "Next.js only" : undefined,
+      item.meta?.effects?.[0],
+      item.hasCssOnly || item.meta?.cssOnly
+        ? "CSS-only alternative"
+        : undefined,
+    ]),
+    searchText: normalizeSearchText(
+      uniqueStrings([item.title, item.name, ...(item.searchTerms ?? [])]).join(
+        " ",
+      ),
+    ),
+  };
 }

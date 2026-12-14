@@ -12,7 +12,10 @@ vi.mock("@/registry/base/ui/staggered-entrance.css", () => ({}));
 afterEach(cleanup);
 
 describe("StaggeredEntrance", () => {
-  it("renders all items with distinct fallback keys and no console.error", () => {
+  it.each([
+    ["fallback keys", undefined],
+    ["a function getItemKey", (item: string) => item],
+  ])("renders every item with %s and no key warning", (_label, getItemKey) => {
     const consoleErrorSpy = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});
@@ -21,27 +24,7 @@ describe("StaggeredEntrance", () => {
       <StaggeredEntrance
         items={["a", "b", "c"]}
         renderItem={(item) => <span>{item}</span>}
-      />,
-    );
-
-    expect(screen.getByText("a")).toBeTruthy();
-    expect(screen.getByText("b")).toBeTruthy();
-    expect(screen.getByText("c")).toBeTruthy();
-    expect(consoleErrorSpy).not.toHaveBeenCalled();
-
-    consoleErrorSpy.mockRestore();
-  });
-
-  it("renders all items with a function getItemKey and no console.error", () => {
-    const consoleErrorSpy = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => {});
-
-    render(
-      <StaggeredEntrance
-        items={["a", "b", "c"]}
-        renderItem={(item) => <span>{item}</span>}
-        getItemKey={(item) => String(item)}
+        getItemKey={getItemKey}
       />,
     );
 

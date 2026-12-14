@@ -164,6 +164,15 @@ export function ExpandableDialog({
     [prepareImage, setActiveItem],
   );
 
+  // An open still waiting on its image decode must not report a value change
+  // (or set state) once the component is gone.
+  React.useEffect(
+    () => () => {
+      openRequestId.current += 1;
+    },
+    [],
+  );
+
   React.useEffect(() => {
     const decodePromises = imageDecodePromises.current;
 
@@ -246,14 +255,14 @@ export function ExpandableDialog({
         ),
       ).filter((element) => element.offsetParent !== null);
 
-      if (focusableElements.length === 0) {
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (!firstElement || !lastElement) {
         event.preventDefault();
         dialog.focus();
         return;
       }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
       const activeElement = document.activeElement as HTMLElement | null;
 
       if (!activeElement || !dialog.contains(activeElement)) {

@@ -20,7 +20,7 @@ export type SlidingListProps = Omit<
   React.ComponentProps<"div">,
   "align" | "defaultValue" | "onChange"
 > & {
-  items: SlidingListItem[];
+  items: readonly SlidingListItem[];
   /** Controlled active value. Pass null to render without an active item. */
   value?: string | null;
   /** Initial active value. Omit or pass null to start without an active item. */
@@ -43,12 +43,12 @@ const SLIDE_TRANSITION: Transition = {
   ease: [0.65, 0, 0.35, 1],
 };
 
-function getEnabledItems(items: SlidingListItem[]) {
+function getEnabledItems(items: readonly SlidingListItem[]) {
   return items.filter((item) => !item.disabled);
 }
 
 function getSelectableValue(
-  items: SlidingListItem[],
+  items: readonly SlidingListItem[],
   value: string | null | undefined,
 ) {
   const enabledItems = getEnabledItems(items);

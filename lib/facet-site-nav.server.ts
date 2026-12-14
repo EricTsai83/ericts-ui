@@ -2,6 +2,7 @@ import "server-only";
 
 import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
 import { getRegistryDisplayItem } from "@/lib/registry-display";
+import { getStyleLocalTitle } from "@/lib/registry-style";
 
 export type FacetNavLink = {
   href: string;
@@ -25,7 +26,7 @@ export type FacetComponentEntry = {
  * The section's pages that are not a single component, in reading order.
  * The sidebar opens with them and the pager walks them before the components.
  */
-export const facetIntroLinks = [
+const facetIntroLinks = [
   { href: "/facet", label: "Introduction" },
   { href: "/facet/components", label: "Components" },
 ] as const satisfies readonly FacetNavLink[];
@@ -42,7 +43,7 @@ export function getFacetComponentEntries(): FacetComponentEntry[] {
               {
                 name: item.name,
                 href,
-                title: item.title.replace(/^Facet /, ""),
+                title: getStyleLocalTitle(item.title, "facet"),
                 category: group.label,
               },
             ]

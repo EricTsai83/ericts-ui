@@ -15,11 +15,6 @@ import {
 } from "@/components/home-registry-group";
 import { RegistryKindIcon } from "@/components/registry-kind-icon";
 
-export type {
-  HomeRegistryIndexGroup,
-  HomeRegistryIndexItem,
-} from "@/components/home-registry-group";
-
 export type HomeRegistryIndexPart = {
   kind: RegistryKind;
   groups: HomeRegistryIndexGroup[];

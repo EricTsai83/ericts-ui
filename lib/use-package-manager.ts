@@ -4,8 +4,11 @@ import { useCallback, useSyncExternalStore } from "react";
 
 import {
   DEFAULT_PACKAGE_MANAGER,
+  getRegistryInstallCommand,
+  getRegistryInstallTarget,
   isPackageManager,
   type PackageManager,
+  type RegistryInstallMode,
 } from "@/lib/registry-install-command";
 
 export const PACKAGE_MANAGER_STORAGE_KEY = "ericts-ui:package-manager";
@@ -84,4 +87,45 @@ export function usePackageManager(
     setPackageManager,
     packageManager !== null,
   ] as const;
+}
+
+export type RegistryInstallCommandOptions = {
+  name: string;
+  /**
+   * Items named before `name` in the same command. A theme only replaces a
+   * project's existing values when it is named, not when it arrives as a
+   * dependency.
+   */
+  installWith?: readonly string[];
+  mode?: RegistryInstallMode;
+  /** Replace files the project already has instead of asking. */
+  overwrite?: boolean;
+  defaultPackageManager?: PackageManager;
+};
+
+/**
+ * The reader's package manager and the install command for an item in each
+ * one: the state every install-command appearance shares.
+ */
+export function useRegistryInstallCommand({
+  name,
+  installWith = [],
+  mode = "namespace",
+  overwrite = false,
+  defaultPackageManager = DEFAULT_PACKAGE_MANAGER,
+}: RegistryInstallCommandOptions) {
+  const [packageManager, setPackageManager, isPackageManagerReady] =
+    usePackageManager(defaultPackageManager);
+  const installTarget = [...installWith, name]
+    .map((item) => getRegistryInstallTarget(item, mode))
+    .join(" ");
+  const commandFor = (item: PackageManager) =>
+    getRegistryInstallCommand(installTarget, item, { overwrite });
+
+  return {
+    packageManager,
+    setPackageManager,
+    isPackageManagerReady,
+    commandFor,
+  };
 }

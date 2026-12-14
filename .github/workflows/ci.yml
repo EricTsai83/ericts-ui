@@ -4,9 +4,17 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -20,5 +28,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm display:check
       - run: pnpm registry:build
-      - run: git diff --exit-code -- public/r
+      - run: test -z "$(git status --porcelain -- public/r)"
       - run: pnpm test

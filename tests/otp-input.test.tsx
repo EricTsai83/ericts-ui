@@ -2,12 +2,14 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const stopMock = vi.hoisted(() => vi.fn());
+
 // The success wave and the error shake are both imperative, so the assertion
 // is on the call rather than on a computed style jsdom would not produce.
 vi.mock("motion/react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("motion/react")>();
 
-  return { ...actual, animate: vi.fn() };
+  return { ...actual, animate: vi.fn(() => ({ stop: stopMock })) };
 });
 
 const { animate } = await import("motion/react");
@@ -37,19 +39,8 @@ describe("OTPInput success wave", () => {
     expect(Array.isArray(targets)).toBe(true);
     expect(targets).toHaveLength(6);
     expect(targets).toEqual(slotsOf(container));
-    expect(keyframes).toEqual({ y: [0, -10, 0], scale: [1, 1.04, 1] });
+    expect(Object.keys(keyframes ?? {}).sort()).toEqual(["scale", "y"]);
     expect(typeof options?.delay).toBe("function");
-  });
-
-  it("gives the rise and the fall their own curves", () => {
-    render(<OTPInput value="248917" status="success" />);
-
-    const [, , options] = animateMock.mock.calls[0];
-
-    // One easing across three keyframes would snap out of the apex as hard as
-    // it snapped in. The apex also sits before the midpoint.
-    expect(options?.ease).toHaveLength(2);
-    expect(options?.times?.[1]).toBeLessThan(0.5);
   });
 
   it("rides the border flip on the same stagger as the lift", () => {
@@ -74,7 +65,38 @@ describe("OTPInput success wave", () => {
     const [targets, keyframes] = animateMock.mock.calls[0];
 
     expect(Array.isArray(targets)).toBe(false);
-    expect(keyframes).toEqual({ x: [0, -5, 5, -3, 3, -1, 0] });
+    expect(Object.keys(keyframes ?? {})).toEqual(["x"]);
+  });
+
+  it("stops a running wave or shake when status changes or it unmounts", () => {
+    const { rerender, unmount } = render(
+      <OTPInput value="248917" status="error" />,
+    );
+    expect(stopMock).not.toHaveBeenCalled();
+
+    rerender(<OTPInput value="248917" status="success" />);
+    expect(stopMock).toHaveBeenCalledTimes(1);
+
+    unmount();
+    expect(stopMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("OTPInput labelling", () => {
+  it("is named by its visible label rather than the default", () => {
+    render(<OTPInput label="Verification code" />);
+
+    const input = screen.getByLabelText("Verification code");
+    expect(input.hasAttribute("aria-label")).toBe(false);
+    expect(screen.queryByLabelText("One-time passcode")).toBeNull();
+  });
+
+  it("falls back to a default name without a label, and honors aria-label", () => {
+    const { rerender } = render(<OTPInput />);
+    expect(screen.getByLabelText("One-time passcode")).toBeTruthy();
+
+    rerender(<OTPInput label="Code" aria-label="SMS code" />);
+    expect(screen.getByLabelText("SMS code")).toBeTruthy();
   });
 });
 

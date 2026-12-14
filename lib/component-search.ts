@@ -3,27 +3,25 @@ import type { SortedResult } from "fumadocs-core/search";
 import { registryItems } from "@/lib/registry";
 import {
   getRegistryKindFromCategory,
-  getRegistryKindFromSearchId,
   getRegistryKindGroupLabel,
   getRegistryKindSearchId,
   registryKindRank,
   type RegistryKind,
 } from "@/lib/registry-kind";
+import { normalizeSearchText } from "@/lib/text";
 
 const REGISTRY_RESULT_LIMIT = 8;
 
-export type RegistrySearchKind = RegistryKind;
-
 type RegistrySearchEntry = {
   score: number;
-  kind: RegistrySearchKind;
+  kind: RegistryKind;
   title: string;
   result: SortedResult;
 };
 
 type DefaultRegistrySearchEntry = {
   item: (typeof registryItems)[number];
-  kind: RegistrySearchKind;
+  kind: RegistryKind;
   title: string;
 };
 
@@ -108,12 +106,6 @@ export function getDefaultRegistrySearchItems(): SortedResult[] {
     });
 }
 
-export function getRegistrySearchKindFromId(
-  id: string,
-): RegistrySearchKind | null {
-  return getRegistryKindFromSearchId(id);
-}
-
 function getRegistryItemSection(category: string) {
   const kind = getRegistryKindFromCategory(category);
 
@@ -190,15 +182,6 @@ export function getRegistryItemScore({
   }
 
   return 0;
-}
-
-function normalizeSearchText(value: string) {
-  return value
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .toLowerCase()
-    .replace(/[-_]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 function highlightText(value: string, query: string) {

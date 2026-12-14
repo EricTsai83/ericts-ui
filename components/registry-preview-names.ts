@@ -1,0 +1,106 @@
+/**
+ * The registry items that have a live preview, by registry name. Kept apart
+ * from `components/registry-preview.tsx`, which is a client module of lazy
+ * imports, so server code and `pnpm display:check` can read the list without
+ * loading a single demo. That map is typed against this list, so the two
+ * cannot disagree: a name here without a preview, or a preview without a name
+ * here, fails the typecheck.
+ */
+export const registryPreviewNames = [
+  "scan-reveal",
+  "text-decode",
+  "change-highlight",
+  "stroke-trace",
+  "ring-hud",
+  "download-button",
+  "expandable-subscribe",
+  "smooth-height",
+  "timer",
+  "copy-button",
+  "icon-swap",
+  "like",
+  "like-button",
+  "like-burst",
+  "check-mark",
+  "shy-heart",
+  "jitter",
+  "squeeze",
+  "playful-bounce",
+  "heartbeat",
+  "projected-shadow",
+  "status-badge",
+  "status-button",
+  "facet-button",
+  "facet-badge",
+  "facet-input",
+  "facet-textarea",
+  "facet-tabs",
+  "facet-toggle",
+  "facet-toggle-group",
+  "facet-kbd",
+  "facet-card",
+  "facet-checkbox",
+  "facet-switch",
+  "facet-radio-group",
+  "facet-select",
+  "facet-dialog",
+  "facet-tooltip",
+  "facet-popover",
+  "facet-dropdown-menu",
+  "facet-sonner",
+  "facet-alert",
+  "facet-separator",
+  "expandable-toggle-button",
+  "floating-shortcut-button",
+  "arc-menu",
+  "play-button",
+  "sliding-play-button",
+  "seek-button",
+  "floating-select",
+  "adaptive-switch",
+  "expandable-slider",
+  "expandable-toolbar",
+  "otp-input",
+  "nav-link",
+  "highlight-tabs",
+  "filter-tags",
+  "sliding-list",
+  "rail-list",
+  "rail-stage",
+  "mermaid-diagram",
+  "expandable-segmented-tabs",
+  "expandable-tabs",
+  "expandable-panel",
+  "navigation-menu",
+  "text-morph",
+  "expandable-dialog",
+  "context-cursor",
+  "feedback-popover",
+  "multi-step",
+  "adaptive-drawer",
+  "staggered-entrance",
+  "use-reduced-motion",
+  "use-element-height",
+  "use-element-size-map",
+  "use-scroll-anchor",
+  "use-scroll-progress",
+  "use-swipe-navigation",
+  "use-sequence-player",
+  "deck-lift",
+  "scroll-expand",
+  "ripple-scene",
+  "demo-tabs",
+  "vertical-scene",
+] as const;
+
+export type RegistryPreviewName = (typeof registryPreviewNames)[number];
+
+const registryPreviewNameSet: ReadonlySet<string> = new Set(
+  registryPreviewNames,
+);
+
+export function isRegistryPreviewName(
+  name: string,
+): name is RegistryPreviewName {
+  return registryPreviewNameSet.has(name);
+}

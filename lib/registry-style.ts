@@ -15,7 +15,7 @@ export type RegistryStyle = (typeof registryStyles)[number];
 
 export const defaultRegistryStyle: RegistryStyle = "base";
 
-export function isRegistryStyle(value: string): value is RegistryStyle {
+function isRegistryStyle(value: string): value is RegistryStyle {
   return registryStyles.some((style) => style === value);
 }
 
@@ -44,4 +44,16 @@ export function getRegistryStyle(item: {
         style !== defaultRegistryStyle && item.name.startsWith(`${style}-`),
     ) ?? defaultRegistryStyle
   );
+}
+
+/**
+ * An item's title inside its style's own section, where the style is implied:
+ * "Facet Button" reads "Button" under /facet. Base titles carry no prefix.
+ */
+export function getStyleLocalTitle(title: string, style: RegistryStyle) {
+  if (style === defaultRegistryStyle) return title;
+
+  const prefix = `${style.charAt(0).toUpperCase()}${style.slice(1)} `;
+
+  return title.startsWith(prefix) ? title.slice(prefix.length) : title;
 }

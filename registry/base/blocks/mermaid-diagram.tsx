@@ -250,16 +250,27 @@ function getRenderRequestKey(
   }
 }
 
+function throwIfAborted(signal: AbortSignal) {
+  if (signal.aborted) {
+    throw new DOMException("Mermaid render was superseded.", "AbortError");
+  }
+}
+
 async function renderMermaid(
   idBase: string,
   chart: string,
   config: MermaidConfig,
   theme: "dark" | "default",
+  signal: AbortSignal,
 ) {
   const task = renderQueue
     .catch(() => undefined)
     .then(async () => {
+      // A request superseded while it waited in the queue (fast typing, theme
+      // flips, unmount) would otherwise still import, initialize and render.
+      throwIfAborted(signal);
       const mermaid = (await import("mermaid")).default;
+      throwIfAborted(signal);
       const renderId = `mermaid-diagram-${idBase}-${++renderSequence}`;
       mermaid.initialize({
         ...DEFAULT_MERMAID_CONFIG,
@@ -440,7 +451,7 @@ export function MermaidDiagram({
         <div className="flex min-h-48 items-center justify-center text-sm text-muted-foreground">
           <span
             aria-hidden="true"
-            className="mr-2 size-4 animate-spin rounded-full border border-muted-foreground/30 border-b-muted-foreground"
+            className="mr-2 size-4 animate-spin rounded-full border border-muted-foreground/30 border-b-muted-foreground motion-reduce:animate-none"
           />
           Rendering diagram…
         </div>
@@ -450,21 +461,26 @@ export function MermaidDiagram({
 }
 
 function useMediaQuery(query: string, enabled: boolean) {
+  // One list per query: `getSnapshot` runs on every render and store check, and
+  // each `matchMedia` call allocates a new list. `null` on the server.
+  const mediaQuery = useMemo(
+    () =>
+      enabled && typeof window !== "undefined"
+        ? window.matchMedia(query)
+        : null,
+    [enabled, query],
+  );
   const subscribe = useCallback(
     (callback: () => void) => {
-      if (!enabled || typeof window === "undefined") return () => {};
-      const mediaQuery = window.matchMedia(query);
+      if (!mediaQuery) return () => {};
       mediaQuery.addEventListener("change", callback);
       return () => mediaQuery.removeEventListener("change", callback);
     },
-    [enabled, query],
+    [mediaQuery],
   );
   const getSnapshot = useCallback(
-    () =>
-      enabled &&
-      typeof window !== "undefined" &&
-      window.matchMedia(query).matches,
-    [enabled, query],
+    () => mediaQuery?.matches ?? false,
+    [mediaQuery],
   );
   const getServerSnapshot = useCallback(() => false, []);
 
@@ -503,13 +519,21 @@ function useMermaidRender(
   useEffect(() => {
     if (isIncomplete || !chart.trim()) return;
 
-    let active = true;
-    void renderMermaid(idBase, chart, configRef.current, theme).then(
+    const controller = new AbortController();
+    void renderMermaid(
+      idBase,
+      chart,
+      configRef.current,
+      theme,
+      controller.signal,
+    ).then(
       (svg) => {
-        if (active) setSnapshot({ status: "success", svg, requestKey });
+        if (!controller.signal.aborted) {
+          setSnapshot({ status: "success", svg, requestKey });
+        }
       },
       (caught: unknown) => {
-        if (!active) return;
+        if (controller.signal.aborted) return;
         const error =
           caught instanceof Error
             ? caught
@@ -523,9 +547,7 @@ function useMermaidRender(
       },
     );
 
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, [chart, idBase, isIncomplete, requestKey, theme]);
 
   if (isIncomplete) return { status: "idle" };
@@ -674,6 +696,13 @@ function SvgViewer({
     ? [...new Set(tools)].filter((tool) => tool !== "fullscreen")
     : [];
   useFullscreenDocumentScrollLock(open);
+  // The fullscreen copy sits in the same document as the inline one, so its
+  // ids (root, markers, gradients, and the `#id` rules that style them) are
+  // re-prefixed: duplicates would resolve `url(#…)` and styles to the first.
+  const fullscreenSvgHtml = useMemo(
+    () => (fullscreen ? scopeSvgIds(svgHtml, "fullscreen") : svgHtml),
+    [fullscreen, svgHtml],
+  );
 
   return (
     <TooltipProvider delay={150}>
@@ -806,13 +835,24 @@ function SvgViewer({
               zoomStep={zoomStep}
               className={cn("min-h-0", viewportClassName)}
             >
-              <SvgMount svgHtml={svgHtml} ariaLabel={label} />
+              <SvgMount svgHtml={fullscreenSvgHtml} ariaLabel={label} />
             </DiagramViewport>
           </DialogPrimitive.Popup>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
     </TooltipProvider>
   );
+}
+
+/**
+ * Mermaid prefixes every id it emits (and every `#id` selector and `url(#id)`
+ * reference) with the render id on the root `<svg>`, so suffixing that one
+ * prefix gives a copy whose ids are all distinct from the original's.
+ */
+function scopeSvgIds(svgHtml: string, suffix: string) {
+  const id = /<svg\b[^>]*?\sid="([^"]+)"/.exec(svgHtml)?.[1];
+  if (!id) return svgHtml;
+  return svgHtml.split(id).join(`${id}-${suffix}`);
 }
 
 function useFullscreenDocumentScrollLock(open: boolean) {
@@ -1147,6 +1187,7 @@ export function DiagramViewport({
     const pinch = pinchRef.current;
     if (pinch && pointersRef.current.size >= 2) {
       const [first, second] = [...pointersRef.current.values()];
+      if (!first || !second) return;
       const distance = Math.hypot(second.x - first.x, second.y - first.y);
       if (pinch.distance <= 0 || distance <= 0) return;
       const midpoint = getViewportPoint(
@@ -1185,12 +1226,13 @@ export function DiagramViewport({
       return;
     }
     pinchRef.current = null;
-    if (pointersRef.current.size === 1) {
-      const [remaining] = [...pointersRef.current.entries()];
+    const [remaining] = [...pointersRef.current.entries()];
+    if (pointersRef.current.size === 1 && remaining) {
+      const [pointerId, point] = remaining;
       dragRef.current = {
-        pointerId: remaining[0],
-        startX: remaining[1].x,
-        startY: remaining[1].y,
+        pointerId,
+        startX: point.x,
+        startY: point.y,
         x: viewRef.current.x,
         y: viewRef.current.y,
       };

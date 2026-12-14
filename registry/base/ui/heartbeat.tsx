@@ -10,11 +10,12 @@ const heartbeatLift = ["0%", "-4.2%", "1.1%", "-3.2%", "0.7%", "0%", "0%"];
 const heartbeatRotate = [0, -1.15, 0.62, -0.85, 0.34, 0, 0];
 const heartbeatTimes = [0, 0.055, 0.13, 0.23, 0.34, 0.5, 1];
 const maxHeartbeatLift = Math.max(...heartbeatScale) - 1;
-const heartbeatProjection = heartbeatScale.map(
-  (scale) => Math.max(scale - 1, 0) / maxHeartbeatLift,
-);
+/** How far a keyframe lifts the heart, from 0 at rest to 1 at its peak. */
+const projectHeartbeat = (scale: number) =>
+  Math.max(scale - 1, 0) / maxHeartbeatLift;
+const heartbeatProjection = heartbeatScale.map(projectHeartbeat);
 const heartbeatShadowScale = heartbeatScale.map(
-  (scale, index) => scale + heartbeatProjection[index] * 0.055,
+  (scale) => scale + projectHeartbeat(scale) * 0.055,
 );
 
 const heartbeatAnimation = {

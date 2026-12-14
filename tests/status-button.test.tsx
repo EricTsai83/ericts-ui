@@ -59,6 +59,27 @@ describe("StatusButton", () => {
     deferred.resolve();
   });
 
+  it("keeps keyboard focus while loading and announces the state", async () => {
+    const deferred = createDeferred<void>();
+    const { unmount } = render(
+      <StatusButton onClick={() => deferred.promise} />,
+    );
+    const button = screen.getByRole("button");
+    button.focus();
+
+    await act(async () => {
+      fireEvent.click(button);
+    });
+
+    expect(button.hasAttribute("disabled")).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(document.activeElement).toBe(button);
+    expect(screen.getByRole("status").textContent).toBe("Loading");
+
+    unmount();
+    deferred.resolve();
+  });
+
   it("moves idle -> loading -> success -> idle on the happy path", async () => {
     vi.useFakeTimers();
 

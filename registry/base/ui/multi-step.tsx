@@ -33,7 +33,7 @@ export type MultiStepProps = Omit<
   | "onChange"
   | "transition"
 > & {
-  steps: MultiStepItem[];
+  steps: readonly MultiStepItem[];
   step?: number;
   defaultStep?: number;
   onStepChange?: (step: number) => void;
@@ -188,10 +188,15 @@ export function MultiStep({
                 actionsClassName,
               )}
             >
+              {/* `focusableWhenDisabled`: stepping onto the first or last step
+                  disables the button that was just pressed, and a natively
+                  disabled button would drop keyboard focus to the body. */}
               <Button
                 type="button"
                 variant="outline"
                 disabled={disableBack || isFirstStep}
+                focusableWhenDisabled
+                className={DISABLED_CLASS_NAME}
                 onClick={() => setStep(selectedStep - 1)}
               >
                 {backLabel}
@@ -199,6 +204,8 @@ export function MultiStep({
               <Button
                 type="button"
                 disabled={disableContinue || (isLastStep && !onComplete)}
+                focusableWhenDisabled
+                className={DISABLED_CLASS_NAME}
                 onClick={() =>
                   isLastStep ? onComplete?.() : setStep(selectedStep + 1)
                 }
@@ -225,6 +232,11 @@ export function MultiStep({
     </MotionConfig>
   );
 }
+
+// `focusableWhenDisabled` reports disabled through `aria-disabled` rather than
+// the attribute, so the button's `disabled:` styles are restated for it.
+const DISABLED_CLASS_NAME =
+  "aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
 const stepVariants = {
   initial: (direction: StepDirection) => ({

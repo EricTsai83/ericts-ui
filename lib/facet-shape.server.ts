@@ -20,7 +20,7 @@ export function getFacetShape(name: string) {
   return formatFacetShape(getFacetVariantAxes(source), getFacetParts(source));
 }
 
-export function formatFacetShape(
+function formatFacetShape(
   axes: ReadonlyMap<string, number>,
   parts: readonly string[],
 ) {
@@ -31,7 +31,7 @@ export function formatFacetShape(
 }
 
 /** Each `cva` variant axis in the file and how many values it takes. */
-export function getFacetVariantAxes(source: string) {
+function getFacetVariantAxes(source: string) {
   const axes = new Map<string, Set<string>>();
   const pattern = /\bvariants:\s*\{/g;
 
@@ -51,7 +51,7 @@ export function getFacetVariantAxes(source: string) {
 }
 
 /** The components the file exports, by their PascalCase names. */
-export function getFacetParts(source: string) {
+function getFacetParts(source: string) {
   const exported = /^export\s*\{([^}]*)\}/m.exec(source)?.[1] ?? "";
 
   return exported

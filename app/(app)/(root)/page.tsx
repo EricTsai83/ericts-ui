@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { getRegistryBrowseHref } from "@/lib/registry-browse-order";
 import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
 import { getRegistryDisplayItem } from "@/lib/registry-display";
+import { registryKindList } from "@/lib/registry-kind";
 import { buttonVariants } from "@/components/ui/button";
 import { HomeHeroMark } from "@/components/home-hero-mark";
 import { HomeLineSwitch } from "@/components/home-line-switch";
@@ -39,16 +40,14 @@ const builtOn = [
 export default function Home() {
   // Mirror the registry's shared taxonomy here so components, hooks, and blocks
   // all expose the same category-level wayfinding as their dedicated pages.
-  const allIndexParts = (["component", "hook", "block"] as const).map(
-    (kind): HomeRegistryIndexPart => ({
-      kind,
-      groups: getStaticRegistryBrowseModel(kind).groups.map((group) => ({
-        label: group.label,
-        description: group.description,
-        items: group.items.map(toIndexItem),
-      })),
-    }),
-  );
+  const allIndexParts = registryKindList.map((kind): HomeRegistryIndexPart => ({
+    kind,
+    groups: getStaticRegistryBrowseModel(kind).groups.map((group) => ({
+      label: group.label,
+      description: group.description,
+      items: group.items.map(toIndexItem),
+    })),
+  }));
   const indexParts = allIndexParts.filter((part) =>
     part.groups.some((group) => group.items.length > 0),
   );

@@ -21,8 +21,6 @@ export interface OTPInputProps extends Omit<
   length?: number;
   value?: string;
   defaultValue?: string;
-  /** @deprecated Use `onValueChange`. Kept as an alias. */
-  onChange?: (value: string) => void;
   /** Called with the joined value after every edit. */
   onValueChange?: (value: string) => void;
   /** Fires once every slot is filled. */
@@ -54,7 +52,10 @@ export interface OTPInputProps extends Omit<
    * programmatically, e.g. after a "resend code" action.
    */
   inputRef?: React.Ref<HTMLInputElement>;
-  /** Accessible label for the underlying input. */
+  /**
+   * Accessible label for the underlying input. Defaults to "One-time passcode"
+   * only when there is no visible `label`, which otherwise names the input.
+   */
   "aria-label"?: string;
   /**
    * Form field name. When set, the joined value is submitted with the
@@ -101,7 +102,6 @@ export function OTPInput({
   length = 6,
   value: controlledValue,
   defaultValue = "",
-  onChange,
   onValueChange,
   onComplete,
   label,
@@ -113,7 +113,7 @@ export function OTPInput({
   disabled = false,
   autoFocus = false,
   inputRef: consumerInputRef,
-  "aria-label": ariaLabel = "One-time passcode",
+  "aria-label": ariaLabel,
   name,
   required = false,
   form,
@@ -185,14 +185,13 @@ export function OTPInput({
 
       const str = next.join("");
       onValueChange?.(str);
-      onChange?.(str);
 
       // Fire only on the empty -> full transition, not every edit of a full code.
       if (!wasComplete && next.every(isFilled)) {
         onComplete?.(str);
       }
     },
-    [onChange, onComplete, onValueChange, visibleSlots],
+    [onComplete, onValueChange, visibleSlots],
   );
 
   const clearSlot = React.useCallback(
@@ -210,7 +209,8 @@ export function OTPInput({
       if (!elements) return 0;
 
       for (let index = 0; index < elements.length; index++) {
-        if (clientX < elements[index].getBoundingClientRect().right) {
+        const element = elements.item(index);
+        if (element && clientX < element.getBoundingClientRect().right) {
           return index;
         }
       }
@@ -310,11 +310,13 @@ export function OTPInput({
   React.useEffect(() => {
     if (status !== "error" || shouldReduceMotion || !slotsRef.current) return;
 
-    animate(
+    const controls = animate(
       slotsRef.current,
       { x: [0, -5, 5, -3, 3, -1, 0] },
       { duration: 0.45, ease: EASE_OUT },
     );
+
+    return () => controls.stop();
   }, [shouldReduceMotion, status]);
 
   // The success counterpart, and deliberately the shake's opposite in the same
@@ -328,7 +330,7 @@ export function OTPInput({
   React.useEffect(() => {
     if (status !== "success" || shouldReduceMotion || !slotsRef.current) return;
 
-    animate(
+    const controls = animate(
       Array.from(slotsRef.current.children),
       // The scale is what keeps it from reading as a rigid box on a rail. 4% of
       // a 48px slot is barely two pixels, but a hop that deforms at all is a
@@ -341,6 +343,8 @@ export function OTPInput({
         delay: stagger(SUCCESS_STAGGER),
       },
     );
+
+    return () => controls.stop();
   }, [shouldReduceMotion, status]);
 
   const showSuccess = status === "success";
@@ -394,7 +398,9 @@ export function OTPInput({
           // biome-ignore lint/a11y/noAutofocus: opt-in via prop for OTP-first screens.
           autoFocus={autoFocus}
           disabled={disabled}
-          aria-label={ariaLabel}
+          // The visible `<label>` names the input through `htmlFor`; a default
+          // `aria-label` would override it.
+          aria-label={ariaLabel ?? (label ? undefined : "One-time passcode")}
           aria-describedby={messageId}
           aria-invalid={status === "error"}
           form={form}

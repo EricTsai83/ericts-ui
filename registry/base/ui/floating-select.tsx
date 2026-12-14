@@ -10,28 +10,14 @@ import {
 
 import { cn } from "@/lib/utils";
 
-type FloatingSelectOptionBase = {
+export type FloatingSelectOption = {
+  /** Stable value passed back in callbacks. */
+  value: string;
   /** What renders for this option. Can be text or any node. */
   label: React.ReactNode;
   /** Optional leading node (icon, swatch, etc.) shown before the label. */
   icon?: React.ReactNode;
 };
-
-export type FloatingSelectOption = FloatingSelectOptionBase &
-  (
-    | {
-        /** Stable value passed back in callbacks. */
-        value: string;
-        /** @deprecated Use `value`. Kept for compatibility with earlier versions. */
-        id?: string;
-      }
-    | {
-        /** @deprecated Use `value`. Kept for compatibility with earlier versions. */
-        id: string;
-        /** Stable value passed back in callbacks. */
-        value?: string;
-      }
-  );
 
 export interface FloatingSelectProps extends Omit<
   React.ComponentProps<"div">,
@@ -49,8 +35,6 @@ export interface FloatingSelectProps extends Omit<
   value?: string;
   /** Fires with the selected option whenever it changes. */
   onValueChange?: (value: string, option: FloatingSelectOption) => void;
-  /** @deprecated Use `onValueChange`. Kept for compatibility with earlier versions. */
-  onChange?: (value: string, option: FloatingSelectOption) => void;
   /** Controlled open state of the options panel. */
   open?: boolean;
   /** Uncontrolled initial open state. */
@@ -111,10 +95,6 @@ function getCssPixels(value: string) {
   return Number.isFinite(pixels) ? pixels : 0;
 }
 
-function getOptionValue(option: FloatingSelectOption) {
-  return (option.value ?? option.id) as string;
-}
-
 function getOpenHoverLockDelay(optionCount: number) {
   const listDuration =
     OPTION_DELAY +
@@ -133,7 +113,6 @@ export function FloatingSelect({
   defaultValue,
   value,
   onValueChange,
-  onChange,
   open: openProp,
   defaultOpen = false,
   onOpenChange,
@@ -174,7 +153,7 @@ export function FloatingSelect({
     height: number;
   } | null>(null);
   const [internalSelected, setInternalSelected] = React.useState(
-    defaultValue ?? (options[0] ? getOptionValue(options[0]) : ""),
+    defaultValue ?? options[0]?.value ?? "",
   );
   // Roving tabindex: only one option is in the tab order, so Tab leaves the
   // listbox instead of walking every option. It follows focus, falling back
@@ -188,13 +167,25 @@ export function FloatingSelect({
   // option when the listbox mounts, back onto the trigger after keyboard or
   // selection closes (pointer dismissals leave focus where the user clicked).
   const pendingTriggerFocusRef = React.useRef(false);
+  // Focus moves into the listbox only for an open the user asked for here; a
+  // `defaultOpen` mount or a parent opening it must not steal focus. Bumping
+  // `openRequest` guarantees the effect runs in the commit that answers the
+  // request, so a refused controlled open disarms the flag instead of leaving
+  // it for a later, unrelated open.
+  const pendingOptionFocusRef = React.useRef(false);
+  const [openRequest, setOpenRequest] = React.useState(0);
 
   React.useEffect(() => {
     const shellElement = shellRef.current;
+    const focusOptions = pendingOptionFocusRef.current;
+
+    pendingOptionFocusRef.current = false;
 
     if (!shellElement) return;
 
     if (open) {
+      if (!focusOptions) return;
+
       const target =
         shellElement.querySelector<HTMLButtonElement>(
           '[role="option"][aria-selected="true"]',
@@ -212,7 +203,7 @@ export function FloatingSelect({
         )
         ?.focus();
     }
-  }, [open]);
+  }, [open, openRequest]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -270,19 +261,18 @@ export function FloatingSelect({
     return () => window.clearTimeout(timeout);
   }, [open, optionHoverLocked, options.length, shouldReduceMotion]);
 
-  const selectedValue =
-    value ?? internalSelected ?? (options[0] ? getOptionValue(options[0]) : "");
+  const selectedValue = value ?? internalSelected ?? options[0]?.value ?? "";
   const selectedOption = options.find(
-    (option) => getOptionValue(option) === selectedValue,
+    (option) => option.value === selectedValue,
   );
   const tabbableOptionValue = options.some(
-    (option) => getOptionValue(option) === focusedOptionValue,
+    (option) => option.value === focusedOptionValue,
   )
     ? focusedOptionValue
     : selectedOption
       ? selectedValue
       : options[0]
-        ? getOptionValue(options[0])
+        ? options[0].value
         : null;
   const alignClass =
     align === "start"
@@ -300,17 +290,13 @@ export function FloatingSelect({
   const optionHoverEnabled = shouldReduceMotion === true || !optionHoverLocked;
 
   const handleSelect = (option: FloatingSelectOption) => {
-    const nextValue = getOptionValue(option);
+    const nextValue = option.value;
 
     if (value === undefined) {
       setInternalSelected(nextValue);
     }
 
     onValueChange?.(nextValue, option);
-
-    if (!onValueChange) {
-      onChange?.(nextValue, option);
-    }
 
     if (closeOnSelect) {
       pendingTriggerFocusRef.current = true;
@@ -413,6 +399,8 @@ export function FloatingSelect({
   const handleOpen = () => {
     measureInlineAnchorSize();
     setOptionHoverLocked(shouldReduceMotion !== true);
+    pendingOptionFocusRef.current = true;
+    setOpenRequest((request) => request + 1);
     setOpen(true);
   };
 
@@ -482,7 +470,7 @@ export function FloatingSelect({
                 animate={shouldReduceMotion ? undefined : "visible"}
               >
                 {options.map((option) => {
-                  const optionValue = getOptionValue(option);
+                  const optionValue = option.value;
                   const active = optionValue === selectedValue;
 
                   return (

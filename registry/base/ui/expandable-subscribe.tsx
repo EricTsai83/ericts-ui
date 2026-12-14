@@ -74,6 +74,25 @@ export function ExpandableSubscribe({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const rootRef = React.useRef<HTMLDivElement>(null);
+  // Stable, and always returns a cleanup, so React never calls it with `null`
+  // and the internal reset runs alongside the consumer's cleanup (or null call).
+  const setRootRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      rootRef.current = node;
+      const cleanup = typeof ref === "function" ? ref(node) : undefined;
+      if (ref && typeof ref !== "function") ref.current = node;
+      return () => {
+        rootRef.current = null;
+        if (typeof ref === "function") {
+          if (typeof cleanup === "function") cleanup();
+          else ref(null);
+        } else if (ref) {
+          ref.current = null;
+        }
+      };
+    },
+    [ref],
+  );
   const requestRef = React.useRef<AbortController | null>(null);
   const canceledRef = React.useRef(false);
   const restoreTriggerFocusRef = React.useRef(false);
@@ -149,11 +168,7 @@ export function ExpandableSubscribe({
       className={cn("relative max-w-full outline-none", className)}
       style={style}
       {...props}
-      ref={(node) => {
-        rootRef.current = node;
-        if (typeof ref === "function") return ref(node);
-        if (ref) ref.current = node;
-      }}
+      ref={setRootRef}
       tabIndex={-1}
       data-slot="expandable-subscribe"
       data-state={state}

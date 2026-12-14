@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getRegistryItemsByCategory } from "@/lib/registry";
+import {
+  getRegistryItemsByCategory,
+  toRegistryListItem,
+  type RegistryListItem,
+} from "@/lib/registry";
 import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
 import {
   getRegistryDisplayCategoryDetails,
@@ -13,10 +17,7 @@ import {
   registryKindSegments,
   type RegistryKind,
 } from "@/lib/registry-kind";
-import {
-  RegistryItemsBrowser,
-  type RegistryListItem,
-} from "@/components/registry-items-browser";
+import { RegistryItemsBrowser } from "@/components/registry-items-browser";
 
 type PageProps = {
   params: Promise<{
@@ -121,26 +122,13 @@ export default async function RegistryKindPage({ params }: PageProps) {
   ).map((item) => {
     const displayItem = displayItemsByName.get(item.name);
 
-    return {
-      name: item.name,
-      title: item.title,
-      description: item.description,
-      category: item.category,
-      categories: item.categories,
-      groupCategory: displayItem?.category,
+    return toRegistryListItem(item, {
       groupLabel: displayItem
         ? displayCategoriesBySlug.get(displayItem.category)?.label
         : undefined,
-      groupDescription: displayItem
-        ? displayCategoriesBySlug.get(displayItem.category)?.description
-        : undefined,
-      meta: item.meta,
-      hasCssOnly: item.hasCssOnly,
-      searchTerms: item.searchTerms,
-      href: item.href,
       viewHref:
         displayItem?.browsable !== false ? displayItem?.viewHref : undefined,
-    };
+    });
   });
   const browseModel = getStaticRegistryBrowseModel(kind);
   // The browser updates this fallback to the first item in its selected mode.

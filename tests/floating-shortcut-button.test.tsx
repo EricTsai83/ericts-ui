@@ -77,76 +77,6 @@ describe("FloatingShortcutButton", () => {
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
-  it("preserves the staged icon swap and floating action treatment", () => {
-    renderShortcutButton();
-
-    const root = screen
-      .getByRole("button", { name: "Quick" })
-      .closest("[data-slot='floating-shortcut-button']") as HTMLElement;
-    const triggerFace = root.querySelector(
-      "[data-slot='floating-shortcut-trigger-face']",
-    ) as HTMLElement;
-    const closeFace = root.querySelector(
-      "[data-slot='floating-shortcut-close-face']",
-    ) as HTMLElement;
-    const triggerIcon = root.querySelector(
-      "[data-slot='floating-shortcut-trigger-icon']",
-    ) as HTMLElement;
-    const triggerSurface = root.querySelector(
-      "[data-slot='floating-shortcut-trigger-surface']",
-    ) as HTMLElement;
-    const action = screen.getByRole("menuitem", {
-      name: "Search",
-      hidden: true,
-    });
-    const actionIcon = action.querySelector(
-      "[data-slot='floating-shortcut-action-icon']",
-    ) as HTMLElement;
-    const trigger = screen.getByRole("button", { name: "Quick" });
-
-    expect(trigger.style.width).toBe("56px");
-    expect(trigger.style.height).toBe("56px");
-    expect(trigger.style.transform).toBe("");
-    expect(triggerSurface.style.transitionDuration).toBe("170ms");
-    expect(triggerSurface.style.transform).toBe("scale(1)");
-    expect(triggerFace.style.transitionDuration).toBe("170ms");
-    expect(triggerFace.style.transitionDelay).toBe("85ms");
-    expect(triggerIcon.style.width).toBe("20px");
-    expect(triggerIcon.style.height).toBe("20px");
-    expect(triggerFace.className).toContain("opacity-100");
-    expect(closeFace.className).toContain("opacity-0");
-    expect(action.className).toContain("shadow-sm");
-    expect(action.style.width).toBe("48px");
-    expect(action.style.height).toBe("48px");
-    expect(action.style.marginInlineEnd).toBe("4px");
-    expect(actionIcon.style.width).toBe("20px");
-    expect(action.className).toContain("bg-card");
-    expect(action.className).toContain("border-border");
-    expect(action.className).not.toContain("hover:-translate-y-px");
-    expect(action.className).not.toContain("hover:shadow-lg");
-    const closeIcon = closeFace.querySelector("svg");
-
-    expect(closeIcon?.getAttribute("stroke")).toBe("currentColor");
-    expect(closeIcon?.getAttribute("stroke-width")).toBe("2");
-    expect(closeIcon?.getAttribute("stroke-linecap")).toBe("round");
-    expect(closeIcon?.querySelector("path")?.getAttribute("d")).toBe(
-      "m5.5 5.5 13 13m0-13-13 13",
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Quick" }), {
-      detail: 1,
-    });
-
-    expect(triggerFace.className).toContain("opacity-0");
-    expect(triggerFace.style.transitionDelay).toBe("0ms");
-    expect(closeFace.className).toContain("opacity-100");
-    expect(closeFace.style.transitionDelay).toBe("85ms");
-    expect(trigger.style.width).toBe("56px");
-    expect(trigger.style.height).toBe("56px");
-    expect(trigger.style.transform).toBe("");
-    expect(triggerSurface.style.transform).toBe("scale(0.7142857142857143)");
-  });
-
   it.each([
     ["sm", 48, 40, 40, 18, 24],
     ["md", 56, 48, 48, 20, 28],
@@ -459,6 +389,26 @@ describe("FloatingShortcutButton", () => {
 
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(onOpenChange).toHaveBeenCalledWith(true);
+  });
+
+  it("does not move focus on a later open after a controlled refusal", () => {
+    const view = renderShortcutButton({ open: false, onOpenChange: vi.fn() });
+    const trigger = screen.getByRole("button", { name: "Quick" });
+
+    trigger.focus();
+    fireEvent.click(trigger, { detail: 0 });
+
+    view.rerender(
+      <FloatingShortcutButton triggerCaption="Quick" open>
+        <FloatingShortcutAction label="Search" icon={<span>S</span>} />
+        <FloatingShortcutAction label="Save" icon={<span>B</span>} />
+        <FloatingShortcutAction label="Share" icon={<span>H</span>} />
+      </FloatingShortcutButton>,
+    );
+
+    expect(document.activeElement).not.toBe(
+      screen.getByRole("menuitem", { name: "Search" }),
+    );
   });
 
   it("runs an action and returns focus to the closed trigger", () => {

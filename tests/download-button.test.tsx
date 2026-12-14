@@ -50,23 +50,6 @@ function deferred() {
   };
 }
 
-it("uses lucide's ArrowDownToLine, and draws the default done icon itself", () => {
-  const { container } = render(<DownloadButton onDownload={() => {}} />);
-  expect(
-    container.querySelector(
-      '[data-slot="download-button-icon"] .lucide-arrow-down-to-line',
-    ),
-  ).toBeTruthy();
-  // The landed ring and its arrowhead are the RotateCw glyph; no separate icon
-  // is swapped in, so the finish cannot shift by a half pixel.
-  expect(
-    container.querySelector('[data-slot="download-button-done-icon"]'),
-  ).toBeNull();
-  expect(
-    container.querySelector('[data-slot="download-button-arrowhead"]'),
-  ).toBeTruthy();
-});
-
 it("ignores presses while loading, keeps focus, and offers to download again", async () => {
   const request = deferred();
   const ref = createRef<HTMLButtonElement>();

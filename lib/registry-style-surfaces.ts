@@ -24,12 +24,6 @@ export type RegistryStyleSurfaces = {
    * the one Facet's code panels head their files with.
    */
   fileGlyph: "language" | "file";
-  /**
-   * How hidden source shows: `peek` fades its first lines under the button
-   * that opens it, `bar` folds it to one row with the file's length and the
-   * button, for a style whose material has no soft fades.
-   */
-  collapsedCode: "peek" | "bar";
 };
 
 /**
@@ -51,7 +45,6 @@ export const registryStyleSurfaces = {
     code: "border-t bg-muted/30",
     fileIcon: "text-sky-500",
     fileGlyph: "language",
-    collapsedCode: "peek",
   },
   // The demo lies on the page itself, inside one hairline, over a faint
   // 24px grid like a cutting mat: the components bring all the bevels, so the
@@ -69,6 +62,5 @@ export const registryStyleSurfaces = {
     code: "border-t bg-card",
     fileIcon: "text-muted-foreground",
     fileGlyph: "file",
-    collapsedCode: "bar",
   },
 } as const satisfies Record<RegistryStyle, RegistryStyleSurfaces>;

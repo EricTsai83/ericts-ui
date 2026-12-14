@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import {
+  fullscreenPreviewVariants,
+  isFullscreenPreviewVariant,
+} from "@/lib/fullscreen-preview";
 import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
 import {
   getRegistryDisplayItem,
@@ -20,8 +24,6 @@ type PageProps = {
 // Fail during prerendering if request-time APIs are accidentally added later.
 export const dynamic = "error";
 export const dynamicParams = false;
-
-const fullscreenPreviewVariants = ["motion", "css-only", "usage"] as const;
 
 export function generateStaticParams() {
   return getRegistryDisplayItems()
@@ -99,8 +101,4 @@ function getResolvedVariant(
   }
 
   return "motion";
-}
-
-function isFullscreenPreviewVariant(value: string) {
-  return fullscreenPreviewVariants.some((variant) => variant === value);
 }

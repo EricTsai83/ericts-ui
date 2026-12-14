@@ -115,8 +115,16 @@ describe("getRegistryItemScore", () => {
   }
 });
 
-describe("searchRegistryItems integration", () => {
-  it("still ranks the copy button component first for its own name", () => {
+describe("searchRegistryItems", () => {
+  it("returns an empty array for an empty query", () => {
+    expect(searchRegistryItems("")).toEqual([]);
+  });
+
+  it("does not throw on regex-special characters in the query", () => {
+    expect(Array.isArray(searchRegistryItems("c++ (unmatched)"))).toBe(true);
+  });
+
+  it("ranks the copy button component first for its own name", () => {
     const results = searchRegistryItems("copy button");
 
     expect(results.length).toBeGreaterThan(0);

@@ -70,6 +70,11 @@ function createThumbVariants(
   const checkedWarmupX = hasLabels ? "24%" : "calc(24% - 2px)";
   const checkedStretchX = hasLabels ? "50%" : "calc(50% - 2px)";
   const checkedSettleX = hasLabels ? "76%" : "calc(76% - 2px)";
+  // The return trip passes the same points, so it carries the same no-label
+  // offset; without it the thumb jumps 2px as it leaves the checked side.
+  const uncheckedWarmupX = checkedSettleX;
+  const uncheckedStretchX = checkedStretchX;
+  const uncheckedSettleX = checkedWarmupX;
 
   if (shouldReduceMotion || animation !== "elastic") {
     const transition =
@@ -122,9 +127,9 @@ function createThumbVariants(
     unchecked: {
       x: [
         null,
-        "76%",
-        "50%",
-        "24%",
+        uncheckedWarmupX,
+        uncheckedStretchX,
+        uncheckedSettleX,
         "0%",
         "0%",
         "0%",

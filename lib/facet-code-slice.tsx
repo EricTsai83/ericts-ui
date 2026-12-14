@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { FacetWellCode } from "@/components/facet-code-panel";
+import type { FacetWellCode } from "@/lib/code-model";
 
 /**
  * Lines `start` to `end` of a well's tokenized code (`highlightFacetWell`),

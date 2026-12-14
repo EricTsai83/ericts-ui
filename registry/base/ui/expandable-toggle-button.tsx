@@ -72,33 +72,30 @@ export type ExpandableToggleButtonProps = Omit<
   /** Text-button size; the inactive width matches its icon-only counterpart. */
   size?: ExpandableToggleButtonSize;
   onClick?: (event: ButtonClickEvent) => void;
+  /** The `<button>` element. */
+  ref?: React.Ref<HTMLButtonElement>;
 };
 
-export const ExpandableToggleButton = React.forwardRef<
-  HTMLButtonElement,
-  ExpandableToggleButtonProps
->(function ExpandableToggleButton(
-  {
-    active,
-    defaultActive = false,
-    onActiveChange,
-    icon,
-    activeIcon,
-    label,
-    inactiveLabel,
-    activeLabel,
-    expandFrom = "end",
-    variant = "outline",
-    size = "lg",
-    disabled,
-    className,
-    style,
-    onClick,
-    type = "button",
-    ...props
-  },
+export function ExpandableToggleButton({
+  active,
+  defaultActive = false,
+  onActiveChange,
+  icon,
+  activeIcon,
+  label,
+  inactiveLabel,
+  activeLabel,
+  expandFrom = "end",
+  variant = "outline",
+  size = "lg",
+  disabled,
+  className,
+  style,
+  onClick,
+  type = "button",
   ref,
-) {
+  ...props
+}: ExpandableToggleButtonProps) {
   const [internalActive, setInternalActive] = React.useState(defaultActive);
   const buttonRef = React.useRef<HTMLButtonElement | null>(null);
   const contentRef = React.useRef<HTMLSpanElement | null>(null);
@@ -118,10 +115,23 @@ export const ExpandableToggleButton = React.forwardRef<
       buttonRef.current = node;
 
       if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
+        // React 19 calls a returned cleanup instead of `ref(null)`; hand it
+        // back alongside our own reset.
+        const cleanup = ref(node);
+
+        return () => {
+          buttonRef.current = null;
+          if (typeof cleanup === "function") cleanup();
+          else ref(null);
+        };
       }
+
+      if (ref) ref.current = node;
+
+      return () => {
+        buttonRef.current = null;
+        if (ref) ref.current = null;
+      };
     },
     [ref],
   );
@@ -270,4 +280,4 @@ export const ExpandableToggleButton = React.forwardRef<
       </Button>
     </span>
   );
-});
+}

@@ -1,26 +1,23 @@
-import { getRegistryItem } from "@/lib/registry";
+import type { PreviewDeviceId } from "@/lib/preview-device";
+import { registryItems, type RegistryItem } from "@/lib/registry";
 import {
   getRegistryKindFromCategory,
   type RegistryKind,
 } from "@/lib/registry-kind";
 import { defaultRegistryStyle, type RegistryStyle } from "@/lib/registry-style";
 
-export type RegistryDisplayKind = RegistryKind;
 export type RegistryDisplayViewport = "centered" | "wide" | "full";
-/** Kept in step with `PreviewDeviceId`, which this file cannot import: it is
- *  read on the server, and the frame that owns that type is a client module. */
-export type PreviewDeviceId = "desktop" | "tablet" | "mobile";
 
 /**
- * A display config says where an item sits in this site's navigation. It does
- * *not* say what the item is — `kind` is derived from the registry item's own
- * `type`, because a hand-written copy of a fact `registry.json` already states
- * can only ever agree with it or be a bug, and the validator that compared the
- * two was just paying for the privilege of maintaining both.
+ * How an item's preview is presented — the only thing about a display item this
+ * file states. Everything else is derived from the item's `registry.json` entry:
+ * `kind` from where its files live (`lib/registry`), `style` from its
+ * `registry/<style>/` directory, and `category` from its first `categories`
+ * entry, because a hand-written copy of a fact `registry.json` already states
+ * can only ever agree with it or be a bug.
  */
-export type RegistryDisplayItemConfig = {
-  name: string;
-  category: string;
+export type RegistryDisplayPresentation = {
+  /** `false` keeps the item in its list but out of the fullscreen tour. */
   browsable?: boolean;
   viewport?: RegistryDisplayViewport;
   defaultVariant?: string;
@@ -35,8 +32,11 @@ export type RegistryDisplayItemConfig = {
   resizable?: PreviewDeviceId;
 };
 
-export type RegistryDisplayItem = RegistryDisplayItemConfig & {
-  kind: RegistryDisplayKind;
+export type RegistryDisplayItem = RegistryDisplayPresentation & {
+  name: string;
+  /** The item's `categories[0]`: a slug from `registryDisplayCategories`. */
+  category: string;
+  kind: RegistryKind;
   /** Derived like `kind`, from where the item's source lives. */
   style: RegistryStyle;
   title: string;
@@ -50,15 +50,16 @@ export type RegistryDisplayItem = RegistryDisplayItemConfig & {
 
 export type RegistryDisplayCategory = {
   slug: string;
-  kind: RegistryDisplayKind;
+  kind: RegistryKind;
   label: string;
   description: string;
 };
 
 /**
- * The registry's one taxonomy. `registry.json` items carry the same slug as
- * their first `categories` entry, so the published payload and this site's
- * information architecture cannot drift; `pnpm display:check` enforces it.
+ * The registry's one taxonomy. An item's display category *is* its first
+ * `registry.json` `categories` entry, so the published payload and this site's
+ * information architecture cannot drift; `pnpm display:check` holds every
+ * item's `categories` to this list, for the item's own kind.
  *
  * Two rules keep the list honest. Categories describe *what an item is*, never
  * *that it animates* — every item here animates, so an "animation" category
@@ -70,7 +71,7 @@ export type RegistryDisplayCategory = {
  * Ordered concrete → abstract, which is the order groups render on the homepage
  * and in the demo browser's category jumps.
  */
-const registryDisplayCategories = [
+export const registryDisplayCategories = [
   {
     slug: "action",
     kind: "component",
@@ -154,106 +155,45 @@ const registryDisplayCategories = [
 ] as const satisfies readonly RegistryDisplayCategory[];
 
 /**
- * Items declare category membership and preview presentation here. Browsing
- * sorts display names; category browsing follows the taxonomy above and sorts
- * names inside each group, shared by the list, homepage, and fullscreen tour.
+ * Presentation overrides, keyed by item name; an item without an entry takes
+ * the defaults (centered viewport, browsable, `motion` variant, fixed frame).
+ *
+ * Membership is not declared: every registry item of a display kind (component,
+ * hook, block) is listed, in its `categories[0]` group. Browsing sorts display
+ * names; category browsing follows the taxonomy above and sorts names inside
+ * each group, shared by the list, homepage, and fullscreen tour.
+ * `pnpm display:check` rejects an entry for a name that is not a display item,
+ * so a rename or removal cannot leave one behind.
  */
-const registryDisplayItemConfigs = [
-  { name: "copy-button", category: "action" },
-  { name: "like", category: "action" },
-  { name: "like-button", category: "action" },
-  { name: "like-burst", category: "action" },
-  { name: "status-button", category: "action" },
-  { name: "download-button", category: "action" },
-  { name: "expandable-toggle-button", category: "action" },
-  { name: "play-button", category: "action" },
-  { name: "sliding-play-button", category: "action" },
-  { name: "seek-button", category: "action" },
-  { name: "filter-tags", category: "form", viewport: "wide" },
-  { name: "expandable-subscribe", category: "form" },
-  { name: "otp-input", category: "form" },
-  { name: "floating-select", category: "form" },
-  { name: "adaptive-switch", category: "form" },
-  { name: "expandable-slider", category: "form" },
-  { name: "nav-link", category: "navigation" },
-  { name: "highlight-tabs", category: "navigation" },
-  { name: "sliding-list", category: "navigation" },
-  { name: "rail-list", category: "navigation" },
-  { name: "expandable-segmented-tabs", category: "navigation" },
-  { name: "expandable-tabs", category: "navigation", viewport: "wide" },
-  { name: "navigation-menu", category: "navigation", viewport: "wide" },
-  { name: "expandable-panel", category: "overlay", viewport: "wide" },
-  { name: "expandable-dialog", category: "overlay" },
-  { name: "adaptive-drawer", category: "overlay" },
-  { name: "feedback-popover", category: "overlay" },
-  { name: "floating-shortcut-button", category: "overlay" },
-  { name: "arc-menu", category: "overlay" },
-  { name: "status-badge", category: "display" },
-  { name: "ring-hud", category: "display" },
-  { name: "check-mark", category: "display" },
-  { name: "shy-heart", category: "display" },
-  { name: "timer", category: "display" },
-  { name: "text-morph", category: "display" },
-  { name: "smooth-height", category: "layout", defaultVariant: "motion" },
-  { name: "multi-step", category: "layout" },
-  { name: "expandable-toolbar", category: "layout", viewport: "wide" },
-  { name: "icon-swap", category: "motion-primitive" },
-  { name: "jitter", category: "motion-primitive" },
-  { name: "squeeze", category: "motion-primitive" },
-  { name: "playful-bounce", category: "motion-primitive" },
-  { name: "heartbeat", category: "motion-primitive" },
-  { name: "projected-shadow", category: "motion-primitive" },
-  { name: "staggered-entrance", category: "motion-primitive" },
-  { name: "scan-reveal", category: "motion-primitive", viewport: "wide" },
-  { name: "text-decode", category: "motion-primitive" },
-  { name: "change-highlight", category: "motion-primitive" },
-  { name: "stroke-trace", category: "motion-primitive", viewport: "wide" },
-  { name: "context-cursor", category: "motion-primitive", viewport: "wide" },
-  { name: "rail-stage", category: "app-pattern", viewport: "wide" },
-  { name: "mermaid-diagram", category: "app-pattern", viewport: "wide" },
-  { name: "use-reduced-motion", category: "accessibility" },
-  { name: "use-element-height", category: "measurement" },
-  { name: "use-element-size-map", category: "measurement", viewport: "wide" },
-  { name: "use-scroll-anchor", category: "motion" },
-  { name: "use-scroll-progress", category: "motion" },
-  { name: "use-swipe-navigation", category: "motion" },
-  { name: "use-sequence-player", category: "motion" },
-  {
-    name: "deck-lift",
-    category: "app-pattern",
-    viewport: "full",
-    resizable: "mobile",
-  },
-  { name: "scroll-expand", category: "marketing", viewport: "full" },
-  { name: "ripple-scene", category: "marketing", viewport: "full" },
-  { name: "demo-tabs", category: "marketing", viewport: "wide" },
-  { name: "vertical-scene", category: "marketing", viewport: "full" },
-  // Facet style. Listed only in its own section, under /facet.
-  { name: "facet-button", category: "action" },
-  { name: "facet-input", category: "form" },
-  { name: "facet-textarea", category: "form" },
-  { name: "facet-toggle", category: "form" },
-  { name: "facet-toggle-group", category: "form" },
-  { name: "facet-checkbox", category: "form" },
-  { name: "facet-switch", category: "form" },
-  { name: "facet-radio-group", category: "form" },
-  { name: "facet-select", category: "form" },
-  { name: "facet-tabs", category: "navigation" },
-  { name: "facet-badge", category: "display" },
-  { name: "facet-kbd", category: "display" },
-  { name: "facet-alert", category: "display" },
-  { name: "facet-dialog", category: "overlay" },
-  { name: "facet-tooltip", category: "overlay" },
-  { name: "facet-popover", category: "overlay" },
-  { name: "facet-dropdown-menu", category: "overlay" },
-  { name: "facet-sonner", category: "overlay" },
-  { name: "facet-card", category: "layout" },
-  { name: "facet-separator", category: "layout" },
-] as const satisfies readonly RegistryDisplayItemConfig[];
+export const registryDisplayPresentation = {
+  "filter-tags": { viewport: "wide" },
+  "expandable-tabs": { viewport: "wide" },
+  "navigation-menu": { viewport: "wide" },
+  "expandable-panel": { viewport: "wide" },
+  "smooth-height": { defaultVariant: "motion" },
+  "expandable-toolbar": { viewport: "wide" },
+  "scan-reveal": { viewport: "wide" },
+  "stroke-trace": { viewport: "wide" },
+  "context-cursor": { viewport: "wide" },
+  "rail-stage": { viewport: "wide" },
+  "mermaid-diagram": { viewport: "wide" },
+  "use-element-size-map": { viewport: "wide" },
+  "deck-lift": { viewport: "full", resizable: "mobile" },
+  "scroll-expand": { viewport: "full" },
+  "ripple-scene": { viewport: "full" },
+  "demo-tabs": { viewport: "wide" },
+  "vertical-scene": { viewport: "full" },
+} as const satisfies Readonly<Record<string, RegistryDisplayPresentation>>;
 
-const registryDisplayItems = registryDisplayItemConfigs
-  .map((config) => createDisplayItem(config))
-  .filter((item): item is RegistryDisplayItem => Boolean(item));
+const presentationByName: Readonly<
+  Partial<Record<string, RegistryDisplayPresentation>>
+> = registryDisplayPresentation;
+
+const registryDisplayItems = registryItems.flatMap((item) => {
+  const displayItem = createDisplayItem(item);
+
+  return displayItem ? [displayItem] : [];
+});
 
 const registryDisplayItemByName = new Map(
   registryDisplayItems.map((item) => [item.name, item]),
@@ -261,7 +201,7 @@ const registryDisplayItemByName = new Map(
 
 /** The items one style lists, optionally of one kind. */
 export function getRegistryDisplayItems(
-  kind?: RegistryDisplayKind,
+  kind?: RegistryKind,
   style: RegistryStyle = defaultRegistryStyle,
 ): RegistryDisplayItem[] {
   return registryDisplayItems.filter(
@@ -273,20 +213,14 @@ export function getRegistryDisplayItem(name: string) {
   return registryDisplayItemByName.get(name);
 }
 
-export function getRegistryDisplayCategories(kind: RegistryDisplayKind) {
-  return getRegistryDisplayCategoryDetails(kind).map(
-    (category) => category.slug,
-  );
-}
-
 export function getRegistryDisplayCategoryDetails(
-  kind: RegistryDisplayKind,
+  kind: RegistryKind,
 ): RegistryDisplayCategory[] {
   return registryDisplayCategories.filter((category) => category.kind === kind);
 }
 
 export function getRegistryDisplayItemsByCategory(
-  kind: RegistryDisplayKind,
+  kind: RegistryKind,
   category: string,
   style: RegistryStyle = defaultRegistryStyle,
 ) {
@@ -296,32 +230,25 @@ export function getRegistryDisplayItemsByCategory(
   );
 }
 
-export function getRegistryDisplayViewHref(name: string, style = "base") {
-  const item = getRegistryDisplayItem(name);
-
-  if (!item || style !== "base") {
-    return "";
-  }
-
-  return `/view/${style}/${item.name}`;
-}
-
-export function isRegistryDisplayItem(name: string) {
-  return registryDisplayItemByName.has(name);
-}
-
+/**
+ * An item of no display kind (a theme) is not listed. An item whose
+ * `categories[0]` is missing or unknown still is, under that slug: it then sits
+ * in no category group, so the browse compiler rejects it as missing rather
+ * than the site quietly dropping it, and `pnpm display:check` names the cause.
+ */
 function createDisplayItem(
-  config: RegistryDisplayItemConfig,
+  item: RegistryItem,
 ): RegistryDisplayItem | undefined {
-  const item = getRegistryItem(config.name);
-  const kind = item ? getRegistryKindFromCategory(item.category) : null;
+  const kind = getRegistryKindFromCategory(item.category);
 
-  if (!item || !kind) {
+  if (!kind) {
     return undefined;
   }
 
   return {
-    ...config,
+    ...presentationByName[item.name],
+    name: item.name,
+    category: item.categories?.[0] ?? "",
     kind,
     style: item.style,
     title: item.title ?? item.name,

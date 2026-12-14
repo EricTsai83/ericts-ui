@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import type { SearchLink } from "fumadocs-ui/contexts/search";
+import type {
+  SearchLink,
+  SearchProviderProps,
+} from "fumadocs-ui/contexts/search";
 import { RootProvider } from "fumadocs-ui/provider/next";
 
 import "./globals.css";
 
+import { getDefaultRegistrySearchItems } from "@/lib/component-search";
 import { primaryNavItems, styleNavItems } from "@/lib/navigation";
 import { siteConfig, siteOgImage } from "@/lib/site-config";
 import { source } from "@/lib/source";
-import { DocsSearchDialog } from "@/components/docs-search";
+import {
+  DocsSearchDialog,
+  type DocsSearchDialogProps,
+} from "@/components/docs-search";
 import { ThemeShortcut } from "@/components/theme-shortcut";
 
 export const metadata: Metadata = {
@@ -44,7 +51,18 @@ export const metadata: Metadata = {
   },
 };
 
-const searchLinks = getSearchLinks();
+// The registry entries are computed here, on the server, and handed to the
+// client dialog as props, so the registry index stays out of the browser bundle.
+// RootProvider types `search` against fumadocs' default dialog; the provider
+// spreads `options` into whichever `SearchDialog` it is given.
+const search = {
+  SearchDialog: DocsSearchDialog,
+  links: getSearchLinks(),
+  options: {
+    api: "/api/search",
+    registryItems: getDefaultRegistrySearchItems(),
+  },
+} satisfies Partial<SearchProviderProps<DocsSearchDialogProps>>;
 
 export default function RootLayout({
   children,
@@ -54,15 +72,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
-        <RootProvider
-          search={{
-            SearchDialog: DocsSearchDialog,
-            links: searchLinks,
-            options: {
-              api: "/api/search",
-            },
-          }}
-        >
+        <RootProvider search={search as Partial<SearchProviderProps>}>
           <ThemeShortcut />
           {children}
         </RootProvider>

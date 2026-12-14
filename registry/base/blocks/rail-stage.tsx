@@ -23,7 +23,7 @@ export type RailStageProps = Omit<
   React.ComponentProps<"div">,
   "children" | "defaultValue" | "onChange"
 > & {
-  items: RailStageItem[];
+  items: readonly RailStageItem[];
   /** Controlled selection. Pair with `onValueChange`. */
   value?: string;
   /** Initial selection when uncontrolled. Defaults to the first item. */
@@ -31,7 +31,7 @@ export type RailStageProps = Omit<
   onValueChange?: (value: string) => void;
   /** Which side the rail sits on once there is room for it. Defaults to "end". */
   railSide?: "start" | "end";
-  /** Accessible name for the rail, which is a tab list. */
+  /** Accessible name for the rail, which is a tab list. Defaults to "Choose an item". */
   railLabel?: string;
   /** Rail width once it sits beside the stage. Defaults to 220px. */
   railWidth?: number | string;
@@ -85,7 +85,7 @@ export function RailStage({
   defaultValue,
   onValueChange,
   railSide = "end",
-  railLabel,
+  railLabel = "Choose an item",
   railWidth = 220,
   orientation = "vertical",
   className,

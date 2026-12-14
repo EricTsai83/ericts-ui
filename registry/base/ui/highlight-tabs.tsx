@@ -19,7 +19,7 @@ export type HighlightTabsProps = Omit<
   React.ComponentProps<"div">,
   "defaultValue" | "onChange"
 > & {
-  tabs: HighlightTab[];
+  tabs: readonly HighlightTab[];
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string, tab: HighlightTab) => void;
@@ -36,11 +36,11 @@ export type HighlightTabsProps = Omit<
   "aria-label"?: string;
 };
 
-function getEnabledTabs(tabs: HighlightTab[]) {
+function getEnabledTabs(tabs: readonly HighlightTab[]) {
   return tabs.filter((tab) => !tab.disabled);
 }
 
-function getInitialValue(tabs: HighlightTab[], value?: string) {
+function getInitialValue(tabs: readonly HighlightTab[], value?: string) {
   const enabledTabs = getEnabledTabs(tabs);
 
   return enabledTabs.some((tab) => tab.value === value)
