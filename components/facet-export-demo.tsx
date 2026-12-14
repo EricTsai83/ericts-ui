@@ -65,8 +65,8 @@ const getServerSnapshot = () => false;
  *
  * The confirmation is a toast rather than a mark in the footer: a mark
  * appearing beside the keys crowded them off a phone-width card, and a toast
- * shows one more Facet component. Repeat exports reuse one toast id, so
- * they update it instead of stacking. The Toaster is portalled to <body>, as
+ * shows one more Facet component. Each export raises its own toast, so
+ * repeat exports stack as Sonner stacks them. The Toaster is portalled to <body>, as
  * in the Sonner preview, so the card's stacking context cannot cover it;
  * <body> carries the Facet scope (`FacetBodyScope`).
  */
@@ -87,7 +87,6 @@ export function FacetExportDemo() {
 
   function exportTake() {
     toast.success(`${fileName} exported`, {
-      id: `${id}-export`,
       description: `${size} MB, sent to the mix.`,
     });
   }
