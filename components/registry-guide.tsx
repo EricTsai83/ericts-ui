@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 
-import type { ComponentCodeFile } from "@/components/component-showcase";
+import type { ComponentCodeFile } from "@/lib/code-model";
 import { CodeSnippet, DocLink, InlineCode } from "@/components/registry-prose";
 
 type SnippetLookup = (name: string) => ComponentCodeFile | undefined;

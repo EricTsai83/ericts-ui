@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   SlidingPlayButton,
-  slidingPlayPauseIconStyles,
+  slidingPlayPauseIconTransitionStyles,
 } from "@/registry/base/ui/sliding-play-button";
 
 beforeEach(() => {
@@ -46,7 +46,7 @@ describe("SlidingPlayButton under reduced motion", () => {
 
     fireEvent.click(button);
 
-    const pause = slidingPlayPauseIconStyles(1);
+    const pause = slidingPlayPauseIconTransitionStyles(1, true);
     expect(button.dataset.state).toBe("playing");
     expect(leftBar.style.transform).toBe(pause.leftBar.transform);
     expect(leftBar.style.opacity).toBe(String(pause.leftBar.opacity));

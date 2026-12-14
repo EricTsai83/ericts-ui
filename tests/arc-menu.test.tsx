@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { createRef, type ComponentProps } from "react";
 import {
   cleanup,
@@ -45,21 +43,6 @@ function renderMenu(props: Partial<ComponentProps<typeof ArcMenu>> = {}) {
 }
 
 describe("ArcMenu", () => {
-  it("starts every action transition together", () => {
-    const source = readFileSync(
-      path.join(process.cwd(), "registry/base/ui/arc-menu.tsx"),
-      "utf8",
-    );
-
-    expect(source).not.toContain("ITEM_STAGGER");
-    expect(source).not.toContain("staggerIndex");
-    const actionStart = source.indexOf('data-slot="arc-menu-action-slot"');
-    const actionEnd = source.indexOf("</motion.li>", actionStart);
-    const actionMotion = source.slice(actionStart, actionEnd);
-
-    expect(actionMotion).not.toContain("delay:");
-  });
-
   it("opens from the shortcut trigger and retracts from the close trigger", () => {
     renderMenu();
 
@@ -252,6 +235,24 @@ describe("ArcMenu", () => {
 
     expect(onOpenChange).toHaveBeenCalledWith(true);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("does not move focus on a later open after a controlled refusal", () => {
+    const view = renderMenu({ open: false, onOpenChange: vi.fn() });
+    const trigger = screen.getByRole("button", { name: "Open shortcuts" });
+
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+
+    view.rerender(
+      <ArcMenu triggerLabel="Open shortcuts" open onOpenChange={vi.fn()}>
+        <ArcMenuAction label="Document" icon={<span />} />
+        <ArcMenuAction label="Image" icon={<span />} />
+        <ArcMenuAction label="Folder" icon={<span />} />
+      </ArcMenu>,
+    );
+
+    expect(document.activeElement).toBe(trigger);
   });
 
   it("supports arrow navigation and Escape", () => {

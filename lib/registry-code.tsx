@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import type { ComponentCodeFile, ComponentCodeVariant } from "@/lib/code-model";
 import { CompactCodeBlock } from "@/lib/compact-code-block";
-import { collectCssOnlyGraph } from "@/lib/css-only-graph.mjs";
+import { collectCssOnlyGraph } from "@/lib/css-only-graph";
 import {
   getLocalRegistryDependencyName,
   getRegistryItem,
@@ -10,12 +11,8 @@ import {
   type RegistryItem,
 } from "@/lib/registry";
 import { getRegistryCssVariablesSource } from "@/lib/registry-css-vars";
-import { getRegistryInstallTarget } from "@/lib/registry-install";
+import { getRegistryInstallTarget } from "@/lib/registry-install-command";
 import { defaultRegistryStyle } from "@/lib/registry-style";
-import type {
-  ComponentCodeFile,
-  ComponentCodeVariant,
-} from "@/components/component-showcase";
 
 export type RegistryCodeModel = {
   variants: ComponentCodeVariant[];
@@ -37,9 +34,13 @@ export type RegistryCodeModel = {
 export async function getRegistryCodeModel(
   item: RegistryItem,
 ): Promise<RegistryCodeModel> {
-  const primarySource = await getRegistryItemSource(item);
-  const primaryFiles = await getRegistryItemCodeFiles(item);
-  const cssOnlyFiles = await getCssOnlyFiles(item);
+  // One read per file: the primary file's source comes out of the same read
+  // that lists the item's files, and the independent reads run together.
+  const [primaryFiles, cssOnlyFiles] = await Promise.all([
+    getRegistryItemCodeFiles(item),
+    getCssOnlyFiles(item),
+  ]);
+  const primarySource = getPrimaryRegistrySource(item, primaryFiles);
   const cssVariablesSource = getRegistryCssVariablesSource(item);
   // A Facet item's code is set only in Facet code wells, which its page
   // tokenizes for itself (`highlightFacetWell`), so it is not highlighted
@@ -50,29 +51,43 @@ export async function getRegistryCodeModel(
     files: ComponentCodeFile[],
     keepCodeBlockStyle: boolean,
   ) => (highlight ? highlightCodeFiles(files, keepCodeBlockStyle) : files);
+  const hookUsageFiles =
+    item.type === "registry:hook" ? getHookUsageSnippets(item.name) : [];
+  const [motionFiles, usageFiles, cssOnlyCodeFiles, cssVariablesFiles] =
+    await Promise.all([
+      codeFiles(primaryFiles, item.type === "registry:hook"),
+      hookUsageFiles.length > 0 ? codeFiles(hookUsageFiles, true) : [],
+      cssOnlyFiles.length > 0 ? codeFiles(cssOnlyFiles, false) : [],
+      cssVariablesSource
+        ? codeFiles(
+            [
+              {
+                name: "globals.css",
+                language: "css",
+                source: cssVariablesSource,
+              },
+            ],
+            true,
+          )
+        : [],
+    ]);
   const variants: ComponentCodeVariant[] = [
     {
       value: "motion",
       label: getPrimaryVariantLabel(item, primarySource),
-      files: await codeFiles(primaryFiles, item.type === "registry:hook"),
+      files: motionFiles,
     },
   ];
-  const hookUsageFiles =
-    item.type === "registry:hook" ? getHookUsageSnippets(item.name) : [];
 
-  if (hookUsageFiles.length > 0) {
-    variants.push({
-      value: "usage",
-      label: "Usage",
-      files: await codeFiles(hookUsageFiles, true),
-    });
+  if (usageFiles.length > 0) {
+    variants.push({ value: "usage", label: "Usage", files: usageFiles });
   }
 
-  if (cssOnlyFiles.length > 0) {
+  if (cssOnlyCodeFiles.length > 0) {
     variants.push({
       value: "css-only",
       label: "CSS only",
-      files: await codeFiles(cssOnlyFiles, false),
+      files: cssOnlyCodeFiles,
     });
   }
 
@@ -85,20 +100,7 @@ export async function getRegistryCodeModel(
     replacesShadcnFile:
       item.style !== defaultRegistryStyle && (item.files?.length ?? 0) > 0,
     installWith: getRegistryThemeDependencies(item),
-    cssVariables: cssVariablesSource
-      ? (
-          await codeFiles(
-            [
-              {
-                name: "globals.css",
-                language: "css",
-                source: cssVariablesSource,
-              },
-            ],
-            true,
-          )
-        )[0]
-      : undefined,
+    cssVariables: cssVariablesFiles[0],
   };
 }
 
@@ -126,20 +128,24 @@ function getCodeLanguage(filePath: string): ComponentCodeFile["language"] {
   return "tsx";
 }
 
-async function getRegistryItemSource(item: RegistryItem) {
+/**
+ * The primary file's source, from the files `getRegistryItemCodeFiles` already
+ * read: its own files come first, named by their target, so the file is not
+ * read a second time.
+ */
+function getPrimaryRegistrySource(
+  item: RegistryItem,
+  files: ComponentCodeFile[],
+) {
   const file = getPrimaryRegistryFile(item);
 
-  if (!file) {
+  if (!file || !file.path.startsWith("registry/")) {
     return "";
   }
 
-  const registryPath = file.path.replace(/^registry\//, "");
+  const fileName = path.basename(file.target ?? file.path);
 
-  if (registryPath === file.path) {
-    return "";
-  }
-
-  return readOptionalFile(path.join(process.cwd(), "registry", registryPath));
+  return files.find((entry) => entry.name === fileName)?.source ?? "";
 }
 
 async function getRegistryItemCodeFiles(

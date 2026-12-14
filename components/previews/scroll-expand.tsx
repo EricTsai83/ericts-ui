@@ -12,7 +12,7 @@ import {
 import { useReducedMotion } from "@/registry/base/hooks/use-reduced-motion";
 import { StatusBadge } from "@/registry/base/ui/status-badge";
 
-const previewImage = "/images/scroll-expand-watch-hero.png";
+const previewImage = "/images/scroll-expand-watch-hero.webp";
 type ScrollDirection = "down" | "up";
 
 export default function Preview({

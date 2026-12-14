@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type MouseEvent as ReactMouseEvent,
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,12 +15,19 @@ import { useTheme } from "fumadocs-ui/provider/base";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { flushSync } from "react-dom";
 
+import {
+  hasCommandModifier,
+  isPlainPrimaryClick,
+  isTypingTarget,
+} from "@/lib/dom-events";
 import type { RegistryBrowseNavigationPlans } from "@/lib/registry-browse-model";
 import {
   getRegistryBrowseHref,
   getRegistryPrefetchHref,
 } from "@/lib/registry-browse-order";
 import type { RegistryDisplayItem } from "@/lib/registry-display";
+import { getRegistryKindLabel } from "@/lib/registry-kind";
+import { uniqueStrings } from "@/lib/text";
 import { useRegistryBrowseState } from "@/lib/use-registry-browse-order";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -131,7 +137,7 @@ export function RegistryDemoShell({
     sourceItemName: string;
     selectedItemName: string;
   } | null>(null);
-  const itemPageLabel = getItemPageLabel(item.kind);
+  const itemPageLabel = `${getRegistryKindLabel(item.kind)} page`;
   // Keep both item and category shortcuts warm, including on slow connections.
   const prefetchHrefs = useMemo(
     () =>
@@ -308,7 +314,7 @@ export function RegistryDemoShell({
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        if (shouldIgnoreEscapeShortcut(event)) {
+        if (shouldIgnoreShortcut(event)) {
           return;
         }
 
@@ -732,7 +738,7 @@ function PreviewNavigationLink({
         className: controlClassName,
       })}
       onClick={(event) => {
-        if (shouldIgnoreModifiedClick(event)) {
+        if (!isPlainPrimaryClick(event)) {
           return;
         }
 
@@ -789,7 +795,7 @@ function NavigationMapGroup({
               scroll={false}
               aria-current={selected ? "page" : undefined}
               onClick={(event) => {
-                if (shouldIgnoreModifiedClick(event)) {
+                if (!isPlainPrimaryClick(event)) {
                   return;
                 }
 
@@ -1014,90 +1020,12 @@ function replaceNavigationItem(
   router.replace(item.viewHref, { scroll: false });
 }
 
-function prefetchRoute(router: ReturnType<typeof useRouter>, href: string) {
-  try {
-    router.prefetch(getRegistryPrefetchHref(href));
-  } catch {
-    // Prefetch is opportunistic; navigation still works without it.
-  }
-}
-
-function shouldIgnoreModifiedClick(event: ReactMouseEvent<HTMLElement>) {
+function shouldIgnoreShortcut(event: KeyboardEvent) {
   return (
     event.defaultPrevented ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.altKey ||
-    event.shiftKey ||
-    event.button !== 0
-  );
-}
-
-function shouldIgnoreShortcut(event: KeyboardEvent) {
-  if (
-    event.defaultPrevented ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.altKey
-  ) {
-    return true;
-  }
-
-  if (targetIsInsideOpenOverlay(event.target)) {
-    return true;
-  }
-
-  const target = event.target;
-
-  if (!(target instanceof Element)) {
-    return false;
-  }
-
-  return Boolean(
-    target.closest(
-      [
-        "input",
-        "select",
-        "textarea",
-        "[contenteditable='']",
-        "[contenteditable='true']",
-        "[role='textbox']",
-      ].join(","),
-    ),
-  );
-}
-
-function shouldIgnoreEscapeShortcut(event: KeyboardEvent) {
-  if (
-    event.defaultPrevented ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.altKey
-  ) {
-    return true;
-  }
-
-  if (targetIsInsideOpenOverlay(event.target)) {
-    return true;
-  }
-
-  const target = event.target;
-
-  if (!(target instanceof Element)) {
-    return false;
-  }
-
-  return Boolean(
-    target.closest(
-      [
-        "input",
-        "select",
-        "textarea",
-        "[contenteditable='']",
-        "[contenteditable='true']",
-        "[role='textbox']",
-      ].join(","),
-    ),
+    hasCommandModifier(event) ||
+    targetIsInsideOpenOverlay(event.target) ||
+    isTypingTarget(event.target)
   );
 }
 
@@ -1137,18 +1065,6 @@ function getViewportClassName(viewport = "centered") {
   return "max-w-3xl";
 }
 
-function getItemPageLabel(kind: RegistryDisplayItem["kind"]) {
-  if (kind === "hook") {
-    return "Hook page";
-  }
-
-  if (kind === "block") {
-    return "Block page";
-  }
-
-  return "Component page";
-}
-
 function getFallbackNavigationGroup(
   item: RegistryDisplayItem,
 ): RegistryDemoNavigationGroup {
@@ -1174,8 +1090,10 @@ function formatCategoryLabel(category: string) {
     .join(" ");
 }
 
-function uniqueStrings(values: Array<string | undefined>) {
-  return Array.from(
-    new Set(values.filter((value): value is string => Boolean(value))),
-  );
+function prefetchRoute(router: ReturnType<typeof useRouter>, href: string) {
+  try {
+    router.prefetch(getRegistryPrefetchHref(href));
+  } catch {
+    // Prefetch is opportunistic; navigation still works without it.
+  }
 }

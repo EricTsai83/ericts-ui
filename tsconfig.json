@@ -5,6 +5,10 @@
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noEmit": true,
     "esModuleInterop": true,
     "module": "esnext",
@@ -19,7 +23,6 @@
       }
     ],
     "paths": {
-      "@/components/ui/check-mark": ["./registry/base/ui/check-mark"],
       "@/components/ui/sliding-list": ["./registry/base/ui/sliding-list"],
       "@/components/ui/rail-list": ["./registry/base/ui/rail-list"],
       "@/hooks/*": ["./registry/base/hooks/*"],

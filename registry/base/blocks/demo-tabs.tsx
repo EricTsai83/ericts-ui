@@ -124,13 +124,24 @@ export function DemoTabs({
   const [visible, setVisible] = React.useState(true);
   const [contentFocused, setContentFocused] = React.useState(false);
   const [node, setNode] = React.useState<HTMLElement | null>(null);
+  // Always returns a cleanup, so React never calls this with `null`: the
+  // internal reset and the consumer's own cleanup (or null call) both run.
   const mergedRef = React.useCallback(
     (element: HTMLElement | null) => {
       setNode(element);
       if (element && typeof IntersectionObserver === "undefined")
         setInView(true);
-      if (typeof ref === "function") return ref(element);
-      if (ref) ref.current = element;
+      const cleanup = typeof ref === "function" ? ref(element) : undefined;
+      if (ref && typeof ref !== "function") ref.current = element;
+      return () => {
+        setNode(null);
+        if (typeof ref === "function") {
+          if (typeof cleanup === "function") cleanup();
+          else ref(null);
+        } else if (ref) {
+          ref.current = null;
+        }
+      };
     },
     [ref],
   );
@@ -170,6 +181,7 @@ export function DemoTabs({
     const index = items.findIndex((item) => item.value === activeValue);
     if (index === items.length - 1 && !loop) return;
     const next = items[(index + 1) % items.length];
+    if (!next) return;
     if (value === undefined) setSelected(next.value);
     onValueChange?.(next.value);
   });

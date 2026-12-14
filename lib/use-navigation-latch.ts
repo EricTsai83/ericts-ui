@@ -3,6 +3,8 @@
 import { useState, type MouseEvent } from "react";
 import { usePathname } from "next/navigation";
 
+import { isPlainPrimaryClick } from "@/lib/dom-events";
+
 /**
  * Holds a pressed control down from the click that starts a navigation until
  * the route changes.
@@ -27,14 +29,7 @@ export function useNavigationLatch() {
   const latchedHref = latch?.from === pathname ? latch.href : null;
 
   function latchOnClick(event: MouseEvent<HTMLAnchorElement>, href: string) {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
+    if (!isPlainPrimaryClick(event)) {
       return;
     }
 

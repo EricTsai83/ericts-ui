@@ -91,13 +91,9 @@ describe("FloatingSelect", () => {
 
     try {
       render(
-        <FloatingSelect
-          placement="inline"
-          label="Mode"
-          options={options}
-          defaultOpen
-        />,
+        <FloatingSelect placement="inline" label="Mode" options={options} />,
       );
+      fireEvent.click(screen.getByRole("button", { name: "ModeCommand" }));
 
       const option = screen.getByRole("option", { name: "Command" });
       expect(document.activeElement).toBe(option);
@@ -149,9 +145,9 @@ describe("FloatingSelect", () => {
         label="Mode"
         options={[...options, { value: "review", label: "Review" }]}
         defaultValue="design"
-        defaultOpen
       />,
     );
+    fireEvent.click(screen.getByRole("button", { name: "ModeDesign" }));
 
     const tabIndexes = () =>
       screen.getAllByRole("option").map((option) => option.tabIndex);
@@ -181,6 +177,49 @@ describe("FloatingSelect", () => {
       screen.getByRole("option", { name: "Design" }),
     );
     expect(tabIndexes()).toEqual([-1, 0, -1]);
+  });
+
+  it("does not take focus when it mounts open or a parent opens it", () => {
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    outside.focus();
+
+    try {
+      const view = render(
+        <FloatingSelect
+          placement="inline"
+          label="Mode"
+          options={options}
+          defaultOpen
+        />,
+      );
+      expect(document.activeElement).toBe(outside);
+
+      view.rerender(
+        <FloatingSelect
+          placement="inline"
+          label="Mode"
+          options={options}
+          open={false}
+          onOpenChange={() => {}}
+        />,
+      );
+      // A refused open from the trigger must not arm focus for later.
+      fireEvent.click(screen.getByRole("button", { name: "ModeCommand" }));
+      outside.focus();
+      view.rerender(
+        <FloatingSelect
+          placement="inline"
+          label="Mode"
+          options={options}
+          open
+          onOpenChange={() => {}}
+        />,
+      );
+      expect(document.activeElement).toBe(outside);
+    } finally {
+      outside.remove();
+    }
   });
 
   it("closes when focus moves outside the select", () => {

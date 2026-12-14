@@ -298,6 +298,46 @@ describe("ExpandableSlider", () => {
     ]);
   });
 
+  it("lands Home and End on reachable steps when max is off-step", () => {
+    const onValueChange = vi.fn();
+    const { slider } = renderSlider({
+      defaultValue: 3,
+      min: 0,
+      max: 11,
+      step: 3,
+      onValueChange,
+    });
+
+    fireEvent.keyDown(slider, { key: "End" });
+    expect(slider.getAttribute("aria-valuenow")).toBe("9");
+
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(slider.getAttribute("aria-valuenow")).toBe("9");
+
+    fireEvent.keyDown(slider, { key: "Home" });
+    expect(slider.getAttribute("aria-valuenow")).toBe("0");
+
+    expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([9, 0]);
+  });
+
+  it("ends the drag when pointer capture is lost without a pointerup", () => {
+    const { slider, rail } = renderSlider({
+      defaultValue: 0,
+      collapseDelay: 0,
+    });
+    const clientXFor = stubRailRect(rail);
+
+    fireEvent.pointerDown(slider, {
+      button: 0,
+      pointerId: 1,
+      clientX: clientXFor(25),
+    });
+    fireEvent(slider, new Event("lostpointercapture", { bubbles: true }));
+
+    fireEvent.pointerMove(slider, { pointerId: 1, clientX: clientXFor(80) });
+    expect(slider.getAttribute("aria-valuenow")).toBe("25");
+  });
+
   it("snaps fractional steps without floating point drift", () => {
     const { slider } = renderSlider({
       defaultValue: 0,

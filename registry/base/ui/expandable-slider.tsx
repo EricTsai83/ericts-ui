@@ -395,6 +395,7 @@ export function ExpandableSliderTrack({
   onPointerMove,
   onPointerUp,
   onPointerCancel,
+  onLostPointerCapture,
   onKeyDown,
   ...props
 }: ExpandableSliderTrackProps) {
@@ -408,6 +409,7 @@ export function ExpandableSliderTrack({
     measureRail,
     min,
     setDragging,
+    step,
     stepBy,
     trackWidth,
     value,
@@ -539,6 +541,13 @@ export function ExpandableSliderTrack({
           onPointerCancel?.(event);
           endDrag(event);
         }}
+        // Capture can also be lost without a pointerup reaching the track (the
+        // element is re-parented, or the browser takes the gesture), which
+        // would otherwise leave the drag latched on.
+        onLostPointerCapture={(event) => {
+          onLostPointerCapture?.(event);
+          endDrag(event);
+        }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
 
@@ -560,12 +569,14 @@ export function ExpandableSliderTrack({
             return;
           }
 
+          // The ends are the first and last reachable steps, which `max` is
+          // not when `max - min` is not a multiple of `step`.
           if (event.key === "Home") {
             event.preventDefault();
-            commitValue(min);
+            commitValue(clampToStep(min, min, max, step));
           } else if (event.key === "End") {
             event.preventDefault();
-            commitValue(max);
+            commitValue(clampToStep(max, min, max, step));
           }
         }}
         {...props}
@@ -685,9 +696,15 @@ function clampToStep(value: number, min: number, max: number, step: number) {
     return clamped;
   }
 
-  const snapped = min + Math.round((clamped - min) / step) * step;
+  let steps = Math.round((clamped - min) / step);
 
-  return roundToStepPrecision(clamp(snapped, min, max), step);
+  // Rounding up past `max` would clamp to an off-step value; take the last
+  // reachable step instead. The tolerance absorbs float error in `steps * step`.
+  if (min + steps * step > max + step * 1e-9) {
+    steps -= 1;
+  }
+
+  return roundToStepPrecision(clamp(min + steps * step, min, max), step);
 }
 
 function roundToStepPrecision(value: number, step: number) {

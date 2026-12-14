@@ -133,7 +133,7 @@ export default function PopoverSpecimens() {
  * live one it is placed from the trigger at rest, 6px under its box and on
  * its edge, the pressed key alone drawn smaller.
  */
-export function OpenPopover({
+function OpenPopover({
   align = "end",
   measure = false,
 }: {

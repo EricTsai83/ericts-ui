@@ -27,6 +27,10 @@ type PageProps = {
   }>;
 };
 
+// Every docs page is known at build time; anything else is a 404, not a
+// request-time render.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return source.generateParams();
 }

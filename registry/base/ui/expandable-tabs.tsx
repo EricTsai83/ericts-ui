@@ -169,6 +169,11 @@ function hasPanel(item: ExpandableTabItem) {
   return isMenuTab(item) || "content" in item;
 }
 
+/** A disabled tab never opens, even when a controlled `value` points at it. */
+function opensPanel(item: ExpandableTabItem | null) {
+  return item !== null && !item.disabled && hasPanel(item);
+}
+
 function buttonSizeId(tabId: string, state: ButtonState) {
   return `${tabId}:${state}`;
 }
@@ -490,11 +495,9 @@ function DockToolbar({
         const geometry = buttonsById[item.id] ?? { x: BAR_X / 2, width: TAB_W };
         const isTabbable =
           item.id === (activeId ?? enabledTabIds[0]) && !item.disabled;
-        const popup = isMenuTab(item)
-          ? "menu"
-          : "content" in item
-            ? "dialog"
-            : undefined;
+        // Content tabs are disclosures of a labeled group (no focus trap, no
+        // dialog semantics), so only menu tabs announce a popup.
+        const popup = isMenuTab(item) ? "menu" : undefined;
 
         return (
           <motion.button
@@ -583,14 +586,14 @@ export function ExpandableTabs({
   const activeId = controlled ? value : internal;
   const active = items.find((item) => item.id === activeId) ?? null;
   // An action tab (or a disabled one) never counts as visually open.
-  const visualActiveId = active && hasPanel(active) ? active.id : null;
+  const visualActiveId = active && opensPanel(active) ? active.id : null;
   const visualActive = visualActiveId ? active : null;
   const [openingFromClosed, setOpeningFromClosed] = useState(false);
 
   const setActive = useCallback(
     (next: string | null) => {
       const nextItem = items.find((item) => item.id === next) ?? null;
-      const nextVisualActiveId = nextItem && hasPanel(nextItem) ? next : null;
+      const nextVisualActiveId = opensPanel(nextItem) ? next : null;
       setOpeningFromClosed(
         visualActiveId === null && nextVisualActiveId !== null,
       );
@@ -635,24 +638,31 @@ export function ExpandableTabs({
     if (!intent) return;
 
     const enabled = enabledMenuIndexes(visualActive);
-    if (enabled.length === 0) return;
-
     const target =
       intent === "first" ? enabled[0] : enabled[enabled.length - 1];
-    focusMenuItem(target);
+    if (target !== undefined) focusMenuItem(target);
   }, [enabledMenuIndexes, focusMenuItem, visualActive, visualActiveId]);
+
+  // `setActive` changes identity with `items`, which is often an inline array;
+  // reading it through a ref keeps the listener below attached once per open.
+  const setActiveRef = useRef(setActive);
+  useEffect(() => {
+    setActiveRef.current = setActive;
+  });
 
   // Outside click / Escape closes — it behaves like an open menu.
   useEffect(() => {
     if (!visualActiveId) return;
     const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setActive(null);
+      if (!rootRef.current?.contains(e.target as Node)) {
+        setActiveRef.current(null);
+      }
     };
     document.addEventListener("pointerdown", onPointer);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
     };
-  }, [setActive, visualActiveId]);
+  }, [visualActiveId]);
 
   const activateTab = useCallback(
     (item: ExpandableTabItem) => {
@@ -688,20 +698,23 @@ export function ExpandableTabs({
       const currentIndex = enabledTabIds.indexOf(item.id);
       const lastIndex = enabledTabIds.length - 1;
 
-      if (key === "ArrowRight") {
+      if (
+        key === "ArrowRight" ||
+        key === "ArrowLeft" ||
+        key === "Home" ||
+        key === "End"
+      ) {
         event.preventDefault();
-        const next = currentIndex >= lastIndex ? 0 : currentIndex + 1;
-        focusTab(enabledTabIds[next]);
-      } else if (key === "ArrowLeft") {
-        event.preventDefault();
-        const next = currentIndex <= 0 ? lastIndex : currentIndex - 1;
-        focusTab(enabledTabIds[next]);
-      } else if (key === "Home") {
-        event.preventDefault();
-        focusTab(enabledTabIds[0]);
-      } else if (key === "End") {
-        event.preventDefault();
-        focusTab(enabledTabIds[lastIndex]);
+        let next: number;
+        if (key === "ArrowRight") {
+          next = currentIndex >= lastIndex ? 0 : currentIndex + 1;
+        } else if (key === "ArrowLeft") {
+          next = currentIndex <= 0 ? lastIndex : currentIndex - 1;
+        } else {
+          next = key === "Home" ? 0 : lastIndex;
+        }
+        const targetId = enabledTabIds[next];
+        if (targetId !== undefined) focusTab(targetId);
       } else if (
         (key === "ArrowDown" || key === "ArrowUp") &&
         isMenuTab(item)
@@ -713,11 +726,9 @@ export function ExpandableTabs({
           setActive(item.id);
         } else {
           const enabled = enabledMenuIndexes(item);
-          if (enabled.length > 0) {
-            focusMenuItem(
-              key === "ArrowDown" ? enabled[0] : enabled[enabled.length - 1],
-            );
-          }
+          const target =
+            key === "ArrowDown" ? enabled[0] : enabled[enabled.length - 1];
+          if (target !== undefined) focusMenuItem(target);
         }
       }
     },
@@ -740,22 +751,27 @@ export function ExpandableTabs({
       const pos = enabled.indexOf(index);
       const key = event.key;
 
-      if (key === "ArrowDown") {
-        event.preventDefault();
-        focusMenuItem(enabled[(pos + 1) % enabled.length]);
-      } else if (key === "ArrowUp") {
-        event.preventDefault();
-        focusMenuItem(enabled[(pos - 1 + enabled.length) % enabled.length]);
-      } else if (key === "Home") {
-        event.preventDefault();
-        focusMenuItem(enabled[0]);
-      } else if (key === "End") {
-        event.preventDefault();
-        focusMenuItem(enabled[enabled.length - 1]);
-      } else if (key === "Tab") {
+      if (key === "Tab") {
         // Let focus leave naturally, but collapse the panel behind it.
         setActive(null);
+        return;
       }
+
+      let next: number;
+      if (key === "ArrowDown") {
+        next = (pos + 1) % enabled.length;
+      } else if (key === "ArrowUp") {
+        next = (pos - 1 + enabled.length) % enabled.length;
+      } else if (key === "Home") {
+        next = 0;
+      } else if (key === "End") {
+        next = enabled.length - 1;
+      } else {
+        return;
+      }
+      event.preventDefault();
+      const target = enabled[next];
+      if (target !== undefined) focusMenuItem(target);
     },
     [enabledMenuIndexes, focusMenuItem, setActive, visualActive],
   );

@@ -3,6 +3,11 @@
 import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
 
+import {
+  isRegistryPreviewName,
+  type RegistryPreviewName,
+} from "@/components/registry-preview-names";
+
 type PreviewPresentation = "inline" | "fullscreen";
 
 type PreviewComponent = ComponentType<{
@@ -14,8 +19,9 @@ type PreviewComponent = ComponentType<{
 // lazily loaded so a route only downloads the demos it actually renders —
 // the landing page, a component detail page, and a fullscreen /view page
 // each need a different slice of this gallery. Items without an entry
-// render nothing (the card still shows their metadata).
-const previews: Record<string, PreviewComponent> = {
+// render nothing (the card still shows their metadata). The keys are exactly
+// `registryPreviewNames`, which is what server code and the validator read.
+const previews: Record<RegistryPreviewName, PreviewComponent> = {
   "scan-reveal": dynamic(() => import("@/components/previews/scan-reveal")),
   "text-decode": dynamic(() => import("@/components/previews/text-decode")),
   "change-highlight": dynamic(
@@ -185,7 +191,7 @@ export function RegistryPreview({
   variant?: string;
   presentation?: PreviewPresentation;
 }) {
-  const Preview = previews[name];
+  const Preview = isRegistryPreviewName(name) ? previews[name] : undefined;
   return Preview ? (
     <Preview variant={variant} presentation={presentation} />
   ) : null;

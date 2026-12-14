@@ -1,10 +1,15 @@
 allowBuilds:
   "@tailwindcss/oxide": true
   esbuild: true
-  msw: true
   sharp: true
   unrs-resolver: true
 
 overrides:
+  # Security floors for transitive dependencies (`pnpm audit`). Each stays on
+  # its own major: a newer one changes exports (cross-spawn 8 broke `shadcn
+  # build`), and packages on minimatch 3 keep its CommonJS API.
+  "cross-spawn@<7.1.1": "^7.1.1"
+  "dompurify@<3.5.0": "^3.5.0"
+  "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
   "@types/react": 19.3.0
   "@types/react-dom": 19.3.0

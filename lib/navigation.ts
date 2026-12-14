@@ -1,4 +1,10 @@
 import {
+  getRegistryKindGroupLabel,
+  getRegistryKindNavDescription,
+  getRegistryKindSegment,
+  registryKindList,
+} from "@/lib/registry-kind";
+import {
   getRegistryStylePathPrefix,
   type RegistryStyle,
 } from "@/lib/registry-style";
@@ -15,24 +21,12 @@ export const docsNavItem = { href: "/docs", label: "Docs" } as const;
 export const motionNav = {
   label: "Motion",
   description: "Animated components, hooks and blocks to add to shadcn/ui.",
-  items: [
-    {
-      href: "/components",
-      label: "Components",
-      description: "Interface pieces and motion primitives",
-    },
-    {
-      href: "/hooks",
-      label: "Hooks",
-      description: "Render-free behavior and motion utilities",
-    },
-    {
-      href: "/blocks",
-      label: "Blocks",
-      description: "Patterns composed from several pieces",
-    },
-  ],
-} as const;
+  items: registryKindList.map((kind) => ({
+    href: `/${getRegistryKindSegment(kind)}`,
+    label: getRegistryKindGroupLabel(kind),
+    description: getRegistryKindNavDescription(kind),
+  })),
+};
 
 /**
  * Every style but `base`, which is not a style anyone browses: its items are

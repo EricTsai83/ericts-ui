@@ -1,6 +1,7 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { FileCode } from "lucide-react";
 
+import { facetCodeType, type FacetWellCode } from "@/lib/code-model";
 import {
   facetFoldWrapped,
   foldsAt,
@@ -31,9 +32,6 @@ import { CopyButton } from "@/registry/base/ui/copy-button";
  * page as the dark well's are. The parts are exported for a
  * well whose top lip holds controls of its own.
  */
-/** The code's own type in a well: 13.5px in the mono. */
-export const facetCodeType = "font-mono text-[0.84375rem]/[1.6]";
-
 export const facetCodeWell = {
   root: "group/well relative max-w-full min-w-0 bevel-field bg-(--bevel-code-floor) [--bevel:var(--bevel-xs)] not-dark:[--bevel-bottom:oklch(0.2_0.02_268/0.09)] not-dark:[--bevel-cast:transparent] not-dark:[--bevel-well-side:oklch(0.2_0.02_268/0.07)] [--input:var(--border)]",
   /** 44px, so the 28px Copy sits 8px from its top and bottom. */
@@ -42,19 +40,6 @@ export const facetCodeWell = {
   body: `px-4 py-3.5 ${facetCodeType}`,
   copy: "absolute top-2 right-3 z-10 size-7",
 } as const;
-
-/**
- * A source tokenized for a well (`highlightFacetWell`): the whole file, its
- * lines as one HTML string and its `pre` as attributes. The parts the fold
- * rules set apart (its leading import block and the body after it, or, for
- * a file that opens on notes but keeps its imports, the file from its first
- * import) are cut from it here (`sliceFacetCode`).
- */
-export type FacetWellCode = {
-  pre: { className: string; style: CSSProperties; tabIndex: number };
-  /** One line per newline, with no newline inside a line. */
-  html: string;
-};
 
 /**
  * A labelled well of code with a Copy button. `code` is the source already

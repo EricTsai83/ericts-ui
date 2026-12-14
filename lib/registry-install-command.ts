@@ -1,3 +1,5 @@
+import { getRegistryItemUrl } from "@/lib/site-url";
+
 export const packageManagers = ["pnpm", "npm", "yarn", "bun"] as const;
 
 export type PackageManager = (typeof packageManagers)[number];
@@ -44,4 +46,18 @@ export function getPackageInstallCommand(
   packageManager: PackageManager = DEFAULT_PACKAGE_MANAGER,
 ) {
   return `${packageAddCommandPrefix[packageManager]} ${dependencies.join(" ")}`;
+}
+
+const REGISTRY_NAMESPACE = "@ericts";
+
+/** `namespace` installs through `@ericts/<name>`; `url` names the JSON file. */
+export type RegistryInstallMode = "url" | "namespace";
+
+export function getRegistryInstallTarget(
+  name: string,
+  mode: RegistryInstallMode = "namespace",
+) {
+  return mode === "namespace"
+    ? `${REGISTRY_NAMESPACE}/${name}`
+    : getRegistryItemUrl(name);
 }

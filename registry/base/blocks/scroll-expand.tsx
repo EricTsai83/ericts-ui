@@ -616,6 +616,7 @@ export function ScrollExpand({
     title,
     scrollHint,
     hasChildren,
+    contentLayer,
   ]);
 
   React.useEffect(() => {
@@ -796,10 +797,45 @@ export function ScrollExpandItem({
   scaleFrom = 0.98,
   className,
   style,
+  ref,
   ...props
 }: ScrollExpandItemProps) {
   const registry = React.useContext(ScrollExpandItemContext);
   const itemRef = React.useRef<HTMLDivElement>(null);
+  // The node registers with the parent for scroll-driven styles, and consumers
+  // may want it too, so the consumer's ref is merged in rather than spread.
+  const setItemRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      itemRef.current = node;
+
+      if (typeof ref === "function") {
+        const cleanup = ref(node);
+
+        return () => {
+          itemRef.current = null;
+
+          if (typeof cleanup === "function") {
+            cleanup();
+          } else {
+            ref(null);
+          }
+        };
+      }
+
+      if (ref) {
+        ref.current = node;
+      }
+
+      return () => {
+        itemRef.current = null;
+
+        if (ref) {
+          ref.current = null;
+        }
+      };
+    },
+    [ref],
+  );
 
   React.useEffect(() => {
     const node = itemRef.current;
@@ -826,7 +862,7 @@ export function ScrollExpandItem({
 
   return (
     <div
-      ref={itemRef}
+      ref={setItemRef}
       data-scroll-expand-item={managed ? "" : undefined}
       data-start={managed ? clamp(start, 0, 1) : undefined}
       data-end={managed ? clamp(end, 0, 1) : undefined}
@@ -919,5 +955,3 @@ function roundPixel(value: number) {
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
-
-export default ScrollExpand;

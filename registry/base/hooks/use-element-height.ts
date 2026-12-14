@@ -26,8 +26,10 @@ import { useCallback, useRef, useState } from "react";
  *   collapsibles. (A `useRef` + `useEffect([])` hook would silently miss that.)
  * - Returns a `measure` callback for state changes that must synchronize their
  *   height target before paint, such as a step transition with layout motion.
- * - Reads the *border-box* height (padding + border included), because that's the
- *   box the parent actually has to grow to.
+ * - Reads the *border-box* layout height (`offsetHeight`: padding + border
+ *   included), because that's the box the parent actually has to grow to. Every
+ *   read uses it, so a transformed element (say, mid scale-in) never mixes its
+ *   painted size with its layout size.
  * - `threshold` ignores sub-pixel ResizeObserver noise that would otherwise
  *   re-trigger the animation every frame and read as jitter.
  */
@@ -54,7 +56,7 @@ export function useElementHeight<T extends HTMLElement>(threshold = 0.5) {
 
     if (!element) return;
 
-    updateHeight(element.getBoundingClientRect().height);
+    updateHeight(element.offsetHeight);
   }, [updateHeight]);
 
   const ref = useCallback(
@@ -65,22 +67,17 @@ export function useElementHeight<T extends HTMLElement>(threshold = 0.5) {
 
       if (!element) return;
 
-      updateHeight(element.getBoundingClientRect().height);
+      updateHeight(element.offsetHeight);
 
       if (typeof ResizeObserver === "undefined") return;
 
-      const observer = new ResizeObserver((entries) => {
-        const entry = entries[0];
-
-        if (!entry) return;
-
-        const borderBoxSize = Array.isArray(entry.borderBoxSize)
-          ? entry.borderBoxSize[0]
-          : entry.borderBoxSize;
-
+      // The layout border box, never the painted one, so a transform on the
+      // element or an ancestor stays out of it. The observer reports it
+      // unrounded (`offsetHeight` rounds to a whole pixel), and fires once on
+      // `observe`, refining the first read above.
+      const observer = new ResizeObserver(([entry]) => {
         updateHeight(
-          borderBoxSize?.blockSize ??
-            entry.target.getBoundingClientRect().height,
+          entry?.borderBoxSize?.[0]?.blockSize ?? element.offsetHeight,
         );
       });
 

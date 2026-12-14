@@ -131,12 +131,22 @@ export function StatusButton({
     ? { duration: 0 }
     : ({ type: "spring", duration: 0.3, bounce: 0 } as const);
 
+  const loading = buttonState === "loading";
+
   return (
     <Button
       type={type}
-      disabled={disabled || buttonState === "loading"}
+      disabled={disabled || loading}
+      // A natively disabled button drops keyboard focus to the body, so while
+      // loading it stays focusable and only reports itself as disabled.
+      focusableWhenDisabled={loading && !disabled}
+      aria-busy={loading || undefined}
       onClick={handleClick}
-      className={cn("min-w-44 overflow-hidden", className)}
+      // Keeps the dimmed loading look that `disabled:` gave it.
+      className={cn(
+        "min-w-44 overflow-hidden aria-disabled:opacity-50",
+        className,
+      )}
       {...props}
     >
       <AnimatePresence mode="popLayout" initial={false}>

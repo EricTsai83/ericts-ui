@@ -131,6 +131,17 @@ describe("VerticalScene", () => {
     expect(onValueChange).toHaveBeenCalledWith("desert", items[2]);
   });
 
+  it("keeps a tab stop on the shown scene when the value is unknown", () => {
+    render(<VerticalScene items={items} value="missing" />);
+
+    const tabs = screen.getAllByRole("tab");
+    expect(
+      screen.getByRole("heading", { name: "Below the canopy" }),
+    ).toBeTruthy();
+    expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+  });
+
   it("renders a useful empty state", () => {
     render(<VerticalScene items={[]} emptyLabel="Add a scene" />);
 

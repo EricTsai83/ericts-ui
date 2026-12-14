@@ -18,7 +18,7 @@ export type RailListProps = Omit<
   React.ComponentProps<"div">,
   "defaultValue" | "onChange"
 > & {
-  items: RailListItem[];
+  items: readonly RailListItem[];
   /** Controlled active value. Pass null to render without an active item. */
   value?: string | null;
   /** Initial active value. Omit or pass null to start without an active item. */
@@ -35,12 +35,12 @@ export type RailListProps = Omit<
   "aria-label"?: string;
 };
 
-function getEnabledItems(items: RailListItem[]) {
+function getEnabledItems(items: readonly RailListItem[]) {
   return items.filter((item) => !item.disabled);
 }
 
 function getSelectableValue(
-  items: RailListItem[],
+  items: readonly RailListItem[],
   value: string | null | undefined,
 ) {
   const enabledItems = getEnabledItems(items);

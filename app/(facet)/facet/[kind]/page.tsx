@@ -11,10 +11,11 @@ import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
 import { getRegistryDisplayItems } from "@/lib/registry-display";
 import {
   getRegistryKindFromSegment,
-  getRegistryKindSegment,
+  getRegistryKindGroupLabel,
+  getRegistryKindLabel,
   registryKindSegments,
-  type RegistryKind,
 } from "@/lib/registry-kind";
+import { getStyleLocalTitle } from "@/lib/registry-style";
 import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
 import { FacetJumpLinks } from "@/components/facet-page-links";
@@ -41,12 +42,6 @@ type PageProps = {
     kind: string;
   }>;
 };
-
-const kindTitles = {
-  component: "Components",
-  hook: "Hooks",
-  block: "Blocks",
-} as const satisfies Record<RegistryKind, string>;
 
 /**
  * Items whose look is the popup they open. A grid can't hold several open at
@@ -117,8 +112,8 @@ export async function generateMetadata({
   }
 
   return {
-    title: `Facet ${kindTitles[kind]}`,
-    description: `Every ${getRegistryKindSegment(kind).replace(/s$/, "")} in the Facet style.`,
+    title: `Facet ${getRegistryKindGroupLabel(kind)}`,
+    description: `Every ${getRegistryKindLabel(kind).toLowerCase()} in the Facet style.`,
   };
 }
 
@@ -153,8 +148,8 @@ export default async function FacetKindPage({ params }: PageProps) {
           pages; the category titles take the cells' 32px inset, so each
           starts on the line the cell names under it do. */}
       <FramedPageHeader
-        eyebrow={`Facet · ${items.length} ${kindTitles[kind].toLowerCase()}`}
-        title={kindTitles[kind]}
+        eyebrow={`Facet · ${items.length} ${getRegistryKindGroupLabel(kind).toLowerCase()}`}
+        title={getRegistryKindGroupLabel(kind)}
         description="The shadcn components you know, cut as Facet tiles. Same props, same parts; each installs on its own and brings the Facet theme with it."
       >
         {/* One jump per category, so the index works as a lookup as well as
@@ -221,7 +216,7 @@ export default async function FacetKindPage({ params }: PageProps) {
           first
             ? {
                 href: first.href,
-                label: stripStylePrefix(first.title ?? first.name),
+                label: getStyleLocalTitle(first.title ?? first.name, "facet"),
               }
             : undefined
         }
@@ -233,10 +228,6 @@ export default async function FacetKindPage({ params }: PageProps) {
 /** The anchor of a category's section, linked from the header. */
 function groupId(label: string) {
   return `group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-}
-
-function stripStylePrefix(title: string) {
-  return title.replace(/^Facet /, "");
 }
 
 /**
@@ -335,7 +326,7 @@ function FacetItemCell({
                 : "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
             )}
           >
-            {stripStylePrefix(title)}
+            {getStyleLocalTitle(title, "facet")}
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
           {frozen ? (

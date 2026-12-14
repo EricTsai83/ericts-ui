@@ -7,6 +7,5 @@ public/r
 # Vendored agent skills and prose documents.
 .agents
 .claude
-plans
 *.md
 *.mdx

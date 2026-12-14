@@ -12,7 +12,7 @@ function ProductImage({ analyzed = false }: { analyzed?: boolean }) {
       {/* Center the subject, rather than the full photograph's empty space. */}
       <div className="absolute top-1/2 left-1/2 aspect-[1672/941] w-[200%] min-w-[36rem] -translate-x-[69.5%] -translate-y-[46.7%]">
         <Image
-          src="/images/scroll-expand-watch-hero.png"
+          src="/images/scroll-expand-watch-hero.webp"
           alt={
             analyzed
               ? "Watch identified in a product photograph"

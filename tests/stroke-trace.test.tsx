@@ -117,6 +117,38 @@ describe("StrokeTrace", () => {
     }
   });
 
+  it("keeps running animations through unrelated parent re-renders", () => {
+    const view = render(
+      <StrokeTrace stagger={100}>
+        <path d="M0 0H10" />
+        <path d="M0 5H10" />
+      </StrokeTrace>,
+    );
+    expect(animations).toHaveLength(2);
+
+    // Fresh children elements, same shapes: nothing restarts.
+    view.rerender(
+      <StrokeTrace stagger={100}>
+        <path d="M0 0H10" />
+        <path d="M0 5H10" />
+      </StrokeTrace>,
+    );
+    expect(animations).toHaveLength(2);
+    expect(
+      animations.every((animation) => !animation.cancel.mock.calls.length),
+    ).toBe(true);
+
+    // A new shape replays over the current set.
+    view.rerender(
+      <StrokeTrace stagger={100}>
+        <path d="M0 0H10" />
+        <path d="M0 5H10" />
+        <path d="M0 9H10" />
+      </StrokeTrace>,
+    );
+    expect(animations).toHaveLength(5);
+  });
+
   it("does not remove caller-owned styles in CSS-driven modes", () => {
     const view = render(
       <StrokeTrace mode="orbit">

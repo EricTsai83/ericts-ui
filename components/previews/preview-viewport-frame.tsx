@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Maximize2, Monitor, Smartphone, Tablet } from "lucide-react";
 import { createPortal } from "react-dom";
 
+import { isPreviewDeviceId, type PreviewDeviceId } from "@/lib/preview-device";
 import { cn } from "@/lib/utils";
 import { useElementSizeMap } from "@/hooks/use-element-size-map";
 import {
@@ -30,19 +31,16 @@ const devices = [
   { id: "desktop", label: "Desktop", icon: Monitor, width: 1280, height: 800 },
   { id: "tablet", label: "Tablet", icon: Tablet, width: 768, height: 1024 },
   { id: "mobile", label: "Mobile", icon: Smartphone, width: 390, height: 844 },
-] as const;
-
-export type PreviewDeviceId = (typeof devices)[number]["id"];
+] as const satisfies ReadonlyArray<{
+  id: PreviewDeviceId;
+  [key: string]: unknown;
+}>;
 
 /** Carries the chosen device across the jump to the fullscreen route. */
 const DEVICE_PARAM = "w";
 
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
-
-export function isPreviewDeviceId(value: string): value is PreviewDeviceId {
-  return devices.some((device) => device.id === value);
-}
 
 /** The same href at a given device, with the default left out of the URL. */
 export function previewDeviceHref(

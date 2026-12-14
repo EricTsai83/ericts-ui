@@ -70,6 +70,28 @@ describe("ExpandableDialog", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it("drops an open still waiting on its image once unmounted", async () => {
+    vi.useFakeTimers();
+
+    try {
+      const onValueChange = vi.fn();
+      const { unmount } = render(
+        <ExpandableDialog items={items} onValueChange={onValueChange} />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Open Alpha" }));
+      unmount();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000);
+      });
+
+      expect(onValueChange).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("closes on Escape and marks the event handled", () => {
     const onValueChange = vi.fn();
 

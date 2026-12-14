@@ -2,12 +2,9 @@ import type { CSSProperties } from "react";
 import { highlightHast, type HighlightOptions } from "fumadocs-core/highlight";
 import { toHtml } from "hast-util-to-html";
 
+import { facetCodeType, type FacetWellCode } from "@/lib/code-model";
 import { facetWellColorReplacements } from "@/lib/facet-code-colors";
 import { cn } from "@/lib/utils";
-import {
-  facetCodeType,
-  type FacetWellCode,
-} from "@/components/facet-code-panel";
 
 /**
  * The colors a Facet code well sets code in: the GitHub themes every other

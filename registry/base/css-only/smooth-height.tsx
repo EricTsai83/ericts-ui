@@ -36,21 +36,18 @@ export function SmoothHeight({
       });
     };
 
-    updateHeight(content.getBoundingClientRect().height);
+    // The layout border box for every read, never the painted one, so a
+    // transformed ancestor or child stays out of it. The observer reports it
+    // unrounded (`offsetHeight` rounds to a whole pixel, which would clip a
+    // fraction under `overflow: hidden`) and fires once on `observe`,
+    // refining this first read.
+    updateHeight(content.offsetHeight);
 
     if (typeof ResizeObserver === "undefined") return;
 
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[0];
-
-      if (!entry) return;
-
-      const borderBoxSize = Array.isArray(entry.borderBoxSize)
-        ? entry.borderBoxSize[0]
-        : entry.borderBoxSize;
-
+    const observer = new ResizeObserver(([entry]) => {
       updateHeight(
-        borderBoxSize?.blockSize ?? entry.target.getBoundingClientRect().height,
+        entry?.borderBoxSize?.[0]?.blockSize ?? content.offsetHeight,
       );
     });
 

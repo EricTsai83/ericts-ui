@@ -93,7 +93,7 @@ export function SpecimenSheet({
 }
 
 /** The anchor a row's heading is linked by from the page header. */
-export function specimenRowId(title: string) {
+function specimenRowId(title: string) {
   return `specimen-${title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")

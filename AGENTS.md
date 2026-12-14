@@ -26,13 +26,13 @@ ericts/ui is a shadcn-compatible component registry for polished, motion-focused
 ## Registry Conventions
 
 Naming and categories are enforced by `pnpm display:check`; read the JSDoc in
-`lib/registry-display.ts` and `scripts/validate-registry-display.mjs` before
+`lib/registry-display.ts` and `scripts/validate-registry-display.ts` before
 adding an item. The rules that a validator cannot check:
 
 - **Renaming items is allowed.** Consumers copy source into their own repo, so
   there is no semver contract. Update in-repo callers and add the old name to
-  `renamedRegistryItems` in `next.config.ts`, which keeps `/r/<name>.json` — the
-  install command people have already pasted — resolving.
+  `renamedRegistryItems` in `lib/registry-renames.ts`, which keeps
+  `/r/<name>.json` — the install command people have already pasted — resolving.
 - **Categories describe what an item is, never that it animates.** Every item
   animates, so an "animation" category sorts nothing. Add a category only when an
   item occupies it.

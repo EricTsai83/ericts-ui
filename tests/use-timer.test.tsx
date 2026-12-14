@@ -25,6 +25,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -41,13 +42,26 @@ describe("useTimer", () => {
 
   it("uses a deadline instead of counting ticks", () => {
     render(<TimerValue direction="down" initialSeconds={10} endSeconds={0} />);
+    const startedAt = performance.now();
+
+    // A throttled tab: 8s pass on the clock while one tick fires.
+    act(() => {
+      vi.spyOn(performance, "now").mockReturnValue(startedAt + 8000);
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(screen.getByText("2")).toBeTruthy();
+  });
+
+  it("ignores wall-clock jumps while running", () => {
+    render(<TimerValue direction="down" initialSeconds={10} endSeconds={0} />);
 
     act(() => {
       vi.setSystemTime(new Date("2026-01-01T00:00:07Z"));
       vi.advanceTimersByTime(1000);
     });
 
-    expect(screen.getByText("2")).toBeTruthy();
+    expect(screen.getByText("9")).toBeTruthy();
   });
 
   it("keeps fractional-second precision internally", () => {

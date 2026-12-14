@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { toRegistryListItem } from "@/lib/registry";
 import { buildRegistryBrowseModel } from "@/lib/registry-browse-build";
 import { RegistryItemsBrowser } from "@/components/registry-items-browser";
 
@@ -91,10 +92,12 @@ function BrowserFixture({
 }) {
   return (
     <RegistryItemsBrowser
-      items={items.map((item) => ({
-        ...item,
-        viewHref: `/view/base/${item.name}`,
-      }))}
+      items={items.map((item) =>
+        toRegistryListItem(item, {
+          groupLabel: item.groupLabel,
+          viewHref: `/view/base/${item.name}`,
+        }),
+      )}
       fullscreenHref="/view/base/zulu-action"
       browsePlan={getBrowsePlan(order)}
       title="Components"

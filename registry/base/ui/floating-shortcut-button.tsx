@@ -405,6 +405,10 @@ export function FloatingShortcutButton({
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   const pendingFocusRef = React.useRef<"first" | "last" | null>(null);
+  // Bumped with every open request that carries a pending focus, so the effect
+  // below always runs in the commit that answers it, even when a controlled
+  // parent refuses and nothing else re-renders.
+  const [focusRequest, setFocusRequest] = React.useState(0);
   const menuId = React.useId();
   const shouldReduceMotion = useReducedMotion() ?? false;
   const resolvedMetrics = React.useMemo(
@@ -525,15 +529,20 @@ export function FloatingShortcutButton({
   }, [open, setOpen]);
 
   React.useEffect(() => {
-    if (!open || !pendingFocusRef.current) return;
+    const pendingFocus = pendingFocusRef.current;
+
+    if (!pendingFocus) return;
+
+    pendingFocusRef.current = null;
+
+    // A refused open must not leave the focus armed for a later, unrelated one.
+    if (!open) return;
 
     const items = getEnabledItems();
-    const pendingFocus = pendingFocusRef.current;
-    pendingFocusRef.current = null;
     const item = pendingFocus === "first" ? items[0] : items.at(-1);
 
     item?.focus();
-  }, [getEnabledItems, open]);
+  }, [focusRequest, getEnabledItems, open]);
 
   const handleTriggerClick = (event: ButtonClickEvent) => {
     onTriggerClick?.(event);
@@ -542,6 +551,7 @@ export function FloatingShortcutButton({
 
     if (!open) {
       pendingFocusRef.current = "first";
+      setFocusRequest((request) => request + 1);
     }
 
     setOpen(!open, event.detail === 0);
@@ -554,16 +564,15 @@ export function FloatingShortcutButton({
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
 
     event.preventDefault();
-    pendingFocusRef.current = event.key === "ArrowDown" ? "first" : "last";
-
     if (open) {
       const items = getEnabledItems();
       const item = event.key === "ArrowDown" ? items[0] : items.at(-1);
-      pendingFocusRef.current = null;
       item?.focus();
       return;
     }
 
+    pendingFocusRef.current = event.key === "ArrowDown" ? "first" : "last";
+    setFocusRequest((request) => request + 1);
     setOpen(true, true);
   };
 

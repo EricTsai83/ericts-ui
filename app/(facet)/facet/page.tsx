@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { FacetCodePanel } from "@/components/facet-code-panel";
 import { FacetDisclosure } from "@/components/facet-disclosure";
 import { FacetExportDemo } from "@/components/facet-export-demo";
+import { FacetInstallCommand } from "@/components/facet-install-command";
 import { FacetLinkButton } from "@/components/facet-link-button";
 import { FacetOverwriteNote } from "@/components/facet-overwrite-note";
 import { FacetStepHeading } from "@/components/facet-step-heading";
@@ -25,7 +26,6 @@ import {
   framedEyebrowClassName,
   PagePager,
 } from "@/components/framed-page";
-import { RegistryInstallCommand } from "@/components/registry-install-command";
 import { buttonVariants } from "@/registry/facet/ui/button";
 import { Toggle } from "@/registry/facet/ui/toggle";
 
@@ -534,7 +534,7 @@ export default async function FacetPage() {
               </>
             }
           >
-            <RegistryInstallCommand name="facet-theme" appearance="facet" />
+            <FacetInstallCommand name="facet-theme" />
             <FacetDisclosure label="or paste the css yourself">
               <FacetCodePanel
                 label="app/globals.css"
@@ -560,11 +560,10 @@ export default async function FacetPage() {
             }
           >
             <FacetOverwriteNote className="mb-3" />
-            <RegistryInstallCommand
+            <FacetInstallCommand
               name="facet-button"
               installWith={["facet-theme"]}
               overwrite
-              appearance="facet"
             />
           </InstallStep>
           <InstallStep

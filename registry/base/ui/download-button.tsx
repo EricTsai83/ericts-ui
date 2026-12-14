@@ -111,19 +111,29 @@ const BADGE_POP: Transition = {
   delay: ARROWHEAD_GROW.delay,
 };
 
+type RingGeometry = {
+  cx: number;
+  cy: number;
+  r: number;
+  length: number;
+  rotate: number;
+  grow: number;
+};
+
 /** The arrowhead at the ring's end, rotated with it and scaled by `grow`. */
-function arrowheadPath([cx, cy, r, length, rotate, grow]: number[]) {
+function arrowheadPath({ cx, cy, r, length, rotate, grow }: RingGeometry) {
   const end = rotate + length * 360;
   const radians = (end * Math.PI) / 180;
   const turn = ((end - ARC_END) * Math.PI) / 180;
-  const spin = ([x, y]: readonly number[]) => [
+  const spin = ([x, y]: readonly [number, number]): [number, number] => [
     x * Math.cos(turn) - y * Math.sin(turn),
     x * Math.sin(turn) + y * Math.cos(turn),
   ];
   const [ox, oy] = spin(CORNER_OFFSET);
   const x = cx + r * Math.cos(radians) + ox;
   const y = cy + r * Math.sin(radians) + oy;
-  const [[ax, ay], [bx, by]] = ARMS.map(spin);
+  const [ax, ay] = spin(ARMS[0]);
+  const [bx, by] = spin(ARMS[1]);
   const point = (dx: number, dy: number) =>
     `${(x + dx * grow).toFixed(2)} ${(y + dy * grow).toFixed(2)}`;
   return `M ${point(ax, ay)} L ${point(0, 0)} L ${point(bx, by)}`;
@@ -262,9 +272,16 @@ export function DownloadButton({
   const length = useMotionValue(0);
   const rotate = useMotionValue(RING_ROTATE);
   const grow = useMotionValue(0);
-  const arrowhead = useTransform(
-    [cx, cy, radius, length, rotate, grow],
-    (values: number[]) => arrowheadPath(values),
+  // Reading each value with `get()` subscribes the transform to all of them.
+  const arrowhead = useTransform(() =>
+    arrowheadPath({
+      cx: cx.get(),
+      cy: cy.get(),
+      r: radius.get(),
+      length: length.get(),
+      rotate: rotate.get(),
+      grow: grow.get(),
+    }),
   );
   // Collapsed, the head would still draw a round-capped dot.
   const arrowheadOpacity = useTransform(grow, (value) =>
@@ -537,8 +554,8 @@ export function DownloadButton({
           />
         </motion.g>
         {/* In the ring's SVG, not an HTML overlay: an overlay sized in
-            fractions of a pixel snaps sideways when its transform is removed
-            at the end of the pop. */}
+          fractions of a pixel snaps sideways when its transform is removed
+          at the end of the pop. */}
         {badge && (
           <motion.g
             data-slot="download-button-badge"

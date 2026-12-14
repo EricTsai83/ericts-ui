@@ -24,12 +24,14 @@ class ResizeObserverMock implements ResizeObserver {
 }
 
 const originalResizeObserver = globalThis.ResizeObserver;
+let layoutHeight = 40;
 
 beforeEach(() => {
   ResizeObserverMock.instances = [];
   globalThis.ResizeObserver = ResizeObserverMock;
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
-    rectWithHeight(40),
+  layoutHeight = 40;
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(
+    () => layoutHeight,
   );
 });
 
@@ -62,29 +64,10 @@ function HeightHarness({
   );
 }
 
-function resizeEntry(target: Element, blockSize?: number): ResizeObserverEntry {
-  return {
-    target,
-    contentRect: target.getBoundingClientRect(),
-    borderBoxSize:
-      blockSize === undefined ? [] : [{ inlineSize: 100, blockSize }],
-    contentBoxSize: [],
-    devicePixelContentBoxSize: [],
-  };
-}
-
-function rectWithHeight(height: number): DOMRect {
-  return {
-    x: 0,
-    y: 0,
-    top: 0,
-    right: 100,
-    bottom: height,
-    left: 0,
-    width: 100,
-    height,
-    toJSON: () => ({}),
-  };
+/** Lays the element out at `height`, then delivers the observer's signal. */
+function resizeTo(observer: ResizeObserverMock, height: number) {
+  layoutHeight = height;
+  observer.callback([], observer);
 }
 
 describe("useElementHeight", () => {
@@ -100,7 +83,7 @@ describe("useElementHeight", () => {
     expect(observer.observe).toHaveBeenCalledWith(measured);
 
     act(() => {
-      observer.callback([resizeEntry(measured, 84)], observer);
+      resizeTo(observer, 84);
     });
 
     expect(screen.getByTestId("height").textContent).toBe("84");
@@ -110,11 +93,10 @@ describe("useElementHeight", () => {
     render(<HeightHarness />);
 
     const observer = ResizeObserverMock.instances[0];
-    const measured = screen.getByTestId("measured");
 
     act(() => {
-      observer.callback([resizeEntry(measured, 80)], observer);
-      observer.callback([resizeEntry(measured, 80.4)], observer);
+      resizeTo(observer, 80);
+      resizeTo(observer, 80.4);
     });
 
     expect(screen.getByTestId("height").textContent).toBe("80");
@@ -124,46 +106,51 @@ describe("useElementHeight", () => {
     render(<HeightHarness threshold={2} />);
 
     const observer = ResizeObserverMock.instances[0];
-    const measured = screen.getByTestId("measured");
 
     act(() => {
-      observer.callback([resizeEntry(measured, 80)], observer);
-      observer.callback([resizeEntry(measured, 81.5)], observer);
+      resizeTo(observer, 80);
+      resizeTo(observer, 81);
     });
 
     expect(screen.getByTestId("height").textContent).toBe("80");
 
     act(() => {
-      observer.callback([resizeEntry(measured, 82.1)], observer);
+      resizeTo(observer, 83);
     });
 
-    expect(screen.getByTestId("height").textContent).toBe("82.1");
+    expect(screen.getByTestId("height").textContent).toBe("83");
   });
 
   it("can remeasure synchronously after a layout-changing render", () => {
-    const getBoundingClientRect = vi
-      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
-      .mockReturnValue(rectWithHeight(40));
     const view = render(<HeightHarness />);
 
-    getBoundingClientRect.mockReturnValue(rectWithHeight(84));
+    layoutHeight = 84;
     view.rerender(<HeightHarness measureVersion={1} />);
 
     expect(screen.getByTestId("height").textContent).toBe("84");
   });
 
-  it("falls back to the rendered rectangle when border-box data is absent", () => {
+  it("reads the layout height, not a transformed element's painted box", () => {
     render(<HeightHarness />);
 
     const observer = ResizeObserverMock.instances[0];
     const measured = screen.getByTestId("measured");
 
-    vi.spyOn(measured, "getBoundingClientRect").mockReturnValue(
-      rectWithHeight(96),
-    );
+    // Mid scale-in, the painted box is half the layout box.
+    vi.spyOn(measured, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      top: 0,
+      right: 50,
+      bottom: 48,
+      left: 0,
+      width: 50,
+      height: 48,
+      toJSON: () => ({}),
+    });
 
     act(() => {
-      observer.callback([resizeEntry(measured)], observer);
+      resizeTo(observer, 96);
     });
 
     expect(screen.getByTestId("height").textContent).toBe("96");
@@ -192,5 +179,23 @@ describe("useElementHeight", () => {
 
     expect(screen.getByTestId("height").textContent).toBe("40");
     expect(ResizeObserverMock.instances).toHaveLength(0);
+  });
+
+  it("keeps the observer's unrounded border box rather than offsetHeight", () => {
+    render(<HeightHarness threshold={0} />);
+    const [observer] = ResizeObserverMock.instances;
+
+    act(() => {
+      observer.callback(
+        [
+          {
+            borderBoxSize: [{ blockSize: 100.4, inlineSize: 0 }],
+          } as unknown as ResizeObserverEntry,
+        ],
+        observer,
+      );
+    });
+
+    expect(screen.getByTestId("height").textContent).toBe("100.4");
   });
 });

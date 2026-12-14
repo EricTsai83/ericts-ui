@@ -78,6 +78,50 @@ describe("ExpandableTabs", () => {
     expect(screen.getByRole("menuitem", { name: "New folder" })).toBeTruthy();
   });
 
+  it("keeps a controlled value on a disabled tab closed", () => {
+    render(
+      <ExpandableTabs
+        value="settings"
+        items={[items[0], { ...items[1], disabled: true }]}
+      />,
+    );
+
+    expect(screen.queryByRole("group", { name: "Settings" })).toBeNull();
+    expect(
+      screen
+        .getByRole("button", { name: "Settings" })
+        .getAttribute("aria-expanded"),
+    ).toBe("false");
+  });
+
+  it("announces content tabs as disclosures of a group, not dialogs", () => {
+    render(<ExpandableTabs items={items} />);
+    const settings = screen.getByRole("button", { name: "Settings" });
+
+    expect(settings.hasAttribute("aria-haspopup")).toBe(false);
+    fireEvent.click(settings);
+    expect(settings.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("group", { name: "Settings" })).toBeTruthy();
+  });
+
+  it("attaches the outside-click listener once per open, not per render", () => {
+    const addEventListener = vi.spyOn(document, "addEventListener");
+    const renderTabs = () => (
+      <ExpandableTabs items={[...items]} value="create" />
+    );
+    const view = render(renderTabs());
+    const pointerdownCount = () =>
+      addEventListener.mock.calls.filter(([type]) => type === "pointerdown")
+        .length;
+    const initial = pointerdownCount();
+
+    view.rerender(renderTabs());
+    view.rerender(renderTabs());
+
+    expect(initial).toBe(1);
+    expect(pointerdownCount()).toBe(1);
+  });
+
   it("keeps the measuring copies inert and hidden from assistive tech", () => {
     render(<ExpandableTabs items={items} aria-label="Quick actions" />);
 

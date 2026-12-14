@@ -64,7 +64,7 @@ const PAUSE_SHAPES: readonly [Shape, Shape] = [
 if (
   process.env.NODE_ENV !== "production" &&
   PLAY_SHAPES.some(
-    (shape, index) => shape.length !== PAUSE_SHAPES[index].length,
+    (shape, index) => shape.length !== PAUSE_SHAPES[index]?.length,
   )
 ) {
   throw new Error(
@@ -142,43 +142,57 @@ function filletCorner(previous: Point, corner: Corner, next: Point): Fillet {
 }
 
 function shapeToPath(shape: Shape) {
-  const count = shape.length;
+  const first = shape[0];
+  const last = shape[shape.length - 1];
+  if (!first || !last) return "";
+
+  // Each corner rounds against its neighbors on the closed outline.
   const fillets = shape.map((corner, index) =>
     filletCorner(
-      shape[(index + count - 1) % count].point,
+      (shape[index - 1] ?? last).point,
       corner,
-      shape[(index + 1) % count].point,
+      (shape[index + 1] ?? first).point,
     ),
   );
 
-  let path = `M ${coords(fillets[count - 1].exit)}`;
+  // The outline opens where the last fillet exits, so it closes seamlessly.
+  let segments = "";
+  let start: Point = last.point;
 
   for (const fillet of fillets) {
-    path += ` L ${coords(fillet.entry)} C ${coords(fillet.control1)} ${coords(
+    segments += ` L ${coords(fillet.entry)} C ${coords(fillet.control1)} ${coords(
       fillet.control2,
     )} ${coords(fillet.exit)}`;
+    start = fillet.exit;
   }
 
-  return `${path} Z`;
+  return `M ${coords(start)}${segments} Z`;
 }
 
 function lerpShape(from: Shape, to: Shape, progress: number): Shape {
-  return from.map((corner, index) => ({
-    point: [
-      lerp(corner.point[0], to[index].point[0], progress),
-      lerp(corner.point[1], to[index].point[1], progress),
-    ] as Point,
-    radius: lerp(corner.radius, to[index].radius, progress),
-  }));
+  return from.map((corner, index) => {
+    // Corner counts match (checked above); a missing partner holds still.
+    const target = to[index] ?? corner;
+    return {
+      point: [
+        lerp(corner.point[0], target.point[0], progress),
+        lerp(corner.point[1], target.point[1], progress),
+      ],
+      radius: lerp(corner.radius, target.radius, progress),
+    };
+  });
 }
 
 /** `0` draws the play triangle, `1` draws the pause bars. */
 export function playPauseIconPath(progress: number) {
   const clamped = Math.min(1, Math.max(0, progress));
 
-  return PLAY_SHAPES.map((shape, index) =>
-    shapeToPath(lerpShape(shape, PAUSE_SHAPES[index], clamped)),
-  ).join(" ");
+  const [playBody, playTip] = PLAY_SHAPES;
+  const [pauseLeft, pauseRight] = PAUSE_SHAPES;
+
+  return `${shapeToPath(lerpShape(playBody, pauseLeft, clamped))} ${shapeToPath(
+    lerpShape(playTip, pauseRight, clamped),
+  )}`;
 }
 
 // The glyph is already on screen and changes shape in place, so it eases in and
@@ -215,7 +229,7 @@ const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 export type PlayButtonProps = Omit<
-  React.ComponentPropsWithoutRef<"button">,
+  React.ComponentProps<"button">,
   "aria-label" | "children"
 > & {
   /** Controlled playing state. */
@@ -236,149 +250,139 @@ export type PlayButtonProps = Omit<
   surface?: "ghost" | "frosted";
 };
 
-export const PlayButton = React.forwardRef<HTMLButtonElement, PlayButtonProps>(
-  function PlayButton(
-    {
-      playing,
-      defaultPlaying = false,
-      onPlayingChange,
-      size = SURFACE_SIZE,
-      playLabel = "Play",
-      pauseLabel = "Pause",
-      pulseOnToggle = false,
-      surface = "ghost",
-      className,
-      style,
-      type = "button",
-      disabled,
-      onClick,
-      ...props
-    },
-    ref,
-  ) {
-    const [internalPlaying, setInternalPlaying] =
-      React.useState(defaultPlaying);
-    const [pulseKey, setPulseKey] = React.useState(0);
-    const pathRef = React.useRef<SVGPathElement | null>(null);
-    const shouldReduceMotion = useReducedMotion();
-    const controlled = playing !== undefined;
-    const isPlaying = controlled ? playing : internalPlaying;
-    const progress = useMotionValue(isPlaying ? 1 : 0);
+export function PlayButton({
+  playing,
+  defaultPlaying = false,
+  onPlayingChange,
+  size = SURFACE_SIZE,
+  playLabel = "Play",
+  pauseLabel = "Pause",
+  pulseOnToggle = false,
+  surface = "ghost",
+  className,
+  style,
+  type = "button",
+  disabled,
+  onClick,
+  ref,
+  ...props
+}: PlayButtonProps) {
+  const [internalPlaying, setInternalPlaying] = React.useState(defaultPlaying);
+  const [pulseKey, setPulseKey] = React.useState(0);
+  const pathRef = React.useRef<SVGPathElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const controlled = playing !== undefined;
+  const isPlaying = controlled ? playing : internalPlaying;
+  const progress = useMotionValue(isPlaying ? 1 : 0);
 
-    // React must never re-patch `d`, or a toggle would snap to the end state
-    // for a frame before the animation picked it up. Render the mount-time path
-    // for SSR and hand the attribute to the motion value from then on.
-    const initialPath = React.useRef<string | undefined>(undefined);
-    initialPath.current ??= playPauseIconPath(isPlaying ? 1 : 0);
+  // React must never re-patch `d`, or a toggle would snap to the end state
+  // for a frame before the animation picked it up. Render the mount-time path
+  // (also the SSR markup) and hand the attribute to the motion value from
+  // then on, so this never changes after the first render.
+  const [initialPath] = React.useState(() =>
+    playPauseIconPath(isPlaying ? 1 : 0),
+  );
 
-    useIsomorphicLayoutEffect(
-      () =>
-        progress.on("change", (value) => {
-          pathRef.current?.setAttribute("d", playPauseIconPath(value));
-        }),
-      [progress],
-    );
+  useIsomorphicLayoutEffect(
+    () =>
+      progress.on("change", (value) => {
+        pathRef.current?.setAttribute("d", playPauseIconPath(value));
+      }),
+    [progress],
+  );
 
-    useIsomorphicLayoutEffect(() => {
-      const target = isPlaying ? 1 : 0;
+  useIsomorphicLayoutEffect(() => {
+    const target = isPlaying ? 1 : 0;
 
-      if (shouldReduceMotion) {
-        progress.set(target);
-        return;
+    if (shouldReduceMotion) {
+      progress.set(target);
+      return;
+    }
+
+    // Animating the motion value (not a fresh tween) means a double-tap picks
+    // up from wherever the morph currently is instead of jumping.
+    const controls = animate(progress, target, MORPH_TRANSITION);
+
+    return () => controls.stop();
+  }, [isPlaying, progress, shouldReduceMotion]);
+
+  const handleClick = React.useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
+
+      if (event.defaultPrevented || disabled) return;
+
+      const nextPlaying = !isPlaying;
+
+      if (!controlled) {
+        setInternalPlaying(nextPlaying);
       }
 
-      // Animating the motion value (not a fresh tween) means a double-tap picks
-      // up from wherever the morph currently is instead of jumping.
-      const controls = animate(progress, target, MORPH_TRANSITION);
+      if (pulseOnToggle) {
+        setPulseKey((key) => key + 1);
+      }
 
-      return () => controls.stop();
-    }, [isPlaying, progress, shouldReduceMotion]);
+      onPlayingChange?.(nextPlaying);
+    },
+    [controlled, disabled, isPlaying, onClick, onPlayingChange, pulseOnToggle],
+  );
 
-    const handleClick = React.useCallback(
-      (event: React.MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event);
+  const frosted = surface === "frosted";
 
-        if (event.defaultPrevented || disabled) return;
-
-        const nextPlaying = !isPlaying;
-
-        if (!controlled) {
-          setInternalPlaying(nextPlaying);
-        }
-
-        if (pulseOnToggle) {
-          setPulseKey((key) => key + 1);
-        }
-
-        onPlayingChange?.(nextPlaying);
-      },
-      [
-        controlled,
-        disabled,
-        isPlaying,
-        onClick,
-        onPlayingChange,
-        pulseOnToggle,
-      ],
-    );
-
-    const frosted = surface === "frosted";
-
-    return (
-      <button
-        ref={ref}
-        type={type}
-        disabled={disabled}
-        onClick={handleClick}
-        aria-label={isPlaying ? pauseLabel : playLabel}
-        data-slot="play-button"
-        data-state={isPlaying ? "playing" : "paused"}
-        style={{
-          ["--play-button-size" as string]: `${size}px`,
-          width: "var(--play-button-size)",
-          height: "var(--play-button-size)",
-          ...style,
-        }}
-        className={cn(
-          "relative inline-grid shrink-0 place-items-center rounded-full outline-none",
-          // Hover tint and press scale share one short ease-out so the button
-          // answers the pointer before the morph has visibly started.
-          "transition-[background-color,transform] duration-100 ease-out",
-          "active:scale-[0.94] disabled:pointer-events-none disabled:opacity-50",
-          // currentColor keeps the ring readable on video in either surface.
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
-          "motion-reduce:transition-none motion-reduce:active:scale-100",
-          frosted
-            ? "bg-ericts-media-control/30 text-ericts-media-control-foreground backdrop-blur-[16px] hover:bg-ericts-media-control/45"
-            : "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50",
-          className,
-        )}
-        {...props}
-      >
-        {pulseOnToggle && !shouldReduceMotion && pulseKey > 0 ? (
-          <motion.span
-            key={pulseKey}
-            aria-hidden
-            data-slot="play-button-pulse"
-            className="pointer-events-none absolute inset-0 rounded-full bg-current"
-            initial={{ opacity: 0, transform: "scale(0.9)" }}
-            animate={{
-              opacity: [0, PULSE_PEAK_OPACITY, 0],
-              transform: ["scale(0.9)", "scale(1.02)", "scale(1.7)"],
-            }}
-            transition={PULSE_TRANSITION}
-          />
-        ) : null}
-        <svg
+  return (
+    <button
+      ref={ref}
+      type={type}
+      disabled={disabled}
+      onClick={handleClick}
+      aria-label={isPlaying ? pauseLabel : playLabel}
+      data-slot="play-button"
+      data-state={isPlaying ? "playing" : "paused"}
+      style={{
+        ["--play-button-size" as string]: `${size}px`,
+        width: "var(--play-button-size)",
+        height: "var(--play-button-size)",
+        ...style,
+      }}
+      className={cn(
+        "relative inline-grid shrink-0 place-items-center rounded-full outline-none",
+        // Hover tint and press scale share one short ease-out so the button
+        // answers the pointer before the morph has visibly started.
+        "transition-[background-color,transform] duration-100 ease-out",
+        "active:scale-[0.94] disabled:pointer-events-none disabled:opacity-50",
+        // currentColor keeps the ring readable on video in either surface.
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
+        "motion-reduce:transition-none motion-reduce:active:scale-100",
+        frosted
+          ? "bg-ericts-media-control/30 text-ericts-media-control-foreground backdrop-blur-[16px] hover:bg-ericts-media-control/45"
+          : "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50",
+        className,
+      )}
+      {...props}
+    >
+      {pulseOnToggle && !shouldReduceMotion && pulseKey > 0 ? (
+        <motion.span
+          key={pulseKey}
           aria-hidden
-          viewBox={`0 0 ${ICON_VIEW_BOX} ${ICON_VIEW_BOX}`}
-          data-slot="play-button-icon"
-          style={{ width: ICON_RATIO, height: ICON_RATIO }}
-          className="fill-current"
-        >
-          <path ref={pathRef} d={initialPath.current} />
-        </svg>
-      </button>
-    );
-  },
-);
+          data-slot="play-button-pulse"
+          className="pointer-events-none absolute inset-0 rounded-full bg-current"
+          initial={{ opacity: 0, transform: "scale(0.9)" }}
+          animate={{
+            opacity: [0, PULSE_PEAK_OPACITY, 0],
+            transform: ["scale(0.9)", "scale(1.02)", "scale(1.7)"],
+          }}
+          transition={PULSE_TRANSITION}
+        />
+      ) : null}
+      <svg
+        aria-hidden
+        viewBox={`0 0 ${ICON_VIEW_BOX} ${ICON_VIEW_BOX}`}
+        data-slot="play-button-icon"
+        style={{ width: ICON_RATIO, height: ICON_RATIO }}
+        className="fill-current"
+      >
+        <path ref={pathRef} d={initialPath} />
+      </svg>
+    </button>
+  );
+}

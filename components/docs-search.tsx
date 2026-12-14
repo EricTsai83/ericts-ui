@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import type { ReactSortedResult } from "fumadocs-core/search";
+import type { ReactSortedResult, SortedResult } from "fumadocs-core/search";
 import { useDocsSearch } from "fumadocs-core/search/client";
 import { fetchClient } from "fumadocs-core/search/client/fetch";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
@@ -18,10 +18,9 @@ import {
 } from "lucide-react";
 
 import {
-  getDefaultRegistrySearchItems,
-  getRegistrySearchKindFromId,
-} from "@/lib/component-search";
-import { getRegistryKindGroupLabel } from "@/lib/registry-kind";
+  getRegistryKindFromSearchId,
+  getRegistryKindGroupLabel,
+} from "@/lib/registry-kind";
 import { cn } from "@/lib/utils";
 import {
   Command,
@@ -52,10 +51,15 @@ type SearchItemType =
       onSelect: () => void;
     };
 
-type DocsSearchDialogProps = SharedProps & {
+export type DocsSearchDialogProps = SharedProps & {
   api?: string;
   delayMs?: number;
   links?: SearchLink[];
+  /**
+   * Registry entries shown before the visitor types. Built on the server
+   * (the root layout) so the registry index never ships in the client bundle.
+   */
+  registryItems?: SortedResult[];
 };
 
 export function DocsSearchDialog({
@@ -64,6 +68,7 @@ export function DocsSearchDialog({
   api = "/api/search",
   delayMs,
   links = [],
+  registryItems = [],
 }: DocsSearchDialogProps) {
   const router = useRouter();
   const { locale } = useI18n();
@@ -76,7 +81,6 @@ export function DocsSearchDialog({
   });
 
   const defaultItems = useMemo<SearchItemType[] | null>(() => {
-    const registryItems = getDefaultRegistrySearchItems();
     const linkItems: SearchItemType[] = links.map(([name, href], index) => ({
       type: "page",
       id: `link-${index}-${href}`,
@@ -90,7 +94,7 @@ export function DocsSearchDialog({
     }
 
     return items;
-  }, [links]);
+  }, [links, registryItems]);
 
   const items = query.data !== "empty" ? query.data : defaultItems;
   const groupedItems = useMemo(
@@ -200,7 +204,7 @@ function DocsSearchResultItem({
     );
   }
 
-  const registryKind = getRegistrySearchKindFromId(item.id);
+  const registryKind = getRegistryKindFromSearchId(item.id);
 
   return (
     <CommandItem
@@ -294,7 +298,7 @@ function getCommandGroupHeading(item: SearchItemType, hasSearch: boolean) {
     return "Actions";
   }
 
-  const registryKind = getRegistrySearchKindFromId(item.id);
+  const registryKind = getRegistryKindFromSearchId(item.id);
 
   if (registryKind) {
     return getRegistryKindGroupLabel(registryKind);

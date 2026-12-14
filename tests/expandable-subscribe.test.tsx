@@ -226,3 +226,21 @@ it("keeps a pending submission running when focus leaves", async () => {
   await act(async () => finish());
   expect(screen.getByRole("status").textContent).toBe("You're on the list!");
 });
+
+it("attaches a callback ref once and runs its cleanup instead of a null call", () => {
+  const cleanupRef = vi.fn();
+  const ref = vi.fn((node: HTMLDivElement | null) => {
+    void node;
+    return cleanupRef;
+  });
+  const view = render(<ExpandableSubscribe ref={ref} onSubscribe={vi.fn()} />);
+
+  // Re-renders keep the same merged ref instead of detaching it every time.
+  fireEvent.click(screen.getByRole("button", { name: "Email me" }));
+  expect(ref).toHaveBeenCalledTimes(1);
+  expect(ref.mock.calls[0]?.[0]?.dataset.slot).toBe("expandable-subscribe");
+
+  view.unmount();
+  expect(cleanupRef).toHaveBeenCalledTimes(1);
+  expect(ref).toHaveBeenCalledTimes(1);
+});

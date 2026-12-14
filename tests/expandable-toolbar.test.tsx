@@ -123,6 +123,70 @@ describe("ExpandableToolbar", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("can still close once disabled, but cannot open", () => {
+    const onOpenChange = vi.fn();
+    const { container, rerender } = render(
+      <ExpandableToolbar
+        defaultOpen
+        onOpenChange={onOpenChange}
+        expandIcon={<span>+</span>}
+        expandLabel="Expand actions"
+        collapseLabel="Collapse actions"
+      >
+        <button type="button">One</button>
+      </ExpandableToolbar>,
+    );
+    const toolbar = container.querySelector<HTMLElement>(
+      "[data-slot='expandable-toolbar']",
+    )!;
+
+    rerender(
+      <ExpandableToolbar
+        defaultOpen
+        disabled
+        onOpenChange={onOpenChange}
+        expandIcon={<span>+</span>}
+        expandLabel="Expand actions"
+        collapseLabel="Collapse actions"
+      >
+        <button type="button">One</button>
+      </ExpandableToolbar>,
+    );
+    fireEvent.keyDown(toolbar, { key: "Escape" });
+
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(toolbar.getAttribute("data-state")).toBe("closed");
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand actions" }));
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(toolbar.getAttribute("data-state")).toBe("closed");
+  });
+
+  it("hands renderTrigger the ids its panels actually carry", () => {
+    const renderTrigger = vi.fn(
+      ({
+        controlsId,
+        triggerProps,
+      }: {
+        controlsId: string;
+        triggerProps: object;
+      }) => <button {...triggerProps} data-controls-id={controlsId} />,
+    );
+    const { container } = render(
+      <ExpandableToolbar side="center" renderTrigger={renderTrigger}>
+        <button type="button">One</button>
+        <button type="button">Two</button>
+      </ExpandableToolbar>,
+    );
+    const panels = getPanels(container);
+    const trigger = container.querySelector<HTMLElement>("[data-controls-id]")!;
+
+    expect(trigger.dataset.controlsId).toBe(`${panels[0].id} ${panels[1].id}`);
+    expect(trigger.getAttribute("aria-controls")).toBe(
+      trigger.dataset.controlsId,
+    );
+  });
+
   it("moves focus between visible controls with the arrow keys (role=toolbar)", () => {
     render(
       <ExpandableToolbar

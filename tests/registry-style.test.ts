@@ -3,11 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 import { getRegistryItem, getRegistryItemsByCategory } from "@/lib/registry";
 import { getStaticRegistryBrowseModel } from "@/lib/registry-browse.server";
 import { getRegistryDisplayItems } from "@/lib/registry-display";
-import { generateRegistryItemStaticParams } from "@/lib/registry-item-page";
 import {
   getRegistryStyle,
   getRegistryStylePathPrefix,
+  getStyleLocalTitle,
 } from "@/lib/registry-style";
+import { generateRegistryItemStaticParams } from "@/components/registry-item-page/data";
 
 vi.mock("server-only", () => ({}));
 
@@ -103,5 +104,13 @@ describe("registry styles", () => {
     for (const item of getRegistryDisplayItems(undefined, "facet")) {
       expect(item.viewHref).toBe("");
     }
+  });
+});
+
+describe("getStyleLocalTitle", () => {
+  it("drops the style's own prefix inside its section, and nothing else", () => {
+    expect(getStyleLocalTitle("Facet Button", "facet")).toBe("Button");
+    expect(getStyleLocalTitle("Faceted Grid", "facet")).toBe("Faceted Grid");
+    expect(getStyleLocalTitle("Facet Button", "base")).toBe("Facet Button");
   });
 });

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "incremental": false
+  },
+  "include": ["registry/**/*.ts", "registry/**/*.tsx"],
+  "exclude": ["node_modules"]
+}

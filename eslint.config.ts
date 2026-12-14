@@ -5,12 +5,14 @@ import { defineConfig, globalIgnores } from "eslint/config";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  { linterOptions: { reportUnusedDisableDirectives: "error" } },
   globalIgnores([
     ".agents/**",
     ".next/**",
     ".source/**",
     "out/**",
     "build/**",
+    "coverage/**",
     "next-env.d.ts",
     // Usage examples written against an installed project's paths.
     "lib/facet-usage/**",

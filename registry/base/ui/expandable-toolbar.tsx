@@ -60,6 +60,7 @@ export type ExpandableToolbarTriggerRenderProps = {
   open: boolean;
   disabled: boolean;
   label: string;
+  /** The `aria-controls` value: the panel ids, space-separated for `center`. */
   controlsId: string;
   triggerProps: ExpandableToolbarTriggerProps;
 };
@@ -170,6 +171,14 @@ export function ExpandableToolbar({
   const startPanelId = side === "center" ? `${panelId}-start` : panelId;
   const endPanelId = side === "center" ? `${panelId}-end` : panelId;
   const startPanelWidth = isOpen ? startContentWidth : 0;
+  // Only panels that render carry an id, so only they may be referenced.
+  const ariaControls =
+    [
+      ...new Set([
+        ...(startChildren.length > 0 ? [startPanelId] : []),
+        ...(endChildren.length > 0 ? [endPanelId] : []),
+      ]),
+    ].join(" ") || undefined;
 
   const focusTrigger = useCallback(() => {
     const trigger =
@@ -180,7 +189,9 @@ export function ExpandableToolbar({
 
   const setOpen = useCallback(
     (nextOpen: boolean) => {
-      if (disabled) return;
+      // Disabled blocks opening only: an open toolbar must still be closable
+      // (Escape, a controlled parent) after it becomes disabled.
+      if (disabled && nextOpen) return;
 
       if (!controlled) {
         setInternalOpen(nextOpen);
@@ -264,8 +275,7 @@ export function ExpandableToolbar({
     disabled,
     "aria-label": currentLabel,
     "aria-expanded": isOpen,
-    "aria-controls":
-      side === "center" ? `${startPanelId} ${endPanelId}` : panelId,
+    "aria-controls": ariaControls,
     "data-state": isOpen ? "open" : "closed",
     className: classNames?.trigger,
     onClick: toggleOpen,
@@ -304,7 +314,7 @@ export function ExpandableToolbar({
           open: isOpen,
           disabled,
           label: currentLabel,
-          controlsId: panelId,
+          controlsId: ariaControls ?? panelId,
           triggerProps,
         })
       ) : (

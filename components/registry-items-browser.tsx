@@ -4,34 +4,16 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 
+import type { RegistryListItem } from "@/lib/registry";
 import type { RegistryListBrowsePlan } from "@/lib/registry-browse-model";
 import { getRegistryBrowseHref } from "@/lib/registry-browse-order";
+import { normalizeSearchText } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { SearchInput } from "@/components/ui/search-input";
 import {
   RegistryArrangementToggle,
   type RegistryArrangement,
 } from "@/components/registry-arrangement-toggle";
-
-export type RegistryListItem = {
-  name: string;
-  title?: string;
-  description?: string;
-  category: string;
-  categories?: string[];
-  groupCategory?: string;
-  groupLabel?: string;
-  groupDescription?: string;
-  meta?: {
-    tags?: string[];
-    effects?: string[];
-    cssOnly?: boolean;
-  };
-  hasCssOnly?: boolean;
-  searchTerms?: string[];
-  href: string;
-  viewHref?: string;
-};
 
 type RegistryItemsBrowserProps = {
   items: RegistryListItem[];
@@ -72,55 +54,6 @@ function getMatchingItems(
 
 function getDisplayName(item: RegistryListItem) {
   return item.title ?? item.name;
-}
-
-function getItemMetadata(
-  item: RegistryListItem,
-  { includeCategory }: { includeCategory: boolean },
-) {
-  return uniqueStrings([
-    // `groupLabel` is the same taxonomy the group headings use; the raw
-    // `categories` slug is only a fallback for an item with no display config.
-    // Reading the slug here instead is what let a card labeled "drawer" sit
-    // under an "Overlays" heading.
-    includeCategory ? (item.groupLabel ?? item.categories?.[0]) : undefined,
-    item.meta?.tags?.includes("nextjs-only") ? "Next.js only" : undefined,
-    item.meta?.effects?.[0],
-    item.hasCssOnly || item.meta?.cssOnly ? "CSS-only alternative" : undefined,
-  ]);
-}
-
-function getSearchableText(item: RegistryListItem) {
-  return normalizeSearchText(
-    [
-      item.title,
-      item.name,
-      item.category,
-      ...(item.categories ?? []),
-      ...(item.meta?.effects ?? []),
-      ...(item.hasCssOnly || item.meta?.cssOnly
-        ? ["css-only alternative", "css alternative", "css-only", "css version"]
-        : []),
-      ...(item.searchTerms ?? []),
-    ]
-      .filter(Boolean)
-      .join(" "),
-  );
-}
-
-function uniqueStrings(values: Array<string | undefined>) {
-  return Array.from(
-    new Set(values.filter((value): value is string => Boolean(value))),
-  );
-}
-
-function normalizeSearchText(value: string) {
-  return value
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .toLowerCase()
-    .replace(/[-_]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 function subscribeToStorage(onStoreChange: () => void) {
@@ -190,7 +123,7 @@ export function RegistryItemsBrowser({
         return true;
       }
 
-      return getSearchableText(item).includes(normalizedQuery);
+      return item.searchText.includes(normalizedQuery);
     });
   }, [items, normalizedQuery]);
 
@@ -407,7 +340,10 @@ function RegistryItemLink({
   order?: RegistryArrangement | null;
   showCategory: boolean;
 }) {
-  const metadata = getItemMetadata(item, { includeCategory: showCategory });
+  const metadata =
+    showCategory && item.categoryLabel
+      ? [item.categoryLabel, ...item.traits]
+      : item.traits;
 
   return (
     <Link

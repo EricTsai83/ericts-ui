@@ -533,6 +533,29 @@ export function DeckLift({
     setOpenValue(null);
   }, [detail.id, focusCard, setOpenValue]);
 
+  // A controlled owner can close the deck while focus sits on the close button
+  // or inside the detail. Both turn `inert` in this commit, which would drop
+  // focus to the body, so it goes back to the card that opened them — the same
+  // place `close` sends it. Before paint, while focus is still in the layer.
+  const wasOpen = React.useRef(open);
+
+  useIsomorphicLayoutEffect(() => {
+    const closing = wasOpen.current && !open;
+
+    wasOpen.current = open;
+
+    const stage = stageNode.current;
+
+    if (!closing || !stage) return;
+
+    const focused = stage.ownerDocument.activeElement;
+    const layer = focused?.closest(
+      '[data-slot="deck-lift-controls"], [data-slot="deck-lift-cover"]',
+    );
+
+    if (layer && stage.contains(layer)) focusCard(detail.id);
+  }, [open, detail.id, focusCard]);
+
   // Read through a ref: with an inline `onValueChange`, `close` changes identity
   // on every parent render, and the Escape listener must not re-bind that often.
   const closeRef = React.useRef(close);

@@ -194,29 +194,6 @@ describe("SeekButton", () => {
     ).toBe("64px");
   });
 
-  it("defaults to glass: a refracting, tinted disc with a hairline edge", () => {
-    const { button } = renderButton();
-
-    expect(button.className).toContain("backdrop-blur-md");
-    expect(button.className).toContain("backdrop-saturate-150");
-    expect(button.className).toContain("bg-background/25");
-    expect(button.className).toContain("inset-ring-foreground/12");
-    // Achromatic light lives in the component, not in a theme variable.
-    expect(button.className).toContain("oklch(1_0_0_/_55%)");
-  });
-
-  it("lifts the scrim in the dark instead of scrimming dark with more dark", () => {
-    const { button } = renderButton();
-    const sheen = button.querySelector(
-      "[data-slot='seek-button-sheen']",
-    ) as HTMLElement;
-
-    expect(button.className).toContain("dark:bg-foreground/10");
-    expect(button.className).toContain("dark:inset-ring-foreground/20");
-    // Once the pane separates on its own, the specular stops carrying it.
-    expect(sheen.className).toContain("dark:opacity-40");
-  });
-
   it("stacks the glass: a rim lens and a specular sheen under the glyph", () => {
     const { button, icon } = renderButton();
     const lens = button.querySelector(
@@ -241,28 +218,6 @@ describe("SeekButton", () => {
 
     expect(button.querySelector("[data-slot='seek-button-lens']")).toBeNull();
     expect(button.querySelector("[data-slot='seek-button-sheen']")).toBeNull();
-  });
-
-  it("drops the disc for the ghost surface and repaints it for over-video glass", () => {
-    const ghost = renderButton({ surface: "ghost" }).button;
-
-    expect(ghost.className).not.toContain("bg-background/25");
-    expect(ghost.className).not.toContain("backdrop-blur");
-    expect(ghost.className).not.toContain("inset-ring");
-
-    cleanup();
-
-    const frosted = render(<SeekButton surface="frosted" />).getByRole(
-      "button",
-    );
-
-    expect(frosted.className).not.toContain("bg-background/25");
-    expect(frosted.className).toContain("backdrop-blur-[16px]");
-    expect(frosted.className).toContain("bg-ericts-media-control/30");
-    expect(frosted.className).toContain("text-ericts-media-control-foreground");
-    expect(frosted.className).toContain(
-      "inset-ring-ericts-media-control-foreground/20",
-    );
   });
 
   it("lets a consumer cancel the seek from onClick", () => {

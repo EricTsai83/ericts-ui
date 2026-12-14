@@ -29,6 +29,14 @@ describe("RailStage", () => {
     expect(screen.getByRole("tab", { selected: true }).textContent).toBe("One");
   });
 
+  it("names the tab list even without a railLabel", () => {
+    render(<RailStage items={items} />);
+
+    expect(
+      screen.getByRole("tablist", { name: "Choose an item" }),
+    ).toBeTruthy();
+  });
+
   it("shows the first item's content and header by default", () => {
     render(<RailStage items={items} railLabel="Sections" />);
 
