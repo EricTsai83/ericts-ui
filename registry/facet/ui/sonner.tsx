@@ -13,6 +13,14 @@
  * over the inherited face even with `unstyled`, so each toast names the
  * theme's sans (`font-sans`) itself; its buttons inherit it from there. The
  * description is set at 92% width, like every Facet description.
+ *
+ * The facets and shadow are drawn on the toast's ::before and its grain on
+ * ::after. Sonner's stylesheet uses those same pseudo-elements as invisible
+ * hit areas: it stretches ::before to three times the toast while it is
+ * pressed (a swipe starting) and scales it while a toast leaves, and lifts
+ * ::after above an expanded toast. On a Facet toast that grew the tile on a
+ * click, so both are pinned to the toast's box (`!`, since Sonner's sheet is
+ * unlayered). Swiping still works: Sonner captures the pointer on press.
  */
 import {
   CircleCheckIcon,
@@ -62,6 +70,7 @@ function Toaster({
         classNames: {
           toast: cn(
             "bevel-popup flex w-(--width) items-start gap-2.5 rounded-none bg-popover p-3.5 font-sans text-sm text-popover-foreground shadow-md [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--popover)] dark:shadow-lg",
+            "before:inset-0! before:h-auto! before:w-auto! before:transform-none! after:inset-0! after:h-auto! after:w-auto!",
             bevel && bevelWidths[bevel],
           ),
           content: "flex flex-1 flex-col gap-0.5",
