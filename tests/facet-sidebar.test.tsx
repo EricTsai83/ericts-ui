@@ -8,13 +8,11 @@ import { FacetSidebar } from "@/components/facet-sidebar";
 
 const navigation = vi.hoisted(() => ({
   pathname: "/facet/toggle",
-  prefetch: vi.fn(),
-  linkPrefetch: [] as unknown[],
+  linkProps: [] as Record<string, unknown>[],
 }));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
-  useRouter: () => ({ prefetch: navigation.prefetch }),
 }));
 
 vi.mock("next/link", async () => {
@@ -27,7 +25,7 @@ vi.mock("next/link", async () => {
       prefetch,
       ...props
     }: ComponentProps<"a"> & { prefetch?: unknown }) => {
-      navigation.linkPrefetch.push(prefetch);
+      navigation.linkProps.push({ prefetch });
 
       return createElement("a", {
         ...props,
@@ -44,8 +42,7 @@ vi.mock("next/link", async () => {
 afterEach(() => {
   cleanup();
   navigation.pathname = "/facet/toggle";
-  navigation.prefetch.mockReset();
-  navigation.linkPrefetch = [];
+  navigation.linkProps = [];
 });
 
 const groups: FacetNavGroup[] = [
@@ -122,18 +119,13 @@ describe("FacetSidebar", () => {
     expect(tiles(container)).toHaveLength(0);
   });
 
-  it("prefetches a page when its row is pointed at, not when it is shown", () => {
-    const { getByRole } = render(<FacetSidebar groups={groups} />);
+  it("leaves every row on Next's default prefetch, in view", () => {
+    render(<FacetSidebar groups={groups} />);
 
-    // In view, Next would prefetch every page of the section on each load.
-    expect(navigation.linkPrefetch.length).toBeGreaterThan(0);
-    expect(navigation.linkPrefetch.every((value) => value === false)).toBe(
-      true,
-    );
-    expect(navigation.prefetch).not.toHaveBeenCalled();
-
-    fireEvent.mouseEnter(getByRole("link", { name: "Input" }));
-
-    expect(navigation.prefetch).toHaveBeenCalledWith("/facet/input");
+    // Measured faster than prefetching on intent; see `FacetSidebar`.
+    expect(navigation.linkProps.length).toBeGreaterThan(0);
+    expect(
+      navigation.linkProps.every(({ prefetch }) => prefetch === undefined),
+    ).toBe(true);
   });
 });

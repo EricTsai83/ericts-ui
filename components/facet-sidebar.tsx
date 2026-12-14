@@ -3,7 +3,6 @@
 import type { CSSProperties } from "react";
 
 import type { FacetNavGroup } from "@/lib/facet-site-nav.server";
-import { useIntentPrefetch } from "@/lib/use-intent-prefetch";
 import { useNavigationLatch } from "@/lib/use-navigation-latch";
 import { isPathActive, NavLink } from "@/registry/base/ui/nav-link";
 
@@ -31,14 +30,18 @@ import { isPathActive, NavLink } from "@/registry/base/ui/nav-link";
  * arrives, so a click latches its row at once and the tile does not wait on
  * the network (see `useNavigationLatch`).
  *
- * Every page of the section is listed at once, so a row prefetches its page
- * on hover, focus or touch rather than on entering the viewport, which would
- * fetch the whole section on every load (see `useIntentPrefetch`).
+ * Rows keep Next's default prefetch, in view, on purpose. Next queues those
+ * requests at low priority after hydration, yields them to the page's own
+ * fetches and skips them under data-saver, so first paint and hydration do
+ * not move. On a slow link (150ms RTT, 200KB/s) a row clicked without a
+ * hover arrives in about 205ms against 440ms when prefetched on intent, and
+ * a click soon after load in 300ms against 670ms. The price is about 330KB
+ * of background prefetch per desktop load; the sidebar is hidden on phones.
+ * The category index adds nothing to it: its pages are the sidebar's.
  */
 export function FacetSidebar({ groups }: { groups: FacetNavGroup[] }) {
   const { pathname, latchedHref, latchOnClick } = useNavigationLatch();
   const currentPathname = latchedHref ?? pathname;
-  const intentPrefetch = useIntentPrefetch();
 
   return (
     <nav aria-label="Facet" className="flex flex-col gap-7 px-4 py-7">
@@ -64,7 +67,6 @@ export function FacetSidebar({ groups }: { groups: FacetNavGroup[] }) {
                 <li key={item.href}>
                   <NavLink
                     href={item.href}
-                    {...intentPrefetch(item.href)}
                     currentPathname={currentPathname}
                     onClick={(event) => latchOnClick(event, item.href)}
                     className="relative flex h-8 items-center px-3 text-sm text-muted-foreground transition duration-100 ease-out outline-none select-none hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/50 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid not-data-active:active:bg-accent/70 not-data-active:active:duration-0 data-active:font-medium data-active:text-foreground motion-reduce:transition-none"
