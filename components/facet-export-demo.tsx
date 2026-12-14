@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { CircleCheck, Download } from "lucide-react";
+import { useId, useState, useSyncExternalStore } from "react";
+import { Download } from "lucide-react";
+import { createPortal } from "react-dom";
+import { toast } from "sonner";
 
-import { Badge } from "@/registry/facet/ui/badge";
 import { Button } from "@/registry/facet/ui/button";
 import {
   Card,
@@ -34,6 +35,7 @@ import {
   SelectValue,
 } from "@/registry/facet/ui/select";
 import { Separator } from "@/registry/facet/ui/separator";
+import { Toaster } from "@/registry/facet/ui/sonner";
 import { Switch } from "@/registry/facet/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/facet/ui/toggle-group";
 
@@ -51,27 +53,32 @@ const rates = [
   { value: "96", label: "96\u00a0kHz" },
 ];
 
-const exportedDuration = 2400;
+const subscribeToHydration = () => () => {};
+const getHydratedSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 /**
  * The Facet landing page's hero: one small export flow built only from Facet
  * components, so the first thing a visitor sees is the style doing a job.
  * Everything in it works: the format changes the size estimate, Preview
- * opens a Facet Dialog, and Export confirms in place.
+ * opens a Facet Dialog, and Export confirms with a Facet toast.
+ *
+ * The confirmation is a toast rather than a mark in the footer: a mark
+ * appearing beside the keys crowded them off a phone-width card, and a toast
+ * shows one more Facet component. Repeat exports reuse one toast id, so
+ * they update it instead of stacking. The Toaster is portalled to <body>, as
+ * in the Sonner preview, so the card's stacking context cannot cover it;
+ * <body> carries the Facet scope (`FacetBodyScope`).
  */
 export function FacetExportDemo() {
   const id = useId();
   const [name, setName] = useState("Night drive");
   const [format, setFormat] = useState<Format>("flac");
   const [stems, setStems] = useState(false);
-  const [exported, setExported] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getHydratedSnapshot,
+    getServerSnapshot,
   );
 
   const selected = formats.find((entry) => entry.value === format)!;
@@ -79,9 +86,10 @@ export function FacetExportDemo() {
   const fileName = `${name.trim() || "Untitled"}.${format}`;
 
   function exportTake() {
-    setExported(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setExported(false), exportedDuration);
+    toast.success(`${fileName} exported`, {
+      id: `${id}-export`,
+      description: `${size} MB, sent to the mix.`,
+    });
   }
 
   return (
@@ -208,22 +216,14 @@ export function FacetExportDemo() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-        <span
-          role="status"
-          className="ms-auto inline-flex items-center gap-2 text-sm text-muted-foreground"
-        >
-          {exported ? (
-            <Badge variant="secondary">
-              <CircleCheck data-icon="inline-start" aria-hidden="true" />
-              Sent to the mix
-            </Badge>
-          ) : null}
-        </span>
-        <Button onClick={exportTake}>
+        <Button className="ms-auto" onClick={exportTake}>
           <Download data-icon="inline-start" aria-hidden="true" />
           Export
         </Button>
       </CardFooter>
+      {hydrated
+        ? createPortal(<Toaster position="bottom-right" />, document.body)
+        : null}
     </Card>
   );
 }
