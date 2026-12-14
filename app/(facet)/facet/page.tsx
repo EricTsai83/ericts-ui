@@ -745,10 +745,13 @@ function MaterialCell({
 /**
  * A swatch is 56px tall on a phone, its label under it, so the
  * section is not a screen of solid tiles; 80px from sm. The colors and
- * their finish are the same at every width.
+ * their finish are the same at every width. Its facets are cut for its own
+ * height rather than the 4px a 32px key takes, which read as a hairline on
+ * an 80px tile: 6px, then 8px from sm, a little under the scale's eighth,
+ * the padding a step past them so the label stays on the face.
  */
 const swatchClassName =
-  "relative flex h-14 min-w-0 items-end p-2 font-mono text-xs sm:h-20";
+  "relative flex h-14 min-w-0 items-end p-2.5 font-mono text-xs [--bevel:6px] sm:h-20 sm:p-3 sm:[--bevel:8px]";
 
 /** Where each swatch group sits on the shared grid: as many tracks as it has swatches. */
 const swatchGroupPlacement: Record<string, string> = {
