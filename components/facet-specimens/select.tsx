@@ -4,6 +4,7 @@ import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   AnnotatedRows,
+  forcedFocusRing,
   Specimen,
   SpecimenRow,
   SpecimenSheet,
@@ -254,7 +255,7 @@ export default function SelectSpecimens() {
         description="Focus rings the tile 2px off its edge; disabled powers the key off; invalid rings it in destructive."
       >
         <Specimen label="focus-visible" forced>
-          <RateSelect className="w-44 outline-2 outline-offset-2 outline-ring outline-solid" />
+          <RateSelect className={cn("w-44", forcedFocusRing)} />
         </Specimen>
         <Specimen label="disabled">
           <RateSelect disabled className="w-44" />

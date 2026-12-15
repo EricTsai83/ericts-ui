@@ -1,13 +1,12 @@
 import type { ComponentProps } from "react";
 
 import {
+  forcedFocusRing,
   Specimen,
   SpecimenRow,
   SpecimenSheet,
 } from "@/components/facet-specimens/specimen";
 import { RadioGroup, RadioGroupItem } from "@/registry/facet/ui/radio-group";
-
-const focusRing = "outline-2 outline-offset-2 outline-ring outline-solid";
 
 const formats = [
   { value: "wav", label: "WAV" },
@@ -72,7 +71,7 @@ export default function RadioGroupSpecimens() {
           <Option selected />
         </Specimen>
         <Specimen label="focus-visible" forced>
-          <Option className={focusRing} />
+          <Option className={forcedFocusRing} />
         </Specimen>
         <Specimen label="disabled">
           <Option disabled />

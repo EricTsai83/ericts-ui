@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 
 import {
+  forcedFocusRing,
   Specimen,
   SpecimenRow,
   SpecimenSheet,
@@ -42,7 +43,7 @@ export default function SwitchSpecimens() {
           <Field defaultChecked />
         </Specimen>
         <Specimen label="focus-visible" forced>
-          <Field className="outline-2 outline-offset-2 outline-ring outline-solid" />
+          <Field className={forcedFocusRing} />
         </Specimen>
         <Specimen label="disabled">
           <Field disabled />

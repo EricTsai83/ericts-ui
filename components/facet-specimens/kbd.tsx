@@ -1,20 +1,12 @@
 import { CornerDownLeft } from "lucide-react";
 
-import { cn } from "@/lib/utils";
 import {
   Specimen,
   SpecimenRow,
   SpecimenSheet,
 } from "@/components/facet-specimens/specimen";
+import { TooltipSurface } from "@/components/facet-specimens/tooltip-surface";
 import { Kbd, KbdGroup } from "@/registry/facet/ui/kbd";
-
-/**
- * Facet Tooltip's popup recipe, frozen in place: the classes of
- * `TooltipContent` without its positioning and enter/exit motion. Its
- * `data-slot` is what Kbd keys its inverted face on.
- */
-const tooltipSurface =
-  "bevel-popup relative w-fit rounded-none bg-(--bevel-tooltip-face) px-2 py-1 text-xs text-background outline-hidden [--bevel:var(--bevel-xs)] [--bevel-bottom:var(--bevel-tooltip-bottom)] [--bevel-side:var(--bevel-tooltip-side)] [--bevel-panel-face:initial] [--bevel-popup-bottom:initial] [--bevel-top:var(--bevel-tooltip-top)]";
 
 export default function KbdSpecimens() {
   return (
@@ -79,16 +71,13 @@ export default function KbdSpecimens() {
           </p>
         </Specimen>
         <Specimen label="in tooltip" forced>
-          <div
-            data-slot="tooltip-content"
-            className={cn(tooltipSurface, "flex items-center gap-2")}
-          >
+          <TooltipSurface className="flex items-center gap-2">
             Record
             <KbdGroup>
               <Kbd>⌘</Kbd>
               <Kbd>R</Kbd>
             </KbdGroup>
-          </div>
+          </TooltipSurface>
         </Specimen>
       </SpecimenRow>
     </SpecimenSheet>
