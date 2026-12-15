@@ -2,6 +2,8 @@
 
 import { BookmarkIcon, CircleIcon, PlayIcon, SkipBackIcon } from "lucide-react";
 
+import { facetPanel } from "@/lib/facet-panel";
+import { cn } from "@/lib/utils";
 import {
   Specimen,
   SpecimenRow,
@@ -145,7 +147,12 @@ export function OpenTooltip() {
 export function OpenTooltipBar() {
   return (
     <div className="flex w-full justify-center">
-      <div className="bevel-panel relative flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 bg-card px-3.5 pt-11 pb-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+      <div
+        className={cn(
+          facetPanel,
+          "flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 px-3.5 pt-11 pb-3",
+        )}
+      >
         <div className="grid gap-0.5 font-mono tabular-nums">
           <span className="text-base">00:00.0</span>
           <span className="text-xs text-muted-foreground">Take 8 · armed</span>

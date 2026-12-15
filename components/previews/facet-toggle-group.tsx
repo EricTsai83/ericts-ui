@@ -2,6 +2,8 @@
 
 import { useId, useState } from "react";
 
+import { facetPanel } from "@/lib/facet-panel";
+import { cn } from "@/lib/utils";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/facet/ui/toggle-group";
 
 const tempo = 92;
@@ -22,7 +24,7 @@ export default function Preview() {
   return (
     // A row of the same transport panel the Toggle demo stands on, so the
     // two cells of the row read as two fragments of one surface.
-    <div className="bevel-panel relative grid w-full max-w-xs gap-1.5 bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+    <div className={cn(facetPanel, "grid w-full max-w-xs gap-1.5 p-3")}>
       <div className="flex items-baseline justify-between gap-4">
         <span id={`${id}-label`} className="font-medium">
           Snap to grid

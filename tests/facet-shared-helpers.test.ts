@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { facetPanel } from "@/lib/facet-panel";
+
 /**
  * Each Facet file carries its own copy of the small helpers it needs, so
  * one installs without the others; the copies must stay the same code.
@@ -53,3 +55,13 @@ describe("Facet's duplicated helpers", () => {
     }
   });
 });
+
+it.each(["card", "alert"])(
+  "facetPanel is the surface %s is made of",
+  (name) => {
+    const classes = new Set(read(name).split(/[\s"]+/));
+    for (const token of facetPanel.split(" ")) {
+      expect(classes.has(token), token).toBe(true);
+    }
+  },
+);

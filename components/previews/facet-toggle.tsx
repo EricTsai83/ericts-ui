@@ -2,6 +2,8 @@
 
 import { Headphones, Metronome, Repeat } from "lucide-react";
 
+import { facetPanel } from "@/lib/facet-panel";
+import { cn } from "@/lib/utils";
 import { Toggle } from "@/registry/facet/ui/toggle";
 
 // Each column holds its key's whole label, so a key never spills out of
@@ -20,7 +22,7 @@ export default function Preview() {
     // Widths are what the keys need: icon and label 73/76/99px, label
     // alone 53/56/79px, with 8px between them; the queries measure the panel
     // inside its padding, so icons need 265px and labels alone 205px.
-    <div className="@container bevel-panel relative w-full max-w-md bg-card p-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+    <div className={cn(facetPanel, "@container w-full max-w-md p-3")}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="grid gap-0.5 @max-[23rem]:flex @max-[23rem]:w-full @max-[23rem]:items-baseline @max-[23rem]:justify-between">
           <span className="font-mono text-base tabular-nums">01:23.4</span>

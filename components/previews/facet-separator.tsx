@@ -1,10 +1,12 @@
+import { facetPanel } from "@/lib/facet-panel";
+import { cn } from "@/lib/utils";
 import { Separator } from "@/registry/facet/ui/separator";
 
 const details = ["92\u00a0BPM", "F minor", "48\u00a0kHz"];
 
 export default function Preview() {
   return (
-    <div className="bevel-panel relative grid w-full max-w-xs gap-4 bg-card p-4 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+    <div className={cn(facetPanel, "grid w-full max-w-xs gap-4 p-4")}>
       <div className="grid gap-1">
         <p className="font-medium">Night drive</p>
         <p className="text-muted-foreground">Take 7 · recorded by Maya</p>

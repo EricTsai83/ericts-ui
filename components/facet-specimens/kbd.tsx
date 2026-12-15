@@ -1,5 +1,7 @@
 import { CornerDownLeft } from "lucide-react";
 
+import { facetPanel } from "@/lib/facet-panel";
+import { cn } from "@/lib/utils";
 import {
   Specimen,
   SpecimenRow,
@@ -113,7 +115,12 @@ const shortcutColumns = [
  */
 export function ShortcutSheet() {
   return (
-    <div className="bevel-panel relative grid w-full max-w-[32.5rem] gap-x-10 gap-y-6 bg-card p-5 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)] sm:grid-cols-2">
+    <div
+      className={cn(
+        facetPanel,
+        "grid w-full max-w-[32.5rem] gap-x-10 gap-y-6 p-5 sm:grid-cols-2",
+      )}
+    >
       {shortcutColumns.map((column) => (
         <div key={column.title} className="grid content-start gap-3.5">
           <p className="font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
