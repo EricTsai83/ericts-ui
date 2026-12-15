@@ -33,14 +33,12 @@ import { Toggle } from "@/registry/facet/ui/toggle";
 export function FacetCodeEdges({
   wrappable = false,
   defaultWrapped = false,
-  className,
   children,
 }: {
   /** Offer a Wrap toggle while a line runs past the well's edge. */
   wrappable?: boolean;
   /** Open wrapped; only with `wrappable`. */
   defaultWrapped?: boolean;
-  className?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -111,7 +109,6 @@ export function FacetCodeEdges({
           "data-wrapped:[&_.line]:inline-block! data-wrapped:[&_.line]:w-full data-wrapped:[&_.line]:ps-[calc(var(--padding-left,1rem)+var(--code-indent,0ch)+2ch)]! data-wrapped:[&_.line]:-indent-[calc(var(--code-indent,0ch)+2ch)] data-wrapped:[&_[data-code-run]]:inline-block data-wrapped:[&_[data-code-run]]:max-w-full data-wrapped:[&_[data-code-run]]:indent-0 data-wrapped:[&_pre]:w-auto! data-wrapped:[&_pre]:wrap-anywhere data-wrapped:[&_pre]:whitespace-pre-wrap",
           wrappable &&
             "[&_[data-code-scroll]]:[scrollbar-width:none] [&_[data-code-scroll]]:[&::-webkit-scrollbar]:hidden",
-          className,
         )}
       >
         {children}
