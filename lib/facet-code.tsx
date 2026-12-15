@@ -47,7 +47,7 @@ export const facetCodeColors = {
  * own side padding (Shiki's `.line`). Tokens take the site's code colors
  * (`facetCodeColors`). Each line carries
  * its own indent, in characters, as `--code-indent`, so a wrapped well
- * (`FacetCodeEdges`) hangs a broken line's continuation from it from the
+ * (`FacetCodeWrap`) hangs a broken line's continuation from it from the
  * first paint, whichever part of the file the well sets out. Each run of a
  * line between its spaces (`groupCodeRuns`) is grouped in one
  * `[data-code-run]` span, so a wrapped well breaks a line only at a space.
@@ -138,7 +138,7 @@ type CodeElement = CodeLine;
 /**
  * A tokenized line's tokens with every run between its spaces grouped in
  * one `[data-code-run]` span, a token that holds a space split at it, each
- * piece keeping its token's color. Wrapped (`FacetCodeEdges`), a run is set
+ * piece keeping its token's color. Wrapped (`FacetCodeWrap`), a run is set
  * as one unit, so `text-[0.78125rem]` or `aria-invalid:border-destructive`
  * is never broken after its hyphen; only a run wider than the well breaks
  * inside itself. Unwrapped, the groups are plain inline spans.
