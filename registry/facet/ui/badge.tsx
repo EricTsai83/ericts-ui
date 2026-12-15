@@ -53,6 +53,12 @@ const bevelWidths = {
  */
 const clickGraceMs = 1000;
 
+/**
+ * How long a click on a closed popup trigger keeps its key held for the
+ * popup to open, in case it never does.
+ */
+const popupGraceMs = 500;
+
 // Typed by the events a component's own handlers take, so Base UI's
 // wrapped events pass through unchanged.
 type HeldPressHandlers<
@@ -78,6 +84,10 @@ type HeldPress<
  * the mouse events it sends after the touch, drops it once more and only
  * then sends the click, so a key drawn from `:active` alone bobbed up and
  * down twice before it rose, or before the popup it opened held it down.
+ * A Select or Dropdown Menu trigger opens its popup from the mousedown, a
+ * frame later, which on a phone lands after the click: there the key is
+ * held until the popup opens (`aria-expanded`) and holds it down, so it
+ * does not rise for the frames between.
  * A release off the key, a cancelled press (a scroll), a drag or a click
  * that never comes lets it go. Keys pressed from the keyboard are left to
  * `:active`. The handlers given are called first, and one that prevents
@@ -148,7 +158,29 @@ function useHeldPress<
     },
     onClick(event: C) {
       onClick?.(event);
-      letGo();
+      const node = event.currentTarget;
+      if (
+        !stopRef.current ||
+        !node.hasAttribute("aria-haspopup") ||
+        node.getAttribute("aria-expanded") !== "false"
+      ) {
+        letGo();
+        return;
+      }
+      // A held press on a closed popup trigger waits for the popup, which
+      // draws the key pressed from the render that opens it.
+      stopRef.current();
+      const view = node.ownerDocument.defaultView ?? window;
+      const observer = new view.MutationObserver(() => {
+        if (node.getAttribute("aria-expanded") !== "false") letGo();
+      });
+      observer.observe(node, { attributeFilter: ["aria-expanded"] });
+      const timer = view.setTimeout(letGo, popupGraceMs);
+      stopRef.current = () => {
+        observer.disconnect();
+        view.clearTimeout(timer);
+        stopRef.current = null;
+      };
     },
     onDragStart(event: D) {
       onDragStart?.(event);

@@ -628,8 +628,10 @@ function BevelAnatomy() {
   // In dark a raised tile's shadow vanished into the graphite page, leaving
   // the `shadow` leader pointing at nothing, so there the tile stands as an
   // anchored popup does, on the hard 2px `--bevel-popup-edge` and the short
-  // `--bevel-popup-cast`. The light falls from straight above, so the left
-  // column names what it lights, top to bottom: `lit facet` on the top facet
+  // `--bevel-popup-cast`. The light falls from straight above, so `light`
+  // stands centered over the tile, its arrow pointing down at the top facet
+  // from 8px above it, and the left column names what it lights, top to
+  // bottom: `lit facet` on the top facet
   // at y 31, `side` on the left facet at its middle, y 65, and `shadow` on
   // the cast at y 123, 3px under the bottom edge (just under the dark edge),
   // ending a third of the way across, where the cast is as deep as at the
@@ -638,7 +640,12 @@ function BevelAnatomy() {
   return (
     <div className="relative h-[8.0625rem] w-72" aria-hidden="true">
       <div className="bevel absolute top-6 left-24 size-24 bg-secondary [--bevel-face:var(--secondary)] [--bevel:14px] dark:before:shadow-[0_2px_0_0_var(--bevel-popup-edge),0_1px_1px_0_var(--bevel-crease),0_1px_3px_0_var(--bevel-near),0_2px_6px_0_var(--bevel-near),0_6px_14px_-4px_var(--bevel-popup-cast)]!" />
-      <span className={cn(label, "top-1 left-0 flex items-center gap-1")}>
+      <span
+        className={cn(
+          label,
+          "top-1 left-1/2 flex -translate-x-1/2 items-center gap-1",
+        )}
+      >
         light
         <ArrowDown className="size-3" />
       </span>

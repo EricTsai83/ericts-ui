@@ -2,7 +2,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ReactElement } from "react";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Badge } from "@/registry/facet/ui/badge";
@@ -119,7 +125,7 @@ const touch = { pointerType: "touch", isPrimary: true, button: 0 };
 const pressing = (key: HTMLElement) => key.hasAttribute("data-pressing");
 
 describe.each(keys)("%s holds its press", (_name, ui) => {
-  it("from the touch through Safari's late click", () => {
+  it("from the touch through Safari's late click", async () => {
     const { key } = renderKey(ui);
     // A link navigating would take jsdom off the page.
     key.addEventListener("click", (event) => event.preventDefault());
@@ -135,7 +141,11 @@ describe.each(keys)("%s holds its press", (_name, ui) => {
     expect(pressing(key)).toBe(true);
 
     fireEvent.click(key);
-    expect(pressing(key)).toBe(false);
+    // A popup trigger lets go once its popup holds it down.
+    await waitFor(() => expect(pressing(key)).toBe(false));
+    if (key.hasAttribute("aria-haspopup")) {
+      expect(key.getAttribute("aria-expanded")).toBe("true");
+    }
   });
 
   it("and lets go when the press is cancelled, as a scroll does", () => {
@@ -210,16 +220,61 @@ it("runs a caller's own handlers, and a prevented press is not held", () => {
   expect(pressing(key)).toBe(false);
 });
 
-it("a trigger hands its press to its open popup in one step", () => {
+it("a trigger hands its press to its open popup", async () => {
   const { key } = renderKey(keys[1][1]);
 
   fireEvent.pointerDown(key, touch);
   fireEvent.pointerUp(key, touch);
   fireEvent.click(key);
 
-  // Drawn pressed by `aria-expanded` from the same render that lets go.
-  expect(pressing(key)).toBe(false);
+  // Drawn pressed by `aria-expanded` from the render that opens it.
   expect(key.getAttribute("aria-expanded")).toBe("true");
+  await waitFor(() => expect(pressing(key)).toBe(false));
+});
+
+/**
+ * Select and Dropdown Menu open from the mousedown a frame later, which on
+ * a phone lands after the click, so the key stays held over the frames
+ * between rather than rising before the popup holds it down.
+ */
+describe.each([
+  ["Select trigger", keys[7][1]],
+  ["Dropdown Menu trigger", keys[3][1]],
+])("%s", (_name, ui) => {
+  it("stays held from the click until its popup opens", async () => {
+    const { key } = renderKey(ui);
+
+    fireEvent.pointerDown(key, touch);
+    fireEvent.pointerUp(key, touch);
+    fireEvent.mouseDown(key);
+    fireEvent.mouseUp(key);
+    fireEvent.click(key);
+    expect(key.getAttribute("aria-expanded")).toBe("false");
+    expect(pressing(key)).toBe(true);
+
+    await waitFor(() => expect(key.getAttribute("aria-expanded")).toBe("true"));
+    await waitFor(() => expect(pressing(key)).toBe(false));
+  });
+});
+
+it("lets go of a popup trigger whose popup never opens", () => {
+  vi.useFakeTimers();
+  const { key } = renderKey(() => (
+    <Select open={false}>
+      <SelectTrigger aria-label="Save">
+        <SelectValue placeholder="Save" />
+      </SelectTrigger>
+    </Select>
+  ));
+
+  fireEvent.pointerDown(key, touch);
+  fireEvent.pointerUp(key, touch);
+  fireEvent.click(key);
+  expect(pressing(key)).toBe(true);
+
+  act(() => vi.advanceTimersByTime(500));
+  expect(pressing(key)).toBe(false);
+  expect(vi.getTimerCount()).toBe(0);
 });
 
 /**
