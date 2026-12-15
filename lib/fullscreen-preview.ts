@@ -10,8 +10,7 @@ export const fullscreenPreviewVariants = [
   "usage",
 ] as const;
 
-export type FullscreenPreviewVariant =
-  (typeof fullscreenPreviewVariants)[number];
+type FullscreenPreviewVariant = (typeof fullscreenPreviewVariants)[number];
 
 export function isFullscreenPreviewVariant(
   value: string,
