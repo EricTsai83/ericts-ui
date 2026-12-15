@@ -104,14 +104,17 @@ export function ManualInstallSteps({
     onPackageManagerChange: setPackageManager,
     isPackageManagerReady,
   };
+  // Registry URLs point at linked registry items; the rest are shadcn/ui
+  // primitives.
+  const primitiveDependencies = registryDependencies.filter(
+    (dependency) => !isRegistryItemUrl(dependency),
+  );
+  const hasLinkedRegistryDependencies =
+    primitiveDependencies.length < registryDependencies.length;
   const shadcnDependencies = skin.linkedItemsByHand
-    ? registryDependencies.filter(
-        (dependency) => !isRegistryItemUrl(dependency),
-      )
+    ? primitiveDependencies
     : registryDependencies;
-  const linksByHand =
-    skin.linkedItemsByHand &&
-    shadcnDependencies.length < registryDependencies.length;
+  const linksByHand = skin.linkedItemsByHand && hasLinkedRegistryDependencies;
   const registryDependencyCommand =
     shadcnDependencies.length > 0
       ? (item: PackageManager) =>
@@ -129,25 +132,16 @@ export function ManualInstallSteps({
       ? (item: PackageManager) =>
           getPackageInstallCommand(cssOnlyDependencies, item)
       : undefined;
-  // Registry URLs point at linked registry items. Their Motion files come in
-  // through this command, but the CSS-only path recreates them by hand in
-  // the copy step — so the CSS-only command must not install them.
-  const linkedRegistryDependencies = registryDependencies.filter((dependency) =>
-    isRegistryItemUrl(dependency),
-  );
-  const cssOnlyRegistryDependencies =
-    hasCssOnlyVariant && linkedRegistryDependencies.length > 0
-      ? registryDependencies.filter(
-          (dependency) => !isRegistryItemUrl(dependency),
-        )
-      : [];
-  const cssOnlyRegistryDependencyCommand =
-    cssOnlyRegistryDependencies.length > 0
-      ? (item: PackageManager) =>
-          getRegistryInstallCommand(cssOnlyRegistryDependencies.join(" "), item)
-      : undefined;
+  // Linked registry items' Motion files come in through the registry
+  // command, but the CSS-only path recreates them by hand in the copy step —
+  // so the CSS-only command must not install them.
   const showCssOnlyRegistryDependencyNote =
-    hasCssOnlyVariant && linkedRegistryDependencies.length > 0;
+    hasCssOnlyVariant && hasLinkedRegistryDependencies;
+  const cssOnlyRegistryDependencyCommand =
+    showCssOnlyRegistryDependencyNote && primitiveDependencies.length > 0
+      ? (item: PackageManager) =>
+          getRegistryInstallCommand(primitiveDependencies.join(" "), item)
+      : undefined;
 
   // Only the steps the reader performs are numbered. A dependency step with
   // nothing to run is said once, as a status line over the list, so the

@@ -36,7 +36,6 @@ export function FramedPageHeader({
   title,
   description,
   className,
-  gutterClassName = framedGutterClassName,
   children,
 }: {
   eyebrow?: ReactNode;
@@ -44,15 +43,13 @@ export function FramedPageHeader({
   description?: ReactNode;
   /** Classes for the band, e.g. a tighter foot over a demo. */
   className?: string;
-  /** The band's side padding; a cell-grid page passes the cells' inset. */
-  gutterClassName?: string;
   children?: ReactNode;
 }) {
   return (
     <header
       className={cn(
         "flex flex-col gap-4 border-b py-8 sm:py-10",
-        gutterClassName,
+        framedGutterClassName,
         className,
       )}
     >

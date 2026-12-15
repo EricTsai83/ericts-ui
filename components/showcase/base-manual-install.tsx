@@ -1,13 +1,6 @@
 "use client";
 
-import { Terminal } from "lucide-react";
-
-import {
-  isPackageManager,
-  packageManagers,
-} from "@/lib/registry-install-command";
-import { cn } from "@/lib/utils";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RegistryCommandWell } from "@/components/registry-install-command";
 import { CodeSnippet } from "@/components/registry-prose";
 import {
   ManualInstallSteps,
@@ -58,68 +51,16 @@ function Command({
   isPackageManagerReady,
 }: ManualInstallCommandProps) {
   return (
-    <div
-      aria-busy={isPackageManagerReady ? undefined : true}
-      className="relative mt-3 max-w-full min-w-0 overflow-hidden rounded-xl bg-muted/50"
-    >
-      <Tabs
-        value={packageManager}
-        className={cn("gap-0", !isPackageManagerReady && "invisible")}
-        onValueChange={(value) => {
-          if (isPackageManager(value)) {
-            onPackageManagerChange(value);
-          }
-        }}
-      >
-        <div className="flex items-center gap-2 border-b border-border/50 px-3 py-1 pr-11">
-          <span className="flex size-4 shrink-0 items-center justify-center rounded-[1px] bg-foreground opacity-70">
-            <Terminal className="size-3 text-background" aria-hidden="true" />
-          </span>
-          <TabsList
-            aria-label="Manual install package manager"
-            className="rounded-none bg-transparent p-0"
-          >
-            {packageManagers.map((item) => (
-              <TabsTrigger
-                key={item}
-                value={item}
-                className="h-7 border border-transparent px-2.5 pt-0.5 shadow-none! data-active:border-input data-active:bg-background!"
-              >
-                {item}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        <div className="no-scrollbar overflow-x-auto">
-          {packageManagers.map((item) => (
-            <TabsContent
-              key={item}
-              value={item}
-              className="mt-0 min-w-max px-4 py-3.5 pr-12"
-            >
-              <pre>
-                <code
-                  className="relative border-0 bg-transparent p-0 font-mono text-sm leading-none"
-                  data-language="bash"
-                >
-                  {command(item)}
-                </code>
-              </pre>
-            </TabsContent>
-          ))}
-        </div>
-      </Tabs>
-      <CopyButton
-        value={command(packageManager)}
-        variant="ghost"
-        className={cn(
-          "absolute top-2 right-2 z-10 size-7 opacity-70 hover:opacity-100 focus-visible:opacity-100",
-          !isPackageManagerReady && "invisible",
-        )}
-        aria-label="Copy manual installation command"
-        title="Copy command"
-      />
-    </div>
+    <RegistryCommandWell
+      className="mt-3"
+      commandFor={command}
+      packageManager={packageManager}
+      onPackageManagerChange={onPackageManagerChange}
+      isPackageManagerReady={isPackageManagerReady}
+      tabsLabel="Manual install package manager"
+      copyLabel="Copy manual installation command"
+      clearsCopyButton
+    />
   );
 }
 

@@ -4,17 +4,14 @@ import * as React from "react";
 import { useTheme } from "fumadocs-ui/provider/base";
 import { motion, useReducedMotion } from "motion/react";
 
-import { cn } from "@/lib/utils";
-
-type ThemeModeToggleProps = {
-  className?: string;
-};
+const buttonClassName =
+  "group inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-transparent text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50";
 
 const subscribeToHydration = () => () => {};
 const getHydratedSnapshot = () => true;
 const getServerSnapshot = () => false;
 
-export function ThemeModeToggle({ className }: ThemeModeToggleProps) {
+export function ThemeModeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = React.useSyncExternalStore(
     subscribeToHydration,
@@ -30,10 +27,6 @@ export function ThemeModeToggle({ className }: ThemeModeToggleProps) {
   const visualOverrideTimer = React.useRef<ReturnType<
     typeof setTimeout
   > | null>(null);
-  const buttonClassName = cn(
-    "group inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-transparent text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
-    className,
-  );
 
   React.useEffect(() => {
     return () => {

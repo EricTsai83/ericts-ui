@@ -1,8 +1,10 @@
 "use client";
 
+import type { RegistryBrowseOrder } from "@/lib/registry-browse-order";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-export type RegistryArrangement = "alphabetical" | "category";
+/** A list's arrangement is the order its fullscreen tour walks. */
+export type RegistryArrangement = RegistryBrowseOrder;
 
 type RegistryArrangementToggleProps = {
   value: RegistryArrangement;

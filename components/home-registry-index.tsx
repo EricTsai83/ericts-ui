@@ -49,10 +49,8 @@ export type HomeRegistryIndexPart = {
  */
 export function HomeRegistryIndex({
   parts,
-  className,
 }: {
   parts: HomeRegistryIndexPart[];
-  className?: string;
 }) {
   if (parts.length === 0) {
     return null;
@@ -64,7 +62,6 @@ export function HomeRegistryIndex({
       className={cn(
         "relative min-w-0 text-foreground",
         homeIndexPaddingClassName,
-        className,
       )}
     >
       {/*
