@@ -41,13 +41,16 @@ function FacetDocSection({
   );
 }
 
+/** A PascalCase name in kebab case: `DropdownMenu` as `dropdown-menu`. */
+function toKebabCase(name: string) {
+  return name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
+
 /** `export function BounceActions` names the file `bounce-actions.tsx`. */
 function getUsageFileName(source: string) {
   const name = /export function (\w+)/.exec(source)?.[1];
 
-  return name
-    ? `${name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}.tsx`
-    : "usage.tsx";
+  return name ? `${toKebabCase(name)}.tsx` : "usage.tsx";
 }
 
 /**
@@ -81,12 +84,7 @@ function getPrimitiveHref(primitive: string) {
     return "https://base-ui.com/react/utils/use-render";
   }
 
-  const component = primitive
-    .split(".")[0]
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .toLowerCase();
-
-  return `https://base-ui.com/react/components/${component}`;
+  return `https://base-ui.com/react/components/${toKebabCase(primitive.split(".")[0])}`;
 }
 
 /**

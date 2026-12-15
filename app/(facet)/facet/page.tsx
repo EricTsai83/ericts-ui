@@ -37,7 +37,6 @@ export const metadata: Metadata = {
 
 const themeCss = getFacetThemeCss();
 
-/** How a Next.js project loads the faces the theme names. */
 /**
  * The lines that matter, narrow enough for a phone's code pane without a
  * sideways scroll: the two faces under the theme's variable names, and the
@@ -59,6 +58,7 @@ className={[
   kodeMono.variable,
 ].join(" ")}`;
 
+/** How a Next.js project loads the faces the theme names. */
 const fontLoadingSource = `import type { ReactNode } from "react";
 import { Kode_Mono, Tektur } from "next/font/google";
 
@@ -378,34 +378,32 @@ export default async function FacetPage() {
             </MaterialSpecimen>
           </div>
         </MaterialCell>
-        <Cell className={cn(cellClassName, materialCellClassName)}>
-          {/* Type's two specimens are taller than a phone's 128px stage,
-              so its stage keeps 176px there. */}
-          <div className={cn(cellPreviewClassName, "h-44")}>
-            <div className="flex flex-col gap-6">
-              <div>
-                <p className="text-5xl leading-[0.9] font-black uppercase font-stretch-condensed bevel-text sm:text-6xl">
-                  Tektur
-                </p>
-                <p className={cn(specimenCaptionClassName, "mt-3")}>
-                  headlines condensed · labels in caps
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-3xl tabular-nums sm:text-4xl">
-                  −12.40&nbsp;dB
-                </p>
-                <p className={cn(specimenCaptionClassName, "mt-3")}>
-                  kode mono · labels, code, readings
-                </p>
-              </div>
+        <MaterialCell
+          title="Type"
+          description="Tektur's corners are cut on the same diagonals as the facets, so the type and the tiles share one geometry. The theme names the faces; your project loads them."
+          // Type's two specimens are taller than a phone's 128px stage, so
+          // its stage keeps 176px there.
+          previewClassName="h-44"
+        >
+          <div className="flex flex-col gap-6">
+            <div>
+              <p className="text-5xl leading-[0.9] font-black uppercase font-stretch-condensed bevel-text sm:text-6xl">
+                Tektur
+              </p>
+              <p className={cn(specimenCaptionClassName, "mt-3")}>
+                headlines condensed · labels in caps
+              </p>
+            </div>
+            <div>
+              <p className="font-mono text-3xl tabular-nums sm:text-4xl">
+                −12.40&nbsp;dB
+              </p>
+              <p className={cn(specimenCaptionClassName, "mt-3")}>
+                kode mono · labels, code, readings
+              </p>
             </div>
           </div>
-          <CellCaption
-            title="Type"
-            description="Tektur's corners are cut on the same diagonals as the facets, so the type and the tiles share one geometry. The theme names the faces; your project loads them."
-          />
-        </Cell>
+        </MaterialCell>
         <Cell className={cn(cellClassName, "md:col-span-2")}>
           {/* The graphite surfaces in four groups by where they sit, each
               group a stepped strip under its name, so the swatches read as
@@ -735,15 +733,20 @@ function InstallStep({
 function MaterialCell({
   title,
   description,
+  previewClassName,
   children,
 }: {
   title: string;
   description: string;
+  /** Classes merged over the stage's, e.g. a taller phone stage. */
+  previewClassName?: string;
   children: ReactNode;
 }) {
   return (
     <Cell className={cn(cellClassName, materialCellClassName)}>
-      <div className={cellPreviewClassName}>{children}</div>
+      <div className={cn(cellPreviewClassName, previewClassName)}>
+        {children}
+      </div>
       <CellCaption title={title} description={description} />
     </Cell>
   );
