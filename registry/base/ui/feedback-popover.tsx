@@ -58,14 +58,11 @@ export type FeedbackPopoverProps = Omit<
   successDuration?: number;
 };
 
-function Spinner({ className }: { className?: string }) {
+function Spinner() {
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent opacity-70 motion-reduce:animate-none",
-        className,
-      )}
+      className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent opacity-70 motion-reduce:animate-none"
     />
   );
 }

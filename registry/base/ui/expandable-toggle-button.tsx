@@ -104,10 +104,9 @@ export function ExpandableToggleButton({
   const controlled = active !== undefined;
   const isActive = controlled ? active : internalActive;
   const transition = shouldReduceMotion ? REDUCED_TRANSITION : MORPH_TRANSITION;
-  const resolvedSize = size ?? "lg";
-  const collapsedWidth = COLLAPSED_WIDTH[resolvedSize];
-  const iconSize = ICON_SIZE[resolvedSize];
-  const labelOuterPadding = LABEL_OUTER_PADDING[resolvedSize];
+  const collapsedWidth = COLLAPSED_WIDTH[size];
+  const iconSize = ICON_SIZE[size];
+  const labelOuterPadding = LABEL_OUTER_PADDING[size];
   const iconReserve = collapsedWidth / 2 + iconSize / 2 + LABEL_ICON_GAP;
 
   const setButtonRef = React.useCallback(
@@ -216,7 +215,7 @@ export function ExpandableToggleButton({
       <Button
         ref={setButtonRef}
         type={type}
-        size={resolvedSize}
+        size={size}
         variant={variant}
         disabled={disabled}
         aria-label={isActive ? activeLabel : inactiveLabel}
