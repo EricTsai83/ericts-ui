@@ -6,6 +6,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { animate, type MotionValue } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -14,6 +15,11 @@ import {
   deckLiftSwipeTarget,
   type DeckLiftItem,
 } from "@/registry/base/blocks/deck-lift";
+
+vi.mock("motion/react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("motion/react")>();
+  return { ...actual, animate: vi.fn(actual.animate) };
+});
 
 const items: readonly DeckLiftItem[] = [
   {
@@ -354,6 +360,39 @@ describe("DeckLift", () => {
 
     expect(onValueChange).toHaveBeenCalledWith("virtual", items[0]);
     expect(getStage(container).dataset.state).toBe("closed");
+  });
+
+  it("stops the spring a drag's release started when it unmounts", async () => {
+    const { container, unmount } = renderDeckLift({ defaultValue: "virtual" });
+    const deck = getLayer(container, "deck-lift-deck");
+    const frame = () =>
+      new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    const at = (x: number) => ({
+      clientX: x,
+      clientY: 0,
+      pageX: x,
+      pageY: 0,
+      button: 0,
+      isPrimary: true,
+      pointerId: 1,
+    });
+
+    vi.mocked(animate).mockClear();
+    fireEvent.pointerDown(deck, at(100));
+    for (const x of [90, 60, 40]) {
+      fireEvent.pointerMove(window, at(x));
+      await frame();
+      await frame();
+    }
+    fireEvent.pointerUp(window, at(40));
+    await waitFor(() => expect(animate).toHaveBeenCalled());
+
+    const deckX = vi.mocked(animate).mock
+      .calls[0]?.[0] as unknown as MotionValue<number>;
+    expect(deckX.isAnimating()).toBe(true);
+
+    unmount();
+    expect(deckX.isAnimating()).toBe(false);
   });
 });
 

@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -349,6 +350,12 @@ export function MermaidDiagram({
     isIncomplete,
     onRenderError,
   );
+  // The error state's root is a `div`, which `ref` (any HTML element) accepts
+  // only through a callback; memoized, so a re-render does not detach it.
+  const setErrorNode = useCallback(
+    (node: HTMLDivElement | null) => (node ? assignRef(ref, node) : undefined),
+    [ref],
+  );
 
   if (isIncomplete || renderState.status === "empty") {
     return (
@@ -373,7 +380,7 @@ export function MermaidDiagram({
       <>{renderError(context)}</>
     ) : (
       <MermaidRenderError
-        ref={(node) => setRefValue(ref, node)}
+        ref={setErrorNode}
         chart={normalizedChart}
         error={renderState.message}
         onRepair={onRepair}
@@ -934,9 +941,19 @@ function ViewerToolbar({
   );
 }
 
-function setRefValue<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) ref.current = value;
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }
 
 export function DiagramViewport({
@@ -992,8 +1009,15 @@ export function DiagramViewport({
 
   const setViewportNode = useCallback(
     (node: HTMLDivElement | null) => {
+      if (!node) return undefined;
+
       viewportRef.current = node;
-      setRefValue(ref, node);
+      const releaseRef = assignRef(ref, node);
+
+      return () => {
+        viewportRef.current = null;
+        releaseRef();
+      };
     },
     [ref],
   );
@@ -1063,14 +1087,15 @@ export function DiagramViewport({
     [],
   );
 
-  useLayoutEffect(() => {
-    setRefValue(controlsRef, {
+  useImperativeHandle(
+    controlsRef,
+    () => ({
       reset,
       zoomIn: () => zoom(1),
       zoomOut: () => zoom(-1),
-    });
-    return () => setRefValue(controlsRef, null);
-  }, [controlsRef, reset, zoom]);
+    }),
+    [reset, zoom],
+  );
 
   // React attaches wheel listeners passively, so preventing page scroll while
   // zooming requires a native non-passive listener.

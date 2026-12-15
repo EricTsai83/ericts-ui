@@ -587,13 +587,15 @@ export function ContextCursor({
   // lock) *and* by consumers, so the consumer's ref is merged in.
   const setWrapperRef = React.useCallback(
     (node: HTMLDivElement | null) => {
-      wrapperRef.current = node;
+      if (!node) return undefined;
 
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
+      wrapperRef.current = node;
+      const releaseRef = assignRef(ref, node);
+
+      return () => {
+        wrapperRef.current = null;
+        releaseRef();
+      };
     },
     [ref],
   );
@@ -847,4 +849,19 @@ export function ContextCursorTarget({
       {children}
     </div>
   );
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }

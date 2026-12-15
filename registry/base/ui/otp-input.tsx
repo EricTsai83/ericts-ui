@@ -129,8 +129,15 @@ export function OTPInput({
   // merged in rather than replacing it.
   const setInputRef = React.useCallback(
     (node: HTMLInputElement | null) => {
+      if (!node) return undefined;
+
       inputRef.current = node;
-      assignRef(consumerInputRef, node);
+      const releaseRef = assignRef(consumerInputRef, node);
+
+      return () => {
+        inputRef.current = null;
+        releaseRef();
+      };
     },
     [consumerInputRef],
   );
@@ -543,12 +550,19 @@ export function OTPInput({
   );
 }
 
-function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
   if (typeof ref === "function") {
-    ref(node);
-  } else if (ref) {
-    (ref as React.RefObject<T | null>).current = node;
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
   }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }
 
 function isFilled(value: string) {

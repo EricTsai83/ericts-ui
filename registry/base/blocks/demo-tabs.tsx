@@ -128,19 +128,15 @@ export function DemoTabs({
   // internal reset and the consumer's own cleanup (or null call) both run.
   const mergedRef = React.useCallback(
     (element: HTMLElement | null) => {
+      if (!element) return undefined;
+
       setNode(element);
-      if (element && typeof IntersectionObserver === "undefined")
-        setInView(true);
-      const cleanup = typeof ref === "function" ? ref(element) : undefined;
-      if (ref && typeof ref !== "function") ref.current = element;
+      if (typeof IntersectionObserver === "undefined") setInView(true);
+      const releaseRef = assignRef(ref, element);
+
       return () => {
         setNode(null);
-        if (typeof ref === "function") {
-          if (typeof cleanup === "function") cleanup();
-          else ref(null);
-        } else if (ref) {
-          ref.current = null;
-        }
+        releaseRef();
       };
     },
     [ref],
@@ -307,4 +303,19 @@ export function DemoTabs({
       )}
     </section>
   );
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }

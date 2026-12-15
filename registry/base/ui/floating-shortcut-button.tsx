@@ -480,13 +480,15 @@ export function FloatingShortcutButton({
   // by consumers, so the consumer's ref is merged in rather than overwritten.
   const setRootRef = React.useCallback(
     (node: HTMLDivElement | null) => {
-      rootRef.current = node;
+      if (!node) return undefined;
 
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
+      rootRef.current = node;
+      const releaseRef = assignRef(ref, node);
+
+      return () => {
+        rootRef.current = null;
+        releaseRef();
+      };
     },
     [ref],
   );
@@ -907,4 +909,19 @@ export function FloatingShortcutAction({
       </Button>
     </motion.div>
   );
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }

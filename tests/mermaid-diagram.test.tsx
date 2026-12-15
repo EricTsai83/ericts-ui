@@ -566,9 +566,44 @@ describe("MermaidDiagram", () => {
       expect(screen.getByText("Repair backend offline")).toBeTruthy(),
     );
   });
+
+  it("keeps a callback ref on the error state until it unmounts", async () => {
+    mermaidMocks.render.mockRejectedValueOnce(new Error("Broken diagram"));
+    const release = vi.fn();
+    const attached = vi.fn();
+    const ref = (node: HTMLElement | null) => {
+      attached(node);
+      return release;
+    };
+    const chart = "flowchart LR\nBroken -->";
+    const view = render(<MermaidDiagram ref={ref} chart={chart} />);
+    const message = await screen.findByText("Broken diagram");
+    attached.mockClear();
+    release.mockClear();
+
+    view.rerender(<MermaidDiagram ref={ref} chart={chart} title="T" />);
+    expect(attached).not.toHaveBeenCalled();
+    expect(message.isConnected).toBe(true);
+
+    view.unmount();
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(attached).not.toHaveBeenCalled();
+  });
 });
 
 describe("DiagramViewport", () => {
+  it("runs a callback controlsRef's cleanup instead of calling it with null", () => {
+    const release = vi.fn();
+    const controlsRef = vi.fn(() => release);
+    const view = render(
+      <DiagramViewport controlsRef={controlsRef}>diagram</DiagramViewport>,
+    );
+
+    view.unmount();
+    expect(controlsRef).toHaveBeenCalledTimes(1);
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+
   it("exposes stable controls and clamps rapid zoom updates", () => {
     const controlsRef = createRef<DiagramViewportControls>();
     const { container } = render(

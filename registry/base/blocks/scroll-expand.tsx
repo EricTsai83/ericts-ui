@@ -601,13 +601,15 @@ export function ScrollExpand({
   // consumers may want it too, so the consumer's ref is merged in.
   const setRootRef = React.useCallback(
     (node: HTMLDivElement | null) => {
-      rootRef.current = node;
+      if (!node) return undefined;
 
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
+      rootRef.current = node;
+      const releaseRef = assignRef(ref, node);
+
+      return () => {
+        rootRef.current = null;
+        releaseRef();
+      };
     },
     [ref],
   );
@@ -761,32 +763,14 @@ export function ScrollExpandItem({
   // may want it too, so the consumer's ref is merged in rather than spread.
   const setItemRef = React.useCallback(
     (node: HTMLDivElement | null) => {
+      if (!node) return undefined;
+
       itemRef.current = node;
-
-      if (typeof ref === "function") {
-        const cleanup = ref(node);
-
-        return () => {
-          itemRef.current = null;
-
-          if (typeof cleanup === "function") {
-            cleanup();
-          } else {
-            ref(null);
-          }
-        };
-      }
-
-      if (ref) {
-        ref.current = node;
-      }
+      const releaseRef = assignRef(ref, node);
 
       return () => {
         itemRef.current = null;
-
-        if (ref) {
-          ref.current = null;
-        }
+        releaseRef();
       };
     },
     [ref],
@@ -909,4 +893,19 @@ function roundPixel(value: number) {
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }

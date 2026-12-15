@@ -111,25 +111,14 @@ export function ExpandableToggleButton({
 
   const setButtonRef = React.useCallback(
     (node: HTMLButtonElement | null) => {
+      if (!node) return undefined;
+
       buttonRef.current = node;
-
-      if (typeof ref === "function") {
-        // React 19 calls a returned cleanup instead of `ref(null)`; hand it
-        // back alongside our own reset.
-        const cleanup = ref(node);
-
-        return () => {
-          buttonRef.current = null;
-          if (typeof cleanup === "function") cleanup();
-          else ref(null);
-        };
-      }
-
-      if (ref) ref.current = node;
+      const releaseRef = assignRef(ref, node);
 
       return () => {
         buttonRef.current = null;
-        if (ref) ref.current = null;
+        releaseRef();
       };
     },
     [ref],
@@ -279,4 +268,19 @@ export function ExpandableToggleButton({
       </Button>
     </span>
   );
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }

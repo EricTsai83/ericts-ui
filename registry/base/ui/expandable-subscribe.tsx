@@ -78,17 +78,14 @@ export function ExpandableSubscribe({
   // and the internal reset runs alongside the consumer's cleanup (or null call).
   const setRootRef = React.useCallback(
     (node: HTMLDivElement | null) => {
+      if (!node) return undefined;
+
       rootRef.current = node;
-      const cleanup = typeof ref === "function" ? ref(node) : undefined;
-      if (ref && typeof ref !== "function") ref.current = node;
+      const releaseRef = assignRef(ref, node);
+
       return () => {
         rootRef.current = null;
-        if (typeof ref === "function") {
-          if (typeof cleanup === "function") cleanup();
-          else ref(null);
-        } else if (ref) {
-          ref.current = null;
-        }
+        releaseRef();
       };
     },
     [ref],
@@ -302,4 +299,19 @@ export function ExpandableSubscribe({
       )}
     </div>
   );
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }
