@@ -187,9 +187,7 @@ export function useSwipeNavigation<T extends HTMLElement>({
       return;
     }
 
-    const reduceMotion =
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    const resetsInstantly = reduceMotion || resetDuration === 0;
+    const resetsInstantly = prefersReducedMotion() || resetDuration === 0;
 
     element.style.transition = resetsInstantly
       ? "none"
@@ -274,9 +272,7 @@ export function useSwipeNavigation<T extends HTMLElement>({
 
       clearResetTimeout();
       swipeElement.style.removeProperty("transition");
-      const reduceMotion =
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
-        false;
+      const reduceMotion = prefersReducedMotion();
 
       if (feedbackEnabled && !reduceMotion) {
         swipeElement.style.willChange = "transform";
@@ -503,6 +499,12 @@ function ownsHorizontalGesture(
   }
 
   return false;
+}
+
+function prefersReducedMotion() {
+  return (
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
+  );
 }
 
 function findTouch(touches: TouchList, identifier: number) {
