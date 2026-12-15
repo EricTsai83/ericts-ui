@@ -191,16 +191,10 @@ function lerp(from: number, to: number, progress: number) {
   return from + (to - from) * progress;
 }
 
+// The rebound curve read as progress: it overshoots 1 at the peak, then
+// settles back onto it.
 function reboundProgress(progress: number) {
-  if (progress <= REBOUND_PEAK_AT) {
-    return REBOUND_PEAK_SCALE * MASTER_EASE(progress / REBOUND_PEAK_AT);
-  }
-
-  return lerp(
-    REBOUND_PEAK_SCALE,
-    1,
-    SETTLE_EASE((progress - REBOUND_PEAK_AT) / (1 - REBOUND_PEAK_AT)),
-  );
+  return reboundScale(0, progress);
 }
 
 function reboundScale(
@@ -302,9 +296,17 @@ function transitionIconValues(
 ): SlidingPlayPauseIconValues {
   const elapsed = clamp01(progress);
   const target = playing ? PAUSE_ICON_VALUES : PLAY_ICON_VALUES;
+  // Both directions share the horizontal rebound: on the way back to play,
+  // the right bar and triangle travel left past the play position, then
+  // settle right into it.
+  const settle = reboundProgress(elapsed);
+  const triangle = {
+    scaleX: lerp(from.triangle.scaleX, target.triangle.scaleX, settle),
+    scaleY: lerp(from.triangle.scaleY, target.triangle.scaleY, settle),
+    opacity: 1,
+  };
 
   if (playing) {
-    const settle = reboundProgress(elapsed);
     const visibility = MASTER_EASE(subProgress(elapsed, [0, 0.12]));
 
     return {
@@ -329,17 +331,10 @@ function transitionIconValues(
           visibility,
         ),
       },
-      triangle: {
-        scaleX: lerp(from.triangle.scaleX, target.triangle.scaleX, settle),
-        scaleY: lerp(from.triangle.scaleY, target.triangle.scaleY, settle),
-        opacity: 1,
-      },
+      triangle,
     };
   }
 
-  // Mirror the horizontal rebound on the way back to play: the right bar and
-  // triangle travel left past the play position, then settle right into it.
-  const settle = reboundProgress(elapsed);
   const exit = MASTER_EASE(elapsed);
 
   return {
@@ -356,11 +351,7 @@ function transitionIconValues(
       scaleX: lerp(from.rightBar.scaleX, target.rightBar.scaleX, settle),
       opacity: lerp(from.rightBar.opacity, target.rightBar.opacity, exit),
     },
-    triangle: {
-      scaleX: lerp(from.triangle.scaleX, target.triangle.scaleX, settle),
-      scaleY: lerp(from.triangle.scaleY, target.triangle.scaleY, settle),
-      opacity: 1,
-    },
+    triangle,
   };
 }
 
