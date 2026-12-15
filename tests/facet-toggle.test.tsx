@@ -28,6 +28,42 @@ describe("Facet Toggle socket", () => {
     expect(key(button)?.className).toContain("[--bevel:var(--bevel-md)]");
   });
 
+  it.each([
+    ["sm", "min-w-6"],
+    ["default", "min-w-7"],
+    ["lg", "min-w-8"],
+  ] as const)(
+    "never lets a %s socket be narrower than its key",
+    (size, keyMin) => {
+      render(
+        <Toggle variant="outline" size={size}>
+          Monitor
+        </Toggle>,
+      );
+      const button = screen.getByRole("button", { name: "Monitor" });
+      const socketMins = button.className
+        .split(" ")
+        .filter((name) => name.startsWith("min-w-"));
+
+      // Squeezed by a layout, socket and key overflow together rather than
+      // the key spilling over the collar; the key keeps the size's minimum.
+      expect(socketMins).toEqual(["min-w-min"]);
+      expect(key(button)?.className.split(" ")).toContain(keyMin);
+    },
+  );
+
+  it("never lets a toggle group's outline socket be narrower than its key", () => {
+    render(
+      <ToggleGroup variant="outline" spacing={2} aria-label="Pick">
+        <ToggleGroupItem value="a">A</ToggleGroupItem>
+      </ToggleGroup>,
+    );
+    const item = screen.getByRole("button", { name: "A" });
+
+    expect(item.className.split(" ")).toContain("min-w-min");
+    expect(item.className.split(" ")).not.toContain("min-w-8");
+  });
+
   it("leaves a flat toggle's label as its own child", () => {
     render(<Toggle>Loop</Toggle>);
     const button = screen.getByRole("button", { name: "Loop" });

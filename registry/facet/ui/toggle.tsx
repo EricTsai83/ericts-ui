@@ -9,7 +9,11 @@
  * Button stands free on the page, a Toggle is mounted in it. Socket and key
  * together take a Button's footprint, so the two still line up in a row;
  * the key is the socket's height less its 2px collar, and each size pads it
- * so the label sits where it did. The key casts no shadow into its socket,
+ * so the label sits where it did. Socket and key are one part: the socket
+ * is never narrower than its key (`min-w-min`), so a layout that squeezes
+ * it, such as a grid of equal columns, moves the two together instead of
+ * pushing the key out over the collar; the size's minimum width sits on
+ * the key, less the collar, so the pair keeps a Button's. The key casts no shadow into its socket,
  * as keys in a tray cast none, so the collar stays as it is whichever way
  * the key is. The socket draws no lit lip: the dark collar the same 2px on
  * every side is what says it is sunk, so a key standing up still shows its
@@ -89,6 +93,13 @@ const toggleVariants = cva(
       },
     },
     compoundVariants: [
+      // The socket holds its key whole, however it is laid out: a grid or
+      // flex row that would make it narrower makes it overflow instead,
+      // key and collar together. The key carries the size's minimum.
+      {
+        variant: "outline",
+        class: "min-w-min",
+      },
       {
         variant: "default",
         size: "default",
@@ -119,7 +130,8 @@ const toggleVariants = cva(
  * The keycap in an outline Toggle's socket. Its state comes from the
  * button around it (`group/toggle`): down while held or on, up otherwise,
  * powered off with it. Each size pads it 2px less than the flat toggle, so
- * its label sits where the flat one's does.
+ * its label sits where the flat one's does, and sets its minimum width 4px
+ * under the socket's, the collar making up the rest.
  */
 const toggleKeyVariants = cva(
   "bevel relative flex flex-1 items-center justify-center gap-1 self-stretch bg-card transition-[background-color,border-color,border-width,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] [--bevel-face:var(--card)] group-not-active/toggle:group-not-data-pressing/toggle:group-not-disabled/toggle:group-not-data-disabled/toggle:group-not-data-pressed/toggle:bevel-up group-active/toggle:bevel-down group-active/toggle:duration-150 group-active/toggle:ease-out group-disabled/toggle:bevel-disabled group-data-disabled/toggle:bevel-disabled group-data-pressed/toggle:group-not-data-releasing/toggle:bevel-down group-data-pressing/toggle:bevel-down group-data-pressing/toggle:duration-150 group-data-pressing/toggle:ease-out motion-reduce:transition-none",
@@ -127,9 +139,9 @@ const toggleKeyVariants = cva(
     variants: {
       size: {
         default:
-          "px-2 [--bevel:var(--bevel-xs)] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
-        sm: "px-2 [--bevel:var(--bevel-xs)] has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1",
-        lg: "px-2 [--bevel:var(--bevel-sm)] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
+          "min-w-7 px-2 [--bevel:var(--bevel-xs)] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
+        sm: "min-w-6 px-2 [--bevel:var(--bevel-xs)] has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1",
+        lg: "min-w-8 px-2 [--bevel:var(--bevel-sm)] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
       },
     },
     defaultVariants: {
