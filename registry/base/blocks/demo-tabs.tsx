@@ -232,17 +232,11 @@ export function DemoTabs({
         // Focus alone is not a choice: keyboard users tabbing past the
         // tablist keep auto-advance. Only `select` (click, Enter/Space on a
         // tab) switches to manual playback.
+        const panel = (event.target as HTMLElement).closest(
+          '[data-slot="demo-tabs-panel"]',
+        );
         setContentFocused(
-          Boolean(
-            (event.target as HTMLElement).closest(
-              '[data-slot="demo-tabs-panel"]',
-            ) &&
-            event.currentTarget.contains(
-              (event.target as HTMLElement).closest(
-                '[data-slot="demo-tabs-panel"]',
-              ),
-            ),
-          ),
+          Boolean(panel && event.currentTarget.contains(panel)),
         );
       }}
       onBlurCapture={(event) => {
@@ -252,64 +246,62 @@ export function DemoTabs({
       }}
     >
       {active ? (
-        <>
-          <Tabs.Root
-            value={active.value}
-            onValueChange={(next) => {
-              if (typeof next === "string") select(next);
-            }}
+        <Tabs.Root
+          value={active.value}
+          onValueChange={(next) => {
+            if (typeof next === "string") select(next);
+          }}
+        >
+          <Tabs.List
+            aria-label={selectorLabel}
+            activateOnFocus={false}
+            className={cn("flex overflow-x-auto border-b", classNames?.list)}
           >
-            <Tabs.List
-              aria-label={selectorLabel}
-              activateOnFocus={false}
-              className={cn("flex overflow-x-auto border-b", classNames?.list)}
-            >
-              {items.map((item) => (
-                <Tabs.Tab
-                  key={item.value}
-                  value={item.value}
-                  onClick={() => {
-                    if (item.value === activeValue) select(item.value);
-                  }}
-                  className={cn(
-                    "relative flex min-w-24 flex-1 flex-col items-start gap-1 border-r px-5 py-4 text-left last:border-r-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-active:bg-muted/50 @min-[40rem]/demo:min-w-44",
-                    classNames?.tab,
-                  )}
-                >
-                  <span className="font-mono text-xs">{item.label}</span>
-                  {item.description && (
-                    <span className="hidden text-xs whitespace-nowrap text-muted-foreground @min-[40rem]/demo:block">
-                      {item.description}
-                    </span>
-                  )}
-                  {item.value === activeValue && (
-                    <ProgressLine
-                      progress={progress}
-                      className={classNames?.progress}
-                    />
-                  )}
-                </Tabs.Tab>
-              ))}
-            </Tabs.List>
             {items.map((item) => (
-              <Tabs.Panel
-                data-slot="demo-tabs-panel"
+              <Tabs.Tab
                 key={item.value}
                 value={item.value}
+                onClick={() => {
+                  if (item.value === activeValue) select(item.value);
+                }}
                 className={cn(
-                  "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                  classNames?.panel,
+                  "relative flex min-w-24 flex-1 flex-col items-start gap-1 border-r px-5 py-4 text-left last:border-r-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-active:bg-muted/50 @min-[40rem]/demo:min-w-44",
+                  classNames?.tab,
                 )}
               >
-                {item.value === activeValue && (
-                  <React.Fragment key={`${item.value}-${replay}`}>
-                    {item.render({ progress, isPlaying, reducedMotion })}
-                  </React.Fragment>
+                <span className="font-mono text-xs">{item.label}</span>
+                {item.description && (
+                  <span className="hidden text-xs whitespace-nowrap text-muted-foreground @min-[40rem]/demo:block">
+                    {item.description}
+                  </span>
                 )}
-              </Tabs.Panel>
+                {item.value === activeValue && (
+                  <ProgressLine
+                    progress={progress}
+                    className={classNames?.progress}
+                  />
+                )}
+              </Tabs.Tab>
             ))}
-          </Tabs.Root>
-        </>
+          </Tabs.List>
+          {items.map((item) => (
+            <Tabs.Panel
+              data-slot="demo-tabs-panel"
+              key={item.value}
+              value={item.value}
+              className={cn(
+                "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                classNames?.panel,
+              )}
+            >
+              {item.value === activeValue && (
+                <React.Fragment key={`${item.value}-${replay}`}>
+                  {item.render({ progress, isPlaying, reducedMotion })}
+                </React.Fragment>
+              )}
+            </Tabs.Panel>
+          ))}
+        </Tabs.Root>
       ) : (
         <p className="p-8 text-sm text-muted-foreground">{emptyLabel}</p>
       )}
