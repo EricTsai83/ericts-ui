@@ -7,12 +7,12 @@ import type {
 import { compareRegistryNames } from "@/lib/registry-browse-order";
 
 /** `browsable: false` keeps an item in the list but out of the fullscreen tour. */
-export type BrowseBuildItem = {
+type BrowseBuildItem = {
   name: string;
   title?: string;
   browsable?: boolean;
 };
-export type BrowseBuildGroup<T> = {
+type BrowseBuildGroup<T> = {
   category: string;
   label: string;
   description?: string;

@@ -19,11 +19,12 @@ type RegistrySearchEntry = {
   result: SortedResult;
 };
 
-type DefaultRegistrySearchEntry = {
-  item: (typeof registryItems)[number];
-  kind: RegistryKind;
-  title: string;
-};
+/** Every item of a display kind, with what both searches read of it. */
+const searchableRegistryItems = registryItems.flatMap((item) => {
+  const kind = getRegistryKindFromCategory(item.category);
+
+  return kind ? [{ item, kind, title: item.title ?? item.name }] : [];
+});
 
 export function searchRegistryItems(query: string): SortedResult[] {
   const normalizedQuery = normalizeSearchText(query);
@@ -32,15 +33,8 @@ export function searchRegistryItems(query: string): SortedResult[] {
     return [];
   }
 
-  return registryItems
-    .flatMap((item): RegistrySearchEntry[] => {
-      const kind = getRegistryKindFromCategory(item.category);
-
-      if (!kind) {
-        return [];
-      }
-
-      const title = item.title ?? item.name;
+  return searchableRegistryItems
+    .flatMap(({ item, kind, title }): RegistrySearchEntry[] => {
       const score = getRegistryItemScore({
         query: normalizedQuery,
         title,
@@ -62,54 +56,31 @@ export function searchRegistryItems(query: string): SortedResult[] {
             id: getRegistryKindSearchId(kind, item.name),
             type: "page",
             content: highlightText(title, query),
-            breadcrumbs: [getRegistryItemSection(item.category)],
+            breadcrumbs: [getRegistryKindGroupLabel(kind)],
             url: item.href,
           },
         },
       ];
     })
-    .sort((a, b) => sortRegistrySearchEntries(a, b))
+    .sort(sortRegistrySearchEntries)
     .slice(0, REGISTRY_RESULT_LIMIT)
     .map((entry) => entry.result);
 }
 
 export function getDefaultRegistrySearchItems(): SortedResult[] {
-  return [...registryItems]
-    .flatMap((item): DefaultRegistrySearchEntry[] => {
-      const kind = getRegistryKindFromCategory(item.category);
-
-      if (!kind) {
-        return [];
-      }
-
-      return [
-        {
-          item,
-          kind,
-          title: item.title ?? item.name,
-        },
-      ];
-    })
+  return [...searchableRegistryItems]
     .sort(
       (a, b) =>
         registryKindRank[a.kind] - registryKindRank[b.kind] ||
         a.title.localeCompare(b.title),
     )
-    .map((item): SortedResult => {
-      return {
-        id: getRegistryKindSearchId(item.kind, item.item.name),
-        type: "page",
-        content: escapeHtml(item.title),
-        breadcrumbs: [getRegistryItemSection(item.item.category)],
-        url: item.item.href,
-      };
-    });
-}
-
-function getRegistryItemSection(category: string) {
-  const kind = getRegistryKindFromCategory(category);
-
-  return kind ? getRegistryKindGroupLabel(kind) : "Components";
+    .map(({ item, kind, title }): SortedResult => ({
+      id: getRegistryKindSearchId(kind, item.name),
+      type: "page",
+      content: escapeHtml(title),
+      breadcrumbs: [getRegistryKindGroupLabel(kind)],
+      url: item.href,
+    }));
 }
 
 function sortRegistrySearchEntries(
