@@ -268,7 +268,7 @@ function ToggleGroupItem({
     <TogglePrimitive
       data-slot="toggle-group-item"
       data-variant={resolvedVariant}
-      data-size={context.size || size}
+      data-size={resolvedSize}
       data-spacing={context.spacing}
       className={cn(
         "shrink-0 focus:z-10 focus-visible:z-10",
