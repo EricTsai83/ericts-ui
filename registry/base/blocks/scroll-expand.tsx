@@ -151,21 +151,6 @@ type MotionValues = {
   overlayScrim: number;
 };
 
-const DEFAULT_MOTION_VALUES: MotionValues = {
-  startWidth: 42,
-  startHeight: 58,
-  startX: 50,
-  startY: 50,
-  startInsetTop: 21,
-  startInsetRight: 29,
-  startInsetBottom: 21,
-  startInsetLeft: 29,
-  startRadius: 24,
-  endRadius: 0,
-  mediaZoom: 1.35,
-  overlayScrim: 0.45,
-};
-
 export function ScrollExpand({
   src = "",
   mediaType = "image",
@@ -179,15 +164,15 @@ export function ScrollExpand({
   startHeight = 58,
   startPosition,
   focalPoint,
-  startRadius = DEFAULT_MOTION_VALUES.startRadius,
-  endRadius = DEFAULT_MOTION_VALUES.endRadius,
-  mediaZoom = DEFAULT_MOTION_VALUES.mediaZoom,
+  startRadius = 24,
+  endRadius = 0,
+  mediaZoom = 1.35,
   mediaPosition = "center",
   mediaTransformOrigin = "center",
   scrollDistance = 1.2,
   holdDistance = 0.35,
   smoothing = 0.1,
-  overlayScrim = DEFAULT_MOTION_VALUES.overlayScrim,
+  overlayScrim = 0.45,
   titleAlign = "center",
   titleClassName,
   contentAlign = "center",
@@ -220,15 +205,7 @@ export function ScrollExpand({
   const itemNodesRef = React.useRef(new Set<HTMLDivElement>());
   const stageSizeRef = React.useRef({ width: 0, height: 0 });
   const mediaSizeRef = React.useRef({ width: 0, height: 0 });
-  const mediaBoxRef = React.useRef({
-    active: false,
-    originX: 0,
-    originY: 0,
-    boxWidth: 0,
-    boxHeight: 0,
-    offsetX: 0,
-    offsetY: 0,
-  });
+  const mediaBoxRef = React.useRef({ active: false, offsetX: 0, offsetY: 0 });
   const progressRef = React.useRef(enabled ? 0 : 1);
   const [isCompact, setIsCompact] = React.useState(false);
   const systemReducedMotion = useReducedMotion();
@@ -499,28 +476,12 @@ export function ScrollExpand({
           subjectY * (zoomFloor - 1),
         );
 
-        mediaBoxRef.current = {
-          active: true,
-          originX: subjectX,
-          originY: subjectY,
-          boxWidth,
-          boxHeight,
-          offsetX,
-          offsetY,
-        };
+        mediaBoxRef.current = { active: true, offsetX, offsetY };
         media.style.width = `${roundPixel(boxWidth)}px`;
         media.style.height = `${roundPixel(boxHeight)}px`;
         media.style.transformOrigin = `${roundPixel(subjectX)}px ${roundPixel(subjectY)}px`;
       } else {
-        mediaBoxRef.current = {
-          active: false,
-          originX: 0,
-          originY: 0,
-          boxWidth: 0,
-          boxHeight: 0,
-          offsetX: 0,
-          offsetY: 0,
-        };
+        mediaBoxRef.current = { active: false, offsetX: 0, offsetY: 0 };
 
         if (media) {
           media.style.width = "";
@@ -598,6 +559,8 @@ export function ScrollExpand({
 
   const hasChildren = Boolean(children);
 
+  // The geometry props reach this through `handleMeasure`, which is rebuilt
+  // whenever `motionValues` is; the rest change what `applyProgress` styles.
   React.useEffect(() => {
     measure();
   }, [
@@ -605,14 +568,6 @@ export function ScrollExpand({
     frameShape,
     handleMeasure,
     measure,
-    resolvedEndRadius,
-    resolvedMediaZoom,
-    resolvedOverlayScrim,
-    resolvedStartHeight,
-    resolvedStartRadius,
-    resolvedStartWidth,
-    startX,
-    startY,
     title,
     scrollHint,
     hasChildren,

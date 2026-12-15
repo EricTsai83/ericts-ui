@@ -112,10 +112,6 @@ export interface DiagramViewportProps extends Omit<
   ref?: Ref<HTMLDivElement>;
 }
 
-type MermaidRenderResult = {
-  svg: string;
-};
-
 type RenderState =
   | { status: "empty" | "idle" }
   | { status: "loading"; lastSvg?: string }
@@ -263,45 +259,42 @@ async function renderMermaid(
   theme: "dark" | "default",
   signal: AbortSignal,
 ) {
-  const task = renderQueue
-    .catch(() => undefined)
-    .then(async () => {
-      // A request superseded while it waited in the queue (fast typing, theme
-      // flips, unmount) would otherwise still import, initialize and render.
-      throwIfAborted(signal);
-      const mermaid = (await import("mermaid")).default;
-      throwIfAborted(signal);
-      const renderId = `mermaid-diagram-${idBase}-${++renderSequence}`;
-      mermaid.initialize({
-        ...DEFAULT_MERMAID_CONFIG,
-        ...config,
-        theme: config.theme ?? theme,
-        maxEdges: Math.min(
-          config.maxEdges ?? DEFAULT_MERMAID_CONFIG.maxEdges!,
-          2_000,
-        ),
-        maxTextSize: Math.min(
-          config.maxTextSize ?? DEFAULT_MERMAID_CONFIG.maxTextSize!,
-          100_000,
-        ),
-        securityLevel: "strict",
-        startOnLoad: false,
-        suppressErrorRendering: true,
-      });
-      try {
-        const result = (await mermaid.render(
-          renderId,
-          chart,
-        )) as MermaidRenderResult;
-        return result.svg;
-      } catch (error) {
-        // Mermaid can leave its temporary render element in the document when
-        // parsing fails; remove it so failed renders never accumulate nodes.
-        document.getElementById(renderId)?.remove();
-        document.getElementById(`d${renderId}`)?.remove();
-        throw error;
-      }
+  // `renderQueue` itself never rejects: each task is chained on with both
+  // outcomes mapped to `undefined` below.
+  const task = renderQueue.then(async () => {
+    // A request superseded while it waited in the queue (fast typing, theme
+    // flips, unmount) would otherwise still import, initialize and render.
+    throwIfAborted(signal);
+    const mermaid = (await import("mermaid")).default;
+    throwIfAborted(signal);
+    const renderId = `mermaid-diagram-${idBase}-${++renderSequence}`;
+    mermaid.initialize({
+      ...DEFAULT_MERMAID_CONFIG,
+      ...config,
+      theme: config.theme ?? theme,
+      maxEdges: Math.min(
+        config.maxEdges ?? DEFAULT_MERMAID_CONFIG.maxEdges!,
+        2_000,
+      ),
+      maxTextSize: Math.min(
+        config.maxTextSize ?? DEFAULT_MERMAID_CONFIG.maxTextSize!,
+        100_000,
+      ),
+      securityLevel: "strict",
+      startOnLoad: false,
+      suppressErrorRendering: true,
     });
+    try {
+      const { svg } = await mermaid.render(renderId, chart);
+      return svg;
+    } catch (error) {
+      // Mermaid can leave its temporary render element in the document when
+      // parsing fails; remove it so failed renders never accumulate nodes.
+      document.getElementById(renderId)?.remove();
+      document.getElementById(`d${renderId}`)?.remove();
+      throw error;
+    }
+  });
   renderQueue = task.then(
     () => undefined,
     () => undefined,
@@ -357,7 +350,7 @@ export function MermaidDiagram({
     onRenderError,
   );
 
-  if (isIncomplete) {
+  if (isIncomplete || renderState.status === "empty") {
     return (
       <figure
         ref={ref}
@@ -367,22 +360,9 @@ export function MermaidDiagram({
           classNames?.root,
         )}
       >
-        Mermaid diagram is still streaming…
-      </figure>
-    );
-  }
-
-  if (renderState.status === "empty") {
-    return (
-      <figure
-        ref={ref}
-        className={cn(
-          "my-4 border bg-card p-4 text-sm text-muted-foreground",
-          className,
-          classNames?.root,
-        )}
-      >
-        No Mermaid source to render.
+        {isIncomplete
+          ? "Mermaid diagram is still streaming…"
+          : "No Mermaid source to render."}
       </figure>
     );
   }
