@@ -1,7 +1,6 @@
 import { serializeCssRules, type CssRules } from "@/lib/css-rules";
 import {
-  getLocalRegistryDependencyName,
-  getRegistryItem,
+  getLocalRegistryDependencies,
   type RegistryCssVars,
   type RegistryItem,
 } from "@/lib/registry";
@@ -86,17 +85,11 @@ function collectCssVars(
     }
   }
 
-  for (const dependency of item.registryDependencies ?? []) {
-    const dependencyName = getLocalRegistryDependencyName(dependency);
+  for (const dependency of getLocalRegistryDependencies(item)) {
+    if (visited.has(dependency.name)) continue;
 
-    if (!dependencyName || visited.has(dependencyName)) continue;
-
-    visited.add(dependencyName);
-    const dependencyItem = getRegistryItem(dependencyName);
-
-    if (dependencyItem) {
-      collectCssVars(dependencyItem, visited, collected, rules);
-    }
+    visited.add(dependency.name);
+    collectCssVars(dependency, visited, collected, rules);
   }
 }
 
@@ -106,21 +99,13 @@ export function registryItemDependsOn(
   name: string,
   visited = new Set([item.name]),
 ): boolean {
-  for (const dependency of item.registryDependencies ?? []) {
-    const dependencyName = getLocalRegistryDependencyName(dependency);
+  for (const dependency of getLocalRegistryDependencies(item)) {
+    if (visited.has(dependency.name)) continue;
+    if (dependency.name === name) return true;
 
-    if (!dependencyName || visited.has(dependencyName)) continue;
-    if (dependencyName === name) return true;
+    visited.add(dependency.name);
 
-    visited.add(dependencyName);
-    const dependencyItem = getRegistryItem(dependencyName);
-
-    if (
-      dependencyItem &&
-      registryItemDependsOn(dependencyItem, name, visited)
-    ) {
-      return true;
-    }
+    if (registryItemDependsOn(dependency, name, visited)) return true;
   }
 
   return false;

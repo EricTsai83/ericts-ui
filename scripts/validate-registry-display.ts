@@ -23,6 +23,7 @@ import {
   type RegistryItem,
 } from "@/lib/registry";
 import {
+  getRegistryDisplayCategoryDetails,
   getRegistryDisplayItems,
   registryDisplayCategories,
   registryDisplayPresentation,
@@ -38,6 +39,7 @@ import { renamedRegistryItems } from "@/lib/registry-renames";
 import {
   defaultRegistryStyle,
   getRegistryStyle,
+  getRegistryStyleNamePrefix,
   registryStyles,
 } from "@/lib/registry-style";
 import { canonicalSiteUrl } from "@/lib/site-url";
@@ -83,9 +85,7 @@ const categorySlugsByKind = new Map<RegistryKind, Set<string>>(
   registryKindList.map((kind) => [
     kind,
     new Set(
-      registryDisplayCategories
-        .filter((category) => category.kind === kind)
-        .map((category) => category.slug),
+      getRegistryDisplayCategoryDetails(kind).map((category) => category.slug),
     ),
   ]),
 );
@@ -215,11 +215,7 @@ function validateRegistryStyles() {
     const styles = new Set(
       (item.files ?? []).map((file) => file.path.split("/")[1]),
     );
-    const prefixedStyle = registryStyles.find(
-      (candidate) =>
-        candidate !== defaultRegistryStyle &&
-        item.name.startsWith(`${candidate}-`),
-    );
+    const prefixedStyle = getRegistryStyleNamePrefix(item.name);
 
     // A theme ships tokens and CSS but no files, so its name carries the style.
     if (styles.size === 0 && item.type === "registry:theme") {
@@ -456,7 +452,7 @@ async function validateCssOnlyVariants() {
   };
 
   for (const item of registryItems) {
-    if (!item.hasCssOnly) {
+    if (!item.meta?.cssOnly) {
       continue;
     }
 

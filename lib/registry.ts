@@ -18,7 +18,7 @@ type RegistryFile = {
   target?: string;
 };
 
-export type RegistryItemMeta = {
+type RegistryItemMeta = {
   tags?: string[];
   effects?: string[];
   cssOnly?: boolean;
@@ -51,7 +51,6 @@ type RegistrySourceItem = {
 export type RegistryItem = RegistrySourceItem & {
   category: string;
   style: RegistryStyle;
-  hasCssOnly: boolean;
   href: string;
   registryUrl: string;
   searchTerms: string[];
@@ -88,13 +87,7 @@ function getCategory(item: RegistrySourceItem) {
 
 const registrySourceItems = registry.items as RegistrySourceItem[];
 
-function hasCssOnlySupport(item: RegistrySourceItem) {
-  return Boolean(item.meta?.cssOnly);
-}
-
 function getSearchTerms(item: RegistrySourceItem, category: string) {
-  const cssOnly = hasCssOnlySupport(item);
-
   return uniqueStrings([
     item.name,
     item.title,
@@ -102,7 +95,7 @@ function getSearchTerms(item: RegistrySourceItem, category: string) {
     ...(item.categories ?? []),
     ...(item.meta?.tags ?? []),
     ...(item.meta?.effects ?? []),
-    ...(cssOnly
+    ...(item.meta?.cssOnly
       ? ["css-only alternative", "css alternative", "css-only", "css version"]
       : []),
   ]);
@@ -127,7 +120,6 @@ export const registryItems: RegistryItem[] = registrySourceItems.map((item) => {
     ...item,
     category,
     style,
-    hasCssOnly: hasCssOnlySupport(item),
     href: getHref(item, category, style),
     registryUrl: `/r/${item.name}.json`,
     searchTerms: getSearchTerms(item, category),
@@ -152,8 +144,21 @@ export function getRegistryItemsByCategory(
 }
 
 /** The item name behind a registry dependency URL on this registry. */
-export function getLocalRegistryDependencyName(dependency: string) {
+function getLocalRegistryDependencyName(dependency: string) {
   return dependency.match(/\/r\/([a-z0-9-]+)\.json$/)?.[1];
+}
+
+/**
+ * The items on this registry `item` lists as registry dependencies, in the
+ * order it lists them; dependencies on other registries are left out.
+ */
+export function getLocalRegistryDependencies(item: RegistryItem) {
+  return (item.registryDependencies ?? []).flatMap((dependency) => {
+    const name = getLocalRegistryDependencyName(dependency);
+    const dependencyItem = name ? getRegistryItem(name) : undefined;
+
+    return dependencyItem ? [dependencyItem] : [];
+  });
 }
 
 /**
@@ -165,20 +170,16 @@ export function getLocalRegistryDependencyName(dependency: string) {
  * before the item.
  */
 export function getRegistryThemeDependencies(item: RegistryItem) {
-  return (item.registryDependencies ?? []).flatMap((dependency) => {
-    const name = getLocalRegistryDependencyName(dependency);
-
-    return name && getRegistryItem(name)?.type === "registry:theme"
-      ? [name]
-      : [];
-  });
+  return getLocalRegistryDependencies(item).flatMap((dependency) =>
+    dependency.type === "registry:theme" ? [dependency.name] : [],
+  );
 }
 
 export function getRegistryItemBadges(item: RegistryItem, limit = 5) {
   const badges = uniqueStrings([
     item.categories?.[0],
     item.meta?.effects?.[0],
-    item.hasCssOnly ? "CSS-only alternative" : undefined,
+    item.meta?.cssOnly ? "CSS-only alternative" : undefined,
   ]);
 
   return {
@@ -209,7 +210,7 @@ type RegistryListSource = Pick<
   RegistryItem,
   "name" | "title" | "href" | "categories" | "meta"
 > &
-  Partial<Pick<RegistryItem, "hasCssOnly" | "searchTerms">>;
+  Partial<Pick<RegistryItem, "searchTerms">>;
 
 export function toRegistryListItem(
   item: RegistryListSource,
@@ -226,9 +227,7 @@ export function toRegistryListItem(
     traits: uniqueStrings([
       item.meta?.tags?.includes("nextjs-only") ? "Next.js only" : undefined,
       item.meta?.effects?.[0],
-      item.hasCssOnly || item.meta?.cssOnly
-        ? "CSS-only alternative"
-        : undefined,
+      item.meta?.cssOnly ? "CSS-only alternative" : undefined,
     ]),
     searchText: normalizeSearchText(
       uniqueStrings([item.title, item.name, ...(item.searchTerms ?? [])]).join(
