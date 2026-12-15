@@ -107,6 +107,21 @@ export function PreviewToolbarProvider({
   );
 }
 
+/**
+ * Places a control the way the preview chrome asks: where it is rendered when
+ * no mount point was named (`undefined`), portaled into the mount point once
+ * it exists, and nowhere while a named mount point has not mounted yet
+ * (`null`). The corner slot's `container` and the toolbar node both follow
+ * that convention, so every control that honours either goes through here.
+ */
+export function mountInSlot(
+  node: ReactNode,
+  container: HTMLElement | null | undefined,
+): ReactNode {
+  if (container === undefined) return node;
+  return container ? createPortal(node, container) : null;
+}
+
 export function ReplayablePreview({
   children,
 }: {
@@ -116,49 +131,40 @@ export function ReplayablePreview({
   const slot = useContext(PreviewCornerSlotContext);
   const toolbar = useContext(PreviewToolbarContext);
   const replay = () => setReplayKey((key) => key + 1);
-  let renderedControl: ReactNode;
 
-  if (toolbar !== undefined) {
-    // A toolbar is on screen, so the control belongs in it. `null` only means
-    // that row has not mounted yet, so hold the control back for that render.
-    const control = (
-      <button
-        type="button"
-        aria-label="Replay preview"
-        title="Replay preview"
-        onClick={replay}
-        className={previewToolbarButtonClassName}
-      >
-        <RotateCcw aria-hidden />
-      </button>
-    );
-
-    renderedControl = toolbar ? createPortal(control, toolbar) : null;
-  } else {
-    // No `container` prop at all means "leave the control where the preview
-    // renders it". Once a slot opts into a mount point, `null` only means that
-    // node has not mounted yet, so hold the control back for that render.
-    const control = (
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label="Replay preview"
-        title="Replay preview"
-        onClick={replay}
-        className={cn("z-10 bg-background/80 backdrop-blur-sm", slot.className)}
-      >
-        <RotateCcw aria-hidden />
-      </Button>
-    );
-
-    renderedControl =
-      slot.container === undefined
-        ? control
-        : slot.container
-          ? createPortal(control, slot.container)
-          : null;
-  }
+  // A toolbar on screen means the control belongs in it rather than in a
+  // corner of its own; otherwise it takes the corner slot.
+  const renderedControl =
+    toolbar !== undefined
+      ? mountInSlot(
+          <button
+            type="button"
+            aria-label="Replay preview"
+            title="Replay preview"
+            onClick={replay}
+            className={previewToolbarButtonClassName}
+          >
+            <RotateCcw aria-hidden />
+          </button>,
+          toolbar,
+        )
+      : mountInSlot(
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Replay preview"
+            title="Replay preview"
+            onClick={replay}
+            className={cn(
+              "z-10 bg-background/80 backdrop-blur-sm",
+              slot.className,
+            )}
+          >
+            <RotateCcw aria-hidden />
+          </Button>,
+          slot.container,
+        );
 
   return (
     <>

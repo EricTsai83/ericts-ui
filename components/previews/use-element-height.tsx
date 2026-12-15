@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 import {
+  DemoPanelHeader,
   DemoSegmentedControl,
   easeOutCubicTuple,
 } from "@/components/previews/hook-demo-shared";
@@ -90,19 +91,11 @@ export default function Preview() {
             }}
             className="flex flex-col gap-3"
           >
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground">
-                  {activePanel.title}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {activePanel.meta}
-                </p>
-              </div>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                {activePanel.badge}
-              </span>
-            </div>
+            <DemoPanelHeader
+              title={activePanel.title}
+              meta={activePanel.meta}
+              badge={activePanel.badge}
+            />
 
             <div className="flex flex-col gap-2">
               {activePanel.rows.map((row) => (

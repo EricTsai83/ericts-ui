@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { Maximize2, Monitor, Smartphone, Tablet } from "lucide-react";
-import { createPortal } from "react-dom";
 
 import { isPreviewDeviceId, type PreviewDeviceId } from "@/lib/preview-device";
 import { cn } from "@/lib/utils";
@@ -15,6 +14,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
+  mountInSlot,
   previewToolbarButtonClassName,
   PreviewToolbarProvider,
   usePreviewCornerSlot,
@@ -342,11 +342,7 @@ export function PreviewViewportFrame({
 
   return (
     <PreviewToolbarProvider node={toolbarNode}>
-      {slot.container === undefined
-        ? toolbar
-        : slot.container
-          ? createPortal(toolbar, slot.container)
-          : null}
+      {mountInSlot(toolbar, slot.container)}
 
       {/* A surface, not a second frame. Its size never changes, so the ruled
           grid behind the device stays put while the device shrinks across it —
