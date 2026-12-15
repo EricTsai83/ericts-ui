@@ -49,6 +49,23 @@ function wait(duration: number) {
   });
 }
 
+function decodeImage(src: string) {
+  return new Promise<void>((resolve) => {
+    const image = new Image();
+
+    image.decoding = "sync";
+    image.onload = () => {
+      if (typeof image.decode === "function") {
+        image.decode().then(resolve, resolve);
+      } else {
+        resolve();
+      }
+    };
+    image.onerror = () => resolve();
+    image.src = src;
+  });
+}
+
 const actionButtonClassName =
   "inline-flex h-7 shrink-0 items-center justify-center rounded-[min(var(--radius-md),12px)] border border-transparent bg-primary bg-clip-padding px-2.5 pt-px text-[0.8rem] leading-[1.4285714286] font-medium whitespace-nowrap text-primary-foreground outline-none transition-colors hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
@@ -94,45 +111,25 @@ export function ExpandableDialog({
     [isControlled, onValueChange],
   );
 
-  const decodeImage = React.useCallback((src: string) => {
-    return new Promise<void>((resolve) => {
-      const image = new Image();
+  const prepareImage = React.useCallback((src: string) => {
+    if (decodedImages.current.has(src)) {
+      return Promise.resolve();
+    }
 
-      image.decoding = "sync";
-      image.onload = () => {
-        if (typeof image.decode === "function") {
-          image.decode().then(resolve, resolve);
-        } else {
-          resolve();
-        }
-      };
-      image.onerror = () => resolve();
-      image.src = src;
+    const cachedPromise = imageDecodePromises.current.get(src);
+
+    if (cachedPromise) {
+      return cachedPromise;
+    }
+
+    const promise = decodeImage(src).then(() => {
+      decodedImages.current.add(src);
     });
+
+    imageDecodePromises.current.set(src, promise);
+
+    return promise;
   }, []);
-
-  const prepareImage = React.useCallback(
-    (src: string) => {
-      if (decodedImages.current.has(src)) {
-        return Promise.resolve();
-      }
-
-      const cachedPromise = imageDecodePromises.current.get(src);
-
-      if (cachedPromise) {
-        return cachedPromise;
-      }
-
-      const promise = decodeImage(src).then(() => {
-        decodedImages.current.add(src);
-      });
-
-      imageDecodePromises.current.set(src, promise);
-
-      return promise;
-    },
-    [decodeImage],
-  );
 
   const closeActiveItem = React.useCallback(() => {
     openRequestId.current += 1;

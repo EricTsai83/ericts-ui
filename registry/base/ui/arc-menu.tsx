@@ -292,6 +292,11 @@ export function ArcMenu({
     : Math.min(resolvedIconOnlyTriggerSize, resolvedTriggerSize) /
       resolvedTriggerSize;
   const openTriggerScale = resolvedOpenTriggerSize / resolvedTriggerSize;
+  const faceDuration = skipMotion
+    ? 0
+    : shouldReduceMotion
+      ? REDUCED_DURATION_SECONDS
+      : TRIGGER_DURATION_SECONDS;
   const captionLabel =
     typeof triggerCaption === "string" ? triggerCaption.trim() : "";
   const resolvedTriggerLabel =
@@ -449,7 +454,7 @@ export function ArcMenu({
       document.activeElement as HTMLButtonElement,
     );
 
-    if (activeIndex === -1 || items.length === 0) return;
+    if (activeIndex === -1) return;
 
     let nextIndex: number | undefined;
 
@@ -645,11 +650,7 @@ export function ArcMenu({
               filter: shouldReduceMotion || !open ? "blur(0px)" : "blur(2px)",
             }}
             transition={{
-              duration: skipMotion
-                ? 0
-                : shouldReduceMotion
-                  ? REDUCED_DURATION_SECONDS
-                  : TRIGGER_DURATION_SECONDS,
+              duration: faceDuration,
               ease: EASE_OUT,
               delay:
                 shouldReduceMotion || skipMotion || open
@@ -671,7 +672,7 @@ export function ArcMenu({
             >
               {triggerIcon ?? <ShortcutGridIcon />}
             </span>
-            {showTriggerCaption && triggerCaption ? (
+            {hasVisibleTriggerCaption ? (
               <span
                 data-slot="arc-menu-caption"
                 className={cn(
@@ -701,11 +702,7 @@ export function ArcMenu({
               filter: shouldReduceMotion || open ? "blur(0px)" : "blur(2px)",
             }}
             transition={{
-              duration: skipMotion
-                ? 0
-                : shouldReduceMotion
-                  ? REDUCED_DURATION_SECONDS
-                  : TRIGGER_DURATION_SECONDS,
+              duration: faceDuration,
               ease: EASE_OUT,
               delay:
                 shouldReduceMotion || skipMotion || !open

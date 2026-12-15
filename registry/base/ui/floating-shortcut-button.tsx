@@ -429,6 +429,7 @@ export function FloatingShortcutButton({
     [resolvedMotion, shouldReduceMotion, skipMotion],
   );
   const iconDelay = resolvedMotion.duration * ICON_SWAP_DELAY_RATIO;
+  const transitionDuration = `${skipMotion ? 0 : resolvedMotion.duration}ms`;
   const hasVisibleTriggerCaption =
     showTriggerCaption && Boolean(triggerCaption);
   const closedTriggerScale = hasVisibleTriggerCaption
@@ -736,7 +737,7 @@ export function FloatingShortcutButton({
               )}
               style={{
                 transform: `scale(${open ? openScale : closedTriggerScale})`,
-                transitionDuration: `${skipMotion ? 0 : resolvedMotion.duration}ms`,
+                transitionDuration,
                 transitionTimingFunction: "cubic-bezier(0.77, 0, 0.175, 1)",
               }}
             />
@@ -755,7 +756,7 @@ export function FloatingShortcutButton({
               )}
               style={{
                 gap: resolvedMetrics.captionGap,
-                transitionDuration: `${skipMotion ? 0 : resolvedMotion.duration}ms`,
+                transitionDuration,
                 transitionDelay: skipMotion || open ? "0ms" : `${iconDelay}ms`,
                 transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
               }}
@@ -773,7 +774,7 @@ export function FloatingShortcutButton({
               >
                 {triggerIcon ?? <ShortcutGridIcon />}
               </span>
-              {showTriggerCaption && triggerCaption ? (
+              {hasVisibleTriggerCaption ? (
                 <span
                   data-slot="floating-shortcut-caption"
                   className={cn(
@@ -795,7 +796,7 @@ export function FloatingShortcutButton({
               style={{
                 width: resolvedMetrics.closeIconSize,
                 height: resolvedMetrics.closeIconSize,
-                transitionDuration: `${skipMotion ? 0 : resolvedMotion.duration}ms`,
+                transitionDuration,
                 transitionDelay: skipMotion || !open ? "0ms" : `${iconDelay}ms`,
                 transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
               }}

@@ -179,7 +179,7 @@ export function ExpandableSubscribe({
       }}
     >
       <motion.div
-        layout={reduceMotion ? false : true}
+        layout={!reduceMotion}
         transition={transition}
         className="relative h-12 max-w-full overflow-hidden rounded-xl border border-input bg-secondary text-secondary-foreground"
         style={{ width: expanded ? expandedWidth : "max-content" }}

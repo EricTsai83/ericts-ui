@@ -98,7 +98,6 @@ export function AdaptiveDrawer({
   const [panelDuration, setPanelDuration] = React.useState(minPanelDuration);
   const [contentElement, setContentElement] =
     React.useState<HTMLDivElement | null>(null);
-  const frameRef = React.useRef<number | null>(null);
   const panelRegionRef = React.useRef<HTMLDivElement>(null);
   const focusedPanelRef = React.useRef<string | undefined>(undefined);
   const previousHeightRef = React.useRef<number | null>(null);
@@ -187,7 +186,7 @@ export function AdaptiveDrawer({
           : nextHeight,
       );
 
-      if (shouldReduceMotion || !previousHeight || !nextHeight) {
+      if (shouldReduceMotion || !previousHeight) {
         setPanelDuration(shouldReduceMotion ? 0 : minPanelDuration);
         previousHeightRef.current = nextHeight;
         return;
@@ -210,29 +209,16 @@ export function AdaptiveDrawer({
       previousHeightRef.current = nextHeight;
     };
 
-    if (frameRef.current !== null) {
-      window.cancelAnimationFrame(frameRef.current);
-    }
-
-    frameRef.current = window.requestAnimationFrame(measure);
-
-    if (typeof ResizeObserver === "undefined") {
-      return () => {
-        if (frameRef.current !== null) {
-          window.cancelAnimationFrame(frameRef.current);
-        }
-      };
-    }
-
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
+    const frame = window.requestAnimationFrame(measure);
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(measure);
+    observer?.observe(element);
 
     return () => {
-      if (frameRef.current !== null) {
-        window.cancelAnimationFrame(frameRef.current);
-      }
-
-      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
     };
   }, [activePanel?.id, contentElement, isOpen, shouldReduceMotion]);
 

@@ -180,18 +180,17 @@ export function OTPInput({
 
   const commit = React.useCallback(
     (next: string[]) => {
-      const wasComplete = visibleSlots.every(isFilled);
       setSlots(next);
 
       const str = next.join("");
       onValueChange?.(str);
 
       // Fire only on the empty -> full transition, not every edit of a full code.
-      if (!wasComplete && next.every(isFilled)) {
+      if (!complete && next.every(isFilled)) {
         onComplete?.(str);
       }
     },
-    [onComplete, onValueChange, visibleSlots],
+    [complete, onComplete, onValueChange],
   );
 
   const clearSlot = React.useCallback(
@@ -534,11 +533,7 @@ export function OTPInput({
           aria-hidden={message ? undefined : true}
           className={cn(
             "min-h-5 text-sm",
-            showSuccess
-              ? "text-muted-foreground"
-              : status === "error"
-                ? "text-destructive"
-                : "text-muted-foreground",
+            status === "error" ? "text-destructive" : "text-muted-foreground",
           )}
         >
           {message ?? "\u00a0"}

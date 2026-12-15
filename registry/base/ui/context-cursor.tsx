@@ -52,7 +52,6 @@ type ContextCursorContextValue = {
     targetAnimation?: ContextCursorTargetAnimation,
   ) => void;
   hideCursor: (targetId?: string, point?: CursorPoint) => void;
-  isDisabled: boolean;
 };
 
 type CursorPoint = {
@@ -580,9 +579,8 @@ export function ContextCursor({
     () => ({
       showCursor,
       hideCursor,
-      isDisabled,
     }),
-    [hideCursor, isDisabled, showCursor],
+    [hideCursor, showCursor],
   );
 
   // The wrapper node is needed internally (bounds measurement, native-cursor

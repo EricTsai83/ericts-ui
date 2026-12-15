@@ -382,7 +382,6 @@ export function DownloadButton({
     cy,
     radius,
     strokeWidth,
-    length,
     rotate,
     grow,
   ]);
