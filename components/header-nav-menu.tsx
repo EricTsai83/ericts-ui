@@ -17,7 +17,6 @@ import {
 } from "@/registry/base/ui/navigation-menu";
 
 type HeaderNavMenuProps = {
-  className?: string;
   /** Sets the top-level labels in a section's own type. */
   labelClassName?: string;
 };
@@ -34,14 +33,11 @@ function isCurrent(pathname: string, href: string) {
  * on what the line is, so Motion and Styles read as two kinds of thing rather
  * than two lists of the same kind, and the page being browsed is checked.
  */
-export function HeaderNavMenu({
-  className,
-  labelClassName,
-}: HeaderNavMenuProps) {
+export function HeaderNavMenu({ labelClassName }: HeaderNavMenuProps) {
   const pathname = usePathname();
 
   return (
-    <NavigationMenu align="start" className={className}>
+    <NavigationMenu align="start">
       <NavigationMenuList className="gap-1">
         <NavigationMenuItem>
           <NavigationMenuLink
