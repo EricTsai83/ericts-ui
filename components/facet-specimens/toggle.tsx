@@ -1,6 +1,7 @@
 import { Repeat } from "lucide-react";
 
 import {
+  forcedFocusRing,
   HitArea,
   Specimen,
   SpecimenRow,
@@ -96,10 +97,7 @@ export default function ToggleSpecimens() {
           </Toggle>
         </Specimen>
         <Specimen label="focus-visible" forced>
-          <Toggle
-            variant="outline"
-            className="outline-2 outline-offset-2 outline-ring outline-solid"
-          >
+          <Toggle variant="outline" className={forcedFocusRing}>
             <Label />
           </Toggle>
         </Specimen>

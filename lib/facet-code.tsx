@@ -3,8 +3,28 @@ import { highlightHast, type HighlightOptions } from "fumadocs-core/highlight";
 import { toHtml } from "hast-util-to-html";
 
 import { facetCodeType, type FacetWellCode } from "@/lib/code-model";
-import { facetWellColorReplacements } from "@/lib/facet-code-colors";
 import { cn } from "@/lib/utils";
+
+/**
+ * The GitHub themes' token colors that fall short of 4.5:1 on a Facet code
+ * well (`--muted`: cream in light, graphite in dark), each replaced by the
+ * same hue darkened (light) or lifted (dark) until it holds 4.5:1. Comments,
+ * keywords, tags, variables and links in light; comments in dark. Shiki
+ * applies them per theme to the code in a Facet code well
+ * (`facetCodeColors`).
+ */
+const facetWellColorReplacements = {
+  "github-light": {
+    "#6a737d": "#59616b",
+    "#d73a49": "#b62a3a",
+    "#22863a": "#1b6f30",
+    "#e36209": "#9e420b",
+    "#0366d6": "#025cc2",
+  },
+  "github-dark": {
+    "#6a737d": "#7d8590",
+  },
+};
 
 /**
  * The colors a Facet code well sets code in: the GitHub themes every other

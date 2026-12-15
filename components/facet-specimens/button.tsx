@@ -1,6 +1,7 @@
 import { ArrowRight, Download, Plus } from "lucide-react";
 
 import {
+  forcedFocusRing,
   HitArea,
   Specimen,
   SpecimenRow,
@@ -98,9 +99,7 @@ export default function ButtonSpecimens() {
           <Button aria-expanded="true">Export</Button>
         </Specimen>
         <Specimen label="focus-visible" forced>
-          <Button className="outline-2 outline-offset-2 outline-ring outline-solid">
-            Export
-          </Button>
+          <Button className={forcedFocusRing}>Export</Button>
         </Specimen>
         <Specimen label="disabled">
           <Button disabled>Export</Button>

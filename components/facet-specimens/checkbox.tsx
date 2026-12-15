@@ -1,13 +1,12 @@
 import type { ComponentProps } from "react";
 
 import {
+  forcedFocusRing,
   Specimen,
   SpecimenRow,
   SpecimenSheet,
 } from "@/components/facet-specimens/specimen";
 import { Checkbox } from "@/registry/facet/ui/checkbox";
-
-const focusRing = "outline-2 outline-offset-2 outline-ring outline-solid";
 
 function Field(props: ComponentProps<typeof Checkbox>) {
   return (
@@ -43,10 +42,10 @@ export default function CheckboxSpecimens() {
         description="A focused box takes the square ring 2px off its edge, checked or not."
       >
         <Specimen label="focus-visible" forced>
-          <Field className={focusRing} />
+          <Field className={forcedFocusRing} />
         </Specimen>
         <Specimen label="checked · focus-visible" forced>
-          <Field defaultChecked className={focusRing} />
+          <Field defaultChecked className={forcedFocusRing} />
         </Specimen>
       </SpecimenRow>
       <SpecimenRow

@@ -402,14 +402,12 @@ const takes = [
  */
 export function OpenDropdownMenu({
   trigger = "button",
-  label = "Night drive",
 }: {
   trigger?: "button" | "icon" | "row";
-  label?: string;
 }) {
   const menu = (
     <Surface className={trigger === "row" ? "w-64" : "w-52"}>
-      <Label>{trigger === "button" ? label : takes[0].name}</Label>
+      <Label>{trigger === "button" ? "Night drive" : takes[0].name}</Label>
       <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
         Rename
       </Item>
