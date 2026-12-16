@@ -51,6 +51,14 @@ adding an item. The rules that a validator cannot check:
   code alias-imports one only where a base component has the same name. Theme
   values live only in `lib/facet-theme.ts`; `tests/facet-theme.test.ts` keeps
   the registry item and the utilities in `app/globals.css` identical to it.
+- **A raised Facet key never changes color under a press; a key in a groove
+  may.** The light is the same above a key standing free on the page whether it
+  is up or down, so a Button, Select trigger or link Badge uses
+  `bevel-pressed`: smaller, shadow gone, face and facets unchanged. A key that
+  sinks into a socket or tray (Toggle, Toggle Group, Tabs) loses some of that
+  light, so it uses `bevel-down`, which softens its facets. Flat parts (a ghost
+  button, a sidebar row) keep their hover tint under a press and add no darker
+  one; a flat Toggle still fills, since the fill is its on state.
 - **`ref` points at a DOM node**, matching React 19 ref-as-prop. Imperative
   handles go on a separate prop (`controlsRef`, `inputRef`). Guarded by
   `tests/registry-ref-forwarding.test.tsx`; components whose root ref is also used

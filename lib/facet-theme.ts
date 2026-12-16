@@ -50,20 +50,23 @@ import {
  *
  * A control is a keycap seen from straight above. At rest it lifts off the
  * page on a faint layered shadow (`--bevel-crease`, `--bevel-near`,
- * `--bevel-far`), tighter than a panel's. Pressed, it goes down: its shadow
- * goes and its shaded facets soften to three fifths, a shallower
- * key, while its face keeps its color, since the key has only moved under
- * the same light. A momentary key (`bevel-pressed`: a Button, a trigger
- * whose menu is open) also shrinks to `--bevel-press-scale` about its
- * center, label and all, as a legend printed on the cap would; the size is
- * a step, not an ease, so the label is drawn sharp at both sizes and never
- * in between, while the shadow and facets ease. Going back rather than down
- * keeps the tile in its place, so nothing beside it shifts.
+ * `--bevel-far`), tighter than a panel's. Pressed, a momentary key
+ * (`bevel-pressed`: a Button, a trigger whose menu is open) goes down: its
+ * shadow goes and it shrinks to `--bevel-press-scale` about its center,
+ * label and all, as a legend printed on the cap would. Its face and all four
+ * facets keep their color, since the key has only moved under the same
+ * light; facets that softened at the press read as the button changing
+ * color. The size is a step, not an ease, so the label is drawn sharp at
+ * both sizes and never in between, while the shadow eases. Going back rather
+ * than down keeps the tile in its place, so nothing beside it shifts.
  *
  * A control that holds a state (an outline Toggle that is on, the chosen
- * tab) stays down (`bevel-down`): the same shadow gone and facets softened,
- * and a step smaller (`--bevel-down-scale`, 0.96), held for as long as it
- * is down: a little less than a Button's momentary 0.94, since a wide key
+ * tab) stands in a groove, a socket or a tray, and stays down in it
+ * (`bevel-down`): the same shadow gone, its shaded facets softened to three
+ * fifths, since a key sunk between the groove's walls catches less of the
+ * light where one standing free on the page catches as much as before, and
+ * a step smaller (`--bevel-down-scale`, 0.96), held for as long as it is
+ * down: a little less than a Button's momentary 0.94, since a wide key
  * that stayed at 0.94 opened a gap at its sides three times the one above
  * and below it, and the gap stayed. While up, such a key stands a step taller than a
  * plain one (`bevel-up`: facets 1px wider, lit and shaded as a plain key
@@ -480,7 +483,7 @@ export function isFacetColorToken(name: string) {
  * sits: sunk, the page, raised, and the faces a pointer lights. They are not
  * one lightness ramp: dark mode sets the well's floor a step above the page
  * (see the well note above), and in light the interactive faces step down
- * from the cream tiles. The page draws its swatches from this list.
+ * from the cream tiles. The styles page draws its swatches from this list.
  */
 export const facetRamp = [
   { token: "muted", role: "Well", group: "sunk" },
@@ -555,7 +558,7 @@ const offFacetColor = (side: string) =>
 const offWellSide =
   "color-mix(in oklab, var(--bevel-well-side, transparent) 55%, transparent)";
 
-// A key held or left down: its shaded facets at three fifths of their
+// A key left down (`bevel-down`): its shaded facets at three fifths of their
 // strength, a shallower key, so it reads level with the surface around it
 // rather than standing out of it. Its lit facets keep `--bevel-down-lit` of
 // a plain key's light, its face a step lighter where it names one: all of
@@ -752,9 +755,12 @@ export const bevelUtilities = {
   },
   // A keycap pressed back into the page, set on a `bevel` tile while it is
   // held down or its menu is open: smaller about its center, label and all,
-  // its shadow gone and its facets softened as `bevel-down`'s are, its face
-  // as it was. `scale` is its own property,
-  // so a tile's own translate or transform still applies. The scale is
+  // and its shadow gone. Its face and facets keep their color: it stands
+  // free on the page, so the light on it is the same up or down, and facets
+  // that softened read as the button changing color under the finger. Only a
+  // key that sinks into a groove (`bevel-down`) loses light.
+  // `scale` is its own property, so a tile's own translate or transform
+  // still applies. The scale is
   // never eased: the tile is drawn at 1 or at `--bevel-press-scale` and
   // nothing between, so its label is set sharp at both sizes. Eased, it
   // was either a bitmap gone soft on a 1x screen (on its own layer) or
@@ -763,7 +769,6 @@ export const bevelUtilities = {
   "@utility bevel-pressed": {
     scale: "var(--bevel-press-scale, 1)",
     "&::before": {
-      "border-color": facetEdges.map(downFacetColor).join(" "),
       "box-shadow": pressedShadow,
     },
   },
@@ -798,7 +803,8 @@ export const bevelUtilities = {
     "--bevel-bottom": "var(--bevel-tile-bottom)",
   },
   // A key pressed down and left there, set on a `bevel` tile that holds a
-  // state (a Toggle that is on, the chosen tab): level with its tray, its
+  // state and stands in a groove (a Toggle that is on, in its socket; the
+  // chosen tab, in its tray), never on one that stands free: level with its tray, its
   // shadow gone, its shaded facets at three fifths (`downFacetColor`) and its size
   // `--bevel-down-scale`, a little less than a Button's press since it is
   // held. Its facets keep the 1px it stood taller by while up (`bevel-up`):
