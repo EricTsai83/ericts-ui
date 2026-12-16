@@ -43,8 +43,9 @@
  * over `bevel`, takes a key down and leaves it there (a toggle that is on,
  * the chosen tab): its shadow gone and its shaded facets at three fifths
  * (its lit ones at --bevel-down-lit), its face unchanged; `bevel-up` stands such a key a step taller
- * while it is up. `bevel-pressed` takes a momentary key down the
- * same way and scales it to --bevel-press-scale, since it springs back. A
+ * while it is up. `bevel-pressed` takes a momentary key down: its
+ * shadow gone and its size --bevel-press-scale, its face and facets keeping
+ * their color, since it springs back. A
  * key never sinks into a well: `bevel-inset` is for surfaces cut into the
  * page (a track, a tray), which never move.
  * `bevel-disabled` turns a control's power off: its shape and half its
@@ -250,25 +251,6 @@
 @utility bevel-pressed {
   scale: var(--bevel-press-scale, 1);
   &::before {
-    border-color: color-mix(
-        in oklab,
-        var(--bevel-lit-top, var(--bevel-top, transparent))
-          var(--bevel-down-lit, 60%),
-        transparent
-      )
-      color-mix(
-        in oklab,
-        var(--bevel-lit-side, var(--bevel-side, transparent))
-          var(--bevel-down-lit, 60%),
-        transparent
-      )
-      color-mix(in oklab, var(--bevel-bottom, transparent) 60%, transparent)
-      color-mix(
-        in oklab,
-        var(--bevel-lit-side, var(--bevel-side, transparent))
-          var(--bevel-down-lit, 60%),
-        transparent
-      );
     box-shadow:
       0 0 0 0 transparent,
       0 0 0 0 transparent,

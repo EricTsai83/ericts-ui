@@ -2,19 +2,19 @@
  * The shadcn Button on Facet: the same variants, sizes and props. The solid
  * variants are keycaps on four beveled facets, seen from straight above.
  * Pressing takes the key down: it shrinks a little about its center, label
- * and all, loses its shadow and its shaded facets soften to three fifths,
- * its lit ones keeping their light in light mode, as a held-down Toggle's do, its face unchanged, since a key that
- * moves under the same light has nothing to say in color; letting go
- * brings it back up. The size steps rather than eases, so
- * the label is drawn sharp at both sizes and never shimmers, while the
- * shadow and facets ease both ways, so the shadow never pops in or out. A
+ * and all, and loses its shadow, its face and facets keeping their color,
+ * since a key that moves under the same light has nothing to say in color;
+ * letting go brings it back up. The size steps rather than eases, so the
+ * label is drawn sharp at both sizes and never shimmers, while the shadow
+ * eases both ways, so it never pops in or out. A
  * trigger goes down as the pointer does, like any key, even one whose
  * dialog or popover opens only at the release, and stays pressed while the
  * menu or popover it opened is showing. A touch holds it down from the
  * finger landing to the click (`data-pressing`, see `useHeldPress`), so it
  * goes down once and comes up once, as under a mouse. A raised tile has no hover color:
  * the facets already say it can be pressed. Ghost has no facets, so it
- * lights on hover and fills while pressed or open; link stays flat. The
+ * lights on hover and keeps that same tint while pressed or open, where a
+ * touch, which never hovers, shows it too; link stays flat. The
  * facets are the only edge a tile has, so no variant paints a border, and
  * focus is a square ring set off from the tile. Labels are printed on the
  * tile in the theme's sans, in caps with a little tracking; link reads as
@@ -83,7 +83,7 @@ const buttonVariants = cva(
         secondary:
           "bevel bg-secondary text-secondary-foreground [--bevel-face:var(--secondary)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled data-pressing:bevel-pressed",
         ghost:
-          "hover:bg-accent/50 active:bevel-pressed active:bg-accent disabled:text-muted-foreground aria-expanded:bevel-pressed aria-expanded:bg-accent data-disabled:text-muted-foreground data-pressing:bevel-pressed data-pressing:bg-accent",
+          "hover:bg-accent/50 active:bevel-pressed active:bg-accent/50 disabled:text-muted-foreground aria-expanded:bevel-pressed aria-expanded:bg-accent/50 data-disabled:text-muted-foreground data-pressing:bevel-pressed data-pressing:bg-accent/50",
         destructive:
           "bevel bg-(--destructive-fill) text-(--destructive-fill-foreground) bevel-tile [--bevel-face:var(--destructive-fill)] [--bevel-ledge:var(--bevel-ledge-destructive)] [--bevel-tint:var(--destructive-fill)] active:bevel-pressed disabled:bevel-disabled aria-expanded:bevel-pressed data-disabled:bevel-disabled data-pressing:bevel-pressed",
         link: "text-sm font-medium tracking-normal text-foreground normal-case underline decoration-primary underline-offset-4 hover:decoration-2 active:not-aria-[haspopup]:translate-y-px disabled:text-muted-foreground data-disabled:text-muted-foreground data-pressing:not-aria-[haspopup]:translate-y-px",

@@ -24,11 +24,12 @@ import { isPathActive, NavLink } from "@/registry/base/ui/nav-link";
  * another row of its group over 200ms. Moving to another group, the tile
  * leaves the old group and appears in the new one at once.
  *
- * Hover lands at once and fades out over 100ms, and a press shades the row
- * a step further; the tile moves on release, when the click fires. The page
- * being read comes from the URL, which changes only once the next page
- * arrives, so a click latches its row at once and the tile does not wait on
- * the network (see `useNavigationLatch`).
+ * Hover lands at once and fades out over 100ms. A press adds no shade of its
+ * own: the tile sliding to the row, on release when the click fires, is the
+ * answer, and a darker row under the finger showed the choice before the
+ * tile arrived. The page being read comes from the URL, which changes only
+ * once the next page arrives, so a click latches its row at once and the
+ * tile does not wait on the network (see `useNavigationLatch`).
  *
  * Rows keep Next's default prefetch, in view, on purpose. Next queues those
  * requests at low priority after hydration, yields them to the page's own
@@ -69,7 +70,7 @@ export function FacetSidebar({ groups }: { groups: FacetNavGroup[] }) {
                     href={item.href}
                     currentPathname={currentPathname}
                     onClick={(event) => latchOnClick(event, item.href)}
-                    className="relative flex h-8 items-center px-3 text-sm text-muted-foreground transition duration-100 ease-out outline-none select-none hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/50 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid not-data-active:active:bg-accent/70 not-data-active:active:duration-0 data-active:font-medium data-active:text-foreground motion-reduce:transition-none"
+                    className="relative flex h-8 items-center px-3 text-sm text-muted-foreground transition duration-100 ease-out outline-none select-none hover:text-foreground hover:duration-0 not-data-active:hover:bg-accent/50 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-active:font-medium data-active:text-foreground motion-reduce:transition-none"
                   >
                     {item.label}
                   </NavLink>

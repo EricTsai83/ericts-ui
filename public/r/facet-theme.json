@@ -289,7 +289,6 @@
     "@utility bevel-pressed": {
       "scale": "var(--bevel-press-scale, 1)",
       "&::before": {
-        "border-color": "color-mix(in oklab, var(--bevel-lit-top, var(--bevel-top, transparent)) var(--bevel-down-lit, 60%), transparent) color-mix(in oklab, var(--bevel-lit-side, var(--bevel-side, transparent)) var(--bevel-down-lit, 60%), transparent) color-mix(in oklab, var(--bevel-bottom, transparent) 60%, transparent) color-mix(in oklab, var(--bevel-lit-side, var(--bevel-side, transparent)) var(--bevel-down-lit, 60%), transparent)",
         "box-shadow": "0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 0 0 0 transparent"
       }
     },

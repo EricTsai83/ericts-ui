@@ -22,6 +22,7 @@ import {
   registryItems,
 } from "@/lib/registry";
 import { getRegistryCssVariablesSource } from "@/lib/registry-css-vars";
+import { buttonVariants } from "@/registry/facet/ui/button";
 
 type Oklch = [number, number, number];
 
@@ -520,6 +521,24 @@ describe("Facet theme", () => {
       expect(grain, mode).toBeGreaterThan(0);
       expect(grain, mode).toBeLessThanOrEqual(0.1);
     }
+  });
+
+  it("keeps a momentary key's colors while it is pressed", () => {
+    // A Button moves under the same light, so a press takes its size and its
+    // shadow; anything more read as the button changing color.
+    const { "&::before": overlay, ...tile } =
+      bevelUtilities["@utility bevel-pressed"];
+    expect(Object.keys(tile)).toEqual(["scale"]);
+    expect(Object.keys(overlay)).toEqual(["box-shadow"]);
+
+    // Ghost has no facets: pressed or open, it keeps the tint it hovers on.
+    const fills = buttonVariants({ variant: "ghost" })
+      .split(" ")
+      .filter((name) => name.includes(":bg-"));
+    expect(new Set(fills.map((name) => name.split(":").at(-1)))).toEqual(
+      new Set(["bg-accent/50"]),
+    );
+    expect(fills).toContain("hover:bg-accent/50");
   });
 
   it("gives every raised and sunk overlay the same shadow layers", () => {
