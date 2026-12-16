@@ -125,9 +125,9 @@ export function HomeStylesPage() {
         <div className="grid gap-8 border-r border-b p-5 sm:col-span-2 sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:items-center">
           <div className="flex flex-col gap-6">
             <p className="max-w-xs text-4xl leading-[0.95] font-black tracking-[0.01em] text-balance uppercase font-stretch-condensed bevel-text sm:text-5xl">
-              One light.{" "}
+              Give your UI{" "}
               <span className="block text-primary [--bevel-ledge:var(--bevel-ledge-primary)] bevel-text">
-                Every edge.
+                an edge.
               </span>
             </p>
             <p className="max-w-sm text-sm leading-6 text-pretty text-muted-foreground">

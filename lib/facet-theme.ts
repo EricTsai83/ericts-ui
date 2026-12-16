@@ -60,10 +60,13 @@ import {
  * both sizes and never in between, while the shadow eases. Going back rather
  * than down keeps the tile in its place, so nothing beside it shifts.
  *
- * A control that holds a state (an outline Toggle that is on, the chosen
- * tab) stands in a groove, a socket or a tray, and stays down in it
- * (`bevel-down`): the same shadow gone, its shaded facets softened to three
- * fifths, since a key sunk between the groove's walls catches less of the
+ * A control that holds a state stays down. An outline Toggle's key stands up
+ * out of a socket of its own, so it only steps smaller (`--bevel-down-scale`)
+ * and lights its legend, its facets keeping their color as a Button's do. A
+ * key in a tray shared with others (a joined Toggle Group's, the chosen tab)
+ * goes down between the tray's walls (`bevel-down`): the same shadow gone,
+ * its shaded facets softened to three
+ * fifths, since a key sunk between those walls catches less of the
  * light where one standing free on the page catches as much as before, and
  * a step smaller (`--bevel-down-scale`, 0.96), held for as long as it is
  * down: a little less than a Button's momentary 0.94, since a wide key
@@ -803,8 +806,9 @@ export const bevelUtilities = {
     "--bevel-bottom": "var(--bevel-tile-bottom)",
   },
   // A key pressed down and left there, set on a `bevel` tile that holds a
-  // state and stands in a groove (a Toggle that is on, in its socket; the
-  // chosen tab, in its tray), never on one that stands free: level with its tray, its
+  // state in a tray shared with others (a joined Toggle Group's item that is
+  // on, the chosen tab), never on one that stands free or in a socket of its
+  // own (a Toggle): level with its tray, its
   // shadow gone, its shaded facets at three fifths (`downFacetColor`) and its size
   // `--bevel-down-scale`, a little less than a Button's press since it is
   // held. Its facets keep the 1px it stood taller by while up (`bevel-up`):

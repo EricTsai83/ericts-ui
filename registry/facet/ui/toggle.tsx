@@ -19,15 +19,17 @@
  * dark collar the same 2px on every side is what says it is sunk, so a key
  * standing up still shows its socket's lower edge.
  *
- * Turned on, the key stays pressed down (the theme's `bevel-down`), its
- * shaded facets at three fifths, its lit ones keeping their light in light
- * mode, its face unchanged, since the key has only moved under the same
- * light, and a little smaller (`--bevel-down-scale`), label and all, so
- * the collar shows a little more around it. It never turns into a well: the
- * socket is the well, and a key only goes down and comes back up. Off, it
- * stands a step taller than a Button (the theme's `bevel-up`: facets 1px
- * wider), its sides in light about halfway between its lit top
- * and its shaded foot (the theme's `--bevel-up-lift-side`).
+ * Turned on, the key stays pressed down: a little smaller
+ * (`--bevel-down-scale`), label and all, so the collar shows a little more
+ * around it. Its face and facets keep their color, as a Button's do: the key
+ * stands up out of its socket, so it has only moved under the same light,
+ * and facets that softened read as the key changing color. It never turns
+ * into a well: the socket is the well, and a key only goes down and comes
+ * back up. Up or down, its facets are cut 1px wider than a Button's (the
+ * theme's `bevel-up`), its sides in light about halfway between its lit top
+ * and its shaded foot (the theme's `--bevel-up-lift-side`). Only a key sunk
+ * in a tray it shares with others (`tray`, a joined Toggle Group's) loses
+ * light as it goes down (the theme's `bevel-down`).
  *
  * On, either variant prints its legend, label and icon, in the theme's
  * `--bevel-on-ink`, the crimson lit as a key's lamp is. Depth alone said
@@ -37,17 +39,15 @@
  * the light arrive together; letting go elsewhere puts it out again. A
  * key popped up in a one-pick group goes dark in the same moment.
  *
- * The press starts as the pointer goes down: the key eases down over 150ms
- * on a decelerating curve while held, so its light has settled by the time
- * it reaches the bottom, rather than snapping down at the release. Letting
+ * The press starts as the pointer goes down, not at the release. Letting
  * go on it turns it on, already down, so nothing moves at the release;
- * letting go elsewhere cancels and it eases back up. A touch holds it
+ * letting go elsewhere cancels and it comes back up. A touch holds it
  * down until its click lands (`data-pressing`, see `useHeldPress`), since
  * Safari lets `:active` go at the lift and clicks only later, which let the
- * key bob up and back down before it latched. Turned off, it comes
- * up over 200ms. Its facets keep the width they stood up with, only their
- * light softening, since a facet that went a pixel thinner snapped rather
- * than eased. Its size never eases: it steps to `--bevel-down-scale` at
+ * key bob up and back down before it latched. In a tray its light eases
+ * down over 150ms and back over 200ms, its facets keeping their width, since
+ * a facet that went a pixel thinner snapped rather than eased. Its size
+ * never eases: it steps to `--bevel-down-scale` at
  * the press and back at the release, as a Button's does, so the label is
  * drawn sharp at both sizes; eased, it shook and blurred as each glyph
  * snapped to the pixel grid on the way. The socket never moves.
@@ -131,10 +131,12 @@ const toggleVariants = cva(
  * button around it (`group/toggle`): down while held or on, up otherwise,
  * powered off with it. Each size pads it 2px less than the flat toggle, so
  * its label sits where the flat one's does, and sets its minimum width 4px
- * under the socket's, the collar making up the rest.
+ * under the socket's, the collar making up the rest. `tray` is for a key in
+ * a tray shared with others, whose light softens as it goes down; in its own
+ * socket a key only steps down in size.
  */
 const toggleKeyVariants = cva(
-  "bevel relative flex flex-1 items-center justify-center gap-1 self-stretch bg-card transition-[background-color,border-color,border-width,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] [--bevel-face:var(--card)] group-not-active/toggle:group-not-data-pressing/toggle:group-not-disabled/toggle:group-not-data-disabled/toggle:group-not-data-pressed/toggle:bevel-up group-active/toggle:bevel-down group-active/toggle:duration-150 group-active/toggle:ease-out group-disabled/toggle:bevel-disabled group-data-disabled/toggle:bevel-disabled group-data-pressed/toggle:group-not-data-releasing/toggle:bevel-down group-data-pressing/toggle:bevel-down group-data-pressing/toggle:duration-150 group-data-pressing/toggle:ease-out motion-reduce:transition-none",
+  "bevel relative flex flex-1 items-center justify-center gap-1 self-stretch bg-card transition-[background-color,border-color,border-width,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] [--bevel-face:var(--card)] group-disabled/toggle:bevel-disabled group-data-disabled/toggle:bevel-disabled motion-reduce:transition-none",
   {
     variants: {
       size: {
@@ -143,9 +145,17 @@ const toggleKeyVariants = cva(
         sm: "min-w-6 px-2 [--bevel:var(--bevel-xs)] has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1",
         lg: "min-w-8 px-2 [--bevel:var(--bevel-sm)] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
       },
+      tray: {
+        false:
+          "group-not-disabled/toggle:group-not-data-disabled/toggle:bevel-up group-active/toggle:[scale:var(--bevel-down-scale,1)] group-data-pressed/toggle:group-not-data-releasing/toggle:[scale:var(--bevel-down-scale,1)] group-data-pressing/toggle:[scale:var(--bevel-down-scale,1)]",
+        // A key popped by a press on its neighbour (`data-releasing`) comes
+        // up while still on.
+        true: "group-not-active/toggle:group-not-data-pressing/toggle:group-not-disabled/toggle:group-not-data-disabled/toggle:group-not-data-pressed/toggle:bevel-up group-active/toggle:bevel-down group-active/toggle:duration-150 group-active/toggle:ease-out group-data-pressed/toggle:group-not-data-releasing/toggle:bevel-down group-data-pressing/toggle:bevel-down group-data-pressing/toggle:duration-150 group-data-pressing/toggle:ease-out group-data-pressed/toggle:group-data-releasing/toggle:group-not-active/toggle:group-not-data-pressing/toggle:bevel-up",
+      },
     },
     defaultVariants: {
       size: "default",
+      tray: false,
     },
   },
 );

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { ArrowRight, Repeat } from "lucide-react";
+import { ArrowRight, Repeat, Shuffle } from "lucide-react";
 
 import { highlightFacetWell } from "@/lib/facet-code";
 import { getFacetComponentEntries } from "@/lib/facet-site-nav.server";
@@ -24,6 +24,7 @@ import {
 } from "@/components/framed-page";
 import { Button, buttonVariants } from "@/registry/facet/ui/button";
 import { Toggle } from "@/registry/facet/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/facet/ui/toggle-group";
 
 export const metadata: Metadata = {
   title: "Facet",
@@ -150,9 +151,9 @@ export default async function FacetPage() {
             Facet · A style for shadcn/ui
           </p>
           <h1 className="mt-4 text-5xl leading-[0.92] font-black tracking-[0.01em] text-balance uppercase font-stretch-condensed bevel-text sm:text-6xl lg:mt-6">
-            One light.{" "}
+            Give your UI{" "}
             <span className="block text-primary [--bevel-ledge:var(--bevel-ledge-primary)] bevel-text">
-              Every edge.
+              an edge.
             </span>
           </h1>
           <p
@@ -198,16 +199,15 @@ export default async function FacetPage() {
         </div>
       </header>
 
-      {/* The one idea the rest follows from, drawn: light coming down over
-          the band's top edge, and the key it falls on. `--hang` is the
-          band's top padding, which the light crosses. */}
+      {/* The one idea the rest follows from, drawn: light coming down onto a
+          stage, and the key it falls on. On a phone the stage is the width of
+          the screen and opens on the band's top edge. */}
       <section
         aria-labelledby="light-heading"
-        className="grid items-center gap-x-12 gap-y-8 overflow-x-clip border-b px-4 py-10 sm:px-8 sm:py-14 md:grid-cols-[auto_minmax(0,1fr)] lg:px-12"
+        className="grid items-center gap-x-8 gap-y-8 border-b px-4 pb-10 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)] lg:gap-x-12 lg:p-12"
       >
-        <FacetLightAnatomy className="mx-auto [--hang:2.5rem] sm:[--hang:3.5rem] md:mx-0" />
-        {/* Positioned, so it stands over the shade around the light. */}
-        <div className="relative">
+        <FacetLightAnatomy className="max-sm:-mx-4 max-sm:border-x-0 max-sm:border-t-0" />
+        <div>
           <h2
             id="light-heading"
             className="text-2xl font-semibold tracking-[-0.03em] text-balance"
@@ -232,9 +232,9 @@ export default async function FacetPage() {
       <CellGrid className="border-b" listClassName="xl:grid-cols-3">
         <PressCell
           title="Raised, it keeps its color"
-          description="A button springs back. Pressed, it drops and its shadow goes. The light above has not moved, so its color stays."
+          description="A button springs back, a toggle stays down with its legend lit. Both stand up in the same light, so neither key changes color."
         >
-          <MaterialSpecimen label="press it">
+          <MaterialSpecimen label="button">
             <Button
               variant="secondary"
               bevel="lg"
@@ -243,17 +243,7 @@ export default async function FacetPage() {
               Press
             </Button>
           </MaterialSpecimen>
-          <MaterialSpecimen label="down">
-            <DisplayKey className="bevel-pressed text-[0.78125rem]/[normal] font-semibold tracking-[0.06em] uppercase">
-              Press
-            </DisplayKey>
-          </MaterialSpecimen>
-        </PressCell>
-        <PressCell
-          title="In a groove, it dims"
-          description="A toggle holds a state. Pressed, it sinks between the walls, where less light reaches, and stays there with its legend lit."
-        >
-          <MaterialSpecimen label="press it">
+          <MaterialSpecimen label="toggle">
             <Toggle
               variant="outline"
               size="lg"
@@ -264,12 +254,37 @@ export default async function FacetPage() {
               <Repeat className="size-5" aria-hidden="true" />
             </Toggle>
           </MaterialSpecimen>
-          <MaterialSpecimen label="on">
-            <DisplayGroove>
-              <DisplayKey className="size-full bevel-down bg-card text-(--bevel-on-ink) [--bevel-face:var(--card)] sm:size-full">
-                <Repeat className="size-5" />
-              </DisplayKey>
-            </DisplayGroove>
+        </PressCell>
+        <PressCell
+          title="In a groove, it dims"
+          description="Keys in a tray stand between its walls. The one you pick sinks to where less light reaches, so its edges soften."
+        >
+          <MaterialSpecimen label="toggle group">
+            <ToggleGroup
+              variant="outline"
+              size="lg"
+              spacing={0}
+              defaultValue={["loop"]}
+              aria-label="Play order"
+              className="h-20 w-45 gap-1 p-1.5 sm:h-24 sm:w-54"
+            >
+              <ToggleGroupItem
+                value="loop"
+                aria-label="Loop"
+                bevel="lg"
+                className="h-full flex-1 [--bevel-lg:10px]"
+              >
+                <Repeat className="size-5" aria-hidden="true" />
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value="shuffle"
+                aria-label="Shuffle"
+                bevel="lg"
+                className="h-full flex-1 [--bevel-lg:10px]"
+              >
+                <Shuffle className="size-5" aria-hidden="true" />
+              </ToggleGroupItem>
+            </ToggleGroup>
           </MaterialSpecimen>
         </PressCell>
         <PressCell
@@ -439,7 +454,7 @@ export default async function FacetPage() {
 
 /**
  * A key at the size the rules are shown at: the secondary Button's face on
- * 10px facets. `className` puts it down, in a groove or in a color.
+ * 10px facets. `className` colors it.
  */
 function DisplayKey({
   className,
@@ -471,15 +486,6 @@ function DisplayWell({ children }: { children?: ReactNode }) {
       aria-hidden="true"
       className="bevel-inset relative flex size-20 items-center justify-center bg-muted font-mono text-2xl [--bevel:10px] before:shadow-[0_0_0_0_transparent,inset_0_-6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-far),transparent),inset_6px_0_10px_color-mix(in_oklab,var(--bevel-well-side)_var(--bevel-well-shade),transparent),inset_-6px_0_10px_color-mix(in_oklab,var(--bevel-well-side)_var(--bevel-well-shade),transparent),inset_0_6px_10px_color-mix(in_oklab,var(--bevel-bottom)_var(--bevel-well-shade),transparent),inset_0_3px_6px_color-mix(in_oklab,var(--bevel-cast)_40%,transparent)]! sm:size-24"
     >
-      {children}
-    </div>
-  );
-}
-
-/** A Toggle's socket around a display key, its collar grown with the key. */
-function DisplayGroove({ children }: { children: ReactNode }) {
-  return (
-    <div className="bevel-inset relative size-20 bg-muted p-1.5 text-card-foreground [--bevel-crease:transparent] [--bevel-far:transparent] [--bevel-near:transparent] [--bevel-well-lip:0px] [--bevel:var(--bevel-xs)] sm:size-24">
       {children}
     </div>
   );
