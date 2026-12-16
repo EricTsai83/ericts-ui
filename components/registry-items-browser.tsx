@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 
@@ -223,14 +223,7 @@ export function RegistryItemsBrowser({
         <div className="flex flex-wrap items-center justify-end gap-3">
           <div className="flex items-center gap-2">
             {trimmedQuery ? (
-              <button
-                type="button"
-                onClick={clearSearch}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <X className="size-3.5" aria-hidden="true" />
-                Clear
-              </button>
+              <ClearSearchButton onClick={clearSearch}>Clear</ClearSearchButton>
             ) : null}
             {enableArrangement && items.length > 0 ? (
               <div
@@ -310,14 +303,9 @@ export function RegistryItemsBrowser({
                     {emptyDescription}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={clearSearch}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  <X className="size-3.5" aria-hidden="true" />
+                <ClearSearchButton onClick={clearSearch}>
                   Clear search
-                </button>
+                </ClearSearchButton>
               </div>
             )
           ) : (
@@ -328,6 +316,25 @@ export function RegistryItemsBrowser({
         </div>
       </section>
     </div>
+  );
+}
+
+function ClearSearchButton({
+  onClick,
+  children,
+}: {
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      <X className="size-3.5" aria-hidden="true" />
+      {children}
+    </button>
   );
 }
 

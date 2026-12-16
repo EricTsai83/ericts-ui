@@ -282,7 +282,7 @@ export function ExpandableToolbar({
   } satisfies ExpandableToolbarTriggerProps;
 
   const trigger = (
-    <motion.div
+    <div
       ref={triggerWrapperRef}
       data-slot="expandable-toolbar-trigger-wrapper"
       data-state={isOpen ? "open" : "closed"}
@@ -325,7 +325,7 @@ export function ExpandableToolbar({
           triggerProps={triggerProps}
         />
       )}
-    </motion.div>
+    </div>
   );
 
   const separator = (
@@ -539,18 +539,12 @@ function useMeasuredWidth<T extends HTMLElement>() {
 
     if (!element) return;
 
-    const updateWidth = (nextWidth: number) => {
-      setWidth((currentWidth) =>
-        currentWidth === nextWidth ? currentWidth : nextWidth,
-      );
-    };
-
-    updateWidth(readElementWidth(element));
+    setWidth(readElementWidth(element));
 
     if (typeof ResizeObserver === "undefined") return;
 
     const resizeObserver = new ResizeObserver((entries) => {
-      updateWidth(readElementWidth(element, entries[0]));
+      setWidth(readElementWidth(element, entries[0]));
     });
 
     resizeObserver.observe(element);

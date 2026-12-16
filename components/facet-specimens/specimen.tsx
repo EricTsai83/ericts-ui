@@ -207,6 +207,13 @@ export function SpecimenRow({
 }
 
 /**
+ * The square focus ring a raised control draws on `:focus-visible`, 2px off
+ * its edge, set by hand on a `forced` part to show focus at rest.
+ */
+export const forcedFocusRing =
+  "outline-2 outline-offset-2 outline-ring outline-solid";
+
+/**
  * One part seated on the row's floor, captioned 12px under its own box on
  * one line (or hung from the top line with its caption over it). `forced` marks a state set by hand
  * (a pressed or focused look shown at rest): the part is taken out of the

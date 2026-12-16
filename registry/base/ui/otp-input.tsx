@@ -129,8 +129,15 @@ export function OTPInput({
   // merged in rather than replacing it.
   const setInputRef = React.useCallback(
     (node: HTMLInputElement | null) => {
+      if (!node) return undefined;
+
       inputRef.current = node;
-      assignRef(consumerInputRef, node);
+      const releaseRef = assignRef(consumerInputRef, node);
+
+      return () => {
+        inputRef.current = null;
+        releaseRef();
+      };
     },
     [consumerInputRef],
   );
@@ -180,18 +187,17 @@ export function OTPInput({
 
   const commit = React.useCallback(
     (next: string[]) => {
-      const wasComplete = visibleSlots.every(isFilled);
       setSlots(next);
 
       const str = next.join("");
       onValueChange?.(str);
 
       // Fire only on the empty -> full transition, not every edit of a full code.
-      if (!wasComplete && next.every(isFilled)) {
+      if (!complete && next.every(isFilled)) {
         onComplete?.(str);
       }
     },
-    [onComplete, onValueChange, visibleSlots],
+    [complete, onComplete, onValueChange],
   );
 
   const clearSlot = React.useCallback(
@@ -534,11 +540,7 @@ export function OTPInput({
           aria-hidden={message ? undefined : true}
           className={cn(
             "min-h-5 text-sm",
-            showSuccess
-              ? "text-muted-foreground"
-              : status === "error"
-                ? "text-destructive"
-                : "text-muted-foreground",
+            status === "error" ? "text-destructive" : "text-muted-foreground",
           )}
         >
           {message ?? "\u00a0"}
@@ -548,12 +550,19 @@ export function OTPInput({
   );
 }
 
-function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
   if (typeof ref === "function") {
-    ref(node);
-  } else if (ref) {
-    (ref as React.RefObject<T | null>).current = node;
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
   }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }
 
 function isFilled(value: string) {

@@ -191,22 +191,16 @@ export function VerticalScene({
     [controlled, items, onValueChange, selectedItem?.value],
   );
 
-  const preloadImage = React.useCallback((src: string) => {
-    if (typeof window === "undefined") return;
-
-    const image = new window.Image();
-    image.src = src;
-  }, []);
-
   const preloadScene = React.useCallback(
     (item: SlidingListItem) => {
       const scene = items.find((candidate) => candidate.value === item.value);
 
-      if (scene) {
-        preloadImage(scene.image.src);
-      }
+      if (!scene || typeof window === "undefined") return;
+
+      const image = new window.Image();
+      image.src = scene.image.src;
     },
-    [items, preloadImage],
+    [items],
   );
 
   if (!selectedItem) {

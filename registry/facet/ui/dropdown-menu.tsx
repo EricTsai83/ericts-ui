@@ -7,8 +7,8 @@
  * list. The highlighted row takes the accent, a destructive row its own
  * tint, the theme's `--bevel-destructive-highlight` (in dark an opaque
  * ember face rather than a muddy wash), its label over 5.5:1 on it. A
- * destructive row's shortcut follows its label, the destructive at 70% at
- * rest and full when highlighted. Separators are grooves cut into the tile's face, stopping 6px
+ * destructive row's shortcut takes its label's full destructive ink, at
+ * rest and highlighted. Separators are grooves cut into the tile's face, stopping 6px
  * short of the facets on both sides, their lit wall dimmed to 60%, so a
  * group parts from the next without a rule framing it. A group label is set
  * in the theme's mono, in spaced caps, like a label printed on a panel. It grows from its

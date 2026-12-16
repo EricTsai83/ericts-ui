@@ -5,6 +5,8 @@ import { Download } from "lucide-react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
+import { facetPanel } from "@/lib/facet-panel";
+import { cn } from "@/lib/utils";
 import { Button } from "@/registry/facet/ui/button";
 import { Toaster } from "@/registry/facet/ui/sonner";
 
@@ -27,7 +29,9 @@ export default function Preview() {
   );
 
   return (
-    <div className="bevel-panel relative flex w-full max-w-sm items-center gap-4 bg-card p-4 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+    <div
+      className={cn(facetPanel, "flex w-full max-w-sm items-center gap-4 p-4")}
+    >
       <div className="grid min-w-0 gap-1">
         <p className="font-medium">Night drive.flac</p>
         <p className="font-mono text-muted-foreground tabular-nums">

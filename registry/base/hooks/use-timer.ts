@@ -189,23 +189,8 @@ export function useTimer({
     definitionRef.current = { direction, initialMs, endMs };
     completionNotifiedRef.current = startsAtBoundary;
     anchorRef.current = { startedAt: now(), valueMs: initialMs };
-    commit(
-      initialMs,
-      startsAtBoundary
-        ? "completed"
-        : autoStart && !disabled
-          ? "running"
-          : "idle",
-    );
-  }, [
-    autoStart,
-    commit,
-    direction,
-    disabled,
-    endMs,
-    initialMs,
-    startsAtBoundary,
-  ]);
+    commit(initialMs, initialStatus);
+  }, [commit, direction, endMs, initialMs, initialStatus, startsAtBoundary]);
 
   useEffect(() => {
     const wasDisabled = wasDisabledRef.current;
@@ -361,12 +346,10 @@ function millisecondsUntilNextSecond(
 ) {
   const remainder = valueMs % 1000;
   const delay =
-    direction === "down"
-      ? remainder === 0
-        ? 1000
-        : remainder
-      : remainder === 0
-        ? 1000
+    remainder === 0
+      ? 1000
+      : direction === "down"
+        ? remainder
         : 1000 - remainder;
 
   return Math.max(16, delay);

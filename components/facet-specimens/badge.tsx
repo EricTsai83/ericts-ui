@@ -1,6 +1,7 @@
 import { ArrowUpRight, CircleCheck } from "lucide-react";
 
 import {
+  forcedFocusRing,
   Specimen,
   SpecimenRow,
   SpecimenSheet,
@@ -63,9 +64,7 @@ export default function BadgeSpecimens() {
           <Badge>Draft</Badge>
         </Specimen>
         <Specimen label="focus-visible" forced>
-          <Badge className="outline-2 outline-offset-2 outline-ring outline-solid">
-            Draft
-          </Badge>
+          <Badge className={forcedFocusRing}>Draft</Badge>
         </Specimen>
         <Specimen label="aria-invalid">
           <Badge variant="outline" aria-invalid="true">

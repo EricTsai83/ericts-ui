@@ -121,7 +121,7 @@ export function ExpandableSegmentedTabs({
   // no `onValueChange` to tell it. The fallback applies to uncontrolled state
   // only, where this component owns the value.
   const selectedValue = isControlled
-    ? (value ?? "")
+    ? value
     : (getSelectableValue(items, uncontrolledValue) ?? "");
   // Roving tabindex still needs exactly one tabbable item, or a controlled
   // value that matches nothing would make the tablist keyboard-unreachable.

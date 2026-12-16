@@ -1,6 +1,6 @@
 import type { RegistryBrowseOrder } from "@/lib/registry-browse-order";
 
-export type RegistryBrowseNavigation<T> = {
+type RegistryBrowseNavigation<T> = {
   previous?: T;
   next?: T;
   previousCategory?: T;

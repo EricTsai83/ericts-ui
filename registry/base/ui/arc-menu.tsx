@@ -292,6 +292,11 @@ export function ArcMenu({
     : Math.min(resolvedIconOnlyTriggerSize, resolvedTriggerSize) /
       resolvedTriggerSize;
   const openTriggerScale = resolvedOpenTriggerSize / resolvedTriggerSize;
+  const faceDuration = skipMotion
+    ? 0
+    : shouldReduceMotion
+      ? REDUCED_DURATION_SECONDS
+      : TRIGGER_DURATION_SECONDS;
   const captionLabel =
     typeof triggerCaption === "string" ? triggerCaption.trim() : "";
   const resolvedTriggerLabel =
@@ -331,13 +336,15 @@ export function ArcMenu({
 
   const setRootRef = React.useCallback(
     (node: HTMLDivElement | null) => {
-      rootRef.current = node;
+      if (!node) return undefined;
 
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
+      rootRef.current = node;
+      const releaseRef = assignRef(ref, node);
+
+      return () => {
+        rootRef.current = null;
+        releaseRef();
+      };
     },
     [ref],
   );
@@ -449,7 +456,7 @@ export function ArcMenu({
       document.activeElement as HTMLButtonElement,
     );
 
-    if (activeIndex === -1 || items.length === 0) return;
+    if (activeIndex === -1) return;
 
     let nextIndex: number | undefined;
 
@@ -645,11 +652,7 @@ export function ArcMenu({
               filter: shouldReduceMotion || !open ? "blur(0px)" : "blur(2px)",
             }}
             transition={{
-              duration: skipMotion
-                ? 0
-                : shouldReduceMotion
-                  ? REDUCED_DURATION_SECONDS
-                  : TRIGGER_DURATION_SECONDS,
+              duration: faceDuration,
               ease: EASE_OUT,
               delay:
                 shouldReduceMotion || skipMotion || open
@@ -671,7 +674,7 @@ export function ArcMenu({
             >
               {triggerIcon ?? <ShortcutGridIcon />}
             </span>
-            {showTriggerCaption && triggerCaption ? (
+            {hasVisibleTriggerCaption ? (
               <span
                 data-slot="arc-menu-caption"
                 className={cn(
@@ -701,11 +704,7 @@ export function ArcMenu({
               filter: shouldReduceMotion || open ? "blur(0px)" : "blur(2px)",
             }}
             transition={{
-              duration: skipMotion
-                ? 0
-                : shouldReduceMotion
-                  ? REDUCED_DURATION_SECONDS
-                  : TRIGGER_DURATION_SECONDS,
+              duration: faceDuration,
               ease: EASE_OUT,
               delay:
                 shouldReduceMotion || skipMotion || !open
@@ -786,4 +785,19 @@ export function ArcMenuAction({
       </span>
     </Button>
   );
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }

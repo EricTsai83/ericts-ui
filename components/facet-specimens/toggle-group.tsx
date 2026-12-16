@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 
 import {
+  forcedFocusRing,
   Specimen,
   SpecimenRow,
   SpecimenSheet,
@@ -128,7 +129,7 @@ export default function ToggleGroupSpecimens() {
             variant="outline"
             spacing={0}
             itemClassNames={{
-              wav: "z-10 outline-2 outline-offset-2 outline-ring outline-solid",
+              wav: `z-10 ${forcedFocusRing}`,
             }}
           />
         </Specimen>

@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -111,10 +112,6 @@ export interface DiagramViewportProps extends Omit<
   zoomStep?: number;
   ref?: Ref<HTMLDivElement>;
 }
-
-type MermaidRenderResult = {
-  svg: string;
-};
 
 type RenderState =
   | { status: "empty" | "idle" }
@@ -263,45 +260,42 @@ async function renderMermaid(
   theme: "dark" | "default",
   signal: AbortSignal,
 ) {
-  const task = renderQueue
-    .catch(() => undefined)
-    .then(async () => {
-      // A request superseded while it waited in the queue (fast typing, theme
-      // flips, unmount) would otherwise still import, initialize and render.
-      throwIfAborted(signal);
-      const mermaid = (await import("mermaid")).default;
-      throwIfAborted(signal);
-      const renderId = `mermaid-diagram-${idBase}-${++renderSequence}`;
-      mermaid.initialize({
-        ...DEFAULT_MERMAID_CONFIG,
-        ...config,
-        theme: config.theme ?? theme,
-        maxEdges: Math.min(
-          config.maxEdges ?? DEFAULT_MERMAID_CONFIG.maxEdges!,
-          2_000,
-        ),
-        maxTextSize: Math.min(
-          config.maxTextSize ?? DEFAULT_MERMAID_CONFIG.maxTextSize!,
-          100_000,
-        ),
-        securityLevel: "strict",
-        startOnLoad: false,
-        suppressErrorRendering: true,
-      });
-      try {
-        const result = (await mermaid.render(
-          renderId,
-          chart,
-        )) as MermaidRenderResult;
-        return result.svg;
-      } catch (error) {
-        // Mermaid can leave its temporary render element in the document when
-        // parsing fails; remove it so failed renders never accumulate nodes.
-        document.getElementById(renderId)?.remove();
-        document.getElementById(`d${renderId}`)?.remove();
-        throw error;
-      }
+  // `renderQueue` itself never rejects: each task is chained on with both
+  // outcomes mapped to `undefined` below.
+  const task = renderQueue.then(async () => {
+    // A request superseded while it waited in the queue (fast typing, theme
+    // flips, unmount) would otherwise still import, initialize and render.
+    throwIfAborted(signal);
+    const mermaid = (await import("mermaid")).default;
+    throwIfAborted(signal);
+    const renderId = `mermaid-diagram-${idBase}-${++renderSequence}`;
+    mermaid.initialize({
+      ...DEFAULT_MERMAID_CONFIG,
+      ...config,
+      theme: config.theme ?? theme,
+      maxEdges: Math.min(
+        config.maxEdges ?? DEFAULT_MERMAID_CONFIG.maxEdges!,
+        2_000,
+      ),
+      maxTextSize: Math.min(
+        config.maxTextSize ?? DEFAULT_MERMAID_CONFIG.maxTextSize!,
+        100_000,
+      ),
+      securityLevel: "strict",
+      startOnLoad: false,
+      suppressErrorRendering: true,
     });
+    try {
+      const { svg } = await mermaid.render(renderId, chart);
+      return svg;
+    } catch (error) {
+      // Mermaid can leave its temporary render element in the document when
+      // parsing fails; remove it so failed renders never accumulate nodes.
+      document.getElementById(renderId)?.remove();
+      document.getElementById(`d${renderId}`)?.remove();
+      throw error;
+    }
+  });
   renderQueue = task.then(
     () => undefined,
     () => undefined,
@@ -356,8 +350,14 @@ export function MermaidDiagram({
     isIncomplete,
     onRenderError,
   );
+  // The error state's root is a `div`, which `ref` (any HTML element) accepts
+  // only through a callback; memoized, so a re-render does not detach it.
+  const setErrorNode = useCallback(
+    (node: HTMLDivElement | null) => (node ? assignRef(ref, node) : undefined),
+    [ref],
+  );
 
-  if (isIncomplete) {
+  if (isIncomplete || renderState.status === "empty") {
     return (
       <figure
         ref={ref}
@@ -367,22 +367,9 @@ export function MermaidDiagram({
           classNames?.root,
         )}
       >
-        Mermaid diagram is still streaming…
-      </figure>
-    );
-  }
-
-  if (renderState.status === "empty") {
-    return (
-      <figure
-        ref={ref}
-        className={cn(
-          "my-4 border bg-card p-4 text-sm text-muted-foreground",
-          className,
-          classNames?.root,
-        )}
-      >
-        No Mermaid source to render.
+        {isIncomplete
+          ? "Mermaid diagram is still streaming…"
+          : "No Mermaid source to render."}
       </figure>
     );
   }
@@ -393,7 +380,7 @@ export function MermaidDiagram({
       <>{renderError(context)}</>
     ) : (
       <MermaidRenderError
-        ref={(node) => setRefValue(ref, node)}
+        ref={setErrorNode}
         chart={normalizedChart}
         error={renderState.message}
         onRepair={onRepair}
@@ -954,9 +941,19 @@ function ViewerToolbar({
   );
 }
 
-function setRefValue<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) ref.current = value;
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }
 
 export function DiagramViewport({
@@ -1012,8 +1009,15 @@ export function DiagramViewport({
 
   const setViewportNode = useCallback(
     (node: HTMLDivElement | null) => {
+      if (!node) return undefined;
+
       viewportRef.current = node;
-      setRefValue(ref, node);
+      const releaseRef = assignRef(ref, node);
+
+      return () => {
+        viewportRef.current = null;
+        releaseRef();
+      };
     },
     [ref],
   );
@@ -1083,14 +1087,15 @@ export function DiagramViewport({
     [],
   );
 
-  useLayoutEffect(() => {
-    setRefValue(controlsRef, {
+  useImperativeHandle(
+    controlsRef,
+    () => ({
       reset,
       zoomIn: () => zoom(1),
       zoomOut: () => zoom(-1),
-    });
-    return () => setRefValue(controlsRef, null);
-  }, [controlsRef, reset, zoom]);
+    }),
+    [reset, zoom],
+  );
 
   // React attaches wheel listeners passively, so preventing page scroll while
   // zooming requires a native non-passive listener.

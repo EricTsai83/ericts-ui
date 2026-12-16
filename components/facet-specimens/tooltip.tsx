@@ -1,14 +1,15 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { BookmarkIcon, CircleIcon, PlayIcon, SkipBackIcon } from "lucide-react";
 
+import { facetPanel } from "@/lib/facet-panel";
 import { cn } from "@/lib/utils";
 import {
   Specimen,
   SpecimenRow,
   SpecimenSheet,
 } from "@/components/facet-specimens/specimen";
+import { TooltipSurface } from "@/components/facet-specimens/tooltip-surface";
 import { Button } from "@/registry/facet/ui/button";
 import { Kbd } from "@/registry/facet/ui/kbd";
 import {
@@ -17,28 +18,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/registry/facet/ui/tooltip";
-
-/**
- * Facet Tooltip's popup recipe, frozen in place: the classes of
- * `TooltipContent` without its positioning and enter/exit motion. Its
- * `data-slot` lets a Kbd inside take its inverted face.
- */
-const surface =
-  "bevel-popup relative w-fit rounded-none bg-(--bevel-tooltip-face) px-2 py-1 text-xs text-background outline-hidden [--bevel:var(--bevel-xs)] [--bevel-bottom:var(--bevel-tooltip-bottom)] [--bevel-side:var(--bevel-tooltip-side)] [--bevel-panel-face:initial] [--bevel-popup-bottom:initial] [--bevel-top:var(--bevel-tooltip-top)]";
-
-function Surface({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div data-slot="tooltip-content" className={cn(surface, className)}>
-      {children}
-    </div>
-  );
-}
 
 /** The trigger under the pointer, as it is while open: a raised tile has no hover face. */
 function HoveredTrigger() {
@@ -62,7 +41,9 @@ const sides = ["top", "right", "bottom", "left"] as const;
  * trigger's, fill a 112px box, so the four triggers stand on one floor.
  */
 function SideSpecimen({ side }: { side: (typeof sides)[number] }) {
-  const tooltip = <Surface className="whitespace-nowrap">Save take</Surface>;
+  const tooltip = (
+    <TooltipSurface className="whitespace-nowrap">Save take</TooltipSurface>
+  );
 
   return (
     <div className="grid h-28 w-fit grid-rows-[1fr_auto_1fr] justify-items-start">
@@ -111,13 +92,15 @@ export default function TooltipSpecimens() {
             narrow column on a phone broke "Save take" over two lines and
             stood the tooltip a line taller than the trigger beside it. */}
         <Specimen label="label" forced>
-          <Surface className="whitespace-nowrap">Save take</Surface>
+          <TooltipSurface className="whitespace-nowrap">
+            Save take
+          </TooltipSurface>
         </Specimen>
         <Specimen label="with kbd" forced>
-          <Surface className="flex items-center gap-2 whitespace-nowrap">
+          <TooltipSurface className="flex items-center gap-2 whitespace-nowrap">
             Save take
             <Kbd>S</Kbd>
-          </Surface>
+          </TooltipSurface>
         </Specimen>
       </SpecimenRow>
       <SpecimenRow
@@ -141,10 +124,10 @@ export default function TooltipSpecimens() {
 export function OpenTooltip() {
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <Surface className="flex items-center gap-2">
+      <TooltipSurface className="flex items-center gap-2">
         Save take
         <Kbd>S</Kbd>
-      </Surface>
+      </TooltipSurface>
       <HoveredTrigger />
     </div>
   );
@@ -164,7 +147,12 @@ export function OpenTooltip() {
 export function OpenTooltipBar() {
   return (
     <div className="flex w-full justify-center">
-      <div className="bevel-panel relative flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 bg-card px-3.5 pt-11 pb-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+      <div
+        className={cn(
+          facetPanel,
+          "flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3 px-3.5 pt-11 pb-3",
+        )}
+      >
         <div className="grid gap-0.5 font-mono tabular-nums">
           <span className="text-base">00:00.0</span>
           <span className="text-xs text-muted-foreground">Take 8 · armed</span>
@@ -177,10 +165,10 @@ export function OpenTooltipBar() {
             <Button size="icon">
               <PlayIcon aria-hidden="true" />
             </Button>
-            <Surface className="absolute bottom-[calc(100%+6px)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap">
+            <TooltipSurface className="absolute bottom-[calc(100%+6px)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap">
               Play
               <Kbd>Space</Kbd>
-            </Surface>
+            </TooltipSurface>
           </div>
           <Button variant="outline" size="icon">
             <CircleIcon className="size-3 fill-current" aria-hidden="true" />

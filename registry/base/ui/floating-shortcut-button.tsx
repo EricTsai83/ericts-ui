@@ -429,6 +429,7 @@ export function FloatingShortcutButton({
     [resolvedMotion, shouldReduceMotion, skipMotion],
   );
   const iconDelay = resolvedMotion.duration * ICON_SWAP_DELAY_RATIO;
+  const transitionDuration = `${skipMotion ? 0 : resolvedMotion.duration}ms`;
   const hasVisibleTriggerCaption =
     showTriggerCaption && Boolean(triggerCaption);
   const closedTriggerScale = hasVisibleTriggerCaption
@@ -479,13 +480,15 @@ export function FloatingShortcutButton({
   // by consumers, so the consumer's ref is merged in rather than overwritten.
   const setRootRef = React.useCallback(
     (node: HTMLDivElement | null) => {
-      rootRef.current = node;
+      if (!node) return undefined;
 
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
+      rootRef.current = node;
+      const releaseRef = assignRef(ref, node);
+
+      return () => {
+        rootRef.current = null;
+        releaseRef();
+      };
     },
     [ref],
   );
@@ -736,7 +739,7 @@ export function FloatingShortcutButton({
               )}
               style={{
                 transform: `scale(${open ? openScale : closedTriggerScale})`,
-                transitionDuration: `${skipMotion ? 0 : resolvedMotion.duration}ms`,
+                transitionDuration,
                 transitionTimingFunction: "cubic-bezier(0.77, 0, 0.175, 1)",
               }}
             />
@@ -755,7 +758,7 @@ export function FloatingShortcutButton({
               )}
               style={{
                 gap: resolvedMetrics.captionGap,
-                transitionDuration: `${skipMotion ? 0 : resolvedMotion.duration}ms`,
+                transitionDuration,
                 transitionDelay: skipMotion || open ? "0ms" : `${iconDelay}ms`,
                 transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
               }}
@@ -773,7 +776,7 @@ export function FloatingShortcutButton({
               >
                 {triggerIcon ?? <ShortcutGridIcon />}
               </span>
-              {showTriggerCaption && triggerCaption ? (
+              {hasVisibleTriggerCaption ? (
                 <span
                   data-slot="floating-shortcut-caption"
                   className={cn(
@@ -795,7 +798,7 @@ export function FloatingShortcutButton({
               style={{
                 width: resolvedMetrics.closeIconSize,
                 height: resolvedMetrics.closeIconSize,
-                transitionDuration: `${skipMotion ? 0 : resolvedMotion.duration}ms`,
+                transitionDuration,
                 transitionDelay: skipMotion || !open ? "0ms" : `${iconDelay}ms`,
                 transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
               }}
@@ -906,4 +909,19 @@ export function FloatingShortcutAction({
       </Button>
     </motion.div>
   );
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }

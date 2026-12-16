@@ -22,7 +22,7 @@ import { FacetJumpLinks } from "@/components/facet-page-links";
 import { OpenDialog } from "@/components/facet-specimens/dialog";
 import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
 import { ShortcutSheet } from "@/components/facet-specimens/kbd";
-import { OpenPopoverMeasure } from "@/components/facet-specimens/popover";
+import { OpenPopover } from "@/components/facet-specimens/popover";
 import { OpenBitDepthSelect } from "@/components/facet-specimens/select";
 import { OpenToasts } from "@/components/facet-specimens/sonner";
 import {
@@ -52,7 +52,7 @@ type PageProps = {
 const openSpecimens: Partial<Record<string, ComponentType>> = {
   "facet-dialog": FilledOpenDialog,
   "facet-dropdown-menu": TakeRowDropdownMenu,
-  "facet-popover": OpenPopoverMeasure,
+  "facet-popover": MeasuredOpenPopover,
   "facet-select": OpenBitDepthSelect,
   "facet-sonner": OpenToasts,
   "facet-tooltip": OpenTooltip,
@@ -85,6 +85,11 @@ function FilledOpenDialog() {
 /** The menu hung from a Take 7 row on the cell's measure, as the live demo's card opens it. */
 function TakeRowDropdownMenu() {
   return <OpenDropdownMenu trigger="row" />;
+}
+
+/** The popover on the cell's 352px measure. */
+function MeasuredOpenPopover() {
+  return <OpenPopover measure />;
 }
 
 export const dynamic = "error";

@@ -10,6 +10,8 @@ import {
   TrashIcon,
 } from "lucide-react";
 
+import { facetPanel } from "@/lib/facet-panel";
+import { cn } from "@/lib/utils";
 import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
 import { LeadPair } from "@/components/facet-specimens/lead-pair";
 import { Button } from "@/registry/facet/ui/button";
@@ -282,7 +284,7 @@ function Scene() {
         ref={panelRef}
         tabIndex={-1}
         aria-label="Takes"
-        className="bevel-panel relative grid w-full bg-card p-2 text-sm outline-none [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]"
+        className={cn(facetPanel, "grid w-full p-2 outline-none")}
       >
         {takes.map((take) => (
           <li key={take.id} className="flex items-center gap-3 py-1 ps-2">

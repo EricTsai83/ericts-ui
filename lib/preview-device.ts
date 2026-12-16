@@ -3,7 +3,7 @@
  * Server config (`lib/registry-display.ts`) names one as an item's opening
  * device; the client frame (`PreviewViewportFrame`) owns how each one looks.
  */
-export const previewDeviceIds = ["desktop", "tablet", "mobile"] as const;
+const previewDeviceIds = ["desktop", "tablet", "mobile"] as const;
 
 export type PreviewDeviceId = (typeof previewDeviceIds)[number];
 

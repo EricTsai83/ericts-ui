@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 
+import { facetPanel } from "@/lib/facet-panel";
 import { cn } from "@/lib/utils";
 import { Button } from "@/registry/facet/ui/button";
 
@@ -56,7 +57,7 @@ export default function Preview() {
         : details;
 
   return (
-    <div className="bevel-panel relative grid w-full max-w-sm gap-4 bg-card p-4 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+    <div className={cn(facetPanel, "grid w-full max-w-sm gap-4 p-4")}>
       <div className="grid gap-1">
         <p className="font-medium">Bounce “Night drive”</p>
         <p

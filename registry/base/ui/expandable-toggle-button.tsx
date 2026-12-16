@@ -104,33 +104,21 @@ export function ExpandableToggleButton({
   const controlled = active !== undefined;
   const isActive = controlled ? active : internalActive;
   const transition = shouldReduceMotion ? REDUCED_TRANSITION : MORPH_TRANSITION;
-  const resolvedSize = size ?? "lg";
-  const collapsedWidth = COLLAPSED_WIDTH[resolvedSize];
-  const iconSize = ICON_SIZE[resolvedSize];
-  const labelOuterPadding = LABEL_OUTER_PADDING[resolvedSize];
+  const collapsedWidth = COLLAPSED_WIDTH[size];
+  const iconSize = ICON_SIZE[size];
+  const labelOuterPadding = LABEL_OUTER_PADDING[size];
   const iconReserve = collapsedWidth / 2 + iconSize / 2 + LABEL_ICON_GAP;
 
   const setButtonRef = React.useCallback(
     (node: HTMLButtonElement | null) => {
+      if (!node) return undefined;
+
       buttonRef.current = node;
-
-      if (typeof ref === "function") {
-        // React 19 calls a returned cleanup instead of `ref(null)`; hand it
-        // back alongside our own reset.
-        const cleanup = ref(node);
-
-        return () => {
-          buttonRef.current = null;
-          if (typeof cleanup === "function") cleanup();
-          else ref(null);
-        };
-      }
-
-      if (ref) ref.current = node;
+      const releaseRef = assignRef(ref, node);
 
       return () => {
         buttonRef.current = null;
-        if (ref) ref.current = null;
+        releaseRef();
       };
     },
     [ref],
@@ -216,7 +204,7 @@ export function ExpandableToggleButton({
       <Button
         ref={setButtonRef}
         type={type}
-        size={resolvedSize}
+        size={size}
         variant={variant}
         disabled={disabled}
         aria-label={isActive ? activeLabel : inactiveLabel}
@@ -280,4 +268,19 @@ export function ExpandableToggleButton({
       </Button>
     </span>
   );
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }

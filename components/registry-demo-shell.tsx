@@ -214,14 +214,6 @@ export function RegistryDemoShell({
     [item.name, setPendingSwipeEntrance],
   );
 
-  const navigatePrevious = useCallback(() => {
-    replaceNavigationItem(router, navigation.previous, selectNavigationItem);
-  }, [navigation.previous, router, selectNavigationItem]);
-
-  const navigateNext = useCallback(() => {
-    replaceNavigationItem(router, navigation.next, selectNavigationItem);
-  }, [navigation.next, router, selectNavigationItem]);
-
   const navigateFromSwipe = useCallback(
     (
       direction: PreviewNavigationDirection,
@@ -254,13 +246,6 @@ export function RegistryDemoShell({
     setPressedNavigationDirection(null);
   }, [setPressedNavigationDirection]);
 
-  const showNavigationFeedback = useCallback(
-    (direction: PreviewNavigationDirection) => {
-      setPressedNavigationDirection(direction);
-    },
-    [setPressedNavigationDirection],
-  );
-
   const releaseNavigationFeedback = useCallback(
     (direction: PreviewNavigationDirection) => {
       setPressedNavigationDirection((currentDirection) =>
@@ -279,17 +264,6 @@ export function RegistryDemoShell({
     setPanelOpen((current) => !current);
   }, [setPanelOpen]);
 
-  const handleSwipeIntentChange = useCallback(
-    (direction: PreviewNavigationDirection | null) => {
-      if (direction) {
-        showNavigationFeedback(direction);
-      } else {
-        clearNavigationFeedback();
-      }
-    },
-    [clearNavigationFeedback, showNavigationFeedback],
-  );
-
   const previewCanvasRef = useSwipeNavigation<HTMLElement>({
     onPrevious: navigatePreviousFromSwipe,
     onNext: navigateNextFromSwipe,
@@ -297,7 +271,7 @@ export function RegistryDemoShell({
     hasNext: Boolean(navigation.next),
     disabled: panelOpen,
     ignoreOwnedGestures: true,
-    onIntentChange: handleSwipeIntentChange,
+    onIntentChange: setPressedNavigationDirection,
     feedback: {
       distance: 48,
       resistance: 0.5,
@@ -313,59 +287,41 @@ export function RegistryDemoShell({
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        if (shouldIgnoreShortcut(event)) {
-          return;
-        }
+      if (shouldIgnoreShortcut(event)) {
+        return;
+      }
 
+      if (event.key === "Escape") {
         event.preventDefault();
         exitFullscreen();
         return;
       }
 
-      if (shouldIgnoreShortcut(event)) {
-        return;
-      }
+      const direction = getArrowDirection(event.key);
 
-      if (event.key === "ArrowRight") {
+      if (direction) {
         event.preventDefault();
-        if (navigation.next) {
-          showNavigationFeedback("next");
+        if (navigation[direction]) {
+          setPressedNavigationDirection(direction);
         }
         if (event.repeat) {
           return;
         }
-        navigateNext();
-        return;
-      }
-
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        if (navigation.previous) {
-          showNavigationFeedback("previous");
-        }
-        if (event.repeat) {
-          return;
-        }
-        navigatePrevious();
-        return;
-      }
-
-      if (event.key === "ArrowDown") {
-        event.preventDefault();
         replaceNavigationItem(
           router,
-          navigation.nextCategory,
+          navigation[direction],
           selectNavigationItem,
         );
         return;
       }
 
-      if (event.key === "ArrowUp") {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         replaceNavigationItem(
           router,
-          navigation.previousCategory,
+          event.key === "ArrowDown"
+            ? navigation.nextCategory
+            : navigation.previousCategory,
           selectNavigationItem,
         );
         return;
@@ -378,10 +334,10 @@ export function RegistryDemoShell({
     }
 
     function handleKeyUp(event: KeyboardEvent) {
-      if (event.key === "ArrowRight") {
-        releaseNavigationFeedback("next");
-      } else if (event.key === "ArrowLeft") {
-        releaseNavigationFeedback("previous");
+      const direction = getArrowDirection(event.key);
+
+      if (direction) {
+        releaseNavigationFeedback(direction);
       }
     }
 
@@ -397,18 +353,21 @@ export function RegistryDemoShell({
   }, [
     clearNavigationFeedback,
     exitFullscreen,
-    navigateNext,
-    navigatePrevious,
-    navigation.next,
-    navigation.nextCategory,
-    navigation.previous,
-    navigation.previousCategory,
+    navigation,
     releaseNavigationFeedback,
     router,
     selectNavigationItem,
-    showNavigationFeedback,
+    setPressedNavigationDirection,
     toggleNavigationPanelOpen,
   ]);
+
+  const preview = (
+    <RegistryPreview
+      name={item.name}
+      variant={variant}
+      presentation="fullscreen"
+    />
+  );
 
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden bg-background text-foreground">
@@ -506,18 +465,10 @@ export function RegistryDemoShell({
                 defaultDevice={item.resizable}
                 presentation="fullscreen"
               >
-                <RegistryPreview
-                  name={item.name}
-                  variant={variant}
-                  presentation="fullscreen"
-                />
+                {preview}
               </PreviewViewportFrame>
             ) : (
-              <RegistryPreview
-                name={item.name}
-                variant={variant}
-                presentation="fullscreen"
-              />
+              preview
             )}
           </PreviewCornerSlotProvider>
         </div>
@@ -1030,27 +981,30 @@ function shouldIgnoreShortcut(event: KeyboardEvent) {
 }
 
 function targetIsInsideOpenOverlay(target: EventTarget | null) {
-  if (target instanceof Element) {
-    const overlay = target.closest(
-      "[data-slot='popover-content'], [role='dialog']",
-    );
+  const element = target instanceof Element ? target : document.activeElement;
 
-    return Boolean(
-      overlay && !overlay.closest("[data-slot='expandable-panel']"),
-    );
-  }
-
-  const activeElement = document.activeElement;
-
-  if (!(activeElement instanceof Element)) {
+  if (!(element instanceof Element)) {
     return false;
   }
 
-  const overlay = activeElement.closest(
+  const overlay = element.closest(
     "[data-slot='popover-content'], [role='dialog']",
   );
 
   return Boolean(overlay && !overlay.closest("[data-slot='expandable-panel']"));
+}
+
+/** The preview a horizontal arrow key steps to, if it is one. */
+function getArrowDirection(key: string): PreviewNavigationDirection | null {
+  if (key === "ArrowRight") {
+    return "next";
+  }
+
+  if (key === "ArrowLeft") {
+    return "previous";
+  }
+
+  return null;
 }
 
 function getViewportClassName(viewport = "centered") {

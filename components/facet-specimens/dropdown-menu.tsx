@@ -13,6 +13,7 @@ import {
   TrashIcon,
 } from "lucide-react";
 
+import { facetPanel } from "@/lib/facet-panel";
 import { cn } from "@/lib/utils";
 import {
   AnnotatedRows,
@@ -402,14 +403,12 @@ const takes = [
  */
 export function OpenDropdownMenu({
   trigger = "button",
-  label = "Night drive",
 }: {
   trigger?: "button" | "icon" | "row";
-  label?: string;
 }) {
   const menu = (
     <Surface className={trigger === "row" ? "w-64" : "w-52"}>
-      <Label>{trigger === "button" ? label : takes[0].name}</Label>
+      <Label>{trigger === "button" ? "Night drive" : takes[0].name}</Label>
       <Item icon={<PencilIcon aria-hidden="true" />} keys="R">
         Rename
       </Item>
@@ -435,7 +434,9 @@ export function OpenDropdownMenu({
     // of the card the live menu opens from.
     return (
       <div className="flex w-full max-w-[22rem] flex-col items-end gap-1">
-        <div className="bevel-panel relative flex w-full items-center gap-3 bg-card p-2 ps-4 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+        <div
+          className={cn(facetPanel, "flex w-full items-center gap-3 p-2 ps-4")}
+        >
           <span className="font-medium">{takes[0].name}</span>
           <span className="font-mono text-muted-foreground tabular-nums">
             {takes[0].length}
@@ -459,7 +460,12 @@ export function OpenDropdownMenu({
     // key at rest, not as the press draws it, as the live menu is placed.
     return (
       <div className="grid w-full max-w-sm">
-        <ul className="bevel-panel relative col-start-1 row-start-1 grid self-start bg-card p-2 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+        <ul
+          className={cn(
+            facetPanel,
+            "col-start-1 row-start-1 grid self-start p-2",
+          )}
+        >
           {takes.map((take, index) => (
             <li key={take.name} className="flex items-center gap-3 py-1 ps-2">
               <span className="font-medium">{take.name}</span>

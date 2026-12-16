@@ -334,6 +334,7 @@ export function DeckLift({
   const stageNode = React.useRef<HTMLDivElement | null>(null);
   const detailScroller = React.useRef<HTMLDivElement | null>(null);
   const dragged = React.useRef(false);
+  const dragFrame = React.useRef(0);
 
   const isControlled = value !== undefined;
   const [uncontrolled, setUncontrolled] = React.useState<string | null>(
@@ -440,8 +441,10 @@ export function DeckLift({
   React.useEffect(() => {
     deckTargetRef.current = deckTarget;
 
-    const controls = animate(deckX, deckTarget, snapSpring);
-    return () => controls.stop();
+    animate(deckX, deckTarget, snapSpring);
+    // Stops whatever moves the value, so the spring a drag's release starts is
+    // covered as well as this one.
+    return () => deckX.stop();
   }, [deckTarget, deckX, snapSpring]);
 
   // The page of detail moves on a swap and at no other time. It is deliberately
@@ -636,21 +639,27 @@ export function DeckLift({
     // The click that follows a drag has to be swallowed, but the flag has to be
     // gone before the next keyboard activation, which arrives with no pointer
     // event to clear it.
-    requestAnimationFrame(() => {
+    cancelAnimationFrame(dragFrame.current);
+    dragFrame.current = requestAnimationFrame(() => {
       dragged.current = false;
     });
   };
 
+  React.useEffect(() => () => cancelAnimationFrame(dragFrame.current), []);
+
   const setStageRef = React.useCallback(
     (node: HTMLDivElement | null) => {
+      if (!node) return undefined;
+
       stageNode.current = node;
       setMeasureRef("stage")(node);
+      const releaseRef = assignRef(ref, node);
 
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
+      return () => {
+        stageNode.current = null;
+        setMeasureRef("stage")(null);
+        releaseRef();
+      };
     },
     [ref, setMeasureRef],
   );
@@ -906,4 +915,19 @@ export function DeckLift({
       ) : null}
     </div>
   );
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }

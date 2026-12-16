@@ -14,7 +14,7 @@ import {
 import { sliceFacetCode } from "@/lib/facet-code-slice";
 import { cn } from "@/lib/utils";
 import { FacetCappedCode } from "@/components/facet-capped-code";
-import { FacetCodeEdges } from "@/components/facet-code-edges";
+import { FacetCodeWrap } from "@/components/facet-code-wrap";
 import { CopyButton } from "@/registry/base/ui/copy-button";
 
 /**
@@ -121,8 +121,7 @@ export function FacetCodePanel({
           {typeof label === "string" ? breakAfterSlashes(label) : label}
         </span>
       </p>
-      <FacetCodeEdges
-        wrappable
+      <FacetCodeWrap
         defaultWrapped={fold !== undefined && facetFoldWrapped[fold]}
       >
         <FacetCappedCode
@@ -157,7 +156,7 @@ export function FacetCodePanel({
         >
           {body}
         </FacetCappedCode>
-      </FacetCodeEdges>
+      </FacetCodeWrap>
       <CopyButton
         value={source}
         variant="ghost"

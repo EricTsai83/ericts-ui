@@ -1,5 +1,7 @@
 import { CircleCheck } from "lucide-react";
 
+import { facetPanel } from "@/lib/facet-panel";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/registry/facet/ui/badge";
 
 const takes = [
@@ -15,7 +17,12 @@ export default function Preview() {
     // The length and badge are sized to their content at the card's end, so
     // each badge sits just past its take's length rather than across an
     // empty row from it.
-    <ul className="bevel-panel relative grid w-full max-w-md grid-cols-[1fr_auto_auto] items-center gap-x-5 gap-y-3 bg-card px-3.5 py-3 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]">
+    <ul
+      className={cn(
+        facetPanel,
+        "grid w-full max-w-md grid-cols-[1fr_auto_auto] items-center gap-x-5 gap-y-3 px-3.5 py-3",
+      )}
+    >
       {takes.map((take) => (
         <li
           key={take.name}

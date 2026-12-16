@@ -24,6 +24,13 @@ export function getRegistryStylePathPrefix(style: RegistryStyle) {
   return style === defaultRegistryStyle ? "" : `/${style}`;
 }
 
+/** The style other than `base` that a name's `<style>-` prefix names, if any. */
+export function getRegistryStyleNamePrefix(name: string) {
+  return registryStyles.find(
+    (style) => style !== defaultRegistryStyle && name.startsWith(`${style}-`),
+  );
+}
+
 /**
  * Reads the style from the first file's `registry/<style>/` directory, or,
  * for an item without files, from its name's `<style>-` prefix.
@@ -38,12 +45,7 @@ export function getRegistryStyle(item: {
     return isRegistryStyle(directory) ? directory : defaultRegistryStyle;
   }
 
-  return (
-    registryStyles.find(
-      (style) =>
-        style !== defaultRegistryStyle && item.name.startsWith(`${style}-`),
-    ) ?? defaultRegistryStyle
-  );
+  return getRegistryStyleNamePrefix(item.name) ?? defaultRegistryStyle;
 }
 
 /**

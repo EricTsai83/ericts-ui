@@ -6,7 +6,7 @@ import {
 } from "@/lib/registry-kind";
 import { defaultRegistryStyle, type RegistryStyle } from "@/lib/registry-style";
 
-export type RegistryDisplayViewport = "centered" | "wide" | "full";
+type RegistryDisplayViewport = "centered" | "wide" | "full";
 
 /**
  * How an item's preview is presented — the only thing about a display item this
@@ -16,7 +16,7 @@ export type RegistryDisplayViewport = "centered" | "wide" | "full";
  * entry, because a hand-written copy of a fact `registry.json` already states
  * can only ever agree with it or be a bug.
  */
-export type RegistryDisplayPresentation = {
+type RegistryDisplayPresentation = {
   /** `false` keeps the item in its list but out of the fullscreen tour. */
   browsable?: boolean;
   viewport?: RegistryDisplayViewport;
@@ -48,7 +48,7 @@ export type RegistryDisplayItem = RegistryDisplayPresentation & {
   effects: string[];
 };
 
-export type RegistryDisplayCategory = {
+type RegistryDisplayCategory = {
   slug: string;
   kind: RegistryKind;
   label: string;

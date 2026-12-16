@@ -261,7 +261,7 @@ export function FloatingSelect({
     return () => window.clearTimeout(timeout);
   }, [open, optionHoverLocked, options.length, shouldReduceMotion]);
 
-  const selectedValue = value ?? internalSelected ?? options[0]?.value ?? "";
+  const selectedValue = value ?? internalSelected;
   const selectedOption = options.find(
     (option) => option.value === selectedValue,
   );
@@ -271,9 +271,7 @@ export function FloatingSelect({
     ? focusedOptionValue
     : selectedOption
       ? selectedValue
-      : options[0]
-        ? options[0].value
-        : null;
+      : (options[0]?.value ?? null);
   const alignClass =
     align === "start"
       ? "justify-start"
@@ -340,23 +338,7 @@ export function FloatingSelect({
     optionElements[nextIndex]?.focus();
   };
 
-  const updateInlineAnchorSize = React.useCallback(
-    (nextSize: { width: number; height: number }) => {
-      setInlineAnchorSize((current) => {
-        if (
-          current?.width === nextSize.width &&
-          current.height === nextSize.height
-        ) {
-          return current;
-        }
-
-        return nextSize;
-      });
-    },
-    [],
-  );
-
-  const measureInlineAnchorSize = React.useCallback(() => {
+  const measureInlineAnchorSize = () => {
     if (placement !== "inline") return;
 
     const trigger = triggerRef.current;
@@ -375,11 +357,14 @@ export function FloatingSelect({
         getCssPixels(shellStyles.borderBottomWidth)
       : 0;
 
-    updateInlineAnchorSize({
-      width: width + borderX,
-      height: height + borderY,
-    });
-  }, [placement, updateInlineAnchorSize]);
+    const nextSize = { width: width + borderX, height: height + borderY };
+
+    setInlineAnchorSize((current) =>
+      current?.width === nextSize.width && current.height === nextSize.height
+        ? current
+        : nextSize,
+    );
+  };
 
   // Tabbing (or programmatic focus) out of the open panel closes it. A null
   // relatedTarget is ignored on purpose: it is what a click on the panel's

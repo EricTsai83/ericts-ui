@@ -103,24 +103,14 @@ const iconVariants: Variants = {
     y: 0,
     scale: 1,
     rotateX: 0,
-    transition: {
-      y: CONTENT_TRANSITION,
-      scale: CONTENT_TRANSITION,
-      rotateX: CONTENT_TRANSITION,
-      opacity: CONTENT_TRANSITION,
-    },
+    transition: CONTENT_TRANSITION,
   },
   exit: {
     opacity: 0,
     y: -12,
     scale: 0.96,
     rotateX: 35,
-    transition: {
-      y: CONTENT_TRANSITION,
-      scale: CONTENT_TRANSITION,
-      rotateX: CONTENT_TRANSITION,
-      opacity: CONTENT_TRANSITION,
-    },
+    transition: CONTENT_TRANSITION,
   },
 };
 
@@ -130,21 +120,13 @@ const labelVariants: Variants = {
     opacity: 1,
     y: 0,
     rotateX: 0,
-    transition: {
-      y: CONTENT_TRANSITION,
-      rotateX: CONTENT_TRANSITION,
-      opacity: CONTENT_TRANSITION,
-    },
+    transition: CONTENT_TRANSITION,
   },
   exit: {
     opacity: 0,
     y: -12,
     rotateX: 35,
-    transition: {
-      y: CONTENT_TRANSITION,
-      rotateX: CONTENT_TRANSITION,
-      opacity: CONTENT_TRANSITION,
-    },
+    transition: CONTENT_TRANSITION,
   },
 };
 

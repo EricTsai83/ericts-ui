@@ -10,6 +10,7 @@ import {
   type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
 } from "react";
 import {
   AnimatePresence,
@@ -795,13 +796,15 @@ export function ExpandableTabs({
   // consumers, so the consumer's ref is merged in rather than overwritten.
   const setRootRef = useCallback(
     (node: HTMLDivElement | null) => {
-      rootRef.current = node;
+      if (!node) return undefined;
 
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
+      rootRef.current = node;
+      const releaseRef = assignRef(ref, node);
+
+      return () => {
+        rootRef.current = null;
+        releaseRef();
+      };
     },
     [ref],
   );
@@ -836,114 +839,125 @@ export function ExpandableTabs({
   const targetSize = visualActive ? openSize : closedSize;
 
   return (
-    <>
-      <div
-        {...props}
-        ref={setRootRef}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          handleRootKeyDown(event);
-        }}
-        style={{
-          ...style,
-          width: targetSize.width,
-          height: targetSize.height,
-          transformOrigin: "bottom center",
-        }}
-        className={cn("relative", className)}
+    <div
+      {...props}
+      ref={setRootRef}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        handleRootKeyDown(event);
+      }}
+      style={{
+        ...style,
+        width: targetSize.width,
+        height: targetSize.height,
+        transformOrigin: "bottom center",
+      }}
+      className={cn("relative", className)}
+    >
+      <PanelMeasurers
+        items={items}
+        classNames={classNames}
+        setPanelMeasureRef={setPanelMeasureRef}
+      />
+      <DockMeasurers
+        items={items}
+        classNames={classNames}
+        setButtonMeasureRef={setButtonMeasureRef}
+      />
+
+      <motion.div
+        initial={false}
+        animate={{ width: targetSize.width, height: targetSize.height }}
+        transition={
+          reduce
+            ? { duration: 0 }
+            : openingFromClosed
+              ? { width: { duration: 0 }, height: SHELL_TRANSITION }
+              : SHELL_TRANSITION
+        }
+        onAnimationComplete={() => setOpeningFromClosed(false)}
+        style={{ transformOrigin: "bottom center" }}
+        className={cn(
+          "absolute bottom-0 left-1/2 -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-card",
+          classNames?.root,
+        )}
       >
-        <PanelMeasurers
-          items={items}
-          classNames={classNames}
-          setPanelMeasureRef={setPanelMeasureRef}
-        />
-        <DockMeasurers
-          items={items}
-          classNames={classNames}
-          setButtonMeasureRef={setButtonMeasureRef}
-        />
-
-        <motion.div
-          initial={false}
-          animate={{ width: targetSize.width, height: targetSize.height }}
-          transition={
-            reduce
-              ? { duration: 0 }
-              : openingFromClosed
-                ? { width: { duration: 0 }, height: SHELL_TRANSITION }
-                : SHELL_TRANSITION
-          }
-          onAnimationComplete={() => setOpeningFromClosed(false)}
-          style={{ transformOrigin: "bottom center" }}
+        <div
           className={cn(
-            "absolute bottom-0 left-1/2 -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-card",
-            classNames?.root,
+            "absolute top-0 right-0 left-0 z-10 overflow-hidden px-2 pt-2",
+            classNames?.panel,
           )}
+          style={{ bottom: BAR_H + PANEL_DOCK_GAP }}
         >
-          <div
-            className={cn(
-              "absolute top-0 right-0 left-0 z-10 overflow-hidden px-2 pt-2",
-              classNames?.panel,
-            )}
-            style={{ bottom: BAR_H + PANEL_DOCK_GAP }}
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {visualActive ? (
-                <motion.div
-                  key={visualActive.id}
-                  id={`${baseId}-panel-${visualActive.id}`}
-                  variants={
-                    reduce ? REDUCED_CONTENT_VARIANTS : CONTENT_VARIANTS
-                  }
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={
-                    reduce
-                      ? { duration: 0.15, ease: EASE_OUT }
-                      : openingFromClosed
-                        ? { ...CONTENT_SPRING, delay: 0.04 }
-                        : CONTENT_SPRING
-                  }
-                  className="w-max"
-                  style={{
-                    transformOrigin: "bottom center",
-                    willChange: "transform, opacity, filter",
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visualActive ? (
+              <motion.div
+                key={visualActive.id}
+                id={`${baseId}-panel-${visualActive.id}`}
+                variants={reduce ? REDUCED_CONTENT_VARIANTS : CONTENT_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={
+                  reduce
+                    ? { duration: 0.15, ease: EASE_OUT }
+                    : openingFromClosed
+                      ? { ...CONTENT_SPRING, delay: 0.04 }
+                      : CONTENT_SPRING
+                }
+                className="w-max"
+                style={{
+                  transformOrigin: "bottom center",
+                  willChange: "transform, opacity, filter",
+                }}
+              >
+                <PanelBody
+                  item={visualActive}
+                  classNames={classNames}
+                  registerItemRef={(index, node) => {
+                    menuItemRefs.current[index] = node;
                   }}
-                >
-                  <PanelBody
-                    item={visualActive}
-                    classNames={classNames}
-                    registerItemRef={(index, node) => {
-                      menuItemRefs.current[index] = node;
-                    }}
-                    onItemKeyDown={handleMenuKeyDown}
-                    onItemSelect={(menuItem) =>
-                      selectMenuItem(visualActive, menuItem)
-                    }
-                  />
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
-          </div>
-        </motion.div>
+                  onItemKeyDown={handleMenuKeyDown}
+                  onItemSelect={(menuItem) =>
+                    selectMenuItem(visualActive, menuItem)
+                  }
+                />
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
+      </motion.div>
 
-        <DockToolbar
-          items={items}
-          activeId={visualActiveId}
-          baseId={baseId}
-          width={dock.width}
-          buttonsById={dock.buttonsById}
-          enabledTabIds={enabledTabIds}
-          openingFromClosed={openingFromClosed}
-          reduce={reduce}
-          ariaLabel={ariaLabel}
-          classNames={classNames}
-          registerTabRef={registerTabRef}
-          onActivate={activateTab}
-          onKeyDown={handleTabKeyDown}
-        />
-      </div>
-    </>
+      <DockToolbar
+        items={items}
+        activeId={visualActiveId}
+        baseId={baseId}
+        width={dock.width}
+        buttonsById={dock.buttonsById}
+        enabledTabIds={enabledTabIds}
+        openingFromClosed={openingFromClosed}
+        reduce={reduce}
+        ariaLabel={ariaLabel}
+        classNames={classNames}
+        registerTabRef={registerTabRef}
+        onActivate={activateTab}
+        onKeyDown={handleTabKeyDown}
+      />
+    </div>
   );
+}
+
+// Hands `node` to a caller's ref, returning what undoes it.
+function assignRef<T>(ref: Ref<T> | undefined, node: T) {
+  if (typeof ref === "function") {
+    const cleanup = ref(node);
+    return typeof cleanup === "function" ? cleanup : () => void ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }

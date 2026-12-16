@@ -18,7 +18,7 @@ const LOCAL_IMPORT_PATTERN = /(?:from\s+|import\s+)["']\.\/([^"']+)["']/g;
  * Resolves a file name (never a path) to its source, or a falsy value when the
  * file does not exist. It may be sync or async.
  */
-export type CssOnlySourceReader = (
+type CssOnlySourceReader = (
   fileName: string,
 ) => string | null | undefined | Promise<string | null | undefined>;
 

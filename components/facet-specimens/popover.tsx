@@ -133,11 +133,9 @@ export default function PopoverSpecimens() {
  * live one it is placed from the trigger at rest, 6px under its box and on
  * its edge, the pressed key alone drawn smaller.
  */
-function OpenPopover({
-  align = "end",
+export function OpenPopover({
   measure = false,
 }: {
-  align?: "center" | "start" | "end";
   /**
    * The index cell's scene: the popup takes the cell's 352px measure, the
    * width of the toast beside it and of every form cell's panel, rather
@@ -148,11 +146,8 @@ function OpenPopover({
   return (
     <div
       className={cn(
-        "flex flex-col gap-1.5",
+        "flex flex-col items-end gap-1.5",
         measure && "w-full max-w-[22rem]",
-        align === "start" && "items-start",
-        align === "center" && "items-center",
-        align === "end" && "items-end",
       )}
     >
       <Button variant="outline" aria-expanded="true">
@@ -164,9 +159,4 @@ function OpenPopover({
       </Surface>
     </div>
   );
-}
-
-/** The index cell's popover, on the cell's 352px measure. */
-export function OpenPopoverMeasure() {
-  return <OpenPopover measure />;
 }

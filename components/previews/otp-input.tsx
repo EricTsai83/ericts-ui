@@ -16,6 +16,7 @@ export default function Preview() {
   const [isVerifying, setIsVerifying] = useState(false);
   const verificationTimer = useRef<number | null>(null);
   const isLocked = attemptsLeft === 0;
+  const canSubmit = !isVerifying && !isLocked && status !== "success";
 
   useEffect(() => {
     return () => {
@@ -33,7 +34,7 @@ export default function Preview() {
   };
 
   const verify = (code: string) => {
-    if (isVerifying || isLocked || status === "success") return;
+    if (!canSubmit) return;
 
     clearVerificationTimer();
     setIsVerifying(true);
@@ -55,7 +56,7 @@ export default function Preview() {
   };
 
   const pasteCode = (code: string) => {
-    if (isVerifying || isLocked || status === "success") return;
+    if (!canSubmit) return;
 
     setValue(code);
     verify(code);
@@ -108,7 +109,7 @@ export default function Preview() {
           type="button"
           variant="outline"
           size="sm"
-          disabled={isVerifying || isLocked || status === "success"}
+          disabled={!canSubmit}
           onClick={() => pasteCode(demoValidOtp)}
         >
           Paste valid code
@@ -117,7 +118,7 @@ export default function Preview() {
           type="button"
           variant="outline"
           size="sm"
-          disabled={isVerifying || isLocked || status === "success"}
+          disabled={!canSubmit}
           onClick={() => pasteCode(demoExpiredOtp)}
         >
           Paste expired code

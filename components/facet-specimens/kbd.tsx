@@ -1,20 +1,14 @@
 import { CornerDownLeft } from "lucide-react";
 
+import { facetPanel } from "@/lib/facet-panel";
 import { cn } from "@/lib/utils";
 import {
   Specimen,
   SpecimenRow,
   SpecimenSheet,
 } from "@/components/facet-specimens/specimen";
+import { TooltipSurface } from "@/components/facet-specimens/tooltip-surface";
 import { Kbd, KbdGroup } from "@/registry/facet/ui/kbd";
-
-/**
- * Facet Tooltip's popup recipe, frozen in place: the classes of
- * `TooltipContent` without its positioning and enter/exit motion. Its
- * `data-slot` is what Kbd keys its inverted face on.
- */
-const tooltipSurface =
-  "bevel-popup relative w-fit rounded-none bg-(--bevel-tooltip-face) px-2 py-1 text-xs text-background outline-hidden [--bevel:var(--bevel-xs)] [--bevel-bottom:var(--bevel-tooltip-bottom)] [--bevel-side:var(--bevel-tooltip-side)] [--bevel-panel-face:initial] [--bevel-popup-bottom:initial] [--bevel-top:var(--bevel-tooltip-top)]";
 
 export default function KbdSpecimens() {
   return (
@@ -79,16 +73,13 @@ export default function KbdSpecimens() {
           </p>
         </Specimen>
         <Specimen label="in tooltip" forced>
-          <div
-            data-slot="tooltip-content"
-            className={cn(tooltipSurface, "flex items-center gap-2")}
-          >
+          <TooltipSurface className="flex items-center gap-2">
             Record
             <KbdGroup>
               <Kbd>⌘</Kbd>
               <Kbd>R</Kbd>
             </KbdGroup>
-          </div>
+          </TooltipSurface>
         </Specimen>
       </SpecimenRow>
     </SpecimenSheet>
@@ -124,7 +115,12 @@ const shortcutColumns = [
  */
 export function ShortcutSheet() {
   return (
-    <div className="bevel-panel relative grid w-full max-w-[32.5rem] gap-x-10 gap-y-6 bg-card p-5 text-sm [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)] sm:grid-cols-2">
+    <div
+      className={cn(
+        facetPanel,
+        "grid w-full max-w-[32.5rem] gap-x-10 gap-y-6 p-5 sm:grid-cols-2",
+      )}
+    >
       {shortcutColumns.map((column) => (
         <div key={column.title} className="grid content-start gap-3.5">
           <p className="font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">

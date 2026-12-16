@@ -136,18 +136,6 @@ function SelectValue({
   );
 }
 
-/**
- * A raised card-faced keycap that goes down as the pointer does, like a
- * Button, and stays pressed while the list is open,
- * smaller and without its shadow, its colors kept, its chevron turned up
- * (at once under reduced motion). Disabled, it is a key
- * with the power off like a disabled Facet Button (the theme's
- * `bevel-disabled`): its shape kept, its shadow gone, its face dulled, and
- * its chevron takes the value's 40% ink, so the whole key powers off.
- * A touch holds it down from the finger landing to the click
- * (`data-pressing`, see `useHeldPress`): the list opens only after the
- * finger lifts, and the key would otherwise stand up until it did.
- */
 // The facet widths a `bevel` prop picks, from the theme's scale. It is
 // applied after the component's own width, so it wins.
 const bevelWidths = {
@@ -324,6 +312,18 @@ function useHeldPress<
   };
 }
 
+/**
+ * A raised card-faced keycap that goes down as the pointer does, like a
+ * Button, and stays pressed while the list is open,
+ * smaller and without its shadow, its colors kept, its chevron turned up
+ * (at once under reduced motion). Disabled, it is a key
+ * with the power off like a disabled Facet Button (the theme's
+ * `bevel-disabled`): its shape kept, its shadow gone, its face dulled, and
+ * its chevron takes the value's 40% ink, so the whole key powers off.
+ * A touch holds it down from the finger landing to the click
+ * (`data-pressing`, see `useHeldPress`): the list opens only after the
+ * finger lifts, and the key would otherwise stand up until it did.
+ */
 function SelectTrigger({
   className,
   size = "default",

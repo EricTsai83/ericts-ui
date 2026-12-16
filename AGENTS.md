@@ -54,7 +54,8 @@ adding an item. The rules that a validator cannot check:
 - **`ref` points at a DOM node**, matching React 19 ref-as-prop. Imperative
   handles go on a separate prop (`controlsRef`, `inputRef`). Guarded by
   `tests/registry-ref-forwarding.test.tsx`; components whose root ref is also used
-  internally must merge via callback ref rather than spreading.
+  internally must merge via callback ref rather than spreading, and return a
+  cleanup that runs the consumer's own (the file-local `assignRef`).
 - **Time props**: `<state>Duration` for how long a transient state shows,
   `duration` (ms) for CSS-driven animation, `transition` (Motion object) for
   Motion-driven.
