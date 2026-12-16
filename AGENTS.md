@@ -54,9 +54,11 @@ adding an item. The rules that a validator cannot check:
 - **A raised Facet key never changes color under a press; a key in a groove
   may.** The light is the same above a key standing free on the page whether it
   is up or down, so a Button, Select trigger or link Badge uses
-  `bevel-pressed`: smaller, shadow gone, face and facets unchanged. A key that
-  sinks into a socket or tray (Toggle, Toggle Group, Tabs) loses some of that
-  light, so it uses `bevel-down`, which softens its facets. Flat parts (a ghost
+  `bevel-pressed`: smaller, shadow gone, face and facets unchanged. A Toggle's
+  key stands up out of its own socket, so it too only steps smaller and lights
+  its legend. A key sunk in a tray it shares with others (a joined Toggle
+  Group, Tabs) loses some of that light, so it uses `bevel-down`, which softens
+  its facets. Flat parts (a ghost
   button, a sidebar row) keep their hover tint under a press and add no darker
   one; a flat Toggle still fills, since the fill is its on state.
 - **`ref` points at a DOM node**, matching React 19 ref-as-prop. Imperative

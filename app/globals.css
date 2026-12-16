@@ -40,8 +40,8 @@
  * on a tighter cast (a menu, a popover, a toast), and `bevel-inset` sinks
  * one. All four draw
  * on a ::before overlay, so the host needs `relative`. `bevel-down`, laid
- * over `bevel`, takes a key down and leaves it there (a toggle that is on,
- * the chosen tab): its shadow gone and its shaded facets at three fifths
+ * over `bevel`, takes a key down and leaves it there (a joined toggle
+ * group's item that is on, the chosen tab): its shadow gone and its shaded facets at three fifths
  * (its lit ones at --bevel-down-lit), its face unchanged; `bevel-up` stands such a key a step taller
  * while it is up. `bevel-pressed` takes a momentary key down: its
  * shadow gone and its size --bevel-press-scale, its face and facets keeping

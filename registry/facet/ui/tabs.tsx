@@ -4,7 +4,7 @@
  * The shadcn Tabs on Facet: a tray sunk into the page (`--bevel-xs`) holds
  * a row of card-faced keys raised out of it (`--bevel-sm`), set 2px apart
  * and 2px inside its walls. The chosen tab is its key pressed down and
- * left there (the theme's `bevel-down`, as a Toggle that is on): level
+ * left there (the theme's `bevel-down`, as a joined Toggle Group's item): level
  * with the tray, its shadow gone and its shaded facets at three fifths,
  * its lit ones keeping their light in light mode, its face unchanged. The keys not chosen stand a step taller than
  * a Button (the theme's `bevel-up`: facets 1px wider, the sides

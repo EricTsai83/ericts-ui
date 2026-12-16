@@ -76,7 +76,7 @@ export default function ToggleSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="States"
-        description="Shown on the outline variant. Held, the key eases down with its legend already lit, and stays down once on; the socket never moves. A raised tile has no hover color."
+        description="Shown on the outline variant. Held, the key goes down, a step smaller, with its legend already lit, and stays down once on; its colors and the socket never change. A raised tile has no hover color."
       >
         <Specimen label="off">
           <Toggle variant="outline">
@@ -86,7 +86,7 @@ export default function ToggleSpecimens() {
         <Specimen label="held" forced>
           <Toggle
             variant="outline"
-            className="text-(--bevel-on-ink) *:data-[slot=toggle-key]:bevel-down"
+            className="text-(--bevel-on-ink) *:data-[slot=toggle-key]:[scale:var(--bevel-down-scale,1)]"
           >
             <Label />
           </Toggle>

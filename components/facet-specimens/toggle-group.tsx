@@ -63,7 +63,7 @@ export default function ToggleGroupSpecimens() {
       </SpecimenRow>
       <SpecimenRow
         title="Spacing"
-        description="Joined, outline keys share one long socket, a seam apart; flat items join flush."
+        description="Spaced, each key has a socket of its own and keeps its color when it is on. Joined, outline keys share one long tray and dim as they go down in it; flat items join flush."
       >
         <Specimen label="spacing · 2">
           <Formats variant="outline" />

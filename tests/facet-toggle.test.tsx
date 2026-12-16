@@ -89,4 +89,26 @@ describe("Facet Toggle socket", () => {
       expect(item.className.includes("before:hidden")).toBe(trayed);
     },
   );
+
+  it.each([
+    ["a lone Toggle", null, false],
+    ["a spaced group's item", 2, false],
+    ["a joined group's item", 0, true],
+  ] as const)("softens the light on %s only in a tray", (_, spacing, dims) => {
+    // A key standing up out of its own socket keeps its color when it goes
+    // down; only one sunk in a shared tray loses light.
+    render(
+      spacing === null ? (
+        <Toggle variant="outline">A</Toggle>
+      ) : (
+        <ToggleGroup variant="outline" spacing={spacing} aria-label="Pick">
+          <ToggleGroupItem value="a">A</ToggleGroupItem>
+        </ToggleGroup>
+      ),
+    );
+    const classes = key(screen.getByRole("button", { name: "A" }))?.className;
+
+    expect(classes?.includes("bevel-down ")).toBe(dims);
+    expect(classes?.includes("[scale:var(--bevel-down-scale,1)]")).toBe(!dims);
+  });
 });

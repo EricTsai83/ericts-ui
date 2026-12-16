@@ -9,7 +9,10 @@
  * from the rim, as far as two sockets side by side would set them. The
  * keys cast no shadow into it, so it stays as it is whichever key is down,
  * and like a Toggle's socket it draws no lit lip (`--bevel-well-lip: 0px`),
- * so its wall is as wide under the keys as over them.
+ * so its wall is as wide under the keys as over them. Sunk between the
+ * tray's walls, a key that goes down loses some of the light (the theme's
+ * `bevel-down`); a spaced item, in a socket of its own, keeps its color as a
+ * Toggle does.
  * A flat
  * (default) group joins its items flush. `bevel` on the group sets the
  * tray's facet width; each item takes `bevel`, `ledge` and `pressScale` as
@@ -292,10 +295,7 @@ function ToggleGroupItem({
         <span
           data-slot="toggle-key"
           className={cn(
-            toggleKeyVariants({ size: resolvedSize }),
-            // An outline key holds down only while not releasing, so it
-            // comes up by itself, standing as tall as its neighbours.
-            "group-data-pressed/toggle:group-data-releasing/toggle:group-not-active/toggle:group-not-data-pressing/toggle:bevel-up",
+            toggleKeyVariants({ size: resolvedSize, tray: trayed }),
             bevel && bevelWidths[bevel],
           )}
         >
