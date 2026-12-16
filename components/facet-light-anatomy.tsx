@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import { facetStageGridLines } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
 import styles from "@/components/facet-light-anatomy.module.css";
 
@@ -20,18 +21,18 @@ type Shaft = {
  * over the first and drifts, so the light is never quite still.
  */
 const shafts: Shaft[] = [
-  { at: 0, spread: 11, strength: 0.34 },
-  { at: -13.5, spread: 2.6, strength: 0.1 },
-  { at: -7.4, spread: 3.2, strength: 0.25 },
-  { at: 0.6, spread: 3.6, strength: 0.38 },
-  { at: 6.8, spread: 2.8, strength: 0.23 },
-  { at: 13.8, spread: 2.9, strength: 0.1 },
+  { at: 0, spread: 12, strength: 0.5 },
+  { at: -13, spread: 4, strength: 0.11 },
+  { at: -7.2, spread: 4.6, strength: 0.28 },
+  { at: 0.6, spread: 5.2, strength: 0.48 },
+  { at: 7, spread: 4.2, strength: 0.25 },
+  { at: 13.4, spread: 4.2, strength: 0.11 },
 ];
 const driftingShafts: Shaft[] = [
-  { at: -10.6, spread: 2.6, strength: 0.12 },
-  { at: -3.6, spread: 2.5, strength: 0.16 },
-  { at: 3.8, spread: 2.5, strength: 0.17 },
-  { at: 10.2, spread: 2.8, strength: 0.12 },
+  { at: -10.2, spread: 4, strength: 0.14 },
+  { at: -3.6, spread: 3.8, strength: 0.18 },
+  { at: 4, spread: 3.8, strength: 0.2 },
+  { at: 10.2, spread: 4.2, strength: 0.14 },
 ];
 
 /**
@@ -65,60 +66,63 @@ const driftingShaftStyle: CSSProperties = {
 };
 
 /**
- * The light and the key it falls on: shafts of light coming down over the
- * band's top edge, and a key with each part labelled on a leader line. The
- * key is a real secondary one at a display width, so the steps it shows from
- * the lit top through the sides to the shaded foot are the ones every key
- * keeps.
+ * The light and the key it falls on, on the stage every Facet demo is shown
+ * on: shafts of light coming down over its top edge, and a key with each part
+ * labelled on a leader line. The key is a real secondary one at a display
+ * width, so the steps it shows from the lit top through the sides to the
+ * shaded foot are the ones every key keeps.
+ *
+ * A light shows by being brighter than what is behind it, which the light
+ * page, nearly white, leaves no room for. There the stage is a step of the
+ * theme's own warm stone, under the keys' faces, rather than the page.
  *
  * It is laid out in units of `--u`, 1.5px where it has the room and 1px on a
  * phone and beside its words from md to xl, on a block 288 wide: the key
  * fills x 96 to 192, y 60 to 156, its facets 14 wide. The light is drawn
  * behind the key and reaches past its foot, where the key's own shadow cuts
- * it.
- *
- * `--hang` is the band's top padding, which the light crosses to come from
- * beyond the band rather than from a point inside it.
+ * it. `--hang` is the stage's top padding, which the light crosses to come
+ * from beyond the stage rather than from a point inside it.
  */
 export function FacetLightAnatomy({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
       className={cn(
-        styles.drawing,
-        "relative isolate h-[calc(var(--u)*188)] w-[calc(var(--u)*288)] [--u:1px] sm:[--u:1.5px] md:[--u:1px] xl:[--u:1.5px]",
+        styles.stage,
+        facetStageGridLines,
+        "relative flex justify-center overflow-clip border bg-background bg-size-[24px_24px] bg-center px-4 pt-(--hang) pb-7 [--hang:2.5rem] not-dark:border-foreground/15 not-dark:bg-[oklch(0.775_0.01_90)] not-dark:[--stage-grid-line:color-mix(in_oklab,var(--foreground)_7%,transparent)] sm:pb-10 sm:[--hang:3.5rem] md:px-6 xl:px-10",
         className,
       )}
     >
-      <div className={cn(styles.dusk, "-z-10")} />
-      <div className={cn(styles.light, "-z-10")}>
-        <div className={styles.shafts} style={shaftStyle} />
-        <div
-          className={cn(styles.shafts, styles.drifting)}
-          style={driftingShaftStyle}
-        />
+      <div className="relative isolate h-[calc(var(--u)*188)] w-[calc(var(--u)*288)] shrink-0 [--u:1px] sm:[--u:1.5px] md:[--u:1px] xl:[--u:1.5px]">
+        <div className={cn(styles.light, "-z-10")}>
+          <div className={styles.shafts} style={shaftStyle} />
+          <div
+            className={cn(styles.shafts, styles.drifting)}
+            style={driftingShaftStyle}
+          />
+        </div>
+        <div className={cn(styles.umbra, "-z-10")} />
+        <div className="bevel absolute top-[calc(var(--u)*60)] left-[calc(var(--u)*96)] size-[calc(var(--u)*96)] bg-secondary [--bevel-face:var(--secondary)] [--bevel:calc(var(--u)*14)]" />
+        <AnatomyLabel y={22} reach={128}>
+          light
+        </AnatomyLabel>
+        <AnatomyLabel y={67} reach={116}>
+          lit edge
+        </AnatomyLabel>
+        <AnatomyLabel y={108} reach={103}>
+          side
+        </AnatomyLabel>
+        <AnatomyLabel y={164} reach={122}>
+          shadow
+        </AnatomyLabel>
+        <AnatomyLabel y={108} reach={120} side="right">
+          face
+        </AnatomyLabel>
+        <AnatomyLabel y={149} reach={116} side="right">
+          shade
+        </AnatomyLabel>
       </div>
-      <div className={cn(styles.umbra, "-z-10")} />
-      <div className="bevel absolute top-[calc(var(--u)*60)] left-[calc(var(--u)*96)] size-[calc(var(--u)*96)] bg-secondary [--bevel-face:var(--secondary)] [--bevel:calc(var(--u)*14)]" />
-      <div className={styles.glint} />
-      <AnatomyLabel y={22} reach={128}>
-        light
-      </AnatomyLabel>
-      <AnatomyLabel y={67} reach={116}>
-        lit edge
-      </AnatomyLabel>
-      <AnatomyLabel y={108} reach={103}>
-        side
-      </AnatomyLabel>
-      <AnatomyLabel y={164} reach={122}>
-        shadow
-      </AnatomyLabel>
-      <AnatomyLabel y={108} reach={120} side="right">
-        face
-      </AnatomyLabel>
-      <AnatomyLabel y={149} reach={116} side="right">
-        shade
-      </AnatomyLabel>
     </div>
   );
 }
@@ -126,8 +130,8 @@ export function FacetLightAnatomy({ className }: { className?: string }) {
 /**
  * One part's name at the block's edge, its leader running in to end on the
  * part in a 3px mark: `y` down the block and `reach` in from that edge, in
- * the block's units. In light the muted ink faded into the cream key, so
- * there the leader takes the foreground.
+ * the block's units. In light the muted ink fades into the stone and the
+ * cream key, so there both take the foreground.
  */
 function AnatomyLabel({
   y,
@@ -144,7 +148,7 @@ function AnatomyLabel({
     <span
       style={{ "--y": y, "--reach": reach } as CSSProperties}
       className={cn(
-        "absolute top-[calc(var(--u)*var(--y))] flex w-[calc(var(--u)*var(--reach))] -translate-y-1/2 items-center gap-1.5 font-mono text-[0.6875rem] leading-none tracking-[0.12em] whitespace-nowrap text-muted-foreground uppercase",
+        "absolute top-[calc(var(--u)*var(--y))] flex w-[calc(var(--u)*var(--reach))] -translate-y-1/2 items-center gap-1.5 font-mono text-[0.6875rem] leading-none tracking-[0.12em] whitespace-nowrap text-muted-foreground uppercase not-dark:text-foreground",
         side === "left" ? "left-0" : "right-0 flex-row-reverse",
       )}
     >

@@ -1,52 +1,22 @@
 /*
  * The light in the anatomy drawing: shafts falling from somewhere above the
- * band, never a lamp or a shape. The shafts themselves are the conic
+ * stage, never a lamp or a shape. One color, brightest at its core and only
+ * ever weaker outward, as light is. The shafts themselves are the conic
  * gradients set inline (see `shafts` in the component); here they get their
  * color, their fall and their drift.
  */
-.drawing {
-  --dusk: oklch(0.85 0.01 85);
-  --glow: oklch(1 0.004 80);
-  --glint: oklch(1 0 0);
-  --shadow: oklch(0.2 0.02 268 / 0.14);
+.stage {
+  --glow: oklch(1 0.006 90);
+  --shadow: oklch(0.2 0.02 268 / 0.26);
 }
 
-:global(.dark) .drawing {
-  --glow: oklch(0.94 0.045 85 / 0.5);
-  --glint: oklch(0.985 0.02 90);
-  --shadow: oklch(0.168 0.006 265 / 0.9);
+:global(.dark) .stage {
+  --glow: oklch(0.94 0.045 85 / 0.36);
+  --shadow: oklch(0.1 0.006 265 / 0.9);
 }
 
 /*
- * The light page is nearly white already, so white light over it could not be
- * seen. There the air around the light is shaded a little, and the light shows
- * where that shade is lifted. It fades out on every side but the top, where
- * the light comes in. Its stops are opaque mixes with the page: at so little
- * alpha, 8-bit rounding tints the fade in stripes. Being opaque and wider than
- * the drawing, it needs whatever stands beside it to be positioned above it.
- * Dark needs none of it.
- */
-.dusk {
-  position: absolute;
-  inset: calc(var(--hang) * -1) calc(var(--u) * -120) 0;
-  background-image: radial-gradient(
-    50% 100% at 50% 0,
-    var(--dusk),
-    color-mix(in oklab, var(--dusk) 92%, var(--background)) 15%,
-    color-mix(in oklab, var(--dusk) 71%, var(--background)) 32%,
-    color-mix(in oklab, var(--dusk) 43%, var(--background)) 50%,
-    color-mix(in oklab, var(--dusk) 19%, var(--background)) 68%,
-    color-mix(in oklab, var(--dusk) 5%, var(--background)) 85%,
-    var(--background)
-  );
-}
-
-:global(.dark) .dusk {
-  display: none;
-}
-
-/*
- * Light comes in over the band's top edge and thins as it falls, on eased
+ * Light comes in over the stage's top edge and thins as it falls, on eased
  * stops so no line shows where it ends. The gradient is a mask over one flat
  * color, so both modes share the same shafts.
  */
@@ -96,25 +66,6 @@
   bottom: 0;
   background-image: linear-gradient(to bottom, var(--shadow), transparent);
   filter: blur(calc(var(--u) * 3));
-}
-
-/* Where the light lands: an uneven hairline along the key's top edge. */
-.glint {
-  position: absolute;
-  top: calc(var(--u) * 60);
-  left: calc(var(--u) * 96);
-  width: calc(var(--u) * 96);
-  height: 1px;
-  background: var(--glint);
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    rgb(0 0 0 / 0.9) 24%,
-    rgb(0 0 0 / 0.35) 40%,
-    #000 58%,
-    rgb(0 0 0 / 0.4) 78%,
-    transparent
-  );
 }
 
 @media (prefers-reduced-motion: reduce) {
