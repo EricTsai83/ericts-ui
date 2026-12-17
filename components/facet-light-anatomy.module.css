@@ -18,11 +18,25 @@
 /*
  * Light comes in over the stage's top edge and thins as it falls, on eased
  * stops so no line shows where it ends. The gradient is a mask over one flat
- * color, so both modes share the same shafts.
+ * color, so both modes share the same shafts. On the light stage, pale
+ * itself, the light holds its strength further down to stay plain to see.
  */
 .light {
   position: absolute;
   inset: calc(var(--hang) * -1) calc(var(--u) * -24) 0;
+  mask-image: linear-gradient(
+    to bottom,
+    #000,
+    rgb(0 0 0 / 0.96) 18%,
+    rgb(0 0 0 / 0.82) 36%,
+    rgb(0 0 0 / 0.56) 56%,
+    rgb(0 0 0 / 0.26) 75%,
+    rgb(0 0 0 / 0.07) 90%,
+    transparent
+  );
+}
+
+:global(.dark) .light {
   mask-image: linear-gradient(
     to bottom,
     #000,

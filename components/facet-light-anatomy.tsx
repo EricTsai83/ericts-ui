@@ -73,8 +73,9 @@ const driftingShaftStyle: CSSProperties = {
  * shaded foot are the ones every key keeps.
  *
  * A light shows by being brighter than what is behind it, which the light
- * page, nearly white, leaves no room for. There the stage is a step of the
- * theme's own warm stone, under the keys' faces, rather than the page.
+ * page, nearly white, leaves no room for. There the stage is the theme's
+ * accent at half strength over the page: as pale as it goes with the light
+ * still plain to see.
  *
  * It is laid out in units of `--u`, 1.5px where it has the room and 1px on a
  * phone and beside its words from md to xl, on a block 288 wide: the key
@@ -90,7 +91,7 @@ export function FacetLightAnatomy({ className }: { className?: string }) {
       className={cn(
         styles.stage,
         facetStageGridLines,
-        "relative flex justify-center overflow-clip border bg-background bg-size-[24px_24px] bg-center px-4 pt-(--hang) pb-7 [--hang:2.5rem] not-dark:border-foreground/15 not-dark:bg-[oklch(0.775_0.01_90)] not-dark:[--stage-grid-line:color-mix(in_oklab,var(--foreground)_7%,transparent)] sm:pb-10 sm:[--hang:3.5rem] md:px-6 xl:px-10",
+        "relative flex justify-center overflow-clip border bg-background bg-size-[24px_24px] bg-center px-4 pt-(--hang) pb-7 [--hang:2.5rem] not-dark:border-foreground/15 not-dark:bg-accent/50 not-dark:[--stage-grid-line:color-mix(in_oklab,var(--foreground)_5%,transparent)] sm:pb-10 sm:[--hang:3.5rem] md:px-6 xl:px-10",
         className,
       )}
     >
