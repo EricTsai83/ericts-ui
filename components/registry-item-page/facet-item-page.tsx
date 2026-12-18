@@ -16,6 +16,7 @@ import {
 } from "@/lib/registry-style";
 import { cn } from "@/lib/utils";
 import { FacetApiReference, FacetUsage } from "@/components/facet-item-docs";
+import { facetPreviews } from "@/components/facet-previews";
 import { facetSpecimens } from "@/components/facet-specimens";
 import {
   framedGutterClassName,
@@ -100,6 +101,7 @@ export async function FacetItemPage({ name, kind }: RegistryItemPageProps) {
       })),
     ),
   ]);
+  const Preview = facetPreviews[item.name];
   const Specimens = facetSpecimens[item.name];
   const facetDoc = facetDocs[item.name];
 
@@ -137,6 +139,7 @@ export async function FacetItemPage({ name, kind }: RegistryItemPageProps) {
           fullscreenHref={displayItem?.viewHref || undefined}
           previewDevice={displayItem?.resizable}
           stageClassName={facetOverlayStages[item.name]}
+          preview={Preview ? <Preview /> : undefined}
           usage={facetDoc ? <FacetUsage name={item.name} /> : undefined}
           reference={
             facetDoc ? <FacetApiReference doc={facetDoc} /> : undefined

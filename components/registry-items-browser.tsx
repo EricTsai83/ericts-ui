@@ -10,6 +10,7 @@ import { getRegistryBrowseHref } from "@/lib/registry-browse-order";
 import { normalizeSearchText } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { SearchInput } from "@/components/ui/search-input";
+import { DemoPreloadLink } from "@/components/demo-preload-link";
 import {
   RegistryArrangementToggle,
   type RegistryArrangement,
@@ -353,7 +354,8 @@ function RegistryItemLink({
       : item.traits;
 
   return (
-    <Link
+    <DemoPreloadLink
+      name={item.name}
       href={getRegistryBrowseHref(item.href, order)}
       className="group flex min-w-0 flex-col gap-1 rounded-sm underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
@@ -372,6 +374,6 @@ function RegistryItemLink({
           {metadata.join(" / ")}
         </span>
       ) : null}
-    </Link>
+    </DemoPreloadLink>
   );
 }

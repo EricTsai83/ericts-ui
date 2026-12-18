@@ -19,6 +19,7 @@ import { getStyleLocalTitle } from "@/lib/registry-style";
 import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
 import { FacetJumpLinks } from "@/components/facet-page-links";
+import { facetPreviews } from "@/components/facet-previews";
 import { OpenDialog } from "@/components/facet-specimens/dialog";
 import { OpenDropdownMenu } from "@/components/facet-specimens/dropdown-menu";
 import { ShortcutSheet } from "@/components/facet-specimens/kbd";
@@ -35,7 +36,6 @@ import {
   FramedPageHeader,
   PagePager,
 } from "@/components/framed-page";
-import { RegistryPreview } from "@/components/registry-preview";
 
 type PageProps = {
   params: Promise<{
@@ -294,6 +294,9 @@ function FacetItemCell({
   const WideSpecimen = wide ? wideSpecimens[name] : undefined;
   const shape = wide ? getFacetShape(name) : "";
   const OpenSpecimen = WideSpecimen ?? openSpecimens[name];
+  // Rendered here rather than through `RegistryPreview`, so each live cell's
+  // code comes with the page and its prefetch instead of after it renders.
+  const Preview = OpenSpecimen ? undefined : facetPreviews[name];
   const fillStage = !WideSpecimen && name in fillOpenSpecimens;
   const frozen = name in openSpecimens;
 
@@ -406,9 +409,9 @@ function FacetItemCell({
             >
               <OpenSpecimen />
             </div>
-          ) : (
-            <RegistryPreview name={name} />
-          )}
+          ) : Preview ? (
+            <Preview />
+          ) : null}
         </div>
       </div>
     </Cell>

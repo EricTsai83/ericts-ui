@@ -28,6 +28,13 @@ export type ComponentPreviewCardProps = {
   previewDevice?: PreviewDeviceId;
   /** Extra classes for the demo's stage, for a demo that needs more room. */
   stageClassName?: string;
+  /**
+   * The demo, rendered by the page's server component, for every variant.
+   * Its code then arrives with the page and its prefetch, where the default,
+   * `RegistryPreview`, loads it lazily once the page renders. Only for a
+   * demo that is the same in every variant.
+   */
+  preview?: ReactNode;
 };
 
 /**
@@ -52,6 +59,7 @@ export function ComponentPreviewCard({
   fullscreenHref: sourceFullscreenHref,
   previewDevice,
   stageClassName,
+  preview,
   style,
   renderCode,
 }: ComponentPreviewCardProps & {
@@ -142,7 +150,9 @@ export function ComponentPreviewCard({
                         : "flex w-full items-center justify-center"
                     }
                   >
-                    <RegistryPreview name={name} variant={variant.value} />
+                    {preview ?? (
+                      <RegistryPreview name={name} variant={variant.value} />
+                    )}
                   </TabsContent>
                 ))}
               </PreviewPanelFrame>

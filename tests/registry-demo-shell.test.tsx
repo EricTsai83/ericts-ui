@@ -23,6 +23,8 @@ const router = vi.hoisted(() => ({
   replace: vi.fn(),
 }));
 
+const preloadRegistryPreview = vi.hoisted(() => vi.fn());
+
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
   usePathname: () => window.location.pathname,
@@ -45,6 +47,7 @@ vi.mock("fumadocs-ui/provider/base", () => ({
 }));
 
 vi.mock("@/components/registry-preview", () => ({
+  preloadRegistryPreview,
   PreviewCornerSlotProvider: ({ children }: { children: React.ReactNode }) =>
     children,
   RegistryPreview: () => (
@@ -73,6 +76,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   router.prefetch.mockClear();
   router.replace.mockClear();
+  preloadRegistryPreview.mockClear();
   window.localStorage.clear();
   window.sessionStorage.clear();
   window.history.replaceState(null, "", "/");
@@ -87,9 +91,12 @@ describe("RegistryDemoShell preview navigation", () => {
     container.innerHTML = renderToString(element);
     document.body.appendChild(container);
     expect(router.prefetch).not.toHaveBeenCalled();
+    expect(preloadRegistryPreview).not.toHaveBeenCalled();
     render(element, { container, hydrate: true });
     expect(router.prefetch).toHaveBeenCalledWith(next.viewHref);
     expect(router.prefetch).not.toHaveBeenCalledWith(previous.viewHref);
+    expect(preloadRegistryPreview).toHaveBeenCalledWith(next.name);
+    expect(preloadRegistryPreview).not.toHaveBeenCalledWith(previous.name);
     expect(
       screen
         .getByRole("link", { name: "Next preview: Next Preview" })
@@ -140,6 +147,22 @@ describe("RegistryDemoShell preview navigation", () => {
       next.viewHref,
       afterNext.viewHref,
       "/view/base/other-category",
+    ]);
+  });
+
+  it("preloads the demos of the shortcuts it prefetches, so a move waits on neither", () => {
+    render(
+      createDemoElement(item, {
+        ...navigation,
+        previousCategory: afterNext,
+        nextCategory: next,
+      }),
+    );
+
+    expect(preloadRegistryPreview.mock.calls.map(([name]) => name)).toEqual([
+      previous.name,
+      next.name,
+      afterNext.name,
     ]);
   });
 
