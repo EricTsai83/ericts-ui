@@ -7,16 +7,31 @@
  */
 .stage {
   --glow: oklch(1 0.006 90);
+  --lit: oklch(0.995 0.005 90);
   --shadow: oklch(0.2 0.02 268 / 0.26);
 }
 
 :global(.dark) .stage {
   --glow: oklch(0.94 0.045 85 / 0.36);
+  --lit: oklch(0.94 0.045 85 / 0.07);
   --shadow: oklch(0.1 0.006 265 / 0.9);
 }
 
 /*
- * Light comes in over the stage's top edge and thins as it falls, on eased
+ * What the light lands on: the stage's grid on a pale ground, shown only
+ * where the beam reaches it and in the pool at the key's foot. The shape is
+ * the mask set inline (see `litMask` in the component).
+ */
+.lit {
+  position: absolute;
+  inset: calc(var(--hang) * -1) calc(var(--u) * -40) calc(var(--u) * -16);
+  background-color: var(--lit);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+/*
+ * Light comes in from above the stage and thins as it falls, on eased
  * stops so no line shows where it ends. The gradient is a mask over one flat
  * color, so both modes share the same shafts. On the light stage, pale
  * itself, the light holds its strength further down to stay plain to see.
@@ -26,8 +41,10 @@
   inset: calc(var(--hang) * -1) calc(var(--u) * -24) 0;
   mask-image: linear-gradient(
     to bottom,
-    #000,
-    rgb(0 0 0 / 0.96) 18%,
+    transparent,
+    rgb(0 0 0 / 0.55) 6%,
+    #000 14%,
+    rgb(0 0 0 / 0.96) 22%,
     rgb(0 0 0 / 0.82) 36%,
     rgb(0 0 0 / 0.56) 56%,
     rgb(0 0 0 / 0.26) 75%,
@@ -39,8 +56,10 @@
 :global(.dark) .light {
   mask-image: linear-gradient(
     to bottom,
-    #000,
-    rgb(0 0 0 / 0.86) 14%,
+    transparent,
+    rgb(0 0 0 / 0.5) 6%,
+    #000 12%,
+    rgb(0 0 0 / 0.86) 20%,
     rgb(0 0 0 / 0.62) 32%,
     rgb(0 0 0 / 0.36) 52%,
     rgb(0 0 0 / 0.15) 72%,

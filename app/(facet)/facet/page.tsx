@@ -201,12 +201,12 @@ export default async function FacetPage() {
 
       {/* The one idea the rest follows from, drawn: light coming down onto a
           stage, and the key it falls on. On a phone the stage is the width of
-          the screen and opens on the band's top edge. */}
+          the screen. */}
       <section
         aria-labelledby="light-heading"
         className="grid items-center gap-x-8 gap-y-8 border-b px-4 pb-10 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)] lg:gap-x-12 lg:p-12"
       >
-        <FacetLightAnatomy className="max-sm:-mx-4 max-sm:border-x-0 max-sm:border-t-0" />
+        <FacetLightAnatomy className="max-sm:-mx-4" />
         <div>
           <h2
             id="light-heading"
