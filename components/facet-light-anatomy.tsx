@@ -66,16 +66,47 @@ const driftingShaftStyle: CSSProperties = {
 };
 
 /**
+ * Where the light lands, as a mask over the stage's grid: a soft wash with no
+ * shape to it, full where the light is strongest above the key and thinning
+ * on eased stops to nothing, with a fainter pool where it settles on the
+ * floor round the key's foot. Noise pushes the outline in and out so it
+ * never closes as an ellipse. It is drawn on the `.lit` layer's box, 368 by
+ * about 240 units with the key's foot near y 193, and stretched to it, so it
+ * is rasterised once and never moves.
+ */
+const litMask = `url("data:image/svg+xml,${encodeURIComponent(
+  [
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 368 240' preserveAspectRatio='none'>",
+    "<radialGradient id='w'>",
+    "<stop offset='0'/><stop offset='0.3' stop-opacity='0.94'/><stop offset='0.5' stop-opacity='0.74'/><stop offset='0.68' stop-opacity='0.46'/><stop offset='0.84' stop-opacity='0.18'/><stop offset='1' stop-opacity='0'/>",
+    "</radialGradient>",
+    "<filter id='e' filterUnits='userSpaceOnUse' x='0' y='0' width='368' height='240'>",
+    "<feTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='3' seed='4'/>",
+    "<feDisplacementMap in='SourceGraphic' scale='40' xChannelSelector='R' yChannelSelector='G'/>",
+    "<feGaussianBlur stdDeviation='6'/>",
+    "</filter>",
+    "<g filter='url(#e)' fill='url(#w)'>",
+    "<ellipse cx='184' cy='112' rx='166' ry='110'/>",
+    "<ellipse cx='184' cy='188' rx='150' ry='36' opacity='0.7'/>",
+    "</g></svg>",
+  ].join(""),
+)}")`;
+const litStyle: CSSProperties = { maskImage: litMask };
+
+/**
  * The light and the key it falls on, on the stage every Facet demo is shown
- * on: shafts of light coming down over its top edge, and a key with each part
+ * on: shafts of light coming down from above it, and a key with each part
  * labelled on a leader line. The key is a real secondary one at a display
  * width, so the steps it shows from the lit top through the sides to the
  * shaded foot are the ones every key keeps.
  *
- * A light shows by being brighter than what is behind it, which the light
- * page, nearly white, leaves no room for. There the stage is the theme's
- * accent at half strength over the page: as pale as it goes with the light
- * still plain to see.
+ * A light shows by being brighter than what is behind it. The page around
+ * the stage is left as it is, unlit, so what the light reaches stands out
+ * from it in both modes.
+ *
+ * The stage has no edge of its own: its grid shows only where the light
+ * falls on it, in a soft wash around the key, and the
+ * page stays bare around that. The light is what makes the stage.
  *
  * It is laid out in units of `--u`, 1.5px where it has the room and 1px on a
  * phone and beside its words from md to xl, on a block 288 wide: the key
@@ -90,12 +121,19 @@ export function FacetLightAnatomy({ className }: { className?: string }) {
       aria-hidden="true"
       className={cn(
         styles.stage,
-        facetStageGridLines,
-        "relative flex justify-center overflow-clip border bg-background bg-size-[24px_24px] bg-center px-4 pt-(--hang) pb-7 [--hang:2.5rem] not-dark:border-foreground/15 not-dark:bg-accent/50 not-dark:[--stage-grid-line:color-mix(in_oklab,var(--foreground)_5%,transparent)] sm:pb-10 sm:[--hang:3.5rem] md:px-6 xl:px-10",
+        "relative flex justify-center overflow-clip px-4 pt-(--hang) pb-7 [--hang:2.5rem] sm:pb-10 sm:[--hang:3.5rem] md:px-6 xl:px-10",
         className,
       )}
     >
       <div className="relative isolate h-[calc(var(--u)*188)] w-[calc(var(--u)*288)] shrink-0 [--u:1px] sm:[--u:1.5px] md:[--u:1px] xl:[--u:1.5px]">
+        <div
+          className={cn(
+            styles.lit,
+            facetStageGridLines,
+            "-z-10 bg-size-[24px_24px] bg-center [--stage-grid-line:color-mix(in_oklab,var(--foreground)_7%,transparent)]",
+          )}
+          style={litStyle}
+        />
         <div className={cn(styles.light, "-z-10")}>
           <div className={styles.shafts} style={shaftStyle} />
           <div
