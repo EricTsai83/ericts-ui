@@ -35,6 +35,7 @@ import { useFullscreenSession } from "@/components/fullscreen-session";
 import { PreviewViewportFrame } from "@/components/previews/preview-viewport-frame";
 import styles from "@/components/registry-demo-shell.module.css";
 import {
+  preloadRegistryPreview,
   PreviewCornerSlotProvider,
   RegistryPreview,
 } from "@/components/registry-preview";
@@ -149,6 +150,24 @@ export function RegistryDemoShell({
       ]).filter((href) => href !== item.viewHref),
     [
       item.viewHref,
+      navigation.next,
+      navigation.nextCategory,
+      navigation.previous,
+      navigation.previousCategory,
+    ],
+  );
+  // Their demos too: a route prefetch does not reach a demo, which loads with
+  // its page's render, and the move would wait on it.
+  const preloadNames = useMemo(
+    () =>
+      uniqueStrings([
+        navigation.previous?.name,
+        navigation.next?.name,
+        navigation.previousCategory?.name,
+        navigation.nextCategory?.name,
+      ]).filter((name) => name !== item.name),
+    [
+      item.name,
       navigation.next,
       navigation.nextCategory,
       navigation.previous,
@@ -284,6 +303,13 @@ export function RegistryDemoShell({
       prefetchRoute(router, href);
     }
   }, [browseReady, prefetchHrefs, router]);
+
+  useEffect(() => {
+    if (!browseReady) return;
+    for (const name of preloadNames) {
+      preloadRegistryPreview(name);
+    }
+  }, [browseReady, preloadNames]);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -714,6 +740,7 @@ function NavigationMapGroup({
   const prefetchItem = (item: RegistryDemoNavigationItem) => {
     if (item.name !== currentItemName) {
       prefetchRoute(router, item.viewHref);
+      preloadRegistryPreview(item.name);
     }
   };
   const isCurrentGroup = group.items.some(

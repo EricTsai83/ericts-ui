@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+
+import { DemoPreloadLink } from "@/components/demo-preload-link";
 
 /**
  * The index pages' padding, shared so the page switcher's bar lines up with
@@ -73,7 +74,8 @@ export function HomeRegistryGroup({
       <ol className="flex flex-col">
         {group.items.map((item) => (
           <li key={item.name} className="min-w-0">
-            <Link
+            <DemoPreloadLink
+              name={item.name}
               href={item.href}
               className="group -mx-2 flex min-h-8 items-center gap-3 rounded-md px-2 text-sm leading-5 text-foreground transition-colors duration-150 hover:bg-background/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
@@ -89,7 +91,7 @@ export function HomeRegistryGroup({
                 aria-hidden="true"
                 className="ml-auto size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100"
               />
-            </Link>
+            </DemoPreloadLink>
           </li>
         ))}
       </ol>
