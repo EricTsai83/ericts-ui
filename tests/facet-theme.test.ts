@@ -10,6 +10,8 @@ import {
   bevelUtilitiesCss,
   facetFonts,
   facetRamp,
+  facetSignals,
+  facetSurfaceClassNames,
   facetTheme,
   getFacetScopedCss,
   getFacetThemeCss,
@@ -664,4 +666,111 @@ describe("Facet theme", () => {
     expect(pasted).toContain("\n.dark {");
     expect(scoped).toContain(".dark .facet-theme, .facet-theme .dark {");
   });
+});
+
+describe("Facet surface classes", () => {
+  const classesOf = (className: string) => className.split(/\s+/);
+  const utilities = new Set(
+    Object.keys(bevelUtilities).map((key) => key.replace("@utility ", "")),
+  );
+
+  it("names a class list for every swatch the page draws", () => {
+    expect(Object.keys(facetSurfaceClassNames).sort()).toEqual(
+      [...facetRamp, ...facetSignals].map((step) => step.token).sort(),
+    );
+  });
+
+  it("uses only bevel utilities and tokens the theme defines", () => {
+    for (const [token, className] of Object.entries(facetSurfaceClassNames)) {
+      expect(facetTheme.light, token).toHaveProperty(token);
+      expect(facetTheme.dark, token).toHaveProperty(token);
+
+      for (const name of classesOf(className)) {
+        const utility = name.replace(/^(?:[\w-]+:)+/, "");
+        if (/^bevel(?:-|$)/.test(utility)) {
+          expect(utilities, `${token}: ${name}`).toContain(utility);
+        }
+      }
+      for (const [, variable] of className.matchAll(/var\(--([\w-]+)\)/g)) {
+        expect(facetTheme.light, `${token}: --${variable}`).toHaveProperty(
+          variable,
+        );
+      }
+    }
+  });
+
+  // The swatches hand over what the components wear, so a surface copied
+  // from the page matches the part it comes from. Every class but
+  // `relative` sits in one class list of that part (`relative` may sit in
+  // another list on the same element); a highlight is worn under a state,
+  // so its classes may carry one (`focus:bg-accent`).
+  const registrySource = (name: string) =>
+    readFileSync(join(process.cwd(), `registry/facet/ui/${name}.tsx`), "utf8");
+  const wearers: {
+    token: keyof typeof facetSurfaceClassNames;
+    part: string;
+    source: string;
+    underState?: boolean;
+  }[] = [
+    { token: "muted", part: "Tabs list", source: registrySource("tabs") },
+    {
+      token: "muted",
+      part: "joined Toggle Group",
+      source: registrySource("toggle-group"),
+    },
+    { token: "card", part: "Card", source: registrySource("card") },
+    { token: "popover", part: "Popover", source: registrySource("popover") },
+    {
+      token: "secondary",
+      part: "secondary Button",
+      source: buttonVariants({ variant: "secondary" }),
+    },
+    {
+      token: "accent",
+      part: "highlighted menu row",
+      source: registrySource("dropdown-menu"),
+      underState: true,
+    },
+    {
+      token: "accent",
+      part: "highlighted select option",
+      source: registrySource("select"),
+      underState: true,
+    },
+    {
+      token: "primary",
+      part: "default Button",
+      source: buttonVariants({ variant: "default" }),
+    },
+    {
+      token: "destructive-fill",
+      part: "destructive Button",
+      source: buttonVariants({ variant: "destructive" }),
+    },
+  ];
+
+  for (const { token, part, source, underState } of wearers) {
+    it(`cuts ${token} as the ${part} wears it`, () => {
+      // A file holds many quoted lists; a Button's computed classes are one.
+      const lists = source.includes('"')
+        ? [...source.matchAll(/"([^"]*)"/g)].map(
+            ([, list]) => new Set(list.split(/\s+/)),
+          )
+        : [new Set(source.split(/\s+/))];
+      const classes = classesOf(facetSurfaceClassNames[token]);
+      const worn = (list: Set<string>, name: string) =>
+        list.has(name) ||
+        (underState === true &&
+          [...list].some((entry) => entry.endsWith(`:${name}`)));
+      const core = classes.filter((name) => name !== "relative");
+
+      expect(
+        lists.some((list) => core.every((name) => worn(list, name))),
+        `${part} wears ${core.join(" ")}`,
+      ).toBe(true);
+      if (classes.includes("relative")) {
+        expect(source).toMatch(/(?:^|["\s])relative(?:[\s"]|$)/);
+      }
+    });
+  }
 });

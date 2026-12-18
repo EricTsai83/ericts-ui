@@ -497,6 +497,43 @@ export const facetRamp = [
   { token: "accent", role: "Highlight", group: "interactive" },
 ] as const;
 
+/** The two colors that signal rather than sit: the action and danger. */
+export const facetSignals = [
+  { token: "primary", role: "Action", group: "signal" },
+  { token: "destructive-fill", role: "Danger", group: "signal" },
+] as const;
+
+/**
+ * Every surface as the classes that cut it on an element of your own, once
+ * the theme is installed: its color, its text, and how it sits, each as a
+ * component already wears it. A well is a tray sunk at the narrowest
+ * facets (`bevel-inset`), as Tabs and a Toggle Group set their keys in; the
+ * page is its color alone; a card or an overlay is a panel (`bevel-panel`,
+ * `bevel-popup`) naming its face in light; a control, the action and danger
+ * are keys (`bevel`) cut at a default Button's width. A highlight is never
+ * a key: it is the flat tint a menu's or a select's highlighted row takes
+ * under the pointer. The raised ones carry the theme's grain. The Facet
+ * page draws each swatch from these and copies them as they are, and tests
+ * hold every one but the page's to the component it comes from.
+ */
+export const facetSurfaceClassNames = {
+  muted: "relative bg-muted bevel-inset [--bevel:var(--bevel-xs)]",
+  background: "bg-background",
+  card: "relative bg-card text-card-foreground bevel-panel [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--card)]",
+  popover:
+    "relative bg-popover text-popover-foreground bevel-popup [--bevel:var(--bevel-sm)] not-dark:[--bevel-panel-face:var(--popover)]",
+  secondary:
+    "relative bg-secondary text-secondary-foreground bevel [--bevel-face:var(--secondary)] [--bevel:var(--bevel-md)]",
+  accent: "bg-accent text-accent-foreground",
+  primary:
+    "relative bg-primary text-primary-foreground bevel bevel-tile [--bevel-face:var(--primary)] [--bevel-ledge:var(--bevel-ledge-primary)] [--bevel:var(--bevel-md)]",
+  "destructive-fill":
+    "relative bg-(--destructive-fill) text-(--destructive-fill-foreground) bevel bevel-tile [--bevel-face:var(--destructive-fill)] [--bevel-ledge:var(--bevel-ledge-destructive)] [--bevel:var(--bevel-md)]",
+} as const satisfies Record<
+  (typeof facetRamp)[number]["token"] | (typeof facetSignals)[number]["token"],
+  string
+>;
+
 const facetColor = (side: string) => `var(--bevel-${side}, transparent)`;
 
 // The light falls from straight above, so a surface's two sides are one
