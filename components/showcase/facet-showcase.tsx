@@ -15,6 +15,8 @@ export type FacetShowcaseProps = ShowcaseInstallSource & {
   previewDevice?: PreviewDeviceId;
   /** Extra classes for the demo's stage, for a demo that needs more room. */
   stageClassName?: string;
+  /** The demo, rendered here on the server so its code arrives with the page. */
+  preview?: ReactNode;
   /**
    * Where a project adds the theme this item reads, once. Set, the manual
    * install points there rather than repeating the theme, and
@@ -38,6 +40,7 @@ export function FacetShowcase({
   fullscreenHref,
   previewDevice,
   stageClassName,
+  preview,
   themeInstallHref,
   usage,
   specimens,
@@ -53,6 +56,7 @@ export function FacetShowcase({
           fullscreenHref={fullscreenHref}
           previewDevice={previewDevice}
           stageClassName={stageClassName}
+          preview={preview}
         />
       }
       usage={usage}
