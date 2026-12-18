@@ -4,12 +4,21 @@ import { ArrowRight, Repeat, Shuffle } from "lucide-react";
 
 import { highlightFacetWell } from "@/lib/facet-code";
 import { getFacetComponentEntries } from "@/lib/facet-site-nav.server";
-import { facetFontVariables, getFacetThemeCss } from "@/lib/facet-theme";
+import {
+  facetFontVariables,
+  facetRamp,
+  facetSignals,
+  facetSurfaceClassNames,
+  facetTheme,
+  getFacetThemeCss,
+} from "@/lib/facet-theme";
 import { facetType } from "@/lib/facet-type";
+import { facetStageGridLines } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
 import { FacetCodePanel } from "@/components/facet-code-panel";
 import { FacetDisclosure } from "@/components/facet-disclosure";
 import { FacetExportDemo } from "@/components/facet-export-demo";
+import { FacetGrainLoupe } from "@/components/facet-grain-loupe";
 import { FacetInstallCommand } from "@/components/facet-install-command";
 import { FacetLightAnatomy } from "@/components/facet-light-anatomy";
 import { FacetLinkButton } from "@/components/facet-link-button";
@@ -22,6 +31,7 @@ import {
   framedEyebrowClassName,
   PagePager,
 } from "@/components/framed-page";
+import { CopyButton } from "@/registry/base/ui/copy-button";
 import { Button, buttonVariants } from "@/registry/facet/ui/button";
 import { Toggle } from "@/registry/facet/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/facet/ui/toggle-group";
@@ -33,6 +43,10 @@ export const metadata: Metadata = {
 };
 
 const themeCss = getFacetThemeCss();
+
+/** The grain's strength in each mode, as the page states it: 4%, 3%. */
+const grainPercent = (mode: keyof typeof facetTheme) =>
+  `${Math.round(Number(facetTheme[mode]["bevel-grain"]) * 100)}%`;
 
 /**
  * The lines that matter, narrow enough for a phone's code pane without a
@@ -91,6 +105,40 @@ export default function RootLayout({
 const cellClassName = "gap-6 px-4 py-8 sm:px-8 lg:px-12 lg:py-10";
 
 /**
+ * Each swatch is cut from its surface's own classes
+ * (`facetSurfaceClassNames`), the ones its Copy button hands over, so what
+ * is copied is what is shown. The page alone takes more than its color
+ * here: a flat plate framed by the theme's groove, a 1px shaded line round
+ * it with a 1px lit line inside (in light the page alone all but vanished
+ * on the page, and in a mat of the well's color it read as an empty slot
+ * between the well and the card), so it reads as a plate cut level with
+ * the page, apart from the sunk well and the raised card, the face drawn
+ * with the stage's cutting-mat grid at half scale (12px), its lines at 40%
+ * of the border where a stage's are at 13% so a mat a few cells wide still
+ * shows, and so it reads as the surface everything sits on rather than as
+ * a gap.
+ */
+const pageSwatchClassName = `${facetStageGridLines} bg-size-[12px_12px] bg-center shadow-[inset_0_0_0_1px_var(--bevel-bottom),inset_0_0_0_2px_var(--bevel-top)] [--stage-grid-line:color-mix(in_oklab,var(--border)_40%,transparent)]`;
+
+type Surface = (typeof facetRamp)[number] | (typeof facetSignals)[number];
+
+/** The surfaces, then the signals, grouped in the order they are listed. */
+const surfaceGroups = [...facetRamp, ...facetSignals].reduce<
+  { group: Surface["group"]; steps: Surface[] }[]
+>((groups, step) => {
+  const last = groups.at(-1);
+
+  if (last?.group === step.group) {
+    last.steps.push(step);
+  } else {
+    groups.push({ group: step.group, steps: [step] });
+  }
+
+  return groups;
+}, []);
+/**
+
+/**
  * A material cell's art starts on the text inset, the same line as the H3
  * under it, at every width. From md each sits on its row's floor, 40px above
  * the H3 (16px here and the cell's 24px gap), and the stage is as tall as
@@ -117,6 +165,17 @@ const materialCellClassName = "md:row-span-2 md:grid md:grid-rows-subgrid";
  */
 const materialRowClassName =
   "grid grid-cols-[repeat(3,5rem)] items-end gap-x-5 sm:grid-cols-[repeat(3,6rem)] sm:gap-x-6 md:max-xl:grid-cols-[repeat(3,5rem)] md:max-xl:gap-x-5";
+
+/**
+ * The collar round the press row's keys, in the Toggle's socket and the
+ * Toggle Group's tray: 3px over and beside a key, the narrow ring a key this
+ * size sits in, and 1px under it. Measured equal, the collar read wider
+ * under the key than over it: a key's foot is in shade, near the collar's
+ * own dark, so the eye counts the foot into the gap, where the lit top meets
+ * the collar on a hard line. The 2px taken from under the key is the
+ * nearest the gap comes to looking even while it still shows a collar.
+ */
+const socketCollarClassName = "px-[3px] pt-[3px] pb-px";
 
 /** A part in a material cell, with a mono caption naming what it shows. */
 const specimenCaptionClassName =
@@ -227,6 +286,38 @@ export default async function FacetPage() {
         </div>
       </section>
 
+      {/* The material the light falls on, drawn under a loupe: the same
+          key, its corner at four times, molded beside painted. It is laid
+          out as the light drawing is, so the two read as one set and their
+          words start on one line. */}
+      <section
+        aria-labelledby="grain-heading"
+        className="grid items-center gap-x-8 gap-y-8 border-b px-4 pb-10 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)] lg:gap-x-12 lg:p-12"
+      >
+        <FacetGrainLoupe className="max-sm:-mx-4" />
+        <div>
+          <h2
+            id="grain-heading"
+            className="text-2xl font-semibold tracking-[-0.03em] text-balance"
+          >
+            Molded, not painted
+          </h2>
+          <p
+            className={cn(
+              facetType.body,
+              "mt-3 max-w-[62ch] text-muted-foreground",
+            )}
+          >
+            A flat color on a screen reads as paint. Every part that stands up,
+            a key, a card, a menu, carries a fine grain over its face and facets
+            alike, so it reads as one molded piece you could press. The well and
+            the page stay smooth. The grain is faint, {grainPercent("dark")} in
+            dark and {grainPercent("light")} in light, laid on plainly so
+            crimson stays crimson, and it never moves.
+          </p>
+        </div>
+      </section>
+
       {/* The three ways a part meets the page, and what each does under a
           press, in one row so they read against each other. */}
       <CellGrid className="border-b" listClassName="xl:grid-cols-3">
@@ -249,7 +340,10 @@ export default async function FacetPage() {
               size="lg"
               aria-label="Loop"
               bevel="lg"
-              className="size-20 p-1.5 [--bevel-lg:10px] sm:size-24"
+              className={cn(
+                "size-20 [--bevel-lg:10px] sm:size-24",
+                socketCollarClassName,
+              )}
             >
               <Repeat className="size-5" aria-hidden="true" />
             </Toggle>
@@ -266,7 +360,10 @@ export default async function FacetPage() {
               spacing={0}
               defaultValue={["loop"]}
               aria-label="Play order"
-              className="h-20 w-45 gap-1 p-1.5 sm:h-24 sm:w-54"
+              className={cn(
+                "h-20 w-45 gap-0.5 sm:h-24 sm:w-54",
+                socketCollarClassName,
+              )}
             >
               <ToggleGroupItem
                 value="loop"
@@ -343,6 +440,54 @@ export default async function FacetPage() {
             </div>
           </div>
         </MaterialCell>
+        <Cell className={cn(cellClassName, "md:col-span-2")}>
+          {/* The graphite surfaces in four groups by where they sit, each
+              group a stepped strip under its name, so the swatches read as
+              roles rather than one ramp; the two signal colors stand apart
+              from them as tiles, a whole row wide on two columns so their
+              tokens have room. Unlike the cells above, the caption leads:
+              the swatches are sorted into groups, and the groups mean
+              nothing until it says what they sort. */}
+          <CellCaption
+            className="max-w-[62ch]"
+            title="Colors"
+            description="Graphite surfaces by where they sit: sunk, page, raised, and the tint the pointer lights; one crimson for the action and one ember for danger, apart from them in both modes. Each swatch copies the classes that cut it."
+          />
+          {/* Every swatch sits on one shared grid, so the swatches of
+              every group line up with the ones above and below: two equal
+              tracks 16px apart on a phone, and from sm two rows of four
+              (sunk, base and raised over interactive and signal), about
+              200px a swatch on a wide column, so a token sits in its
+              swatch's width with room to spare rather than filling it.
+              Each group is a subgrid of its swatches' tracks, its name
+              spanning them. A token is never broken: the last track,
+              `--destructive-fill`'s, is at least as wide as its token. */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-[repeat(3,minmax(0,1fr))_minmax(max-content,1fr)]">
+            {surfaceGroups.map(({ group, steps }) => (
+              <SwatchGroup
+                key={group}
+                name={group}
+                members={steps.map((step) => step.role)}
+                className={swatchGroupPlacement[group]}
+              >
+                {steps.map((step) => (
+                  <SurfaceSwatch
+                    key={step.token}
+                    role={step.role}
+                    token={step.token}
+                  />
+                ))}
+                {steps.map((step) => (
+                  <SwatchLabel
+                    key={step.token}
+                    role={step.role}
+                    token={step.token}
+                  />
+                ))}
+              </SwatchGroup>
+            ))}
+          </div>
+        </Cell>
       </CellGrid>
 
       <section
@@ -544,6 +689,129 @@ function InstallStep({
       </p>
       <div className="min-w-0 md:col-span-4">{children}</div>
     </li>
+  );
+}
+
+/**
+ * A swatch is 56px tall on a phone, its label under it, so the
+ * section is not a screen of solid tiles; 80px from sm. The colors and
+ * their finish are the same at every width. Its facets are cut for its own
+ * height rather than the 4px a 32px key takes, which read as a hairline on
+ * an 80px tile: 6px, then 8px from sm, a little under the scale's eighth,
+ * the padding a step past them so the label stays on the face.
+ */
+const swatchClassName =
+  "group/swatch relative flex h-14 min-w-0 items-end p-2.5 font-mono text-xs text-foreground sm:h-20 sm:p-3";
+
+/** The swatch's own facet width, set after its surface's, so it wins. */
+const swatchFacetClassName = "[--bevel:6px] sm:[--bevel:8px]";
+
+/**
+ * Copy sits in the swatch's top corner, just inside its facets, a 24px key
+ * in the face's own ink, so it reads on graphite, crimson and ember alike
+ * and its hover is a tint of that ink rather than a grey square. It shows
+ * while the pointer is on the swatch, while it has focus, and while it says
+ * Copied; a touch screen, which never hovers, keeps it in view at 70%.
+ */
+const swatchCopyClassName =
+  "absolute top-2 right-2 z-10 rounded-none text-current opacity-0 transition-opacity duration-150 group-hover/swatch:opacity-100 hover:bg-current/10 hover:text-current focus-visible:opacity-100 data-[copied=true]:opacity-100 sm:top-2.5 sm:right-2.5 dark:hover:bg-current/10 [@media(hover:none)]:opacity-70";
+
+/**
+ * One surface cut from its own classes, with a Copy key that hands them
+ * over as they are.
+ */
+function SurfaceSwatch({
+  role,
+  token,
+}: {
+  role: string;
+  token: keyof typeof facetSurfaceClassNames;
+}) {
+  const surfaceClassName = facetSurfaceClassNames[token];
+
+  return (
+    <div
+      className={cn(
+        swatchClassName,
+        surfaceClassName,
+        swatchFacetClassName,
+        token === "background" && pageSwatchClassName,
+      )}
+    >
+      <span aria-hidden="true">Aa</span>
+      <CopyButton
+        value={surfaceClassName}
+        variant="ghost"
+        size="icon-xs"
+        className={swatchCopyClassName}
+        aria-label={`Copy the ${role} surface's classes`}
+        title="Copy classes"
+      />
+    </div>
+  );
+}
+
+/** Where each swatch group sits on the shared grid: as many tracks as it has swatches. */
+const swatchGroupPlacement: Record<Surface["group"], string> = {
+  sunk: "col-span-1",
+  base: "col-span-1",
+  raised: "col-span-2",
+  interactive: "col-span-2",
+  signal: "col-span-2",
+};
+
+/**
+ * A group of swatches on the shared grid: its name over its swatches, each
+ * swatch's label under it, all on the grid's own tracks (a subgrid), so a
+ * swatch is as wide as every other one in its column. A group of several
+ * swatches names its members after its own name, `raised · card, overlay`,
+ * so the label reads as the group's over every swatch it heads rather than
+ * as the first one's; a group of one is its one word.
+ */
+function SwatchGroup({
+  name,
+  members,
+  className,
+  children,
+}: {
+  name: string;
+  /** The roles of the group's swatches, in order. */
+  members: readonly string[];
+  className?: string;
+  children: ReactNode;
+}) {
+  const label =
+    members.length > 1
+      ? `${name} · ${members.map((member) => member.toLowerCase()).join(", ")}`
+      : name;
+
+  return (
+    <div
+      className={cn(
+        "grid min-w-0 grid-cols-subgrid content-start gap-y-2",
+        className,
+      )}
+    >
+      <p className={cn(specimenCaptionClassName, "col-span-full")}>{label}</p>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A swatch's role over its token, at every width: two lines of one height,
+ * the role at 12px on a 16px line and the token in 12px mono on a 16px
+ * line, never broken at a hyphen into a word that names no token, so every
+ * caption has the same shape.
+ */
+function SwatchLabel({ role, token }: { role: string; token: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className="truncate text-xs/4 font-medium">{role}</span>
+      <code className="font-mono text-xs/4 whitespace-nowrap text-muted-foreground">
+        --{token}
+      </code>
+    </div>
   );
 }
 
