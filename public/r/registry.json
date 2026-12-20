@@ -1060,6 +1060,39 @@
       ]
     },
     {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "A draggable timeline with date-based spacing. Hover to preview an event, swipe through milestones, or jump between dates with the arrow keys.",
+      "categories": ["navigation"],
+      "meta": {
+        "tags": [
+          "timeline",
+          "changelog",
+          "milestones",
+          "horizontal",
+          "drag",
+          "roving-focus",
+          "controlled",
+          "uncontrolled"
+        ],
+        "effects": ["directional-slide", "blur", "reduced-motion"]
+      },
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/base/ui/timeline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/timeline.tsx"
+        },
+        {
+          "path": "registry/base/ui/timeline.css",
+          "type": "registry:file",
+          "target": "@ui/timeline.css"
+        }
+      ]
+    },
+    {
       "name": "double-tap-like",
       "type": "registry:block",
       "title": "Double Tap Like",

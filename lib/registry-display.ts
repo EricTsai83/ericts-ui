@@ -176,6 +176,7 @@ export const registryDisplayPresentation = {
   "stroke-trace": { viewport: "wide" },
   "context-cursor": { viewport: "wide" },
   "double-tap-like": { viewport: "wide" },
+  timeline: { viewport: "wide" },
   "rail-stage": { viewport: "wide" },
   "mermaid-diagram": { viewport: "wide" },
   "use-element-size-map": { viewport: "wide" },
