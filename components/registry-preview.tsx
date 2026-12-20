@@ -459,6 +459,14 @@ const previews: Record<RegistryPreviewName, PreviewComponent> = {
       startedPreviewLoad("rail-list") ??
       trackPreviewLoad("rail-list", import("@/components/previews/rail-list")),
   ),
+  "double-tap-like": dynamic(
+    () =>
+      startedPreviewLoad("double-tap-like") ??
+      trackPreviewLoad(
+        "double-tap-like",
+        import("@/components/previews/double-tap-like"),
+      ),
+  ),
   "rail-stage": dynamic(
     () =>
       startedPreviewLoad("rail-stage") ??
@@ -731,6 +739,7 @@ const previewLoaders = {
   "filter-tags": () => import("@/components/previews/filter-tags"),
   "sliding-list": () => import("@/components/previews/sliding-list"),
   "rail-list": () => import("@/components/previews/rail-list"),
+  "double-tap-like": () => import("@/components/previews/double-tap-like"),
   "rail-stage": () => import("@/components/previews/rail-stage"),
   "mermaid-diagram": () => import("@/components/previews/mermaid-diagram"),
   "expandable-segmented-tabs": () =>

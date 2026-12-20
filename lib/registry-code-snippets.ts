@@ -220,6 +220,21 @@ export function MorphingPanel({
 };
 
 export const registryGuideSnippets: Record<string, ComponentCodeFile[]> = {
+  "double-tap-like": [
+    {
+      name: "example.tsx",
+      language: "tsx",
+      source: `import { DoubleTapLike } from "@/components/blocks/double-tap-like";
+
+export function PhotoPost({ src, alt }: { src: string; alt: string }) {
+  return (
+    <DoubleTapLike className="max-w-xl" caption="Last light over Guandu Bridge.">
+      <img src={src} alt={alt} />
+    </DoubleTapLike>
+  );
+}`,
+    },
+  ],
   "scan-reveal": [
     {
       name: "example.tsx",

@@ -1060,6 +1060,47 @@
       ]
     },
     {
+      "name": "double-tap-like",
+      "type": "registry:block",
+      "title": "Double Tap Like",
+      "description": "Double-tap a photo to send a heart to the corner. Tap the heart to remove the like and hide the button.",
+      "categories": ["app-pattern"],
+      "meta": {
+        "tags": [
+          "social",
+          "photo",
+          "post",
+          "like",
+          "heart",
+          "double-click",
+          "gesture",
+          "controlled"
+        ],
+        "effects": ["heart-flight", "dot-burst", "reduced-motion"]
+      },
+      "dependencies": ["lucide-react"],
+      "cssVars": {
+        "light": {
+          "ericts-like-burst": "oklch(0.7 0.19 6)"
+        },
+        "dark": {
+          "ericts-like-burst": "oklch(0.7 0.19 6)"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/base/blocks/double-tap-like.tsx",
+          "type": "registry:block",
+          "target": "@components/blocks/double-tap-like.tsx"
+        },
+        {
+          "path": "registry/base/blocks/double-tap-like.css",
+          "type": "registry:file",
+          "target": "@components/blocks/double-tap-like.css"
+        }
+      ]
+    },
+    {
       "name": "rail-stage",
       "type": "registry:block",
       "title": "Rail Stage",

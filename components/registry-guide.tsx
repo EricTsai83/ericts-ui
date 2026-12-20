@@ -464,6 +464,16 @@ function StrokeTraceApiReference() {
 const registryGuides: Partial<
   Record<string, ComponentType<{ snippet: SnippetLookup }>>
 > = {
+  "double-tap-like": ({ snippet }) => (
+    <GuideSection title="Make a photo post" snippet={snippet("example.tsx")}>
+      Pass an image as the child and add an optional{" "}
+      <InlineCode>caption</InlineCode>. Use{" "}
+      <InlineCode>defaultLiked</InlineCode> for local state or pass{" "}
+      <InlineCode>liked</InlineCode> and <InlineCode>onLikedChange</InlineCode>{" "}
+      to manage likes yourself. The heart button appears when the heart lands.
+      Tap it to unlike the post and restore the double-tap hint.
+    </GuideSection>
+  ),
   "nav-link": NavLinkGuide,
   "scan-reveal": ScanRevealGuide,
   "text-decode": TextDecodeGuide,
