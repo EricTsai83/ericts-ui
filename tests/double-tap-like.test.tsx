@@ -86,6 +86,21 @@ describe("DoubleTapLike", () => {
     expect(onLikedChange.mock.calls).toEqual([[true]]);
   });
 
+  it("keeps a single heart from takeoff through landing, including replays", () => {
+    const { container } = render(<DoubleTapLike>Photo</DoubleTapLike>);
+    const { tap, burst } = controls();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      tap();
+      tap();
+      const flying = burst()?.querySelector("svg");
+      expect(flying).toBeTruthy();
+      expect(container.querySelectorAll("svg")).toHaveLength(1);
+      endAnimation("double-tap-like-flight");
+      expect(container.querySelector("svg")).toBe(flying);
+      expect(container.querySelectorAll("svg")).toHaveLength(1);
+    }
+  });
+
   it("forwards the root ref and lets the parent own the state", () => {
     const ref = createRef<HTMLDivElement>();
     const onLikedChange = vi.fn();

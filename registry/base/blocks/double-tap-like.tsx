@@ -26,6 +26,11 @@ export type DoubleTapLikeProps = React.ComponentProps<"div"> & {
 
 type Tap = { x: number; y: number; time: number };
 
+type Reaction = {
+  id: number;
+  flight: { x: number; y: number; wasLiked: boolean } | null;
+};
+
 export function DoubleTapLike({
   children,
   caption,
@@ -44,16 +49,19 @@ export function DoubleTapLike({
   const isLiked = liked ?? internalLiked;
   const surface = React.useRef<HTMLButtonElement>(null);
   const lastTap = React.useRef<Tap | null>(null);
-  const [flight, setFlight] = React.useState<
-    (Tap & { wasLiked: boolean }) | null
-  >(null);
+  // Restart the animation on each double tap, keeping its heart mounted on landing.
+  const [{ id, flight }, setReaction] = React.useState<Reaction>({
+    id: 0,
+    flight: null,
+  });
   const ms = Number.isFinite(duration) ? Math.max(0, duration) : 870;
 
   // A parent update or a disabled control supersedes a pending gesture.
-  if (flight && (disabled || flight.wasLiked !== isLiked)) setFlight(null);
+  if (flight && (disabled || flight.wasLiked !== isLiked))
+    setReaction({ id, flight: null });
 
   function change(next: boolean) {
-    setFlight(null);
+    setReaction({ id, flight: null });
     lastTap.current = null;
     if (next === isLiked) return;
     if (liked === undefined) setInternalLiked(next);
@@ -84,11 +92,13 @@ export function DoubleTapLike({
       return;
     }
     const rect = event.currentTarget.getBoundingClientRect();
-    setFlight({
-      x: keyboard || !rect.width ? 50 : ((x - rect.left) / rect.width) * 100,
-      y: keyboard || !rect.height ? 42 : ((y - rect.top) / rect.height) * 100,
-      time,
-      wasLiked: isLiked,
+    setReaction({
+      id: id + 1,
+      flight: {
+        x: keyboard || !rect.width ? 50 : ((x - rect.left) / rect.width) * 100,
+        y: keyboard || !rect.height ? 42 : ((y - rect.top) / rect.height) * 100,
+        wasLiked: isLiked,
+      },
     });
   }
 
@@ -136,36 +146,49 @@ export function DoubleTapLike({
           disabled={disabled}
           aria-label={unlikeLabel}
           aria-pressed={isLiked}
+          data-replaying={!!flight}
           onClick={(event) => {
             if (event.detail === 0)
               surface.current?.focus({ preventScroll: true });
             change(false);
           }}
-        >
-          <Heart aria-hidden strokeWidth={1.75} fill="currentColor" />
-        </button>
+        />
       )}
-      {flight && (
+      {(flight || isLiked) && (
         <span
-          key={flight.time}
-          className="double-tap-like__burst"
+          key={id}
+          className={cn(
+            "double-tap-like__reaction",
+            flight && "double-tap-like__burst",
+          )}
           aria-hidden
           style={
-            {
-              "--start-x": `clamp(15cqw, ${flight.x}cqw, 85cqw)`,
-              "--start-y": `clamp(15cqw, ${flight.y}cqh, calc(100cqh - 15cqw))`,
-              "--duration": ms + "ms",
-            } as React.CSSProperties
+            flight
+              ? ({
+                  "--start-x": `clamp(15cqw, ${flight.x}cqw, 85cqw)`,
+                  "--start-y": `clamp(15cqw, ${flight.y}cqh, calc(100cqh - 15cqw))`,
+                  "--duration": ms + "ms",
+                } as React.CSSProperties)
+              : undefined
           }
           onAnimationEnd={(event) => {
-            // The ring on ::before emits animationend on this same element.
-            if (event.animationName === "double-tap-like-flight") change(true);
+            if (flight && event.animationName === "double-tap-like-flight")
+              change(true);
           }}
         >
-          <Heart fill="currentColor" strokeWidth={1.75} />
-          {Array.from({ length: 7 }, (_, index) => (
-            <i key={index} style={{ rotate: (index * 360) / 7 - 90 + "deg" }} />
-          ))}
+          <span className="double-tap-like__heart">
+            <Heart fill="currentColor" strokeWidth={1.75} />
+          </span>
+          {flight && (
+            <span className="double-tap-like__sparks">
+              {Array.from({ length: 7 }, (_, index) => (
+                <i
+                  key={index}
+                  style={{ rotate: (index * 360) / 7 - 90 + "deg" }}
+                />
+              ))}
+            </span>
+          )}
         </span>
       )}
     </div>

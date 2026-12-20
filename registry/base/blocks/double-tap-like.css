@@ -107,86 +107,94 @@
     text-shadow: 0 1px 5px #0008;
     pointer-events: none;
   }
-  .double-tap-like__toggle {
+  .double-tap-like__toggle,
+  .double-tap-like__heart {
     position: absolute;
     bottom: var(--like-bottom);
     right: var(--like-right);
-    display: grid;
-    place-items: center;
     width: var(--like-size);
     aspect-ratio: 1;
-    background: #ffffff17;
-    backdrop-filter: blur(14px);
-    box-shadow: inset 0 0 0 1px #ffffff38;
+    transition: transform 140ms ease-out;
+  }
+  .double-tap-like__toggle {
     border-radius: 50%;
-    transition:
-      transform 140ms ease-out,
-      background-color 140ms ease-out;
   }
-  .double-tap-like__toggle svg {
-    width: 55%;
-    height: auto;
-  }
-  .double-tap-like__toggle[aria-pressed="true"]:enabled:hover {
-    background: color-mix(in srgb, var(--heart) 28%, transparent);
-  }
-  .double-tap-like__toggle:enabled:active {
-    transform: scale(0.9);
-  }
-  .double-tap-like__toggle[aria-pressed="true"] {
-    color: var(--heart);
+  .double-tap-like__toggle[data-replaying="false"] {
+    backdrop-filter: blur(14px);
     background: color-mix(in srgb, var(--heart) 15%, transparent);
     box-shadow: inset 0 0 0 1px
       color-mix(in srgb, var(--heart) 35%, transparent);
+    animation: double-tap-like-land 180ms ease-out;
   }
-  .double-tap-like__toggle[aria-pressed="true"] svg {
-    animation: double-tap-like-pop 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  .double-tap-like__toggle[data-replaying="false"]:enabled:hover {
+    background: color-mix(in srgb, var(--heart) 28%, transparent);
   }
-  @keyframes double-tap-like-pop {
+  .double-tap-like__toggle:enabled:active,
+  .double-tap-like__toggle:enabled:active
+    + .double-tap-like__reaction
+    .double-tap-like__heart {
+    transform: scale(0.9);
+  }
+  @keyframes double-tap-like-land {
     from {
-      transform: scale(1);
-    }
-    45% {
-      transform: scale(1.25);
+      opacity: 0;
+      transform: scale(0.8);
     }
   }
-  /* The ring, heart and seven pairs of dots share the Like Burst timeline. */
-  .double-tap-like__burst {
-    color: var(--heart);
+  .double-tap-like__reaction {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 20cqw;
-    aspect-ratio: 1;
-    /* Keep the flight out of layout. Both endpoints track the post on resize. */
-    translate: calc(100cqw - var(--like-right) - var(--like-size) / 2 - 50%)
-      calc(100cqh - var(--like-bottom) - var(--like-size) / 2 - 50%);
-    scale: 0.25;
-    @supports (scale: calc(1px / 1px)) {
-      scale: calc(var(--like-size) * 0.55 / 20cqw);
-    }
+    inset: 0;
     pointer-events: none;
-    font-size: 1cqw;
-    --pop: calc(var(--duration) * 0.655);
-    animation: double-tap-like-flight calc(var(--duration) * 0.5)
-      cubic-bezier(0.55, 0, 0.27, 1) calc(var(--duration) * 0.5) both;
+    color: var(--heart);
+  }
+  .double-tap-like__heart {
+    display: grid;
+    place-items: center;
+  }
+  .double-tap-like__heart svg {
+    width: 55%;
+    height: auto;
+  }
+  /* Fly back to the resting position so the last frame matches the button. */
+  .double-tap-like__burst .double-tap-like__heart {
+    --dx: calc(
+      var(--start-x) - 100cqw + var(--like-right) + var(--like-size) / 2
+    );
+    --dy: calc(
+      var(--start-y) - 100cqh + var(--like-bottom) + var(--like-size) / 2
+    );
+    --launch-scale: 3;
+    @supports (scale: calc(1px / 1px)) {
+      --launch-scale: calc(20cqw / (var(--like-size) * 0.55));
+    }
+    --pop: calc(var(--duration) * 0.38);
+    --travel: calc(var(--duration) - var(--pop));
+    animation: double-tap-like-flight var(--travel)
+      cubic-bezier(0.42, 0, 0.28, 1) var(--pop) both;
   }
   .double-tap-like__burst svg {
-    position: relative;
-    width: 100%;
-    height: auto;
-    display: block;
-    animation: double-tap-like-heart var(--pop) both;
-    filter: drop-shadow(0 0.5em 1.2em #0005);
+    animation:
+      double-tap-like-heart var(--pop) ease-out,
+      double-tap-like-arc var(--travel) ease-in-out var(--pop);
   }
-  .double-tap-like__burst::before {
+  .double-tap-like__sparks {
+    position: absolute;
+    top: var(--start-y);
+    left: var(--start-x);
+    translate: -50% -50%;
+    width: 20cqw;
+    aspect-ratio: 1;
+    font-size: 1cqw;
+    --pop: calc(var(--duration) * 0.655);
+  }
+  .double-tap-like__sparks::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 50%;
     animation: double-tap-like-ring var(--pop) both;
   }
-  .double-tap-like__burst i {
+  .double-tap-like__sparks i {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -199,36 +207,31 @@
     border-radius: 50%;
     animation: double-tap-like-dot var(--pop) both;
   }
-  .double-tap-like__burst i:nth-child(even) {
+  .double-tap-like__sparks i:nth-child(even) {
     color: var(--heart-highlight);
   }
   @keyframes double-tap-like-heart {
     0% {
-      scale: 0;
-      rotate: -20deg;
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(0) rotate(-20deg);
     }
-    24% {
-      scale: 1.14;
-      rotate: -9deg;
-    }
-    52%,
-    75% {
-      scale: 1;
-      rotate: -12deg;
+    42% {
+      transform: scale(1.14) rotate(-9deg);
     }
     100% {
-      scale: 1;
-      rotate: 0deg;
+      transform: scale(1);
     }
   }
   @keyframes double-tap-like-flight {
     from {
-      translate: calc(var(--start-x) - 50%) calc(var(--start-y) - 50%);
-      scale: 1;
+      transform: translate3d(var(--dx), var(--dy), 0) scale(var(--launch-scale));
     }
+    to {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+  @keyframes double-tap-like-arc {
     50% {
-      transform: translateY(-5cqw);
+      transform: translateY(-2.5cqw);
     }
   }
   @keyframes double-tap-like-ring {
@@ -261,20 +264,20 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .double-tap-like__toggle {
+  .double-tap-like__toggle,
+  .double-tap-like__heart {
     transition: none !important;
     transform: none !important;
   }
   .double-tap-like__hint svg,
-  .double-tap-like__toggle svg,
+  .double-tap-like__toggle,
   .double-tap-like__burst svg,
-  .double-tap-like__burst::before,
-  .double-tap-like__burst i {
+  .double-tap-like__sparks::before,
+  .double-tap-like__sparks i {
     animation: none !important;
   }
   /* Finish an in-flight gesture if the preference changes mid-animation. */
-  .double-tap-like__burst {
-    visibility: hidden;
+  .double-tap-like__burst .double-tap-like__heart {
     animation-duration: 0ms !important;
     animation-delay: 0ms !important;
   }
