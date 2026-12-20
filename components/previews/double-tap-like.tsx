@@ -2,10 +2,18 @@ import Image from "next/image";
 
 import { DoubleTapLike } from "@/registry/base/blocks/double-tap-like";
 
-export default function Preview() {
+export default function Preview({
+  presentation,
+}: {
+  presentation?: "inline" | "fullscreen";
+}) {
   return (
     <DoubleTapLike
-      className="max-w-[560px]"
+      className={
+        presentation === "fullscreen"
+          ? "max-w-[560px]"
+          : "mt-8 max-w-[560px] sm:mt-3 lg:mt-0"
+      }
       caption={
         <>
           <Image

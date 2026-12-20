@@ -118,6 +118,19 @@ describe("DoubleTapLike", () => {
     expect(burst()).toBeNull();
   });
 
+  it("can unlike a saved post immediately without replaying the gesture", () => {
+    const onLikedChange = vi.fn();
+    render(
+      <DoubleTapLike defaultLiked onLikedChange={onLikedChange}>
+        Photo
+      </DoubleTapLike>,
+    );
+    expect(screen.queryByText("Double-tap to like")).toBeNull();
+    fireEvent.click(heart());
+    expect(onLikedChange.mock.calls).toEqual([[false]]);
+    expect(screen.getByText("Double-tap to like")).toBeTruthy();
+  });
+
   it("leaves a disabled post unchanged", () => {
     const onLikedChange = vi.fn();
     render(
@@ -129,6 +142,8 @@ describe("DoubleTapLike", () => {
     fireEvent.click(surface);
     expect(burst()).toBeNull();
     expect(onLikedChange).not.toHaveBeenCalled();
-    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(heart().hasAttribute("disabled")).toBe(true);
+    fireEvent.click(heart());
+    expect(onLikedChange).not.toHaveBeenCalled();
   });
 });

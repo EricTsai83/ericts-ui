@@ -42,8 +42,6 @@ export function DoubleTapLike({
 }: DoubleTapLikeProps) {
   const [internalLiked, setInternalLiked] = React.useState(defaultLiked);
   const isLiked = liked ?? internalLiked;
-  const [revealed, setRevealed] = React.useState(false);
-  const showHeart = revealed && isLiked;
   const surface = React.useRef<HTMLButtonElement>(null);
   const lastTap = React.useRef<Tap | null>(null);
   const [flight, setFlight] = React.useState<
@@ -55,7 +53,6 @@ export function DoubleTapLike({
   if (flight && (disabled || flight.wasLiked !== isLiked)) setFlight(null);
 
   function change(next: boolean) {
-    if (next) setRevealed(true);
     setFlight(null);
     lastTap.current = null;
     if (next === isLiked) return;
@@ -112,7 +109,7 @@ export function DoubleTapLike({
         onClick={tap}
       >
         {!disabled &&
-          !showHeart &&
+          !isLiked &&
           !flight &&
           hint !== null &&
           hint !== false && (
@@ -132,7 +129,7 @@ export function DoubleTapLike({
           )}
       </button>
       {caption && <div className="double-tap-like__caption">{caption}</div>}
-      {showHeart && (
+      {isLiked && (
         <button
           className="double-tap-like__toggle"
           type="button"
@@ -155,8 +152,8 @@ export function DoubleTapLike({
           aria-hidden
           style={
             {
-              "--start-x": `clamp(15cqw, ${flight.x}%, 85cqw)`,
-              "--start-y": `clamp(15cqw, ${flight.y}%, calc(100% - 15cqw))`,
+              "--start-x": `clamp(15cqw, ${flight.x}cqw, 85cqw)`,
+              "--start-y": `clamp(15cqw, ${flight.y}cqh, calc(100cqh - 15cqw))`,
               "--duration": ms + "ms",
             } as React.CSSProperties
           }

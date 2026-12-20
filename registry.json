@@ -1081,12 +1081,10 @@
       "dependencies": ["lucide-react"],
       "cssVars": {
         "light": {
-          "ericts-like-burst": "oklch(0.7 0.19 6)",
-          "ericts-like-burst-ring": "oklch(0.77 0.15 311)"
+          "ericts-like-burst": "oklch(0.7 0.19 6)"
         },
         "dark": {
-          "ericts-like-burst": "oklch(0.7 0.19 6)",
-          "ericts-like-burst-ring": "oklch(0.77 0.15 311)"
+          "ericts-like-burst": "oklch(0.7 0.19 6)"
         }
       },
       "files": [
