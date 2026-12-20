@@ -1,0 +1,270 @@
+@layer components {
+  .double-tap-like {
+    position: relative;
+    container-type: inline-size;
+    isolation: isolate;
+    width: 100%;
+    aspect-ratio: 3/2;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    --heart: var(--ericts-like-burst);
+    --ring: var(--ericts-like-burst-ring);
+    --like-size: clamp(44px, 9cqw, 58px);
+    --like-right: 4.5cqw;
+    --like-bottom: 4cqw;
+    background: black;
+    color: white;
+    user-select: none;
+  }
+  .double-tap-like :where(button) {
+    background: none;
+    color: inherit;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .double-tap-like button:enabled {
+    cursor: pointer;
+  }
+  .double-tap-like button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+  }
+  .double-tap-like__media,
+  .double-tap-like__surface,
+  .double-tap-like__surface::after {
+    position: absolute;
+    inset: 0;
+  }
+  .double-tap-like__media > :is(img, video) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    pointer-events: none;
+  }
+  .double-tap-like__surface::after {
+    content: "";
+    background: linear-gradient(transparent 55%, #0004 70%, #000e 100%);
+  }
+  .double-tap-like .double-tap-like__surface:focus-visible {
+    outline-offset: -5px;
+    border-radius: inherit;
+  }
+  .double-tap-like__hint {
+    position: absolute;
+    top: 4cqw;
+    left: 4.5cqw;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    padding: 0.55em 0.9em;
+    border-radius: 99px;
+    background: #0006;
+    box-shadow: inset 0 0 0 1px #ffffff2b;
+    backdrop-filter: blur(12px);
+    font-size: clamp(11px, 2.5cqw, 15px);
+    font-weight: 500;
+    pointer-events: none;
+  }
+  .double-tap-like__hint svg {
+    animation: double-tap-like-hint 3.6s ease-in-out 2;
+  }
+  @keyframes double-tap-like-hint {
+    0%,
+    8%,
+    16%,
+    100% {
+      transform: none;
+    }
+    4%,
+    12% {
+      transform: translateY(1px) scale(0.8);
+    }
+  }
+  @media (pointer: fine) {
+    .double-tap-like__touch {
+      display: none;
+    }
+  }
+  @media (pointer: coarse), (pointer: none) {
+    .double-tap-like__mouse {
+      display: none;
+    }
+  }
+  .double-tap-like__caption {
+    position: absolute;
+    left: 4.5cqw;
+    right: calc(7cqw + var(--like-size));
+    bottom: 4cqw;
+    display: flex;
+    align-items: center;
+    gap: 2.3cqw;
+    font-size: clamp(12px, 2.85cqw, 18px);
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+    text-shadow: 0 1px 5px #0008;
+    pointer-events: none;
+  }
+  .double-tap-like__toggle {
+    position: absolute;
+    bottom: var(--like-bottom);
+    right: var(--like-right);
+    display: grid;
+    place-items: center;
+    width: var(--like-size);
+    aspect-ratio: 1;
+    background: #ffffff17;
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1px #ffffff38;
+    border-radius: 50%;
+  }
+  .double-tap-like__toggle svg {
+    width: 55%;
+    height: auto;
+  }
+  .double-tap-like__toggle:enabled:hover {
+    background: #ffffff29;
+  }
+  .double-tap-like__toggle:enabled:active {
+    transform: scale(0.9);
+  }
+  .double-tap-like__toggle[aria-pressed="true"] {
+    color: var(--heart);
+    background: color-mix(in srgb, var(--heart) 15%, transparent);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--heart) 35%, transparent);
+  }
+  .double-tap-like__toggle[aria-pressed="true"] svg {
+    animation: double-tap-like-pop 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes double-tap-like-pop {
+    from {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.25);
+    }
+  }
+  /* The ring, heart and seven pairs of dots share the Like Burst timeline. */
+  .double-tap-like__burst {
+    color: var(--heart);
+    position: absolute;
+    left: calc(100% - var(--like-right) - var(--like-size) / 2);
+    top: calc(100% - var(--like-bottom) - var(--like-size) / 2);
+    width: calc(var(--like-size) * 0.55);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    pointer-events: none;
+    font-size: 1cqw;
+    --pop: calc(var(--duration) * 0.655);
+    animation: double-tap-like-flight calc(var(--duration) * 0.5)
+      cubic-bezier(0.55, 0, 0.27, 1) calc(var(--duration) * 0.5) both;
+  }
+  .double-tap-like__burst svg {
+    position: relative;
+    width: 100%;
+    height: auto;
+    display: block;
+    animation: double-tap-like-heart var(--pop) both;
+    filter: drop-shadow(0 0.5em 1.2em #0005);
+  }
+  .double-tap-like__burst::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    animation: double-tap-like-ring var(--pop) both;
+  }
+  .double-tap-like__burst i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -0.6em;
+    width: 1.2em;
+    aspect-ratio: 1;
+    background: currentColor;
+    color: var(--heart);
+    box-shadow: -1.8em 1.2em 0 -0.22em white;
+    border-radius: 50%;
+    animation: double-tap-like-dot var(--pop) both;
+  }
+  .double-tap-like__burst i:nth-child(even) {
+    color: var(--ring);
+  }
+  @keyframes double-tap-like-heart {
+    0% {
+      scale: 0;
+      rotate: -20deg;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    24% {
+      scale: 1.14;
+      rotate: -9deg;
+    }
+    52%,
+    75% {
+      scale: 1;
+      rotate: -12deg;
+    }
+    100% {
+      scale: 1;
+      rotate: 0deg;
+    }
+  }
+  @keyframes double-tap-like-flight {
+    from {
+      left: var(--start-x);
+      top: var(--start-y);
+      width: 20cqw;
+    }
+    50% {
+      transform: translateY(-5cqw);
+    }
+  }
+  @keyframes double-tap-like-ring {
+    0% {
+      scale: 0.4;
+      box-shadow: inset 0 0 0 10em var(--heart);
+    }
+    14% {
+      scale: 1;
+      box-shadow: inset 0 0 0 10em var(--ring);
+    }
+    30%,
+    100% {
+      scale: 1.15;
+      box-shadow: inset 0 0 0 0 var(--ring);
+    }
+  }
+  @keyframes double-tap-like-dot {
+    0%,
+    12% {
+      transform: translateX(8em) scale(0);
+    }
+    25% {
+      transform: translateX(12em) scale(1);
+    }
+    75%,
+    100% {
+      transform: translateX(17em) scale(0);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .double-tap-like__hint svg,
+  .double-tap-like__toggle svg,
+  .double-tap-like__burst svg,
+  .double-tap-like__burst::before,
+  .double-tap-like__burst i {
+    animation: none !important;
+  }
+  /* Finish an in-flight gesture if the preference changes mid-animation. */
+  .double-tap-like__burst {
+    visibility: hidden;
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+  }
+}

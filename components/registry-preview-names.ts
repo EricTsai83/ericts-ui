@@ -66,6 +66,7 @@ export const registryPreviewNames = [
   "filter-tags",
   "sliding-list",
   "rail-list",
+  "double-tap-like",
   "rail-stage",
   "mermaid-diagram",
   "expandable-segmented-tabs",
