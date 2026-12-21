@@ -1,0 +1,57 @@
+[data-slot="animated-underline"] {
+  --animated-underline-scale: 0;
+  position: relative;
+  display: inline-block;
+}
+
+[data-slot="animated-underline"]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(var(--animated-underline-scale));
+  transform-origin: left;
+  transition: transform var(--animated-underline-duration)
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-slot="animated-underline"][data-variant="fade"]::after {
+  right: -0.5em;
+  background: linear-gradient(90deg, currentColor 75%, transparent);
+}
+
+[data-slot="animated-underline"][data-variant="center"]::after {
+  transform-origin: center;
+}
+
+/* Switch edges only when fully drawn or hidden. A partial pass can
+   reverse in place without jumping across the label. */
+[data-slot="animated-underline"][data-variant="sweep"]::after {
+  transform-origin: calc(var(--animated-underline-scale) * 100%) center;
+  transition-property: transform, transform-origin;
+  transition-duration: var(--animated-underline-duration), 0s;
+  transition-delay: 0s, var(--animated-underline-duration);
+}
+
+[data-slot="animated-underline"][data-active="true"],
+[data-slot="animated-underline"]:not([data-active]):focus-visible,
+:is(a, button, [data-underline-trigger]):focus-visible
+  [data-slot="animated-underline"]:not([data-active]) {
+  --animated-underline-scale: 1;
+}
+
+@media (hover: hover) {
+  [data-slot="animated-underline"]:not([data-active]):hover,
+  :is(a, button, [data-underline-trigger]):hover
+    [data-slot="animated-underline"]:not([data-active]) {
+    --animated-underline-scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="animated-underline"]::after {
+    --animated-underline-duration: 0ms;
+  }
+}

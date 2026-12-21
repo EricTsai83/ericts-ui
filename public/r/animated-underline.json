@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "animated-underline",
+  "title": "Animated Underline",
+  "description": "A CSS underline that draws under a label when you hover or focus its link or button. Choose a fading tip, a solid line, a centered reveal, or a forward sweep.",
+  "files": [
+    {
+      "path": "registry/base/ui/animated-underline.tsx",
+      "content": "import type { ComponentProps, CSSProperties } from \"react\";\n\nimport \"./animated-underline.css\";\n\nexport type AnimatedUnderlineProps = ComponentProps<\"span\"> & {\n  variant?: \"fade\" | \"solid\" | \"center\" | \"sweep\";\n  /** Omit to follow hover and keyboard focus on the label or its control. */\n  active?: boolean;\n  /** Full travel time in milliseconds. */\n  duration?: number;\n};\n\nexport function AnimatedUnderline({\n  variant = \"fade\",\n  active,\n  duration = 650,\n  style,\n  ...props\n}: AnimatedUnderlineProps) {\n  return (\n    <span\n      {...props}\n      data-slot=\"animated-underline\"\n      data-variant={variant}\n      data-active={active}\n      style={\n        {\n          \"--animated-underline-duration\": `${Number.isFinite(duration) ? Math.max(0, duration) : 650}ms`,\n          ...style,\n        } as CSSProperties\n      }\n    />\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/animated-underline.tsx"
+    },
+    {
+      "path": "registry/base/ui/animated-underline.css",
+      "content": "[data-slot=\"animated-underline\"] {\n  --animated-underline-scale: 0;\n  position: relative;\n  display: inline-block;\n}\n\n[data-slot=\"animated-underline\"]::after {\n  content: \"\";\n  position: absolute;\n  pointer-events: none;\n  inset: auto 0 -3px;\n  height: 1px;\n  background: currentColor;\n  transform: scaleX(var(--animated-underline-scale));\n  transform-origin: left;\n  transition: transform var(--animated-underline-duration)\n    cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n[data-slot=\"animated-underline\"][data-variant=\"fade\"]::after {\n  right: -0.5em;\n  background: linear-gradient(90deg, currentColor 75%, transparent);\n}\n\n[data-slot=\"animated-underline\"][data-variant=\"center\"]::after {\n  transform-origin: center;\n}\n\n/* Switch edges only when fully drawn or hidden. A partial pass can\n   reverse in place without jumping across the label. */\n[data-slot=\"animated-underline\"][data-variant=\"sweep\"]::after {\n  transform-origin: calc(var(--animated-underline-scale) * 100%) center;\n  transition-property: transform, transform-origin;\n  transition-duration: var(--animated-underline-duration), 0s;\n  transition-delay: 0s, var(--animated-underline-duration);\n}\n\n[data-slot=\"animated-underline\"][data-active=\"true\"],\n[data-slot=\"animated-underline\"]:not([data-active]):focus-visible,\n:is(a, button, [data-underline-trigger]):focus-visible\n  [data-slot=\"animated-underline\"]:not([data-active]) {\n  --animated-underline-scale: 1;\n}\n\n@media (hover: hover) {\n  [data-slot=\"animated-underline\"]:not([data-active]):hover,\n  :is(a, button, [data-underline-trigger]):hover\n    [data-slot=\"animated-underline\"]:not([data-active]) {\n    --animated-underline-scale: 1;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  [data-slot=\"animated-underline\"]::after {\n    --animated-underline-duration: 0ms;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@ui/animated-underline.css"
+    }
+  ],
+  "meta": {
+    "tags": [
+      "underline",
+      "link",
+      "text",
+      "hover",
+      "focus"
+    ],
+    "effects": [
+      "scale",
+      "gradient",
+      "reduced-motion"
+    ]
+  },
+  "categories": [
+    "motion-primitive"
+  ],
+  "type": "registry:ui"
+}

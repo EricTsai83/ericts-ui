@@ -25,6 +25,7 @@ export const registryPreviewNames = [
   "shy-heart",
   "jitter",
   "squeeze",
+  "animated-underline",
   "playful-bounce",
   "heartbeat",
   "projected-shadow",
