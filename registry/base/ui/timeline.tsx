@@ -200,7 +200,9 @@ export function Timeline({
   }, [empty]);
 
   function endDrag(event: React.PointerEvent) {
-    if (drag.current?.id === event.pointerId) drag.current = null;
+    if (drag.current?.id !== event.pointerId) return;
+    event.currentTarget.removeAttribute("data-dragging");
+    drag.current = null;
   }
 
   function navigate(
@@ -274,6 +276,7 @@ export function Timeline({
             if (Math.abs(dx) <= dy) return endDrag(event);
             start.origin = visibleOffset();
             event.currentTarget.setPointerCapture(event.pointerId);
+            event.currentTarget.setAttribute("data-dragging", "");
           }
           pan(start.origin + dx, "instant");
         }}
