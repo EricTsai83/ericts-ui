@@ -65,11 +65,12 @@ type Drag = {
   id: number;
   x: number;
   y: number;
-  origin: number;
-  moving: boolean;
+  origin: number | null;
 };
 
-/** Drag or scroll to scrub. Hovering a date changes the story without moving the scale. */
+type Motion = "instant" | "center" | "wheel";
+
+/** Drag or scroll to scrub. Click a date or use the keyboard to center it. */
 export function Timeline({
   items,
   value,
@@ -95,38 +96,47 @@ export function Timeline({
   const track = React.useRef<HTMLDivElement>(null);
   const drag = React.useRef<Drag | null>(null);
   const position = React.useRef(0);
-  const pending = React.useRef<string | null>(null);
+  const pending = React.useRef<{ value: string; center: boolean } | null>(null);
 
-  function translate(offset: number, animate = false) {
+  function translate(offset: number, motion: Motion = "instant") {
     position.current = offset;
     if (!track.current) return;
-    track.current.style.transitionDuration = animate ? "220ms" : "0ms";
+    track.current.dataset.motion = motion;
     track.current.style.transform = `translate3d(${-offset}px,0,0)`;
   }
 
-  // A controlled update from the caller centers its event. Echoing a scrub
-  // or hover must keep the exact pixel under the pointer instead.
+  // A gesture can interrupt a slide before it reaches its destination.
+  function visibleOffset() {
+    const rail = track.current;
+    if (!rail?.getAnimations?.().length) return position.current;
+    return -new DOMMatrixReadOnly(getComputedStyle(rail).transform).m41;
+  }
+
+  // Wait for controlled selections to be accepted. Echoing a scrub must
+  // preserve the exact position between markers.
   React.useLayoutEffect(() => {
-    if (activeOffset !== undefined && pending.current !== activeValue) {
-      translate(activeOffset);
-    }
+    const request = pending.current;
     pending.current = null;
+    if (activeOffset === undefined) return;
+    if (request?.value !== activeValue) translate(activeOffset);
+    else if (request?.center) translate(activeOffset, "center");
   }, [activeValue, activeOffset]);
 
-  function choose(index: number, center = false, keyboard = false) {
+  function choose(index: number, center = true) {
     const point = points[index];
     if (!point) return;
-    if (center) translate(point.offset, !keyboard);
-    if (index === active) return;
-    pending.current = point.item.value;
+    if (index === active) {
+      if (center) translate(point.offset, "center");
+      return;
+    }
+    pending.current = { value: point.item.value, center };
     if (value === undefined) setLocal(point.item.value);
     onValueChange?.(point.item.value, point.item);
   }
 
-  function pan(offset: number) {
+  function pan(offset: number, motion: "instant" | "wheel") {
     const x = Math.max(0, Math.min(offset, points[last]?.offset ?? 0));
-    if (x === position.current) return false;
-    translate(x);
+    translate(x, motion);
     const closest = points.reduce(
       (best, point, index) =>
         Math.abs(point.offset - x) < Math.abs(points[best]!.offset - x)
@@ -134,8 +144,7 @@ export function Timeline({
           : best,
       0,
     );
-    choose(closest);
-    return true;
+    choose(closest, false);
   }
 
   const handleWheel = React.useEffectEvent((event: WheelEvent) => {
@@ -156,7 +165,14 @@ export function Timeline({
       return;
     const unit =
       event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bounds.width : 1;
-    if (pan(position.current + event.deltaX * unit)) event.preventDefault();
+    // Accumulate wheel deltas against their destination, even while easing.
+    const start =
+      track.current.dataset.motion === "center"
+        ? visibleOffset()
+        : position.current;
+    if (event.deltaX < 0 ? start <= 0 : start >= points[last]!.offset) return;
+    pan(start + event.deltaX * unit, "wheel");
+    event.preventDefault();
   });
 
   const empty = !points.length;
@@ -168,7 +184,7 @@ export function Timeline({
     }
     function lockSwipe(event: TouchEvent) {
       if (
-        drag.current?.moving &&
+        drag.current?.origin != null &&
         event.touches.length === 1 &&
         event.cancelable
       )
@@ -209,7 +225,7 @@ export function Timeline({
         return;
     }
     event.preventDefault();
-    choose(next, true, true);
+    choose(next);
     if (track.current?.contains(event.currentTarget)) {
       track.current
         .querySelectorAll("button")
@@ -245,22 +261,21 @@ export function Timeline({
             id: event.pointerId,
             x: event.clientX,
             y: event.clientY,
-            origin: position.current,
-            moving: false,
+            origin: null,
           };
         }}
         onPointerMove={(event) => {
           const start = drag.current;
           if (!start || event.pointerId !== start.id || !event.buttons) return;
           const dx = start.x - event.clientX;
-          if (!start.moving) {
+          if (start.origin === null) {
             const dy = Math.abs(start.y - event.clientY);
             if (Math.max(Math.abs(dx), dy) < 6) return;
             if (Math.abs(dx) <= dy) return endDrag(event);
-            start.moving = true;
+            start.origin = visibleOffset();
             event.currentTarget.setPointerCapture(event.pointerId);
           }
-          pan(start.origin + dx);
+          pan(start.origin + dx, "instant");
         }}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
@@ -274,7 +289,7 @@ export function Timeline({
             aria-label={previousLabel}
             aria-disabled={active === 0}
             onKeyDown={(event) => navigate(event, active)}
-            onClick={(event) => choose(active - 1, true, event.detail === 0)}
+            onClick={() => choose(active - 1)}
           >
             <ChevronLeft aria-hidden className="size-4" />
           </button>
@@ -293,14 +308,6 @@ export function Timeline({
                   aria-controls={`${id}-event-${i}`}
                   tabIndex={i === active ? 0 : -1}
                   onKeyDown={(event) => navigate(event, i)}
-                  onPointerMove={(event) => {
-                    if (
-                      event.pointerType === "mouse" &&
-                      !event.buttons &&
-                      (event.movementX || event.movementY)
-                    )
-                      choose(i);
-                  }}
                   onClick={() => choose(i)}
                 >
                   <time dateTime={item.date}>{formatDate(item.date)}</time>
@@ -317,7 +324,7 @@ export function Timeline({
             aria-label={nextLabel}
             aria-disabled={active === last}
             onKeyDown={(event) => navigate(event, active)}
-            onClick={(event) => choose(active + 1, true, event.detail === 0)}
+            onClick={() => choose(active + 1)}
           >
             <ChevronRight aria-hidden className="size-4" />
           </button>
