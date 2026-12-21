@@ -174,6 +174,33 @@ describe("Timeline", () => {
     expect(track.style.transform).toContain("-115px");
     expect(current()).toBe(marker(/Beta/));
   });
+  it("shows the drag cursor only after a horizontal drag starts on a date", () => {
+    render(<Timeline items={items} defaultValue="a" />);
+    const { stage } = mockLayout();
+    stage.setPointerCapture = vi.fn();
+    const date = current();
+    const pointer = {
+      pointerId: 1,
+      isPrimary: true,
+      pointerType: "mouse",
+      buttons: 1,
+      clientX: 100,
+      clientY: 20,
+    };
+    for (const end of [
+      fireEvent.pointerUp,
+      fireEvent.pointerCancel,
+      fireEvent.lostPointerCapture,
+    ]) {
+      fireEvent.pointerDown(date, pointer);
+      fireEvent.pointerMove(date, { ...pointer, clientX: 97 });
+      expect(stage.hasAttribute("data-dragging")).toBe(false);
+      fireEvent.pointerMove(date, { ...pointer, clientX: 94 });
+      expect(stage.hasAttribute("data-dragging")).toBe(true);
+      end(stage, pointer);
+      expect(stage.hasAttribute("data-dragging")).toBe(false);
+    }
+  });
   it("leaves vertical gestures alone and locks a horizontal drag until cancelled", () => {
     render(<Timeline items={items} defaultValue="a" />);
     const { stage, track } = mockLayout();
