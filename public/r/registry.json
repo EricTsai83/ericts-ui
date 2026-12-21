@@ -1063,7 +1063,7 @@
       "name": "timeline",
       "type": "registry:ui",
       "title": "Timeline",
-      "description": "A draggable timeline with date-based spacing. Hover to preview an event, swipe through milestones, or jump between dates with the arrow keys.",
+      "description": "A draggable timeline with date-based spacing. Click a date to center it, swipe through milestones, or jump between dates with the arrow keys.",
       "categories": ["navigation"],
       "meta": {
         "tags": [

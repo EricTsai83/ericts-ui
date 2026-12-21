@@ -118,8 +118,12 @@
       margin-left: 50%;
       height: 6rem;
       transform: translateX(-100%);
-      transition-property: transform;
-      transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    [data-slot="timeline-track"][data-motion="center"] {
+      transition: transform 450ms ease-out;
+    }
+    [data-slot="timeline-track"][data-motion="wheel"] {
+      transition: transform 100ms ease-out;
     }
     [data-slot="timeline-track"]::before {
       height: 7px;
@@ -163,6 +167,11 @@
         height 180ms,
         box-shadow 200ms,
         background-color 180ms;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      [data-slot="timeline-track"] button:not([aria-current]):hover {
+        color: var(--foreground);
+      }
     }
     [data-slot="timeline-track"] [aria-current] {
       color: var(--foreground);
