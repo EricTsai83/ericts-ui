@@ -477,6 +477,24 @@ const registryGuides: Partial<
   "nav-link": NavLinkGuide,
   "scan-reveal": ScanRevealGuide,
   "text-decode": TextDecodeGuide,
+  "animated-underline": ({ snippet }) => (
+    <GuideSection
+      title="Underline a title from anywhere in the link"
+      snippet={snippet("writing-link.tsx")}
+      caption="Use a short label. The span draws one line beneath its entire box and inherits the text color. Reduced motion makes the change instant."
+    >
+      Wrap the label inside a link or button. Hovering the whole control or
+      focusing it with the keyboard reveals the line. For a custom control, add{" "}
+      <InlineCode>data-underline-trigger</InlineCode> to its focusable root. The
+      default <InlineCode>fade</InlineCode> extends half an em past the text.
+      Set <InlineCode>variant</InlineCode> to <InlineCode>solid</InlineCode> for
+      a straight edge, <InlineCode>center</InlineCode> to grow from the middle,
+      or <InlineCode>sweep</InlineCode> to leave through the right edge. Set{" "}
+      <InlineCode>duration</InlineCode> in milliseconds (default 650). Pass{" "}
+      <InlineCode>active</InlineCode> to show or hide the line explicitly, or
+      omit it to restore automatic interaction.
+    </GuideSection>
+  ),
   "change-highlight": ChangeHighlightGuide,
   "stroke-trace": StrokeTraceGuide,
 };

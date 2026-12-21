@@ -1948,6 +1948,29 @@
       ]
     },
     {
+      "name": "animated-underline",
+      "type": "registry:ui",
+      "title": "Animated Underline",
+      "description": "A CSS underline that draws under a label when you hover or focus its link or button. Choose a fading tip, a solid line, a centered reveal, or a forward sweep.",
+      "categories": ["motion-primitive"],
+      "meta": {
+        "tags": ["underline", "link", "text", "hover", "focus"],
+        "effects": ["scale", "gradient", "reduced-motion"]
+      },
+      "files": [
+        {
+          "path": "registry/base/ui/animated-underline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/animated-underline.tsx"
+        },
+        {
+          "path": "registry/base/ui/animated-underline.css",
+          "type": "registry:file",
+          "target": "@ui/animated-underline.css"
+        }
+      ]
+    },
+    {
       "name": "playful-bounce",
       "type": "registry:ui",
       "title": "Playful Bounce",

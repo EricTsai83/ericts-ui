@@ -149,6 +149,14 @@ const previews: Record<RegistryPreviewName, PreviewComponent> = {
       startedPreviewLoad("squeeze") ??
       trackPreviewLoad("squeeze", import("@/components/previews/squeeze")),
   ),
+  "animated-underline": dynamic(
+    () =>
+      startedPreviewLoad("animated-underline") ??
+      trackPreviewLoad(
+        "animated-underline",
+        import("@/components/previews/animated-underline"),
+      ),
+  ),
   "playful-bounce": dynamic(
     () =>
       startedPreviewLoad("playful-bounce") ??
@@ -697,6 +705,8 @@ const previewLoaders = {
   "shy-heart": () => import("@/components/previews/shy-heart"),
   jitter: () => import("@/components/previews/jitter"),
   squeeze: () => import("@/components/previews/squeeze"),
+  "animated-underline": () =>
+    import("@/components/previews/animated-underline"),
   "playful-bounce": () => import("@/components/previews/playful-bounce"),
   heartbeat: () => import("@/components/previews/heartbeat"),
   "projected-shadow": () => import("@/components/previews/projected-shadow"),

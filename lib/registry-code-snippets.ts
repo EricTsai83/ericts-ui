@@ -328,6 +328,24 @@ export function Example() {
 }`,
     },
   ],
+  "animated-underline": [
+    {
+      name: "writing-link.tsx",
+      language: "tsx",
+      source: `import { AnimatedUnderline } from "@/components/ui/animated-underline";
+
+export function WritingLink() {
+  return (
+    <a href="https://ericts.com" className="block py-4 hover:text-violet-600 focus-visible:text-violet-600">
+      <h3 className="text-2xl font-medium">
+        <AnimatedUnderline>Thoughts</AnimatedUnderline>
+      </h3>
+      <p className="mt-3">Notes on work, life, and the tools I use.</p>
+    </a>
+  );
+}`,
+    },
+  ],
   "change-highlight": [
     {
       name: "example.tsx",
