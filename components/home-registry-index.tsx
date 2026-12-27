@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { motionNav } from "@/lib/navigation";
@@ -13,6 +12,7 @@ import {
   HomeRegistryGroup,
   type HomeRegistryIndexGroup,
 } from "@/components/home-registry-group";
+import { IntentLink } from "@/components/intent-link";
 import { RegistryKindIcon } from "@/components/registry-kind-icon";
 
 export type HomeRegistryIndexPart = {
@@ -104,7 +104,7 @@ function RegistryPart({ part }: { part: HomeRegistryIndexPart }) {
        * points at. The arrow keeps its slot in flow at rest and only fades in,
        * so revealing it cannot reflow the row.
        */}
-      <Link
+      <IntentLink
         href={`/${getRegistryKindSegment(part.kind)}`}
         className="group mb-7 inline-flex min-w-0 items-center gap-3 rounded-sm text-foreground transition-colors duration-150 hover:text-foreground/65 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-registry-surface focus-visible:outline-none"
       >
@@ -122,7 +122,7 @@ function RegistryPart({ part }: { part: HomeRegistryIndexPart }) {
           aria-hidden="true"
           className="size-4 shrink-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
         />
-      </Link>
+      </IntentLink>
 
       {/*
        * `column-width`, not a breakpoint ladder. The column count has to follow

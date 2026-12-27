@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { CompactCodeBlock } from "@/lib/compact-code-block";
+import { highlightLines } from "@/lib/preview-highlight";
 
 function parseMarkup(markup: string) {
   const document = new DOMParser().parseFromString(markup, "text/html");
@@ -26,7 +27,7 @@ describe("compact code block", () => {
       code: 'const greeting: string = "hello";\n\nexport { greeting };',
     },
     { lang: "css", code: '.demo {\n  color: red;\n  --label: "<div>&";\n}' },
-  ])(
+  ] as const)(
     "preserves rendered syntax, styles, and line numbers for $lang",
     async ({ lang, code }) => {
       const options = {
@@ -40,9 +41,18 @@ describe("compact code block", () => {
       const compact = parseMarkup(
         renderToStaticMarkup(await CompactCodeBlock(options)),
       );
+      const asset = await highlightLines({
+        name: `example.${lang}`,
+        source: code,
+        language: lang,
+      });
+      const deferred = parseMarkup(`<pre><code>${asset}</code></pre>`);
 
       expect(compact.body.innerHTML).toBe(original.body.innerHTML);
       expect(compact.querySelector("code")?.textContent).toBe(code);
+      expect(deferred.querySelector("code")?.innerHTML).toBe(
+        compact.querySelector("code")?.innerHTML,
+      );
     },
   );
 

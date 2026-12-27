@@ -1,5 +1,4 @@
 import type { SVGProps } from "react";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { getRegistryBrowseHref } from "@/lib/registry-browse-order";
@@ -13,6 +12,7 @@ import {
   HomeRegistryIndex,
   type HomeRegistryIndexPart,
 } from "@/components/home-registry-index";
+import { IntentLink } from "@/components/intent-link";
 
 const builtOn = [
   {
@@ -71,19 +71,19 @@ export default function Home() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Link
+              <IntentLink
                 href="/docs/installation"
                 className={buttonVariants({ variant: "default", size: "lg" })}
               >
                 Get started
                 <ArrowRight data-icon="inline-end" aria-hidden="true" />
-              </Link>
-              <Link
+              </IntentLink>
+              <IntentLink
                 href="/docs"
                 className={buttonVariants({ variant: "outline", size: "lg" })}
               >
                 Read docs
-              </Link>
+              </IntentLink>
             </div>
           </div>
 

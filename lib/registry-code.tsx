@@ -1,9 +1,14 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { ComponentCodeFile, ComponentCodeVariant } from "@/lib/code-model";
+import {
+  previewCodeBlockProps,
+  type ComponentCodeFile,
+  type ComponentCodeVariant,
+} from "@/lib/code-model";
 import { CompactCodeBlock } from "@/lib/compact-code-block";
 import { collectCssOnlyGraph } from "@/lib/css-only-graph";
+import { getPreviewHighlight } from "@/lib/preview-highlight";
 import {
   getLocalRegistryDependencies,
   getRegistryThemeDependencies,
@@ -40,10 +45,7 @@ export async function getRegistryCodeModel(
 ): Promise<RegistryCodeModel> {
   // One read per file: the primary file's source comes out of the same read
   // that lists the item's files, and the independent reads run together.
-  const [primaryFiles, cssOnlyFiles] = await Promise.all([
-    getRegistryItemCodeFiles(item),
-    getCssOnlyFiles(item),
-  ]);
+  const [primaryFiles, cssOnlyFiles] = await getRegistryPreviewFiles(item);
   const primarySource = getPrimaryRegistrySource(item, primaryFiles);
   const cssVariablesSource = getRegistryCssVariablesSource(item);
   // A Facet item's code is set only in Facet code wells, which its page
@@ -151,6 +153,10 @@ function getPrimaryRegistrySource(
   return files.find((entry) => entry.name === fileName)?.source ?? "";
 }
 
+export function getRegistryPreviewFiles(item: RegistryItem) {
+  return Promise.all([getRegistryItemCodeFiles(item), getCssOnlyFiles(item)]);
+}
+
 async function getRegistryItemCodeFiles(
   item: RegistryItem,
   visited: Set<string> = new Set([item.name]),
@@ -232,26 +238,27 @@ async function highlightCodeFiles(
   keepCodeBlockStyle = false,
 ): Promise<ComponentCodeFile[]> {
   return Promise.all(
-    files.map(async (file) => ({
-      ...file,
-      highlighted: await CompactCodeBlock({
-        code: file.source.trimEnd(),
-        lang: file.language,
-        codeblock: keepCodeBlockStyle
-          ? {
-              title: file.name,
-              "data-line-numbers": true,
-            }
-          : {
-              allowCopy: false,
-              className: "rounded-none border-0 bg-transparent shadow-none",
-              "data-line-numbers": true,
-              viewportProps: {
-                className: "max-h-72 py-4",
-              },
-            },
-      }),
-    })),
+    files.map(async (file) => {
+      // Only files behind View Code can defer their full highlighting. Hooks,
+      // guides and installation snippets are readable on first paint.
+      if (!keepCodeBlockStyle) {
+        const previewHighlight = await getPreviewHighlight(file);
+        if (previewHighlight) return { ...file, previewHighlight };
+      }
+      return {
+        ...file,
+        highlighted: await CompactCodeBlock({
+          code: file.source.trimEnd(),
+          lang: file.language,
+          codeblock: keepCodeBlockStyle
+            ? {
+                title: file.name,
+                "data-line-numbers": true,
+              }
+            : previewCodeBlockProps,
+        }),
+      };
+    }),
   );
 }
 

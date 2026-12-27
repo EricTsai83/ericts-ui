@@ -1,8 +1,14 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { CodeBlock, Pre } from "fumadocs-ui/components/codeblock";
 
-import type { ComponentCodeFile, ComponentCodeVariant } from "@/lib/code-model";
+import {
+  previewCodeBlockProps,
+  type ComponentCodeFile,
+  type ComponentCodeVariant,
+  type PreviewHighlight,
+} from "@/lib/code-model";
 import { registryStyleSurfaces } from "@/lib/registry-style-surfaces";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -238,7 +244,16 @@ function CodeFileBlock({ file }: { file: ComponentCodeFile }) {
           !isCodeVisible && "max-h-32 overflow-hidden",
         )}
       >
-        {file.highlighted}
+        {file.previewHighlight ? (
+          <PreviewSource
+            key={file.previewHighlight.integrity}
+            highlight={file.previewHighlight}
+            code={code}
+            expanded={isCodeVisible}
+          />
+        ) : (
+          file.highlighted
+        )}
       </div>
       {!isCodeVisible ? (
         <div className="absolute inset-0 flex items-center justify-center pb-4">
@@ -255,5 +270,60 @@ function CodeFileBlock({ file }: { file: ComponentCodeFile }) {
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** Source is ready to read and copy even if the asset is slow or missing. */
+function PreviewSource({
+  highlight,
+  code,
+  expanded,
+}: {
+  highlight: PreviewHighlight;
+  code: string;
+  expanded: boolean;
+}) {
+  const [html, setHtml] = useState<string | null>(null);
+  const { url, integrity, preview } = highlight;
+
+  useEffect(() => {
+    if (!expanded) return;
+    const controller = new AbortController();
+    // Only insert the escaped Shiki markup whose digest this page shipped.
+    fetch(url, { integrity, signal: controller.signal, cache: "force-cache" })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const lines = await response.text();
+        if (!controller.signal.aborted) setHtml(lines);
+      })
+      .catch(() => {
+        // A new deployment may have retired this file. Keep the plain source.
+      });
+    return () => controller.abort();
+  }, [expanded, url, integrity]);
+
+  return (
+    <CodeBlock {...previewCodeBlockProps}>
+      <Pre>
+        <code>
+          {/* Keep the visible lines colored while the rest of the file loads. */}
+          <span
+            className="contents"
+            dangerouslySetInnerHTML={{ __html: html ?? preview }}
+          />
+          {expanded && html === null
+            ? code
+                .split("\n")
+                .slice(preview.split("\n").length)
+                .map((line, index) => (
+                  <Fragment key={index}>
+                    {"\n"}
+                    <span className="line">{line}</span>
+                  </Fragment>
+                ))
+            : null}
+        </code>
+      </Pre>
+    </CodeBlock>
   );
 }

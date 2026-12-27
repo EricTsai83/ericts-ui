@@ -40,12 +40,7 @@ export type ShowcaseInstallSource = {
   installWith?: string[];
 };
 
-/**
- * The installation section's props from the item's code: the files to copy
- * by hand come from the Motion and CSS-only variants, without the
- * highlighted source only the code panel shows, so the page does not send
- * that twice.
- */
+/** The installation section copies from the same files the preview displays. */
 export function getInstallationProps({
   name,
   codeVariants,
@@ -56,10 +51,10 @@ export function getInstallationProps({
   replacesShadcnFile = false,
   installWith = [],
 }: ShowcaseInstallSource): InstallationProps {
-  const filesOf = (value: string) =>
-    toManualSourceFiles(
-      codeVariants.find((variant) => variant.value === value)?.files ?? [],
-    );
+  // Preserve the array identity so React can send an RSC reference to the
+  // preview's files. Projecting even just name and source repeats the source.
+  const filesOf = (value: string): ManualSourceFile[] =>
+    codeVariants.find((variant) => variant.value === value)?.files ?? [];
   const cssOnlyFiles = filesOf("css-only");
 
   return {
@@ -76,12 +71,4 @@ export function getInstallationProps({
     replacesShadcnFile,
     installWith,
   };
-}
-
-function toManualSourceFiles(files: ComponentCodeFile[]): ManualSourceFile[] {
-  return files.map(({ name, source, facetCode }) => ({
-    name,
-    source,
-    facetCode,
-  }));
 }

@@ -29,4 +29,5 @@ jobs:
       - run: pnpm display:check
       - run: pnpm registry:build
       - run: test -z "$(git status --porcelain -- public/r)"
+      - run: pnpm code:build
       - run: pnpm test

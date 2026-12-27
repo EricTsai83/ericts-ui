@@ -8,9 +8,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { ComponentCodeVariant } from "@/lib/code-model";
 import { RegistryGuide } from "@/components/registry-guide";
 import { BaseShowcase } from "@/components/showcase/base-showcase";
 import { FacetShowcase } from "@/components/showcase/facet-showcase";
+import { getInstallationProps } from "@/components/showcase/install-model";
 
 vi.mock("next/dynamic", () => ({
   default: () => {
@@ -29,6 +31,31 @@ afterEach(() => {
 });
 
 describe("BaseShowcase manual installation", () => {
+  it("shares the preview's file arrays so RSC can reference each variant once", () => {
+    const codeVariants: ComponentCodeVariant[] = [
+      {
+        value: "motion",
+        label: "Motion",
+        files: [{ name: "example.tsx", language: "tsx", source: "export {};" }],
+      },
+      {
+        value: "css-only",
+        label: "CSS only",
+        files: [
+          { name: "example.css", language: "css", source: ".example {}" },
+        ],
+      },
+    ];
+    const installation = getInstallationProps({
+      name: "example",
+      targetPath: "components/ui/example.tsx",
+      codeVariants,
+    });
+
+    expect(installation.primaryFiles).toBe(codeVariants[0].files);
+    expect(installation.cssOnlyFiles).toBe(codeVariants[1].files);
+  });
+
   it("carries the list arrangement from the detail URL into fullscreen", () => {
     window.history.replaceState(
       null,

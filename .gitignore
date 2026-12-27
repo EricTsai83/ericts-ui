@@ -17,6 +17,7 @@
 /.next/
 /out/
 /.source/
+/public/_code/
 
 # production
 /build
