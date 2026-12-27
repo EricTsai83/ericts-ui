@@ -27,6 +27,17 @@ pnpm test
 Vitest 5 supplies jsdom's browser storage APIs on modern Node.js. Tests run with
 plain `pnpm test`; no `NODE_OPTIONS` override or storage file is required.
 
+## Preview source
+
+`pnpm build` runs `pnpm code:build` to generate syntax highlighting for the
+folded source panels in `public/_code/`. Each page carries the visible lines
+and the plain source for instant copying. Opening **View Code** fetches the
+full highlighting for that file.
+
+To exercise this in development, run `pnpm code:build` before `pnpm dev`.
+Files without a matching asset, including newly edited files, use inline
+highlighting.
+
 ## Static browsing order
 
 Name and Category orders are compiled once per registry kind on the server

@@ -11,7 +11,8 @@
   "scripts": {
     "dev": "next dev",
     "skills:update": "pnpm dlx skills@latest update --project --yes",
-    "build": "pnpm registry:build && pnpm display:check && next build",
+    "build": "pnpm registry:build && pnpm display:check && pnpm code:build && next build",
+    "code:build": "tsx scripts/build-code-highlights.ts",
     "start": "next start",
     "display:check": "tsx --conditions=react-server scripts/validate-registry-display.ts && pnpm browse:check",
     "lint": "eslint . --max-warnings 0 --cache",

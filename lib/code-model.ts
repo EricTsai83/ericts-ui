@@ -25,11 +25,27 @@ export type FacetWellCode = {
 
 export type ComponentCodeLanguage = "css" | "ts" | "tsx";
 
+/** Keep the same source viewport when a file is highlighted inline or on demand. */
+export const previewCodeBlockProps = {
+  allowCopy: false,
+  className: "my-0 rounded-none border-0 bg-transparent shadow-none",
+  "data-line-numbers": true,
+  viewportProps: { className: "max-h-72 py-4" },
+} as const;
+
+/** The visible lines and the integrity-pinned asset for a folded source file. */
+export type PreviewHighlight = {
+  preview: string;
+  url: string;
+  integrity: string;
+};
+
 export type ComponentCodeFile = {
   name: string;
   language: ComponentCodeLanguage;
   source: string;
   highlighted?: ReactNode;
+  previewHighlight?: PreviewHighlight;
   /**
    * Tokenized for a Facet code well, on a Facet page, with the parts the
    * well folds by (`highlightFacetWell`).
